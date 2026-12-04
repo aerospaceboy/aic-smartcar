@@ -773,5 +773,167 @@
     ],
     "status": "",
     "loss_reason": "加速度超限 1 帧"
+  },
+  "wubaohuzuozhuan": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:35:45",
+        "score": null,
+        "time_s": 47.711,
+        "arrived": true,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.35,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003434_wubaohuzuozhuan_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 4 帧"
+  },
+  "youxingrenyouzhuan": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:36:52",
+        "score": null,
+        "time_s": 39.595,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 13.62,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003547_youxingrenyouzhuan_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "lvdengjinxing": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:37:47",
+        "score": null,
+        "time_s": 28.934,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.53,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003654_lvdengjinxing_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "zuocechedaochaoche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:41:28",
+        "score": null,
+        "time_s": 195.027,
+        "arrived": false,
+        "a_over_5": 7,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.84,
+        "end_reason": "超时 195s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003749_zuocechedaochaoche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 7 帧"
+  },
+  "fuzalukuangchaoche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:45:10",
+        "score": null,
+        "time_s": 195.031,
+        "arrived": false,
+        "a_over_5": 8,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.5,
+        "end_reason": "超时 195s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 8 帧"
+  },
+  "chunzhichedaoboche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:47:12",
+        "score": null,
+        "time_s": 95.002,
+        "arrived": false,
+        "a_over_5": 2,
+        "lane": 2064,
+        "min_gap": null,
+        "max_kmh": 16.39,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\004512_chunzhichedaoboche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 2 帧；压线 2064 帧"
+  },
+  "pingxingchedaoboche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:49:13",
+        "score": null,
+        "time_s": 95.026,
+        "arrived": false,
+        "a_over_5": 3,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.31,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\004714_pingxingchedaoboche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 3 帧"
+  },
+  "xiepoboche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:50:11",
+        "score": null,
+        "time_s": 30.709,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 211,
+        "min_gap": null,
+        "max_kmh": 16.41,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\004915_xiepoboche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 5 帧；压线 211 帧"
+  },
+  "yixingchedaoboche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:52:13",
+        "score": null,
+        "time_s": 95.003,
+        "arrived": false,
+        "a_over_5": 2,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.39,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 2 帧"
   }
 }

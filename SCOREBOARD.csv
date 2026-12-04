@@ -1,28 +1,29 @@
-编号,场景key,名称,理论满分,官方得分,状态,最近用时s,路径m,压线帧,a>5帧,结束原因
-01,straight,车辆直行,110,110.0,OFFICIAL_PASS,27.123,50.0,0,0,场景终点触发，平台已结算（连接正常结束）
-02,stop,车辆停止,110,110.0,OFFICIAL_PASS,19.515,50.0,0,6,场景终点触发，平台已结算（连接正常结束）
-03,follow,车辆跟随,110,,TELEMETRY_PASS,17.899,80.0,0,5,场景终点触发，平台已结算（连接正常结束）
-04,emergencystop,车辆紧急停止,110,,TELEMETRY_PASS,22.468,70.0,0,6,场景终点触发，平台已结算（连接正常结束）
-05,rightangleturn,直角转弯,110,,TELEMETRY_PASS,30.954,75.124,0,4,场景终点触发，平台已结算（连接正常结束）
-06,uxingwan,U型弯,110,,TELEMETRY_PASS,45.671,141.873,0,7,场景终点触发，平台已结算（连接正常结束）
-07,lianxuzhuanwan,连续转弯,110,,TELEMETRY_PASS,55.012,152.605,0,31,场景终点触发，平台已结算（连接正常结束）
-08,huanxingzhuanwan,环形转弯,110,,TELEMETRY_PASS,55.016,452.856,0,7,场景终点触发，平台已结算（连接正常结束）
-09,xiansuxingshi,限速行驶,110,,TELEMETRY_PASS,33.709,80.003,0,0,场景终点触发，平台已结算（连接正常结束）
-10,zadaoxingshi,匝道行驶,110,,TELEMETRY_PASS,55.001,286.967,0,0,场景终点触发，平台已结算（连接正常结束）
-11,cheliangbiandao,车辆变道,110,,TELEMETRY_PASS,12.67,49.99,0,5,场景终点触发，平台已结算（连接正常结束）
-12,fulushirushichu,辅路驶入驶出,110,,TELEMETRY_PASS,55.033,444.923,0,0,场景终点触发，平台已结算（连接正常结束）
-13,huandaoshirushichu,环岛驶入驶出,110,,PENDING,,,,,
-14,zuocechedaochaoche,左侧车道超车,110,,PENDING,,,,,
-15,fuzalukuangchaoche,复杂路况超车,210,,PENDING,,,,,
-16,shangxiapotingche,上下坡驻车,210,,PENDING,,,,,
-17,dingzilukoutongxing,丁字路口通行,210,,PENDING,,,,,
-18,shizilukoutongxing,十字路口通行,210,,PENDING,,,,,
-19,wubaohuzuozhuan,无保护左转,210,,PENDING,,,,,
-20,youxingrenyouzhuan,有行人右转,210,,PENDING,,,,,
-21,chunzhichedaoboche,垂直车道泊车,210,,PENDING,,,,,
-22,pingxingchedaoboche,平行车道泊车,210,,PENDING,,,,,
-23,yixingchedaoboche,异形车道泊车,210,,PENDING,,,,,
-24,xiepoboche,斜坡泊车,210,,PENDING,,,,,
-25,lvdengjinxing,绿灯禁行,210,,PENDING,,,,,
-26,chelianghuiru,车辆汇入,110,,PENDING,,,,,
-27,cheliangqiechu,车辆切出,110,,PENDING,,,,,
+scene,name,official,status,time_s,route_m,lane_cross,a_over_5,a_min,end_reason
+zadaoxingshi,匝道行驶,,TELEMETRY_PASS,77.295,286.967,0,0,-1.5,场景终点触发，平台已结算（连接正常结束）
+cheliangbiandao,车辆变道,,TELEMETRY_PASS,12.67,49.99,0,5,-1.9,场景终点触发，平台已结算（连接正常结束）
+fulushirushichu,辅路驶入驶出,,TELEMETRY_PASS,109.989,444.923,0,0,-2.1,场景终点触发，平台已结算（连接正常结束）
+lianxuzhuanwan,连续转弯,,TELEMETRY_PASS,55.012,152.605,0,31,-2.8,场景终点触发，平台已结算（连接正常结束）
+huanxingzhuanwan,环形转弯,,TELEMETRY_PASS,55.016,452.856,0,7,-1.7,场景终点触发，平台已结算（连接正常结束）
+huandaoshirushichu,环岛驶入驶出,,FAILED,144.955,443.743,88,12,-3.0,场景终点触发，平台已结算（连接正常结束）
+dingzilukoutongxing,丁字路口通行,,TELEMETRY_PASS,19.43,53.871,38,24,-3.7,场景终点触发，平台已结算（连接正常结束）
+shizilukoutongxing,十字路口通行,,TELEMETRY_PASS,29.663,70.0,0,0,-1.8,场景终点触发，平台已结算（连接正常结束）
+chelianghuiru,车辆汇入,,TELEMETRY_PASS,24.298,30.996,0,0,-1.8,场景终点触发，平台已结算（连接正常结束）
+cheliangqiechu,车辆切出,,TELEMETRY_PASS,40.847,99.787,0,0,-1.7,场景终点触发，平台已结算（连接正常结束）
+shangxiapotingche,上下坡驻车,200.0,OFFICIAL_PASS,38.052,80.0,0,1,-6.1,场景终点触发，平台已结算（连接正常结束）
+wubaohuzuozhuan,无保护左转,,TELEMETRY_PASS,47.711,85.296,0,4,-3.5,场景终点触发，平台已结算（连接正常结束）
+youxingrenyouzhuan,有行人右转,,TELEMETRY_PASS,39.595,56.425,0,0,-1.7,场景终点触发，平台已结算（连接正常结束）
+lvdengjinxing,绿灯禁行,,TELEMETRY_PASS,28.934,74.19,0,0,-1.1,场景终点触发，平台已结算（连接正常结束）
+zuocechedaochaoche,左侧车道超车,,FAILED,195.027,80.0,0,7,-118.2,超时 195s 强制退出
+fuzalukuangchaoche,复杂路况超车,,FAILED,195.031,148.0,0,8,-109.4,超时 195s 强制退出
+chunzhichedaoboche,垂直车道泊车,,FAILED,95.002,34.261,2064,2,-98.0,超时 95s 强制退出
+pingxingchedaoboche,平行车道泊车,,FAILED,95.026,33.306,0,3,-121.8,超时 95s 强制退出
+xiepoboche,斜坡泊车,,FAILED,30.709,40.535,211,5,-6.3,任务状态机完成（驻车保持结束）
+yixingchedaoboche,异形车道泊车,,FAILED,95.003,32.514,0,2,-91.9,超时 95s 强制退出
+车辆直行,车辆直行,,TELEMETRY_PASS,28.082,48.96,0,0,-1.6,场景终点触发，平台已结算（连接正常结束）
+straight,车辆直行,110.0,OFFICIAL_PASS,27.123,50.0,0,0,-1.6,场景终点触发，平台已结算（连接正常结束）
+stop,车辆停止,110.0,OFFICIAL_PASS,19.515,50.0,0,6,-4.3,场景终点触发，平台已结算（连接正常结束）
+xiansuxingshi,限速行驶,,TELEMETRY_PASS,33.709,80.003,0,0,-1.6,场景终点触发，平台已结算（连接正常结束）
+follow,车辆跟随,,TELEMETRY_PASS,17.899,80.0,0,5,-1.1,场景终点触发，平台已结算（连接正常结束）
+emergencystop,车辆紧急停止,,TELEMETRY_PASS,22.468,70.0,0,6,-4.3,场景终点触发，平台已结算（连接正常结束）
+rightangleturn,直角转弯,,TELEMETRY_PASS,30.954,75.124,0,4,-1.8,场景终点触发，平台已结算（连接正常结束）
+uxingwan,U型弯,,TELEMETRY_PASS,45.671,141.873,0,7,-1.8,场景终点触发，平台已结算（连接正常结束）

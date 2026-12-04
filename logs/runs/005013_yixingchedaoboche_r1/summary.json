@@ -1,0 +1,36 @@
+{
+  "scene": "yixingchedaoboche",
+  "task": "02 车辆停止",
+  "round": 1,
+  "tag": "",
+  "end_reason": "超时 95s 强制退出",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 32.514,
+  "progress_end_m": 26.001,
+  "min_dist_to_goal_m": 6.13,
+  "arrived": false,
+  "task_time_s": 95.003,
+  "frames": 2841,
+  "max_speed_mps": 4.554,
+  "max_speed_kmh": 16.39,
+  "a_max": 3.3,
+  "a_min": -91.86,
+  "a_over_5": 2,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.07,
+  "min_gap_m": null,
+  "final_speed_mps": 0.0,
+  "scene_exited": true,
+  "scene_log_bytes": 16208,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1\\04_q3_77pct.jpg"
+    }
+  }
+}

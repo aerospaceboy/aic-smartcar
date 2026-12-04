@@ -1,0 +1,35 @@
+{
+  "scene": "fuzalukuangchaoche",
+  "task": "弯道通用任务",
+  "round": 1,
+  "tag": "",
+  "end_reason": "超时 195s 强制退出",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 148.0,
+  "progress_end_m": 80.511,
+  "min_dist_to_goal_m": 67.49,
+  "arrived": false,
+  "task_time_s": 195.031,
+  "frames": 5830,
+  "max_speed_mps": 4.582,
+  "max_speed_kmh": 16.5,
+  "a_max": 18.27,
+  "a_min": -109.43,
+  "a_over_5": 8,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.005,
+  "min_gap_m": null,
+  "final_speed_mps": 0.0,
+  "scene_exited": true,
+  "scene_log_bytes": 16190,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1\\03_mid_50pct.jpg"
+    }
+  }
+}
