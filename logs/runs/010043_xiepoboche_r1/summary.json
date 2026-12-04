@@ -1,0 +1,37 @@
+{
+  "scene": "xiepoboche",
+  "task": "02 车辆停止",
+  "round": 1,
+  "tag": "",
+  "end_reason": "任务状态机完成（驻车保持结束）",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 40.535,
+  "progress_end_m": 40.535,
+  "min_dist_to_goal_m": 1.97,
+  "arrived": true,
+  "task_time_s": 28.766,
+  "frames": 861,
+  "max_speed_mps": 4.569,
+  "max_speed_kmh": 16.45,
+  "a_max": 2.67,
+  "a_min": -5.7,
+  "a_over_5": 6,
+  "lane_cross_frames": 210,
+  "max_abs_e_m": 2.184,
+  "min_gap_m": null,
+  "final_speed_mps": -0.001,
+  "scene_exited": true,
+  "scene_log_bytes": 16261,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\03_mid_51pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\04_q3_75pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1\\05_final_95pct.jpg"
+    }
+  }
+}

@@ -24,6 +24,18 @@
         "max_kmh": 14.84,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\233528_straight_r1"
+      },
+      {
+        "ts": "2026-12-05T00:57:57",
+        "score": 110.0,
+        "time_s": 27.557,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.65,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005712_straight_r1"
       }
     ],
     "status": "",
@@ -703,10 +715,22 @@
         "max_kmh": 17.88,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\002607_huandaoshirushichu_r1"
+      },
+      {
+        "ts": "2026-12-05T01:00:41",
+        "score": null,
+        "time_s": 138.355,
+        "arrived": true,
+        "a_over_5": 15,
+        "lane": 131,
+        "min_gap": null,
+        "max_kmh": 17.9,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005758_huandaoshirushichu_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 12 帧；压线 88 帧"
+    "loss_reason": "加速度超限 15 帧；压线 131 帧"
   },
   "dingzilukoutongxing": {
     "runs": [
@@ -745,10 +769,22 @@
         "max_kmh": 17.76,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\005451_dingzilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T01:02:29",
+        "score": null,
+        "time_s": 20.245,
+        "arrived": true,
+        "a_over_5": 20,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.87,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\010144_dingzilukoutongxing_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 24 帧；压线 11 帧"
+    "loss_reason": "加速度超限 20 帧"
   },
   "shizilukoutongxing": {
     "runs": [
@@ -961,10 +997,22 @@
         "max_kmh": 16.41,
         "end_reason": "任务状态机完成（驻车保持结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\004915_xiepoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T01:01:43",
+        "score": null,
+        "time_s": 28.766,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 210,
+        "min_gap": null,
+        "max_kmh": 16.45,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 5 帧；压线 211 帧"
+    "loss_reason": "加速度超限 6 帧；压线 210 帧"
   },
   "yixingchedaoboche": {
     "runs": [
