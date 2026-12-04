@@ -356,8 +356,8 @@ REGISTRY: dict[str, type[TaskBase]] = {
     "cheliangbiandao": TurnTask,       # 11 车辆变道（待车道拓扑决策）
     "fulushirushichu": TurnTask,       # 12 辅路驶入驶出
     "huandaoshirushichu": TurnTask,    # 13 环岛驶入驶出
-    "zuocechedaochaoche": TurnTask,    # 14 左侧车道超车
-    "fuzalukuangchaoche": TurnTask,    # 15 复杂路况超车
+    "zuocechedaochaoche": TurnTask,    # 14 左侧车道超车（需超车状态机，见 KNOWN_ISSUES#10）
+    "fuzalukuangchaoche": TurnTask,    # 15 复杂路况超车（同上）
     "chelianghuiru": TurnTask,         # 26 车辆汇入
     "cheliangqiechu": TurnTask,        # 27 车辆切出
     "shangxiapotingche": StopTask,     # 16 上下坡驻车

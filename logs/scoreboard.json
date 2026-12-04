@@ -925,10 +925,22 @@
         "max_kmh": 16.84,
         "end_reason": "超时 195s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\003749_zuocechedaochaoche_r1"
+      },
+      {
+        "ts": "2026-12-05T01:06:56",
+        "score": null,
+        "time_s": 195.008,
+        "arrived": false,
+        "a_over_5": 1244,
+        "lane": 0,
+        "min_gap": 4.692,
+        "max_kmh": 16.5,
+        "end_reason": "超时 195s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\010317_zuocechedaochaoche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 7 帧"
+    "loss_reason": "未到达终点；加速度超限 1244 帧；最小间距 4.69m <5m"
   },
   "fuzalukuangchaoche": {
     "runs": [
@@ -943,10 +955,22 @@
         "max_kmh": 16.5,
         "end_reason": "超时 195s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\004130_fuzalukuangchaoche_r1"
+      },
+      {
+        "ts": "2026-12-05T01:10:37",
+        "score": null,
+        "time_s": 195.02,
+        "arrived": false,
+        "a_over_5": 1245,
+        "lane": 0,
+        "min_gap": 4.407,
+        "max_kmh": 16.56,
+        "end_reason": "超时 195s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\010658_fuzalukuangchaoche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 8 帧"
+    "loss_reason": "未到达终点；加速度超限 1245 帧；最小间距 4.41m <5m"
   },
   "chunzhichedaoboche": {
     "runs": [
