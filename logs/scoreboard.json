@@ -665,5 +665,113 @@
     ],
     "status": "",
     "loss_reason": "无"
+  },
+  "huandaoshirushichu": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:28:57",
+        "score": null,
+        "time_s": 144.955,
+        "arrived": true,
+        "a_over_5": 12,
+        "lane": 88,
+        "min_gap": null,
+        "max_kmh": 17.88,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\002607_huandaoshirushichu_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 12 帧；压线 88 帧"
+  },
+  "dingzilukoutongxing": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:29:44",
+        "score": null,
+        "time_s": 19.43,
+        "arrived": true,
+        "a_over_5": 24,
+        "lane": 38,
+        "min_gap": null,
+        "max_kmh": 16.76,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\002900_dingzilukoutongxing_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 24 帧；压线 38 帧"
+  },
+  "shizilukoutongxing": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:30:40",
+        "score": null,
+        "time_s": 29.663,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.48,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\002946_shizilukoutongxing_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "chelianghuiru": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:31:30",
+        "score": null,
+        "time_s": 24.298,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 15.18,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "cheliangqiechu": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:32:37",
+        "score": null,
+        "time_s": 40.847,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.51,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003132_cheliangqiechu_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "shangxiapotingche": {
+    "runs": [
+      {
+        "ts": "2026-12-05T00:33:36",
+        "score": 200.0,
+        "time_s": 38.052,
+        "arrived": true,
+        "a_over_5": 1,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.52,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\003239_shangxiapotingche_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 1 帧"
   }
 }

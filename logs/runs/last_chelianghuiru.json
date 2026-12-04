@@ -1,0 +1,39 @@
+[
+  {
+    "scene": "chelianghuiru",
+    "task": "弯道通用任务",
+    "round": 1,
+    "tag": "",
+    "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+    "official_score": null,
+    "score_source": "未找到结算记录",
+    "route_length_m": 30.996,
+    "progress_end_m": 30.043,
+    "min_dist_to_goal_m": 0.99,
+    "arrived": true,
+    "task_time_s": 24.298,
+    "frames": 727,
+    "max_speed_mps": 4.216,
+    "max_speed_kmh": 15.18,
+    "a_max": 3.09,
+    "a_min": -1.79,
+    "a_over_5": 0,
+    "lane_cross_frames": 0,
+    "max_abs_e_m": 0.553,
+    "min_gap_m": null,
+    "final_speed_mps": 2.365,
+    "scene_exited": true,
+    "scene_log_bytes": 16175,
+    "artifacts": {
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\frames.csv",
+      "snapshots": {
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\01_start_00pct.jpg",
+        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\02_q1_25pct.jpg",
+        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\03_mid_52pct.jpg",
+        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\04_q3_77pct.jpg",
+        "05_final": "F:\\aic智能驾驶\\logs\\runs\\003042_chelianghuiru_r1\\05_final_95pct.jpg"
+      }
+    }
+  }
+]
