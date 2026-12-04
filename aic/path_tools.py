@@ -273,19 +273,33 @@ class AdaptivePurePursuit:
         v: float,
         yaw: float,
         dt: float,
+        x: float | None = None,
+        y: float | None = None,
     ) -> float:
-        """标准 Pure Pursuit：alpha = psi(s+Ld) - yaw，输出的转向受速率限制。"""
-        kappa_ref = tools.max_curvature_ahead(s, self.ld_max)
-        # 前视距离：速度项给基线，曲率项只在弯道上「缩短」前视。
-        # 若 kappa→0 时仍用 k_k/|kappa|，会顶到 ld_max，导致急弯前视过长→切弯/不转向（05 首测失败根因）。
-        ld_speed = self.k_v * max(0.0, float(v))
-        ld = max(self.ld_min, min(self.ld_max, ld_speed))
-        if kappa_ref > 0.02:
-            ld = max(self.ld_min, min(ld, self.k_k / kappa_ref))
+        """标准 Pure Pursuit。
 
-        alpha = tools.heading_at(s + ld) - float(yaw)
+        几何定义（修正版）：前视目标点 T = path.point_at(s + Ld_arc)；
+            α = atan2(Ty - Py, Tx - Px) - yaw        # 车辆指向前视点的方位角 - 车辆航向
+            L = |T - P|                              # 车辆到目标点的**直线弦长**（不是弧长）
+            κ = 2·sin α / L
+            steer = clip(-k_steer·κ)                 # 本 SDK steer=+1 为右转
+        早期版本误用 α = ψ_path(s+Ld) - yaw（路径切线航向差），在 R=3m 急弯上 α→π 使 sin α→0，
+        转向输出退化，是 05 首测切弯的真正原因。
+        """
+        px = float(x) if x is not None else path.point_at(s)[0]
+        py = float(y) if y is not None else path.point_at(s)[1]
+
+        kappa_ref = tools.max_curvature_ahead(s, self.ld_max)
+        ld_speed = self.k_v * max(0.0, float(v))
+        ld_arc = max(self.ld_min, min(self.ld_max, ld_speed))
+        if kappa_ref > 0.02:
+            ld_arc = max(self.ld_min, min(ld_arc, self.k_k / kappa_ref))
+
+        tx, ty = path.point_at(s + ld_arc)
+        alpha = math.atan2(ty - py, tx - px) - float(yaw)
         alpha = (alpha + math.pi) % (2.0 * math.pi) - math.pi
-        kappa = 2.0 * math.sin(alpha) / ld
+        chord = math.hypot(tx - px, ty - py)
+        kappa = 0.0 if chord < 1e-6 else 2.0 * math.sin(alpha) / chord
         steer = max(-1.0, min(1.0, -self.k_steer * kappa))
 
         # 转向变化率限制：|steer - prev| <= max_steer_rate*dt。

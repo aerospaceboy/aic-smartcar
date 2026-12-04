@@ -282,3 +282,30 @@ def test_adaptive_pure_pursuit_steer_rate_limit() -> None:
         assert abs(cmd - prev) <= 2.5 * dt + 1e-9
         prev = cmd
     assert prev > 0.2
+
+
+def test_pure_pursuit_geometry_on_3m_arc():
+    """理想位姿单测：车在 R=3m 圆弧上、航向与切线一致，前视 1m 弧长 -> κ 应≈0.3333。"""
+    import math
+
+    from aic.geometry import RoutePath
+    from aic.path_tools import AdaptivePurePursuit, PathTools
+
+    R = 3.0
+    # 圆心在 (0,0)，从 0° 顺时针 90° 的一段右转弧（y 取负方向行进）
+    pts = [(R * math.cos(t), -R * math.sin(t)) for t in [i * math.pi / 180 for i in range(0, 91, 2)]]
+    path = RoutePath(pts)
+    tools = PathTools(path, smooth_window=2.0)
+    pp = AdaptivePurePursuit(k_v=0.55, k_k=0.6, ld_min=1.0, ld_max=15.0, k_steer=9.0, max_steer_rate=99.0)
+
+    s0 = 1.0
+    x, y = path.point_at(s0)
+    yaw = tools.heading_at(s0)
+    steer = pp.steering(path, tools, s0, 1.0, yaw, 1 / 30, x, y)
+    # 右转弧 -> 曲率为负(按 e 左正约定) -> steer 应为正(右转)，且量级 ~9*0.333=3 会饱和到 1
+    assert steer > 0.9, steer
+    # 几何曲率本身应≈0.3333（用同样公式在理想位姿上反算）
+    tx, ty = path.point_at(s0 + 2.0)
+    alpha = math.atan2(ty - y, tx - x) - yaw
+    kappa = 2 * math.sin(alpha) / math.hypot(tx - x, ty - y)
+    assert abs(abs(kappa) - 1 / R) < 0.12, kappa

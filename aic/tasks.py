@@ -286,7 +286,7 @@ class TurnTask(TaskBase):
                                                  self.sp.turn_lookahead)
         v_target = min(self.ctrl.taper_speed(st.d_goal), v_curve)
         thr, brk, _a = self.ctrl.lon.step(st.v, st.a, max(0.0, v_target), dt)
-        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt)
+        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
         vc = VehicleControl(gear=GearMode.DRIVE, throttle=thr, brake=brk, steering=steer)
         margin = self._margin(self.path, st.x, st.y, self.sp.lane_half)
         note = f"kappa={self.tools.curvature_at(st.s):+.3f} margin={margin:+.2f}m"

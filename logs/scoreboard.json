@@ -12,6 +12,18 @@
         "max_kmh": 14.73,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\223408_straight_r1"
+      },
+      {
+        "ts": "2026-12-04T23:36:13",
+        "score": 110.0,
+        "time_s": 27.123,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.84,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\233528_straight_r1"
       }
     ],
     "status": "",
@@ -409,9 +421,21 @@
         "max_kmh": 17.59,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\230725_rightangleturn_r1"
+      },
+      {
+        "ts": "2026-12-04T23:42:04",
+        "score": null,
+        "time_s": 30.954,
+        "arrived": true,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 9.85,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\234108_rightangleturn_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 6 帧；压线 1495 帧"
+    "loss_reason": "加速度超限 4 帧"
   }
 }
