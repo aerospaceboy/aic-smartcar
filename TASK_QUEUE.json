@@ -1,5 +1,6 @@
 {
-  "updated": "2026-12-05T00:52:21",
+  "updated": "2026-12-05T01:25:01",
+  "official_total": 420.0,
   "tasks": [
     {
       "scene": "zadaoxingshi",
@@ -8,8 +9,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 77.295,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "cheliangbiandao",
@@ -18,8 +18,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 12.67,
       "lane_cross": 0,
-      "a_over_5": 5,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "fulushirushichu",
@@ -28,8 +27,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 109.989,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "lianxuzhuanwan",
@@ -38,8 +36,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 55.012,
       "lane_cross": 0,
-      "a_over_5": 31,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "huanxingzhuanwan",
@@ -48,17 +45,15 @@
       "status": "TELEMETRY_PASS",
       "time_s": 55.016,
       "lane_cross": 0,
-      "a_over_5": 7,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "huandaoshirushichu",
       "name": "环岛驶入驶出",
       "official": null,
       "status": "FAILED",
-      "time_s": 144.955,
-      "lane_cross": 88,
-      "a_over_5": 12,
+      "time_s": 146.403,
+      "lane_cross": 73,
       "priority": 1
     },
     {
@@ -66,20 +61,18 @@
       "name": "丁字路口通行",
       "official": null,
       "status": "TELEMETRY_PASS",
-      "time_s": 19.43,
-      "lane_cross": 38,
-      "a_over_5": 24,
-      "priority": 3
+      "time_s": 20.245,
+      "lane_cross": 0,
+      "priority": 2
     },
     {
       "scene": "shizilukoutongxing",
       "name": "十字路口通行",
       "official": null,
       "status": "TELEMETRY_PASS",
-      "time_s": 29.663,
+      "time_s": 28.194,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "chelianghuiru",
@@ -88,8 +81,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 24.298,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "cheliangqiechu",
@@ -98,17 +90,15 @@
       "status": "TELEMETRY_PASS",
       "time_s": 40.847,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "shangxiapotingche",
       "name": "上下坡驻车",
       "official": 200.0,
       "status": "OFFICIAL_PASS",
-      "time_s": 38.052,
+      "time_s": 36.517,
       "lane_cross": 0,
-      "a_over_5": 1,
       "priority": 3
     },
     {
@@ -118,8 +108,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 47.711,
       "lane_cross": 0,
-      "a_over_5": 4,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "youxingrenyouzhuan",
@@ -128,8 +117,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 39.595,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "lvdengjinxing",
@@ -138,17 +126,15 @@
       "status": "TELEMETRY_PASS",
       "time_s": 28.934,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "zuocechedaochaoche",
       "name": "左侧车道超车",
       "official": null,
       "status": "FAILED",
-      "time_s": 195.027,
+      "time_s": 195.008,
       "lane_cross": 0,
-      "a_over_5": 7,
       "priority": 1
     },
     {
@@ -156,9 +142,8 @@
       "name": "复杂路况超车",
       "official": null,
       "status": "FAILED",
-      "time_s": 195.031,
+      "time_s": 195.02,
       "lane_cross": 0,
-      "a_over_5": 8,
       "priority": 1
     },
     {
@@ -168,7 +153,6 @@
       "status": "FAILED",
       "time_s": 95.002,
       "lane_cross": 2064,
-      "a_over_5": 2,
       "priority": 1
     },
     {
@@ -178,7 +162,6 @@
       "status": "FAILED",
       "time_s": 95.026,
       "lane_cross": 0,
-      "a_over_5": 3,
       "priority": 1
     },
     {
@@ -186,9 +169,8 @@
       "name": "斜坡泊车",
       "official": null,
       "status": "FAILED",
-      "time_s": 30.709,
-      "lane_cross": 211,
-      "a_over_5": 5,
+      "time_s": 28.766,
+      "lane_cross": 210,
       "priority": 1
     },
     {
@@ -198,18 +180,16 @@
       "status": "FAILED",
       "time_s": 95.003,
       "lane_cross": 0,
-      "a_over_5": 2,
       "priority": 1
     },
     {
-      "scene": "车辆直行",
-      "name": "车辆直行",
+      "scene": "rightangleturn",
+      "name": "直角转弯",
       "official": null,
       "status": "TELEMETRY_PASS",
-      "time_s": 28.082,
+      "time_s": 30.954,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "straight",
@@ -218,7 +198,6 @@
       "status": "OFFICIAL_PASS",
       "time_s": 27.123,
       "lane_cross": 0,
-      "a_over_5": 0,
       "priority": 3
     },
     {
@@ -228,8 +207,16 @@
       "status": "OFFICIAL_PASS",
       "time_s": 19.515,
       "lane_cross": 0,
-      "a_over_5": 6,
       "priority": 3
+    },
+    {
+      "scene": "车辆直行",
+      "name": "车辆直行",
+      "official": null,
+      "status": "TELEMETRY_PASS",
+      "time_s": 28.082,
+      "lane_cross": 0,
+      "priority": 2
     },
     {
       "scene": "xiansuxingshi",
@@ -238,8 +225,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 33.709,
       "lane_cross": 0,
-      "a_over_5": 0,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "follow",
@@ -248,8 +234,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 17.899,
       "lane_cross": 0,
-      "a_over_5": 5,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "emergencystop",
@@ -258,18 +243,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 22.468,
       "lane_cross": 0,
-      "a_over_5": 6,
-      "priority": 3
-    },
-    {
-      "scene": "rightangleturn",
-      "name": "直角转弯",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 30.954,
-      "lane_cross": 0,
-      "a_over_5": 4,
-      "priority": 3
+      "priority": 2
     },
     {
       "scene": "uxingwan",
@@ -278,8 +252,7 @@
       "status": "TELEMETRY_PASS",
       "time_s": 45.671,
       "lane_cross": 0,
-      "a_over_5": 7,
-      "priority": 3
+      "priority": 2
     }
   ]
 }

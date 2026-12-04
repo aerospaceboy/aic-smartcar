@@ -175,10 +175,22 @@
         "end_reason": "官方客户端 UI 得分 110（人工确认，Player.log 无结算行）",
         "dir": "logs/runs/225100_stop_r1(GUI)",
         "score_source": "客户端UI人工确认"
+      },
+      {
+        "ts": "2026-12-05T01:22:10",
+        "score": null,
+        "time_s": 18.495,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.49,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\012128_stop_r1"
       }
     ],
     "status": "",
-    "loss_reason": "无（官方 110）"
+    "loss_reason": "加速度超限 6 帧"
   },
   "xiansuxingshi": {
     "runs": [
@@ -481,10 +493,22 @@
         "max_kmh": 16.26,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\005537_rightangleturn_r1"
+      },
+      {
+        "ts": "2026-12-05T01:23:58",
+        "score": null,
+        "time_s": 24.884,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.3,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\012309_rightangleturn_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 6 帧"
+    "loss_reason": "加速度超限 5 帧"
   },
   "uxingwan": {
     "runs": [
@@ -847,6 +871,18 @@
         "max_kmh": 16.48,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\002946_shizilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T01:24:52",
+        "score": null,
+        "time_s": 28.194,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.48,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\012400_shizilukoutongxing_r1"
       }
     ],
     "status": "",
@@ -901,6 +937,18 @@
         "max_kmh": 16.52,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\003239_shangxiapotingche_r1"
+      },
+      {
+        "ts": "2026-12-05T01:23:07",
+        "score": 200.0,
+        "time_s": 36.517,
+        "arrived": true,
+        "a_over_5": 1,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.52,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\012212_shangxiapotingche_r1"
       }
     ],
     "status": "",
