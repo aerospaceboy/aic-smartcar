@@ -1,0 +1,12 @@
+{"ts": "2026-12-05T00:12:34", "scene": "straight", "run": "233528_straight_r1", "time_s": 27.123, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 50.0, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "stop", "run": "230535_stop_r1", "time_s": 19.515, "arrived": true, "lane_cross": 0, "a_over_5": 6, "route_m": 50.0, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "follow", "run": "230434_follow_r1", "time_s": 17.899, "arrived": true, "lane_cross": 0, "a_over_5": 5, "route_m": 80.0, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "emergencystop", "run": "230621_emergencystop_r1", "time_s": 22.468, "arrived": true, "lane_cross": 0, "a_over_5": 6, "route_m": 70.0, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "rightangleturn", "run": "234108_rightangleturn_r1", "time_s": 30.954, "arrived": true, "lane_cross": 0, "a_over_5": 4, "route_m": 75.124, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "uxingwan", "run": "235722_uxingwan_r1", "time_s": 45.671, "arrived": true, "lane_cross": 0, "a_over_5": 7, "route_m": 141.873, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "lianxuzhuanwan", "run": "235835_lianxuzhuanwan_r1", "time_s": 55.012, "arrived": true, "lane_cross": 0, "a_over_5": 31, "route_m": 152.605, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "huanxingzhuanwan", "run": "235959_huanxingzhuanwan_r1", "time_s": 55.016, "arrived": true, "lane_cross": 0, "a_over_5": 7, "route_m": 452.856, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "xiansuxingshi", "run": "224820_xiansuxingshi_r1", "time_s": 33.709, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 80.003, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "zadaoxingshi", "run": "000442_zadaoxingshi_r1", "time_s": 55.001, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 286.967, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "cheliangbiandao", "run": "000606_cheliangbiandao_r1", "time_s": 12.67, "arrived": true, "lane_cross": 0, "a_over_5": 5, "route_m": 49.99, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T00:12:34", "scene": "fulushirushichu", "run": "000647_fulushirushichu_r1", "time_s": 55.033, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 444.923, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}

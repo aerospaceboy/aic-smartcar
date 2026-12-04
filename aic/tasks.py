@@ -351,8 +351,28 @@ REGISTRY: dict[str, type[TaskBase]] = {
     UTurnTask.key: UTurnTask,
     ContinuousTurnTask.key: ContinuousTurnTask,
     RingTurnTask.key: RingTurnTask,
+    # 先用通用任务类型覆盖已下载的新场景（广度优先：先拿到真实基础分，再逐题细化决策层）
+    "zadaoxingshi": TurnTask,          # 10 匝道行驶（有曲率）
+    "cheliangbiandao": TurnTask,       # 11 车辆变道（待车道拓扑决策）
+    "fulushirushichu": TurnTask,       # 12 辅路驶入驶出
+    "huandaoshirushichu": TurnTask,    # 13 环岛驶入驶出
+    "zuocechedaochaoche": TurnTask,    # 14 左侧车道超车
+    "fuzalukuangchaoche": TurnTask,    # 15 复杂路况超车
+    "chelianghuiru": TurnTask,         # 26 车辆汇入
+    "cheliangqiechu": TurnTask,        # 27 车辆切出
+    "shangxiapotingche": StopTask,     # 16 上下坡驻车
+    "dingzilukoutongxing": TurnTask,   # 17 丁字路口
+    "shizilukoutongxing": TurnTask,    # 18 十字路口
+    "wubaohuzuozhuan": TurnTask,       # 19 无保护左转
+    "youxingrenyouzhuan": TurnTask,    # 20 有行人右转
+    "lvdengjinxing": StopTask,         # 25 绿灯禁行
+    "chunzhichedaoboche": StopTask,    # 21 垂直泊车
+    "pingxingchedaoboche": StopTask,   # 22 平行泊车
+    "yixingchedaoboche": StopTask,     # 23 异形泊车
+    "xiepoboche": StopTask,            # 24 斜坡泊车
 }
 
 
 def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams) -> TaskBase:
-    return REGISTRY[key](path, goal, sp)
+    """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
+    return REGISTRY.get(key, StraightTask)(path, goal, sp)
