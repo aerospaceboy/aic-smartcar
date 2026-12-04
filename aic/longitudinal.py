@@ -41,6 +41,12 @@ class LongitudinalController:
         self._cyc = 0
         self._launched = False
 
+    def sync_to(self, v: float) -> None:
+        """切换到停车/靠站阶段时调用：把参考车速对齐当前车速，消除 PID 参考滞后造成的“越冲”。"""
+        self.v_ref_lim = v
+        self.pid.reset()
+        self.trim = 0.0
+
     def v_ref(self, remaining: float) -> float:
         """巡航 + 末端按运动学降速 v=sqrt(2*a_dec*d + v_end^2)，避免冲出终点。"""
         d = max(0.0, remaining - 0.3)
@@ -71,8 +77,12 @@ class LongitudinalController:
                 self.pid.reset()
                 self.v_ref_lim = v
             else:
-                on = (self._cyc % (P.PULSE_ON + P.PULSE_OFF)) < P.PULSE_ON
-                self.thr = P.THR_PULSE if on else 0.0
+                if P.LAUNCH_STRATEGY == "plain":
+                    # 连续小油门斜坡策略：保持死区上沿油门，靠离合自然接合（部分场景更平顺）
+                    self.thr = min(P.PLAIN_LAUNCH_THR, self.thr + 0.002)
+                else:
+                    on = (self._cyc % (P.PULSE_ON + P.PULSE_OFF)) < P.PULSE_ON
+                    self.thr = P.THR_PULSE if on else 0.0
                 self.brk = 0.0
                 return self.thr, self.brk, 0.0
 

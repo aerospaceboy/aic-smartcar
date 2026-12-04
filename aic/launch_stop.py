@@ -37,11 +37,12 @@ class HoldStop:
     """低速收尾驻车：先轻制动把残余车速收到 0（避免带速挂 P 档造成冲击），再驻车保持。"""
 
     hold_sec: float = 5.0
+    brake_level: float = 0.08   # 收尾制动（≈ -2.2 m/s²；实测 0.14 在低速会放大到 -6.7）
     hold_t: float = 0.0
 
     def step(self, v: float, dt: float) -> tuple[VehicleControl, bool]:
         if v > 0.08:
-            return VehicleControl(gear=GearMode.DRIVE, throttle=0.0, brake=0.10, steering=0.0), False
+            return VehicleControl(gear=GearMode.DRIVE, throttle=0.0, brake=self.brake_level, steering=0.0), False
         self.hold_t += dt
         return (
             VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0),

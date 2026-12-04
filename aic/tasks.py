@@ -51,8 +51,43 @@ def find_leader(msg: SimCarMsg, path: RoutePath, s_self: float, lane_half: float
     return best
 
 
+@dataclass
+class LeaderTracker:
+    """前车跟踪：正常从 obstacles 取；短时丢失时用最后观测 + 匀速外推（≤hold_sec），超时判为无前车。
+
+    实测：03 的前车速度约 5.5 m/s 高于自车巡航 4 m/s，会驶出场景的障碍物发布范围（~60m）后消失；
+    因此需要历史外推，否则 ACC 会直接断链变成定速巡航。
+    """
+
+    hold_sec: float = 2.0
+    lane_half: float = 1.9
+    _last: tuple[float, float, float, float, float] | None = None   # x,y,vx,vy,t
+    mode: str = "none"
+
+    def update(self, msg, path, s_self: float) -> tuple[float, float] | None:
+        found = find_leader(msg, path, s_self, self.lane_half)
+        now = float(msg.scene_status.used_time)
+        if found is not None:
+            gap, lv, o = found
+            self._last = (o.pos_x, o.pos_y, o.vel_x, o.vel_y, now)
+            self.mode = "观测"
+            return gap, lv
+        if self._last is None:
+            self.mode = "无前车"
+            return None
+        x, y, vx, vy, t0 = self._last
+        dt = now - t0
+        if dt > self.hold_sec:
+            self._last = None
+            self.mode = "丢失超时"
+            return None
+        px, py = x + vx * dt, y + vy * dt
+        gap = math.hypot(px - msg.pose_gnss.pos_x, py - msg.pose_gnss.pos_y)
+        self.mode = f"外推{dt:.1f}s"
+        return gap, math.hypot(vx, vy)
+
+
 def read_speed_limit(msg: SimCarMsg) -> float | None:
-    """从限速标志障碍物 extra_info='SpeedLimit|30'(km/h) 读取限速，返回 m/s。"""
     vals: list[float] = []
     for o in msg.obstacles:
         if o.type == ObstacleType.SPEED_LIMIT_SIGN and o.extra_info:
@@ -65,6 +100,7 @@ def read_speed_limit(msg: SimCarMsg) -> float | None:
 class TaskBase:
     key = "base"
     title = "通用任务"
+    v_cruise_hint: float | None = None   # 场景默认巡航车速（未显式指定时生效）
 
     def __init__(self, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams):
         self.path = path
@@ -100,10 +136,12 @@ class StopTask(TaskBase):
     handover_d = 0.30   # 距目标点该距离且低速时交给驻车保持状态机
     overshoot = 0.10    # 目标点取「终点 + 0.1m」，确保车中心真正越过终点线
 
-    def __init__(self, *a, **kw):
+    def __init__(self, *a, target_s: float | None = None, overshoot: float | None = None, **kw):
         super().__init__(*a, **kw)
         self.hold: HoldStop | None = None
-        self.target_s: float | None = None
+        self.target_s: float | None = target_s
+        if overshoot is not None:
+            self.overshoot = overshoot
 
     def stop_taper(self, d: float) -> float:
         """末端锥形降速：v = sqrt(2*a_stop*d)，把车收到接近 0 再刹停。"""
@@ -123,9 +161,11 @@ class StopTask(TaskBase):
 
         v_target = self.stop_taper(max(err, 0.0))
         vc = self._drive(st, dt, v_target)
-        if err < self.handover_d and st.v < 0.80:
+        if err < self.handover_d:
+            # 只看距离门限（不再要求低速）：切换时同步参考车速，避免 PID 滞后把车带着越过目标点
             self.hold = HoldStop(hold_sec=self.sp.hold_sec)
-            return TaskOutput(vc, note=f"越过停止线，进入驻车保持 err={err:+.2f}m")
+            self.ctrl.lon.sync_to(st.v)
+            return TaskOutput(vc, note=f"进入驻车保持 err={err:+.2f}m v={st.v:.2f}")
         return TaskOutput(vc, v_target=v_target)
 
 
@@ -136,21 +176,31 @@ class FollowTask(TaskBase):
     title = "03 车辆跟随"
     k_gap = 0.7      # 间距误差 -> 允许车速 (1/s)
     margin = 0.6     # 在 5m 基础上多留的安全余量
+    v_cruise_hint = 6.5   # 高于实测前车速度(≈5.5m/s)，用于真正闭合 ACC 环
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        if self.v_cruise_hint and abs(self.sp.v_cruise - 4.0) < 1e-6:
+            self.ctrl.lon.v_cruise = self.v_cruise_hint
+        self.tracker = LeaderTracker()
 
     def step(self, msg, st, dt):
-        leader = find_leader(msg, self.path, st.s)
+        lead = self.tracker.update(msg, self.path, st.s)
         taper = self.ctrl.taper_speed(st.d_goal)
         v_target = taper
         gap = None
         note = ""
         vc = None
-        if leader is not None:
-            gap, leader_v, _o = leader
+        if lead is not None:
+            gap, leader_v = lead
             v_allow = leader_v + self.k_gap * (gap - (self.sp.gap_target + self.margin))
             v_target = min(taper, max(0.0, v_allow))
             if gap < self.sp.gap_min:                     # 侵入最小间隔：立即制动
                 vc = self.ctrl.brake_cmd(0.18, self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw))
                 note = f"间距不足 gap={gap:.2f}m 制动"
+            elif self.tracker.mode != "观测" and gap < 12.0:   # 前车外推中且较近 -> 保守降速
+                v_target = min(v_target, max(0.0, leader_v - 0.5))
+                note = f"前车{self.tracker.mode}，保守减速"
         if vc is None:
             vc = self._drive(st, dt, v_target)
         return TaskOutput(vc, v_target=v_target, gap=gap, note=note)
@@ -192,12 +242,81 @@ class EmergencyStopTask(FollowTask):
                 self.stopper = PrecisionStop(tol=self.sp.stop_tol, hold_sec=self.sp.hold_sec)
                 out.note = "前车已停，进入 5m 精停"
 
-        # 情形 B：从未见到前车（训练场景前车常提前驶离/静止在终点前），提前退化为终点精停
-        if not self._seen_leader and st.d_goal < 14.0:
+        # 情形 B：前车不在 obstacles 里时用「最后观测的前车位置 − 目标间距」作为停点，
+        # 而不是终点精停（终点可能比 5m 停点更靠近前车，实测会把车顶到前车尾部）。
+        if st.d_goal < 14.0:
             if self.fallback is None:
-                self.fallback = StopTask(self.path, self.goal, self.sp)
+                target_s = None
+                if self.tracker._last is not None:
+                    lx, ly, _vx, _vy, _t = self.tracker._last
+                    s_lead = self.path.project(lx, ly)[0]
+                    target_s = s_lead - self.sp.gap_target
+                self.fallback = StopTask(self.path, self.goal, self.sp,
+                                         target_s=target_s, overshoot=0.0)
             return self.fallback.step(msg, st, dt)
         return out
+
+
+class TurnTask(TaskBase):
+    """05/06/07/08 弯道通用任务：曲率限速 + 自适应前视 Pure Pursuit + 转向速率限制。
+
+    与直行/停车共用同一套纵向控制、执行器逆模型与安全限幅，仅决策层不同：
+      v_target = min(锥形降速(剩余), 基于前方最大曲率的限速)
+      steer    = AdaptivePurePursuit(...)
+    """
+
+    key = "turn"
+    title = "弯道通用任务"
+    a_lat_max = 1.8        # 允许横向加速度 m/s²（舒适且远低于 |a|≤5 判罚线）
+    lookahead = 14.0       # 弯前预判距离 m
+    v_cruise_hint = 5.0    # 实测车辆极速约 5 m/s
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        from .path_tools import AdaptivePurePursuit, PathTools, boundary_margin
+
+        self._margin = boundary_margin
+        self.tools = PathTools(self.path)
+        self.pp2 = AdaptivePurePursuit(max_steer_rate=2.5)
+        if self.v_cruise_hint and abs(self.sp.v_cruise - 4.0) < 1e-6:
+            self.ctrl.lon.v_cruise = self.v_cruise_hint
+
+    def step(self, msg, st, dt):
+        v_curve = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, self.a_lat_max, self.lookahead)
+        v_target = min(self.ctrl.taper_speed(st.d_goal), v_curve)
+        thr, brk, _a = self.ctrl.lon.step(st.v, st.a, max(0.0, v_target), dt)
+        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt)
+        vc = VehicleControl(gear=GearMode.DRIVE, throttle=thr, brake=brk, steering=steer)
+        margin = self._margin(self.path, st.x, st.y, self.sp.lane_half)
+        note = f"kappa={self.tools.curvature_at(st.s):+.3f} margin={margin:+.2f}m"
+        if margin < 0.10:                     # 接近车道边界：额外降速（不越界优先于速度）
+            vc = self.ctrl.brake_cmd(0.06, steer)
+            note += " 边界预警"
+        return TaskOutput(vc, v_target=v_target, note=note)
+
+
+class RightAngleTurnTask(TurnTask):
+    key = "rightangleturn"
+    title = "05 直角转弯"
+    a_lat_max = 1.5        # 半径 3m：v=√(1.5*3)=2.1 m/s
+
+
+class UTurnTask(TurnTask):
+    key = "uxingwan"
+    title = "06 U 型弯"
+    a_lat_max = 2.0        # 半径 50m：v 基本由巡航限幅决定
+
+
+class ContinuousTurnTask(TurnTask):
+    key = "lianxuzhuanwan"
+    title = "07 连续转弯"
+    a_lat_max = 1.6
+
+
+class RingTurnTask(TurnTask):
+    key = "huanxingzhuanwan"
+    title = "08 环形转弯"
+    a_lat_max = 1.6
 
 
 class SpeedLimitTask(TaskBase):
@@ -227,6 +346,10 @@ REGISTRY: dict[str, type[TaskBase]] = {
     FollowTask.key: FollowTask,
     EmergencyStopTask.key: EmergencyStopTask,
     SpeedLimitTask.key: SpeedLimitTask,
+    RightAngleTurnTask.key: RightAngleTurnTask,
+    UTurnTask.key: UTurnTask,
+    ContinuousTurnTask.key: ContinuousTurnTask,
+    RingTurnTask.key: RingTurnTask,
 }
 
 

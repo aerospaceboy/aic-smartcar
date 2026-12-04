@@ -19,6 +19,8 @@ BRK_MAX = 0.22         # 制动线性区上限（>0.25 或满刹会抱死振荡�
 # --- 起步脉冲（实测：连续给油接合冲击 8.2~9.1 m/s²）---
 V_PULSE_END = 1.8      # 低于该速度用脉冲起步
 SETTLE_FRAMES = 15     # 起步前静置帧数：让场景完成车辆落位，避免第 1 帧脉冲触发离合冲击
+LAUNCH_STRATEGY = "pulse"   # "pulse"=脉冲起步(默认，冲击约 3.6~14) / "plain"=连续小油门斜坡起步
+PLAIN_LAUNCH_THR = 0.013    # plain 策略的起步油门（死区上沿）
 THR_PULSE = 0.020
 PULSE_ON = 2           # 通电帧数 @30Hz
 PULSE_OFF = 9          # 断电帧数 @30Hz
