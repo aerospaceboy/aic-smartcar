@@ -115,7 +115,12 @@ class SceneSession:
         path = build_path(static, goal)
         task: TaskBase = build_task(self.task_key or self.scene_key, path, goal, self.sp)
         time_limit = float(getattr(sub, "time_limit", 0.0) or 0.0) or 60.0
-        timeout = self.timeout or max(10.0, time_limit - 5.0)
+        # 官方规则时限：05–08 弯道 100s、09–14 匝道/变道/辅路 200s；场景报文 TimeLimit 常为 60s，
+        # 因此取两者的较大值再留 5s 余量，避免脚本把长路线场景提前截断。
+        official_limit = 200.0 if (self.scene_key in {
+            "xiansuxingshi", "zadaoxingshi", "cheliangbiandao", "fulushirushichu",
+            "huandaoshirushichu", "zuocechedaochaoche", "fuzalukuangchaoche"} ) else 100.0
+        timeout = self.timeout or max(10.0, max(time_limit, official_limit) - 5.0)
         print(f"[{self.scene_key} r{rnd}] {task.title} | 路线 {len(static.route)} 点/{path.length:.2f} m | "
               f"终点 ({goal.x:.2f},{goal.y:.2f}) | 时限 {time_limit:.0f}s | 障碍物 {len(static.roads)} 条道路",
               flush=True)
@@ -182,7 +187,8 @@ class SceneSession:
         except Exception as exc:  # noqa: BLE001
             end_reason = f"异常退出 {type(exc).__name__}: {exc}"
         else:
-            if not done:
+            # 只有「循环自然结束」才算场景结算；超时 break 或任务完成 break 不得被覆盖
+            if not done and end_reason == "未知":
                 end_reason = "场景终点触发，平台已结算（连接正常结束）"
                 arrived = True
         finally:
