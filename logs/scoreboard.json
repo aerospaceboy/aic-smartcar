@@ -727,10 +727,22 @@
         "max_kmh": 17.9,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\005758_huandaoshirushichu_r1"
+      },
+      {
+        "ts": "2026-12-05T01:14:13",
+        "score": null,
+        "time_s": 146.403,
+        "arrived": true,
+        "a_over_5": 19,
+        "lane": 73,
+        "min_gap": null,
+        "max_kmh": 17.86,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\011122_huandaoshirushichu_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 15 帧；压线 131 帧"
+    "loss_reason": "加速度超限 19 帧；压线 73 帧"
   },
   "dingzilukoutongxing": {
     "runs": [
