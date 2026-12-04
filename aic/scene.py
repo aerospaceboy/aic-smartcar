@@ -1,0 +1,267 @@
+"""SDK 通信与场景管理：启动/连接、主循环、遥测落盘、相机快照、官方得分解析。"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import cv2
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from metacar import GearMode, SceneAPI, VehicleControl
+
+from . import params as P
+from .controller import build_path, parse_state
+from .tasks import TaskBase, TaskOutput, build_task
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNS = ROOT / "logs" / "runs"
+SCENES_ROOT = Path.home() / "AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes"
+PLAYER_LOG = Path.home() / "AppData/LocalLow/SmartCar/SmartCar/Player.log"
+TOKEN = "535e3fd6ccd5b3cfde7b6eff314f57402226ce02"
+
+
+def save_jpg(path: Path, frame: np.ndarray) -> None:
+    ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
+    if ok:
+        path.write_bytes(buf.tobytes())
+
+
+def parse_score(since: float) -> tuple[float | None, str]:
+    """从仿真器 Player.log 解析官方结算总分（服务端评分结果）。"""
+    if not PLAYER_LOG.exists() or PLAYER_LOG.stat().st_mtime < since - 1:
+        return None, "Player.log 未更新"
+    txt = PLAYER_LOG.read_text(encoding="utf-8", errors="ignore")
+    hits = re.findall(r"总分:\s*([0-9.]+)", txt)
+    if not hits:
+        return None, "未找到结算记录"
+    return float(hits[-1]), f"Player.log 解析（第 {len(hits)} 条结算记录）"
+
+
+def launch_scene(scene_key: str) -> subprocess.Popen:
+    exe = SCENES_ROOT / scene_key / "SmartCar.exe"
+    return subprocess.Popen([str(exe), "--token", TOKEN], cwd=str(exe.parent),
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _graceful_close(proc: subprocess.Popen | None, wait_natural: float = 8.0) -> bool:
+    """等场景自行退出；不退出则发 WM_CLOSE（等价用户点关闭，非强杀），确保 Unity flush 日志。
+
+    实测：Unity 只在进程正常退出时把 Player.log 落盘，强杀会丢掉「结束场景请求/总分」行。
+    """
+    if proc is None:
+        return True
+    try:
+        proc.wait(timeout=wait_natural)
+        return True
+    except subprocess.TimeoutExpired:
+        pass
+    subprocess.run(["taskkill", "/PID", str(proc.pid)], capture_output=True)   # 温和关闭
+    try:
+        proc.wait(timeout=15)
+        return True
+    except subprocess.TimeoutExpired:
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"], capture_output=True)
+        return False
+
+
+@dataclass
+class SceneSession:
+    """一次真实场景会话。"""
+
+    scene_key: str
+    task_key: str = ""
+    sp: P.SceneParams = field(default_factory=P.SceneParams)
+    auto_launch: bool = True
+    timeout: float = 0.0
+
+    def run(self, rnd: int = 1) -> dict[str, Any]:
+        out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
+        out.mkdir(parents=True, exist_ok=True)
+        started = time.time()
+        proc = launch_scene(self.scene_key) if self.auto_launch else None
+
+        api = SceneAPI()
+        print(f"[{self.scene_key} r{rnd}] 监听 127.0.0.1:5061/5063，等待场景接入…", flush=True)
+        api.connect()
+        if os.environ.get("AIC_DEBUG") == "1":
+            # 诊断：确认与 5061/5063 建连的究竟是哪个进程（场景本身 or 桌面客户端转发）
+            net_out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True).stdout
+            for line in net_out.splitlines():
+                if ":5061" in line or ":5063" in line:
+                    print("  [dbg netstat]", " ".join(line.split()), flush=True)
+            pl = subprocess.run(["tasklist", "/FI", "IMAGENAME eq SmartCar.exe", "/FO", "CSV"],
+                                capture_output=True, text=True).stdout
+            print("  [dbg tasklist]", pl.strip().splitlines()[-1] if pl.strip() else "无", flush=True)
+        static = api.get_scene_static_data()
+        sub = static.sub_scenes[0]
+        goal = sub.end_point
+        path = build_path(static, goal)
+        task: TaskBase = build_task(self.task_key or self.scene_key, path, goal, self.sp)
+        time_limit = float(getattr(sub, "time_limit", 0.0) or 0.0) or 60.0
+        timeout = self.timeout or max(10.0, time_limit - 5.0)
+        print(f"[{self.scene_key} r{rnd}] {task.title} | 路线 {len(static.route)} 点/{path.length:.2f} m | "
+              f"终点 ({goal.x:.2f},{goal.y:.2f}) | 时限 {time_limit:.0f}s | 障碍物 {len(static.roads)} 条道路",
+              flush=True)
+
+        rows: list[dict] = []
+        t0 = time.time()
+        prev: tuple[float, float] | None = None
+        shots: dict[str, str] = {}
+        marks = {0.0: "01_start", 0.25: "02_q1", 0.5: "03_mid", 0.75: "04_q3", 0.95: "05_final"}
+        end_reason, arrived, done = "未知", False, False
+
+        try:
+            for msg, frames in api.main_loop():
+                now = time.time()
+                st = parse_state(msg, path, goal, prev)
+                dt = 1.0 / 30 if prev is None else max(1e-3, st.sim_t - prev[1])
+                prev = (st.v, st.sim_t)
+                out_t: TaskOutput = task.step(msg, st, dt)
+                vc = out_t.vc
+                prog = 0.0 if path.length <= 0 else st.s / path.length
+
+                for mark, name in list(marks.items()):
+                    if prog >= mark and name not in shots:
+                        fr = frames[0].frame if frames else None
+                        if fr is not None and getattr(fr, "size", 0) and fr.shape[0] >= 64:
+                            p = out / f"{name}_{int(prog * 100):02d}pct.jpg"
+                            save_jpg(p, fr)
+                            shots[name] = str(p)
+
+                # 会话级安全兜底：已到点且完全停住 -> 驻车（防止带速挂 P 档造成冲击）
+                if st.d_goal <= 0.25 and st.v < 0.05:
+                    vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
+                    arrived = True
+                api.set_vehicle_control(vc)
+
+                rows.append({
+                    "sim_t": round(st.sim_t, 3), "wall_s": round(now - t0, 3),
+                    "x": round(st.x, 3), "y": round(st.y, 3), "yaw_deg": round(st.ori_z_deg, 2),
+                    "v": round(st.v, 4), "a": round(st.a, 3), "s": round(st.s, 3),
+                    "e": round(st.e, 3), "remain": round(st.d_goal, 3), "prog": round(prog, 4),
+                    "thr": round(vc.throttle, 4), "brk": round(vc.brake, 4), "steer": round(vc.steering, 4),
+                    "gear": vc.gear.name, "v_target": round(out_t.v_target, 3),
+                    "gap": "" if out_t.gap is None else round(out_t.gap, 3),
+                    "v_limit": "" if out_t.speed_limit is None else round(out_t.speed_limit, 3),
+                    "note": out_t.note,
+                })
+
+                if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":
+                    obs = [(o.id, o.type.name, round(o.pos_x, 1), round(o.pos_y, 1),
+                            round(math.hypot(o.vel_x, o.vel_y), 1), o.extra_info) for o in msg.obstacles]
+                    print(f"  [dbg obs] t={st.sim_t:.1f} n={len(obs)} {obs[:6]}", flush=True)
+
+                if len(rows) % 60 == 0:
+                    print(f"  t={st.sim_t:5.2f}s 进度={prog * 100:5.1f}% v={st.v:5.2f} a={st.a:+5.2f} "
+                          f"e={st.e:+5.2f} 距终点={st.d_goal:6.2f} gap={out_t.gap if out_t.gap is None else round(out_t.gap, 2)} "
+                          f"thr={vc.throttle:.3f} brk={vc.brake:.3f} {out_t.note}", flush=True)
+                if out_t.done:
+                    end_reason = "任务状态机完成（驻车保持结束）"
+                    done = True
+                    break
+                if st.sim_t > timeout:
+                    end_reason = f"超时 {timeout:.0f}s 强制退出"
+                    break
+        except Exception as exc:  # noqa: BLE001
+            end_reason = f"异常退出 {type(exc).__name__}: {exc}"
+        else:
+            if not done:
+                end_reason = "场景终点触发，平台已结算（连接正常结束）"
+                arrived = True
+        finally:
+            api._model_socket.close()
+            api._streaming_socket.close()
+
+        # 场景在 socket 关闭后会发起「结束场景请求」，并只在进程退出时 flush Player.log，
+        # 因此必须等它自行退出再解析得分（不要提前 terminate，否则结算行会丢）。
+        scene_exited = _graceful_close(proc)
+        score, score_src = None, "未找到结算记录"
+        for _ in range(6):
+            score, score_src = parse_score(started)
+            if score is not None:
+                break
+            time.sleep(1.0)
+
+        vmax = max((r["v"] for r in rows), default=0.0)
+        amax = max((r["a"] for r in rows), default=0.0)
+        amin = min((r["a"] for r in rows), default=0.0)
+        gaps = [r["gap"] for r in rows if r["gap"] != ""]
+        summary = {
+            "scene": self.scene_key, "task": task.title, "round": rnd,
+            "end_reason": end_reason, "official_score": score, "score_source": score_src,
+            "route_length_m": round(path.length, 3),
+            "progress_end_m": round(rows[-1]["s"], 3) if rows else 0.0,
+            "min_dist_to_goal_m": round(min((r["remain"] for r in rows), default=99.0), 2),
+            "arrived": bool(arrived or done),
+            "task_time_s": rows[-1]["sim_t"] if rows else 0.0,
+            "frames": len(rows),
+            "max_speed_mps": round(vmax, 3), "max_speed_kmh": round(vmax * 3.6, 2),
+            "a_max": round(amax, 2), "a_min": round(amin, 2),
+            "a_over_5": sum(1 for r in rows if abs(r["a"]) > 5.0),
+            "lane_cross_frames": sum(1 for r in rows if abs(r["e"]) > self.sp.lane_half),
+            "max_abs_e_m": round(max((abs(r["e"]) for r in rows), default=0.0), 3),
+            "min_gap_m": min(gaps) if gaps else None,
+            "final_speed_mps": round(rows[-1]["v"], 4) if rows else None,
+            "scene_exited": scene_exited,
+            "scene_log_bytes": PLAYER_LOG.stat().st_size if PLAYER_LOG.exists() else None,
+            "artifacts": {"dir": str(out), "frames_csv": str(out / "frames.csv"), "snapshots": shots},
+        }
+        with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        if PLAYER_LOG.exists():
+            shutil.copy2(PLAYER_LOG, out / "Player.log")
+        plot(out / "control_report.png", rows, task.title)
+        if proc is not None:
+            time.sleep(0.3)
+            try:
+                proc.terminate()
+            except Exception:  # noqa: BLE001
+                pass
+        print(f"[{self.scene_key} r{rnd}] 结束：{end_reason} | 官方得分 {score} | 用时 {summary['task_time_s']}s "
+              f"| vmax {vmax:.2f} m/s | a∈[{amin:.2f},{amax:.2f}] | 超限帧 {summary['a_over_5']} "
+              f"| 压线帧 {summary['lane_cross_frames']} | min_gap {summary['min_gap_m']}", flush=True)
+        return summary
+
+
+def plot(path_png: Path, rows: list[dict], title: str) -> None:
+    if not rows:
+        return
+    t = [r["sim_t"] for r in rows]
+    fig, ax = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
+    fig.suptitle(f"{title} - real simulation log", fontsize=12)
+    ax[0].plot(t, [r["v"] for r in rows], label="speed (m/s)")
+    ax[0].plot(t, [r["prog"] * 10 for r in rows], "--", label="progress x10 (%)")
+    if any(r["gap"] != "" for r in rows):
+        ax[0].plot(t, [float(r["gap"]) if r["gap"] != "" else None for r in rows], label="gap (m)")
+    if any(r["v_limit"] != "" for r in rows):
+        ax[0].plot(t, [float(r["v_limit"]) if r["v_limit"] != "" else None for r in rows], ":", label="limit (m/s)")
+    ax[0].set_ylabel("v / prog / gap"); ax[0].legend(); ax[0].grid(alpha=.3)
+    ax[1].plot(t, [r["thr"] for r in rows], label="throttle")
+    ax[1].plot(t, [r["brk"] for r in rows], label="brake")
+    ax[1].plot(t, [r["steer"] for r in rows], label="steering")
+    ax[1].set_ylabel("actuator"); ax[1].legend(); ax[1].grid(alpha=.3)
+    ax[2].plot(t, [r["a"] for r in rows], color="crimson", label="a_meas (m/s^2)")
+    ax[2].axhline(5, ls=":", c="k"); ax[2].axhline(-5, ls=":", c="k")
+    ax[2].set_ylabel("accel"); ax[2].set_xlabel("sim time (s)"); ax[2].legend(); ax[2].grid(alpha=.3)
+    fig.tight_layout()
+    fig.savefig(path_png, dpi=110)
+    plt.close(fig)

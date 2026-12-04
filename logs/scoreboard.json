@@ -1,0 +1,326 @@
+{
+  "straight": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:34:49",
+        "score": 110.0,
+        "time_s": 26.353,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.73,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\223408_straight_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "stop": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:35:57",
+        "score": null,
+        "time_s": 24.535,
+        "arrived": true,
+        "a_over_5": 13,
+        "lane": 308,
+        "min_gap": null,
+        "max_kmh": 14.7,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\223516_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:37:05",
+        "score": null,
+        "time_s": 18.993,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.68,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\223632_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:38:51",
+        "score": null,
+        "time_s": 19.475,
+        "arrived": true,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.71,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\223757_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:41:13",
+        "score": null,
+        "time_s": 19.453,
+        "arrived": true,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.7,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\223945_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:43:08",
+        "score": null,
+        "time_s": 19.471,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.79,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\224149_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:44:05",
+        "score": null,
+        "time_s": 19.484,
+        "arrived": true,
+        "a_over_5": 7,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.7,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\224322_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:52:27",
+        "score": null,
+        "time_s": 19.488,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.77,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225128_stop_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 5 帧"
+  },
+  "xiansuxingshi": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:49:17",
+        "score": null,
+        "time_s": 33.709,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.79,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\224820_xiansuxingshi_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  },
+  "follow": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:54:07",
+        "score": null,
+        "time_s": 20.878,
+        "arrived": true,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": 53.23,
+        "max_kmh": 14.76,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225321_follow_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 4 帧"
+  },
+  "emergencystop": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:55:03",
+        "score": null,
+        "time_s": 24.486,
+        "arrived": true,
+        "a_over_5": 8,
+        "lane": 0,
+        "min_gap": 59.48,
+        "max_kmh": 14.7,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225415_emergencystop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:56:14",
+        "score": null,
+        "time_s": 24.501,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": 55.56,
+        "max_kmh": 14.7,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225527_emergencystop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:57:18",
+        "score": null,
+        "time_s": 24.46,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": 55.05,
+        "max_kmh": 14.68,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225631_emergencystop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:58:24",
+        "score": null,
+        "time_s": 24.518,
+        "arrived": true,
+        "a_over_5": 8,
+        "lane": 0,
+        "min_gap": 57.42,
+        "max_kmh": 14.71,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\225737_emergencystop_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 8 帧"
+  },
+  "车辆直行": {
+    "runs": [
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 100.0,
+        "time_s": 13.475,
+        "arrived": false,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 15.16,
+        "end_reason": "未知",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 25.807,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.71,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 27.517,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 15.0,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 27.571,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.62,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 27.906,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 28.519,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.72,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 24.585,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.64,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 26.318,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "场景结束（连接关闭，未确认到达终点）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 28.474,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 15.11,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": null
+      },
+      {
+        "ts": "2026-12-04T22:58:36",
+        "score": 110.0,
+        "time_s": 28.082,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": null
+      }
+    ],
+    "status": "",
+    "loss_reason": "无"
+  }
+}

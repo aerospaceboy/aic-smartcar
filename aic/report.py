@@ -1,0 +1,131 @@
+"""自动化验收与评分分析：27 道场景登记表 + 计分板（best/avg/连续满分）。"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOARD = ROOT / "logs" / "scoreboard.json"
+
+# (编号, 场景目录 key, 名称, 基础满分)；key 为 None 表示本地尚未下载该训练场景
+SCENES: list[tuple[str, str | None, str, int]] = [
+    ("01", "straight", "车辆直行", 100),
+    ("02", "stop", "车辆停止", 100),
+    ("03", "follow", "车辆跟随", 100),
+    ("04", "emergencystop", "车辆紧急停止", 100),
+    ("05", "rightangleturn", "直角转弯", 100),
+    ("06", "uxingwan", "U 型弯", 100),
+    ("07", "lianxuzhuanwan", "连续转弯", 100),
+    ("08", "huanxingzhuanwan", "环形转弯", 100),
+    ("09", "xiansuxingshi", "限速行驶", 100),
+    ("10", None, "匝道行驶", 100),
+    ("11", None, "车辆变道", 100),
+    ("12", None, "辅路驶入、驶出", 100),
+    ("13", None, "环岛驶入、驶出", 100),
+    ("14", None, "左侧车道超车", 100),
+    ("15", None, "复杂路况超车", 200),
+    ("16", None, "上下坡驻车", 200),
+    ("17", None, "丁字路口通行", 200),
+    ("18", None, "十字路口通行", 200),
+    ("19", None, "无保护左转", 200),
+    ("20", None, "有行人右转", 200),
+    ("21", None, "垂直车道泊车", 200),
+    ("22", None, "平行车道泊车", 200),
+    ("23", None, "异形车道泊车", 200),
+    ("24", None, "斜坡泊车", 200),
+    ("25", None, "绿灯禁行", 200),
+    ("26", None, "车辆汇入", 100),
+    ("27", None, "车辆切出", 100),
+]
+SMOOTH_BONUS = 10
+
+
+def _load() -> dict:
+    if BOARD.exists():
+        return json.loads(BOARD.read_text(encoding="utf-8"))
+    return {}
+
+
+def _save(data: dict) -> None:
+    BOARD.parent.mkdir(parents=True, exist_ok=True)
+    BOARD.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def record(summary: dict) -> dict:
+    """把一轮真实运行结果写入计分板。"""
+    data = _load()
+    key = summary["scene"]
+    ent = data.setdefault(key, {"runs": [], "status": "", "loss_reason": ""})
+    ent["runs"].append({
+        "ts": datetime.now().isoformat(timespec="seconds"),
+        "score": summary.get("official_score"),
+        "time_s": summary.get("task_time_s"),
+        "arrived": summary.get("arrived"),
+        "a_over_5": summary.get("a_over_5"),
+        "lane": summary.get("lane_cross_frames"),
+        "min_gap": summary.get("min_gap_m"),
+        "max_kmh": summary.get("max_speed_kmh"),
+        "end_reason": summary.get("end_reason"),
+        "dir": summary.get("artifacts", {}).get("dir"),
+    })
+    reasons = []
+    if not summary.get("arrived"):
+        reasons.append("未到达终点")
+    if summary.get("a_over_5"):
+        reasons.append(f"加速度超限 {summary['a_over_5']} 帧")
+    if summary.get("lane_cross_frames"):
+        reasons.append(f"压线 {summary['lane_cross_frames']} 帧")
+    if summary.get("min_gap_m") is not None and summary["min_gap_m"] < 5.0:
+        reasons.append(f"最小间距 {summary['min_gap_m']:.2f}m <5m")
+    ent["loss_reason"] = "；".join(reasons) or "无"
+    data[key] = ent
+    _save(data)
+    return ent
+
+
+def _stat(key: str, ent: dict) -> dict:
+    runs = [r for r in ent.get("runs", []) if r.get("score") is not None]
+    if not runs:
+        return {"best": None, "avg": None, "streak": 0, "n": 0}
+    scores = [r["score"] for r in runs]
+    streak = 0
+    for s in reversed(scores):
+        if s >= max(scores):
+            streak += 1
+        else:
+            break
+    return {"best": max(scores), "avg": round(sum(scores) / len(scores), 1), "streak": streak, "n": len(scores)}
+
+
+def render_markdown() -> str:
+    data = _load()
+    lines = [
+        "| 编号 | 场景 | 基础满分 | 理论满分 | 当前最高分 | 平均分 | 连续满分次数 | 运行次数 | 状态 | 主要失分原因 |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |",
+    ]
+    total_best = 0
+    for sid, key, name, base in SCENES:
+        top = base + SMOOTH_BONUS
+        st = _stat(key, data.get(key, {})) if key else {"best": None, "avg": None, "streak": 0, "n": 0}
+        ent = data.get(key, {}) if key else {}
+        if st["best"] is None:
+            status = "未开始" if key else "未下载"
+            best_s = avg_s = "-"
+            streak = "-"
+        else:
+            best_s = f"{st['best']:.1f}"
+            avg_s = f"{st['avg']:.1f}"
+            streak = str(st["streak"])
+            status = "已满分" if st["best"] >= top else ("可完成" if st["best"] >= base else "未达标")
+            total_best += st["best"]
+        reason = ent.get("loss_reason", "-") if key else "-"
+        lines.append(f"| {sid} | {name} | {base} | {top} | {best_s} | {avg_s} | {streak} | {st['n']} | {status} | {reason} |")
+    lines.append("")
+    lines.append(f"**当前已实现总分：{total_best:.1f}**")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(render_markdown())
