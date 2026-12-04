@@ -276,8 +276,12 @@ class AdaptivePurePursuit:
     ) -> float:
         """标准 Pure Pursuit：alpha = psi(s+Ld) - yaw，输出的转向受速率限制。"""
         kappa_ref = tools.max_curvature_ahead(s, self.ld_max)
-        ld = self.k_v * max(0.0, float(v)) + self.k_k / max(kappa_ref, 1e-3)
-        ld = max(self.ld_min, min(self.ld_max, ld))
+        # 前视距离：速度项给基线，曲率项只在弯道上「缩短」前视。
+        # 若 kappa→0 时仍用 k_k/|kappa|，会顶到 ld_max，导致急弯前视过长→切弯/不转向（05 首测失败根因）。
+        ld_speed = self.k_v * max(0.0, float(v))
+        ld = max(self.ld_min, min(self.ld_max, ld_speed))
+        if kappa_ref > 0.02:
+            ld = max(self.ld_min, min(ld, self.k_k / kappa_ref))
 
         alpha = tools.heading_at(s + ld) - float(yaw)
         alpha = (alpha + math.pi) % (2.0 * math.pi) - math.pi

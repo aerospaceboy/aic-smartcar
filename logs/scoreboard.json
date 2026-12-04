@@ -126,10 +126,23 @@
         "max_kmh": 14.7,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\230535_stop_r1"
+      },
+      {
+        "ts": "2026-12-04T22:52:00",
+        "score": 110.0,
+        "time_s": 19.49,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.8,
+        "end_reason": "官方客户端 UI 得分 110（人工确认，Player.log 无结算行）",
+        "dir": "logs/runs/225100_stop_r1(GUI)",
+        "score_source": "客户端UI人工确认"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 6 帧"
+    "loss_reason": "无（官方 110）"
   },
   "xiansuxingshi": {
     "runs": [

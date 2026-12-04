@@ -1,0 +1,34 @@
+{
+  "scene": "rightangleturn",
+  "task": "05 直角转弯",
+  "round": 1,
+  "tag": "k_k0.6_smooth4.0",
+  "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 75.124,
+  "progress_end_m": 25.517,
+  "min_dist_to_goal_m": 40.58,
+  "arrived": true,
+  "task_time_s": 55.026,
+  "frames": 1646,
+  "max_speed_mps": 3.141,
+  "max_speed_kmh": 11.31,
+  "a_max": 13.89,
+  "a_min": -3.66,
+  "a_over_5": 5,
+  "lane_cross_frames": 1378,
+  "max_abs_e_m": 1.196,
+  "min_gap_m": null,
+  "final_speed_mps": 0.026,
+  "scene_exited": true,
+  "scene_log_bytes": 16286,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\232850_rightangleturn_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\232850_rightangleturn_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\232850_rightangleturn_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\232850_rightangleturn_r1\\02_q1_25pct.jpg"
+    }
+  }
+}

@@ -276,22 +276,23 @@ class TurnTask(TaskBase):
         from .path_tools import AdaptivePurePursuit, PathTools, boundary_margin
 
         self._margin = boundary_margin
-        self.tools = PathTools(self.path)
-        self.pp2 = AdaptivePurePursuit(max_steer_rate=2.5)
+        self.tools = PathTools(self.path, smooth_window=self.sp.smooth_window)
+        self.pp2 = AdaptivePurePursuit(k_k=self.sp.k_k, k_steer=self.sp.k_steer, max_steer_rate=2.5)
         if self.v_cruise_hint and abs(self.sp.v_cruise - 4.0) < 1e-6:
             self.ctrl.lon.v_cruise = self.v_cruise_hint
 
     def step(self, msg, st, dt):
-        v_curve = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, self.a_lat_max, self.lookahead)
+        v_curve = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, self.sp.a_lat_max,
+                                                 self.sp.turn_lookahead)
         v_target = min(self.ctrl.taper_speed(st.d_goal), v_curve)
         thr, brk, _a = self.ctrl.lon.step(st.v, st.a, max(0.0, v_target), dt)
         steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt)
         vc = VehicleControl(gear=GearMode.DRIVE, throttle=thr, brake=brk, steering=steer)
         margin = self._margin(self.path, st.x, st.y, self.sp.lane_half)
         note = f"kappa={self.tools.curvature_at(st.s):+.3f} margin={margin:+.2f}m"
-        if margin < 0.10:                     # 接近车道边界：额外降速（不越界优先于速度）
-            vc = self.ctrl.brake_cmd(0.06, steer)
-            note += " 边界预警"
+        if margin < 0.10:                     # 接近车道边界：限速而非制动（避免低速死锁）
+            v_target = min(v_target, 1.5)
+            note += " 边界限速"
         return TaskOutput(vc, v_target=v_target, note=note)
 
 

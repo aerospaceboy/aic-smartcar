@@ -51,8 +51,14 @@ class SceneParams:
     a_lim: float = A_LIM       # 加速度指令限幅
     a_dec: float = 1.2         # 末端规划减速度 m/s²
     v_end: float = 1.2         # 末端降速下限 m/s
-    gap_target: float = 5.0    # 跟车/紧急停止的目标中心距 m
+    gap_target: float = 5.15   # 跟车/紧急停止目标中心距 m（规则 5.0，容错 0.2 -> 取 5.15：车身净空 5.15-4.814=0.34 m）
     gap_min: float = 5.0       # 规则最小间隔 m（小于即扣分）
+    # --- 横向（弯道）参数，供 TurnTask 自适应读取 ---
+    a_lat_max: float = 1.8     # 允许横向加速度 m/s²
+    k_k: float = 0.6           # 自适应前视曲率项 L_d = k_v*v + k_k/|κ|
+    smooth_window: float = 2.0 # 曲率估计窗口 m（短弧需小于弧长）
+    k_steer: float = 9.0       # 曲率->转向增益（待实车标定）
+    turn_lookahead: float = 14.0  # 弯前预判距离 m
     lane_half: float = LANE_HALF_FREE
     stop_tol: float = 0.10     # 精准停车容差 m（规则容错 0.2 m）
     hold_sec: float = 5.0      # 停车后保持时间 s

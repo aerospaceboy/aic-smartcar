@@ -31,6 +31,13 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=0.0, help="0=按场景时限自动")
     ap.add_argument("--board", action="store_true", help="打印计分板")
     ap.add_argument("--no-record", action="store_true", help="不写入计分板")
+    # 横向参数（弯道批量标定用）
+    ap.add_argument("--a-lat", type=float, default=1.8)
+    ap.add_argument("--k-k", type=float, default=0.6)
+    ap.add_argument("--smooth", type=float, default=2.0)
+    ap.add_argument("--k-steer", type=float, default=9.0)
+    ap.add_argument("--turn-lookahead", type=float, default=14.0)
+    ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
     a = ap.parse_args()
 
     if a.board:
@@ -40,11 +47,12 @@ def main() -> int:
     # 清理上一轮残留的仿真进程（每轮单独拉起，避免端口/凭据冲突）
     subprocess.run(["taskkill", "/IM", "SmartCar.exe", "/F"], capture_output=True)
 
-    sp = SceneParams(v_cruise=a.v_cruise)
+    sp = SceneParams(v_cruise=a.v_cruise, a_lat_max=a.a_lat, k_k=a.k_k,
+                     smooth_window=a.smooth, k_steer=a.k_steer, turn_lookahead=a.turn_lookahead)
     results = []
     for i in range(a.rounds):
         sess = SceneSession(scene_key=a.scene, task_key=a.task, sp=sp,
-                            auto_launch=not a.no_launch, timeout=a.timeout)
+                            auto_launch=not a.no_launch, timeout=a.timeout, tag=a.tag)
         res = sess.run(rnd=i + 1)
         if not a.no_record:
             report.record(res)

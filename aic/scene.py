@@ -89,6 +89,7 @@ class SceneSession:
     sp: P.SceneParams = field(default_factory=P.SceneParams)
     auto_launch: bool = True
     timeout: float = 0.0
+    tag: str = ""
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
@@ -203,7 +204,7 @@ class SceneSession:
         amin = min((r["a"] for r in rows), default=0.0)
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
         summary = {
-            "scene": self.scene_key, "task": task.title, "round": rnd,
+            "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
             "route_length_m": round(path.length, 3),
             "progress_end_m": round(rows[-1]["s"], 3) if rows else 0.0,
