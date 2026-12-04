@@ -309,3 +309,63 @@ def test_pure_pursuit_geometry_on_3m_arc():
     alpha = math.atan2(ty - y, tx - x) - yaw
     kappa = 2 * math.sin(alpha) / math.hypot(tx - x, ty - y)
     assert abs(abs(kappa) - 1 / R) < 0.12, kappa
+
+
+def test_pp_arc_strict_abs_and_signs():
+    """严格绝对误差(±0.02) + 左右弯符号 + 初始横向偏差修正方向。k_steer=1 便于直接读出 κ。"""
+    import math
+
+    from aic.geometry import RoutePath
+    from aic.path_tools import AdaptivePurePursuit, PathTools
+
+    def arc(R, sign, n=901):
+        return [(R * math.cos(i * math.pi / (2 * (n - 1))), sign * R * math.sin(i * math.pi / (2 * (n - 1))))
+                for i in range(n)]
+
+    for sign, want in ((-1.0, "right"), (1.0, "left")):
+        path = RoutePath(arc(3.0, sign))
+        tools = PathTools(path, smooth_window=1.5)
+        pp = AdaptivePurePursuit(k_v=0.55, k_k=0.6, ld_min=1.0, ld_max=15.0, k_steer=1.0, max_steer_rate=999)
+        s0 = 0.5
+        x, y = path.point_at(s0)
+        steer = pp.steering(path, tools, s0, 1.0, tools.heading_at(s0), 1 / 30, x, y)
+        assert abs(abs(steer) - 1 / 3.0) < 0.02, (want, steer)          # 绝对误差判据
+        assert (steer > 0) if want == "right" else (steer < 0), (want, steer)
+
+    # 初始偏差：车在路径左侧 0.3m、航向对齐 -> 应向右修正(steer>0)
+    straight = RoutePath([(-1.88, -2.07), (-1.88, -52.07)])
+    tools = PathTools(straight)
+    pp = AdaptivePurePursuit(k_steer=1.0, max_steer_rate=999)
+    steer = pp.steering(straight, tools, 5.0, 2.0, -math.pi / 2, 1 / 30, -1.58, -7.07)
+    assert steer > 0, steer
+
+
+def test_leader_tracker_timeout_conservative():
+    """前车丢失：hold_sec 内用最后观测外推，超时后返回 None（不得基于陈旧观测指挥加速）。"""
+    from aic.geometry import RoutePath
+    from aic.tasks import LeaderTracker
+    from metacar import ObstacleInfo, ObstacleType
+
+    def car(oid, x, y, vy):
+        return ObstacleInfo.model_validate({
+            "id": oid, "type": ObstacleType.CAR, "posX": x, "posY": y, "posZ": 0.0,
+            "velX": 0.0, "velY": vy, "velZ": 0.0, "oriX": 0.0, "oriY": 0.0, "oriZ": 0.0,
+            "length": 4.8, "width": 2.2, "height": 1.9, "RedundantValue": None,
+        })
+
+    path = RoutePath([(-1.88, -2.07), (-1.88, -52.07)])
+
+    class Msg:
+        pose_gnss = type("P", (), {"pos_x": -1.88, "pos_y": -2.07})()
+        scene_status = type("S", (), {"used_time": 1.0})()
+
+    Msg.obstacles = [car(1, -1.88, -10.0, 3.0)]
+    tr = LeaderTracker(hold_sec=2.0)
+    assert tr.update(Msg(), path, 0.0) is not None and tr.mode == "观测"
+
+    Msg.obstacles = []
+    Msg.scene_status = type("S", (), {"used_time": 2.0})()
+    assert tr.update(Msg(), path, 0.0) is not None and tr.mode.startswith("外推")
+
+    Msg.scene_status = type("S", (), {"used_time": 4.5})()
+    assert tr.update(Msg(), path, 0.0) is None and tr.mode == "丢失超时"

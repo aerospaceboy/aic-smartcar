@@ -1,0 +1,36 @@
+[
+  {
+    "scene": "huanxingzhuanwan",
+    "task": "08 环形转弯",
+    "round": 1,
+    "tag": "",
+    "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+    "official_score": null,
+    "score_source": "未找到结算记录",
+    "route_length_m": 452.856,
+    "progress_end_m": 131.448,
+    "min_dist_to_goal_m": 142.1,
+    "arrived": true,
+    "task_time_s": 55.0,
+    "frames": 1638,
+    "max_speed_mps": 2.741,
+    "max_speed_kmh": 9.87,
+    "a_max": 15.72,
+    "a_min": -1.46,
+    "a_over_5": 7,
+    "lane_cross_frames": 0,
+    "max_abs_e_m": 0.482,
+    "min_gap_m": null,
+    "final_speed_mps": 2.498,
+    "scene_exited": true,
+    "scene_log_bytes": 16233,
+    "artifacts": {
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\234906_huanxingzhuanwan_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\234906_huanxingzhuanwan_r1\\frames.csv",
+      "snapshots": {
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\234906_huanxingzhuanwan_r1\\01_start_00pct.jpg",
+        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\234906_huanxingzhuanwan_r1\\02_q1_25pct.jpg"
+      }
+    }
+  }
+]

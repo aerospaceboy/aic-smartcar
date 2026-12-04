@@ -437,5 +437,59 @@
     ],
     "status": "",
     "loss_reason": "加速度超限 4 帧"
+  },
+  "uxingwan": {
+    "runs": [
+      {
+        "ts": "2026-12-04T23:47:39",
+        "score": null,
+        "time_s": 55.026,
+        "arrived": true,
+        "a_over_5": 7,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 9.71,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\234617_uxingwan_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 7 帧"
+  },
+  "lianxuzhuanwan": {
+    "runs": [
+      {
+        "ts": "2026-12-04T23:49:04",
+        "score": null,
+        "time_s": 55.0,
+        "arrived": true,
+        "a_over_5": 31,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 9.78,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\234742_lianxuzhuanwan_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 31 帧"
+  },
+  "huanxingzhuanwan": {
+    "runs": [
+      {
+        "ts": "2026-12-04T23:50:28",
+        "score": null,
+        "time_s": 55.0,
+        "arrived": true,
+        "a_over_5": 7,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 9.87,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\234906_huanxingzhuanwan_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "加速度超限 7 帧"
   }
 }
