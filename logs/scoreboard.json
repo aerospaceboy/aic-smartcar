@@ -595,10 +595,22 @@
         "max_kmh": 17.58,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\001905_huanxingzhuanwan_r1"
+      },
+      {
+        "ts": "2026-12-05T01:17:08",
+        "score": null,
+        "time_s": 99.97,
+        "arrived": true,
+        "a_over_5": 23,
+        "lane": 6,
+        "min_gap": null,
+        "max_kmh": 17.81,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\011504_huanxingzhuanwan_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 6 帧"
+    "loss_reason": "加速度超限 23 帧；压线 6 帧"
   },
   "zadaoxingshi": {
     "runs": [
