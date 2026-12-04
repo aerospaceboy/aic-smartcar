@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "scene": "车辆直行",
+  "end_reason": "超时 55.0s 强制退出",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 48.96,
+  "progress_end_m": 0.0,
+  "arrived": false,
+  "task_time_s": 55.012,
+  "frames": 1646,
+  "max_speed_mps": 4.717,
+  "max_speed_kmh": 16.98,
+  "a_max": 3.79,
+  "a_min": -3.33,
+  "a_over_5": 0,
+  "lane_cross_frames": 853,
+  "max_abs_e_m": 61.85,
+  "artifacts": {
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\220957_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\220957_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\220957_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\220957_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\220957_r1\\04_q3_75pct.jpg"
+    }
+  }
+}

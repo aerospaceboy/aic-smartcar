@@ -1,0 +1,30 @@
+{
+  "round": 1,
+  "scene": "车辆直行",
+  "end_reason": "场景结束（连接关闭，未确认到达终点）",
+  "official_score": 110.0,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "route_length_m": 48.96,
+  "progress_end_m": 47.887,
+  "min_dist_to_goal_m": 2.11,
+  "arrived": true,
+  "task_time_s": 27.517,
+  "frames": 820,
+  "max_speed_mps": 4.168,
+  "max_speed_kmh": 15.0,
+  "a_max": 3.63,
+  "a_min": -1.62,
+  "a_over_5": 0,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.005,
+  "artifacts": {
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\02_q1_26pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\04_q3_75pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\221246_r1\\05_final_95pct.jpg"
+    }
+  }
+}

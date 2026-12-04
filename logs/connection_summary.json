@@ -1,0 +1,197 @@
+{
+  "timestamp": "2026-12-04T21:45:04",
+  "sdk_version": "0.4.0",
+  "python_version": "3.11.18",
+  "python_executable": "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
+  "handshake_ms": 10064.6,
+  "total_frames": 254,
+  "valid_image_frames": 254,
+  "full_res_camera_frames": 55,
+  "placeholder_2x2_camera_frames": 199,
+  "total_wall_duration_s": 8.554,
+  "avg_comm_frequency_hz": 29.58,
+  "sim_data_update_frequency_hz": 29.58,
+  "camera_full_res_frequency_hz": 6.43,
+  "sim_time_updated_ratio": "253/253",
+  "frame_interval_ms": {
+    "mean": 33.81,
+    "median": 31.8,
+    "stdev": 8.7,
+    "min": 4.3,
+    "p95": 43.24,
+    "max": 134.75
+  },
+  "motion_verification": {
+    "start_pos_m": [
+      -1.875,
+      -2.07,
+      -0.042
+    ],
+    "hold_end_pos_m": [
+      -1.875,
+      -2.071,
+      -0.042
+    ],
+    "final_pos_m": [
+      -1.88,
+      -15.671,
+      -0.042
+    ],
+    "total_displacement_m": 13.601,
+    "peak_cruise_speed_mps": 3.993,
+    "peak_cruise_speed_kmh": 14.37,
+    "final_stopped_speed_mps": 0.0,
+    "stage_stats": {
+      "STAGE1_HOLD": {
+        "frames": 61,
+        "max_speed_mps": 0.126,
+        "min_speed_mps": -0.059
+      },
+      "STAGE2_CRUISE": {
+        "frames": 120,
+        "max_speed_mps": 3.993,
+        "min_speed_mps": 0.0
+      },
+      "STAGE3_DECEL": {
+        "frames": 15,
+        "max_speed_mps": 3.182,
+        "min_speed_mps": -0.126
+      },
+      "STAGE4_STOP_HOLD": {
+        "frames": 57,
+        "max_speed_mps": 0.17,
+        "min_speed_mps": -0.097
+      }
+    }
+  },
+  "static_scene": {
+    "is_vla": false,
+    "sub_scenes": [
+      {
+        "name": "车辆直行",
+        "start_point": "(-1.88, -2.07, -0.04)",
+        "end_point": "(-1.88, -52.07, 0.00)"
+      }
+    ],
+    "route_point_count": 50,
+    "route_length_m": 48.96,
+    "road_count": 2,
+    "total_lane_count": 4,
+    "sampled_roads": [
+      {
+        "id": "0",
+        "driving_type": "MOTOR_VEHICLE_ALLOWED",
+        "traffic_sign_type": "NO_SIGN",
+        "lane_count": 2,
+        "lanes": [
+          {
+            "id": "0",
+            "width": 3.75,
+            "left_border": "DASH_LINE",
+            "right_border": "SIDE_LINE",
+            "center_points": 101
+          },
+          {
+            "id": "1",
+            "width": 3.75,
+            "left_border": "MIDDLE_LINE",
+            "right_border": "DASH_LINE",
+            "center_points": 101
+          }
+        ]
+      },
+      {
+        "id": "1",
+        "driving_type": "MOTOR_VEHICLE_ALLOWED",
+        "traffic_sign_type": "NO_SIGN",
+        "lane_count": 2,
+        "lanes": [
+          {
+            "id": "2",
+            "width": 3.75,
+            "left_border": "DASH_LINE",
+            "right_border": "SIDE_LINE",
+            "center_points": 101
+          },
+          {
+            "id": "3",
+            "width": 3.75,
+            "left_border": "MIDDLE_LINE",
+            "right_border": "DASH_LINE",
+            "center_points": 101
+          }
+        ]
+      }
+    ]
+  },
+  "first_frame": {
+    "sub_scene_name": "车辆直行",
+    "time_limit_s": 60.0,
+    "initial_used_time_s": 0.0,
+    "initial_pos": [
+      -1.875,
+      -2.07,
+      -0.042
+    ],
+    "initial_euler_deg": [
+      0.0,
+      -359.78,
+      90.0
+    ],
+    "initial_speed_mps": 0.0,
+    "vehicle_id": 15442,
+    "vehicle_size_m": [
+      4.814,
+      2.18,
+      1.908
+    ],
+    "initial_gear": "DRIVE",
+    "trajectory_points": 20,
+    "obstacle_count": 0,
+    "traffic_light_group_count": 0,
+    "ego_cameras": [
+      {
+        "id": "0",
+        "configured_resolution": "640x480",
+        "fov": 60.0,
+        "mount_pos_m": [
+          1.67,
+          0.0,
+          1.91
+        ],
+        "intrinsic_matrix": [
+          554.2563,
+          0.0,
+          320.0,
+          0.0,
+          415.6922,
+          240.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "initial_frames": [
+      {
+        "id": "0",
+        "shape": [
+          2,
+          2,
+          3
+        ],
+        "dtype": "uint8",
+        "mean_pixel": 1.0,
+        "saved_path": "F:\\aic智能驾驶\\logs\\camera_initial_0_0.jpg"
+      }
+    ],
+    "initial_dist_to_end_m": 50.0
+  },
+  "artifacts": {
+    "log_file": "F:\\aic智能驾驶\\logs\\test_connection.log",
+    "telemetry_csv": "F:\\aic智能驾驶\\logs\\telemetry_frames.csv",
+    "summary_json": "F:\\aic智能驾驶\\logs\\connection_summary.json",
+    "initial_full_camera_snapshot": "F:\\aic智能驾驶\\logs\\camera_initial_full_0_0.jpg",
+    "stopped_full_camera_snapshot": "F:\\aic智能驾驶\\logs\\camera_stopped_full_0_0.jpg"
+  }
+}
