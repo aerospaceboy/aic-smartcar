@@ -433,10 +433,34 @@
         "max_kmh": 9.85,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\234108_rightangleturn_r1"
+      },
+      {
+        "ts": "2026-12-05T00:54:44",
+        "score": null,
+        "time_s": 24.779,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.26,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005355_rightangleturn_r1"
+      },
+      {
+        "ts": "2026-12-05T00:56:26",
+        "score": null,
+        "time_s": 24.963,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.26,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005537_rightangleturn_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 4 帧"
+    "loss_reason": "加速度超限 6 帧"
   },
   "uxingwan": {
     "runs": [
@@ -697,10 +721,34 @@
         "max_kmh": 16.76,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\002900_dingzilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T00:53:54",
+        "score": null,
+        "time_s": 19.507,
+        "arrived": true,
+        "a_over_5": 21,
+        "lane": 37,
+        "min_gap": null,
+        "max_kmh": 16.67,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005310_dingzilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T00:55:35",
+        "score": null,
+        "time_s": 20.358,
+        "arrived": true,
+        "a_over_5": 24,
+        "lane": 11,
+        "min_gap": null,
+        "max_kmh": 17.76,
+        "end_reason": "场景终点触发，平台已结算（连接正常结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\005451_dingzilukoutongxing_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 24 帧；压线 38 帧"
+    "loss_reason": "加速度超限 24 帧；压线 11 帧"
   },
   "shizilukoutongxing": {
     "runs": [

@@ -249,7 +249,7 @@ class AdaptivePurePursuit:
         self,
         k_v: float = 0.55,
         k_k: float = 6.0,
-        ld_min: float = 3.0,
+        ld_min: float = 1.6,
         ld_max: float = 15.0,
         k_steer: float = 9.0,
         max_steer_rate: float = 2.5,
