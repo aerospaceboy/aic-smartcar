@@ -301,3 +301,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 停车区远景新增有边界的取景候选 `tools/run_vla.py --scene vla_IllegalParkingDetection --capture-only --approach-parking 4 --secs 24 --max-images 54`，保持同样的近地遮挡和加速度保护。
 - 23 新候选用 `python run_scene.py --scene yixingchedaoboche --task park-stationary-audit --v-cruise 3 --timeout 85 --no-record`，制动和P档反馈后只做一次现有弧族筛选。
 - 24 轮次133243找到两段路径，D段抵达换向点误差约0.03m，后续 D/P 请求反复切换，未进入R段。坡道候选改为P档反馈且连续停稳后才换段，待同参数复测 `python run_scene.py --scene xiepoboche --task park-slope-probe --v-cruise 3 --timeout 90 --no-record`。
+- L3 完整预算轮次133445通过前两检查点，第三元素在200秒SDK自动重开。最后可信进度1257.627m，距离该检查点161.62m，位姿跳变480.195m后候选安全停。复现 `python run_scene.py --scene lianxu3 --v-cruise 4.5 --a-lat 1.5 --timeout 690 --tag continuous-l3-evidence --no-record`。

@@ -429,6 +429,15 @@
         "elements": 7,
         "restarts": 0,
         "official_score": null
+      },
+      "L3": {
+        "evidence": "logs/runs/133445_lianxu3_r1/summary.json",
+        "status": "REAL_PARTIAL",
+        "checkpoint_transitions": 2,
+        "elements": 8,
+        "restarts": 1,
+        "first_block": "连续转弯200秒SDK自动重开，可信s1257.627m",
+        "official_score": null
       }
     }
   },
