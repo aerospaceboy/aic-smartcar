@@ -531,11 +531,13 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
     if key == "park-stationary-audit":
         return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:
-        if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15"}:
+        if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15", "overtake-safety-review"}:
             from .overtake_task import OvertakeTask
 
-            return OvertakeTask(path, goal, sp, static=static,
-                                retry_after_yield=(key == "overtake-retry-15"))
+            return OvertakeTask(
+                path, goal, sp, static=static,
+                retry_after_yield=(key == "overtake-retry-15"), review_footprints=(key == "overtake-safety-review"),
+            )
         from .continuous import CONTINUOUS_KEYS, ContinuousTask
 
         if key in CONTINUOUS_KEYS:

@@ -9,10 +9,11 @@ from aic.geometry import RoutePath
 from aic.overtake import OvertakeState
 from aic.overtake_task import PREP_SPEED_MPS, OvertakeTask
 from aic.params import SceneParams
+from aic.tasks import build_task
 
 
 def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0,
-          retry_after_yield: bool = False, checkpoint_m: float = 120.0) -> OvertakeTask:
+          retry_after_yield: bool = False, checkpoint_m: float = 120.0, review_footprints: bool = False) -> OvertakeTask:
     def lane(lane_id, y, left_id, right_id):
         return NS(id=lane_id, width=3.75, path_points=[NS(x=0, y=y), NS(x=120, y=y)],
                   left_lane_id=left_id, right_lane_id=right_id,
@@ -22,8 +23,12 @@ def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0,
               lanes=[lane("home", home_offset, "left", ""),
                      lane("left", home_offset + 3.75, "", "home")])
     path = RoutePath([(0.0, 0.0), (120.0, 0.0)])
-    return OvertakeTask(path, NS(x=checkpoint_m, y=0.0), SceneParams(v_cruise=5.0), static=NS(roads=[road]),
-                        retry_after_yield=retry_after_yield)
+    goal = NS(x=checkpoint_m, y=0.0)
+    params = SceneParams(v_cruise=5.0)
+    static = NS(roads=[road])
+    if review_footprints:
+        return build_task("overtake-safety-review", path, goal, params, static=static)
+    return OvertakeTask(path, goal, params, static=static, retry_after_yield=retry_after_yield)
 
 
 def _slow_vehicle() -> NS:
@@ -229,3 +234,23 @@ def test_commit_checks_advertised_time_and_conflicts_beyond_initial_lane_window(
         assert "left_clear=1" in out.note
         assert task.maneuver_evidence()["last_maneuver_budget"]["reason"] == reason
         assert task.machine.state is OvertakeState.CHECK_GAP
+
+
+def test_opt_in_footprint_review_adds_stop_on_observed_overlap_only() -> None:
+    standard = _task()
+    review = _task(review_footprints=True)
+    car = _slow_vehicle()
+    car.pos_x, car.ori_z = 5.0, 90.0
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[car])
+    st = VehicleState(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 120.0, 0.0)
+    assert review.step(msg, st, 0.03).vc == standard.step(msg, st, 0.03).vc
+    before = review.maneuver_evidence()["independent_footprint_review"]
+    assert round(before["minimum_signed_clearance_sample"]["signed_clearance_m"], 3) == 1.493
+    car.pos_x = -3.5
+    st.sim_t += 0.1
+    output = review.step(msg, st, 0.1)
+    measurement = review.maneuver_evidence()["independent_footprint_review"]
+    assert measurement["sampled_footprint_overlap_frames"] == 1
+    assert round(measurement["first_sampled_footprint_overlap"]["signed_clearance_m"], 3) == -0.007
+    assert output.v_target == 0.0 and output.vc.brake > 0.0
+    assert not standard.maneuver_evidence().get("independent_footprint_review")

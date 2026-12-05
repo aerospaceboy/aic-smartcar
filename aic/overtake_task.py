@@ -13,6 +13,7 @@ from .overtake import (
     FOLLOW_RANGE, GAP_CONFIRM_SEC, GAP_MAX, GAP_MIN, PASS_CLEAR, REAR_TTC_GO, RETURN_STABLE_SEC,
     LaneGraph, LeaderObservation, OvertakeMachine, OvertakeState, lane_change_duration,
 )
+from .overtake_review import OvertakeReview
 from .path_tools import AdaptivePurePursuit, PathTools
 from .tasks import TaskBase, TaskOutput, VEHICLE_TYPES
 
@@ -64,7 +65,7 @@ class OvertakeTask(TaskBase):
     key = "overtake"
     title = "14/15 左侧车道超车候选"
 
-    def __init__(self, path, goal, sp, *, static, retry_after_yield: bool = False):
+    def __init__(self, path, goal, sp, *, static, retry_after_yield: bool = False, review_footprints: bool = False):
         super().__init__(path, goal, sp)
         self.graph = LaneGraph.from_static(static)
         self.machine = OvertakeMachine(v_cruise=sp.v_cruise)
@@ -98,6 +99,7 @@ class OvertakeTask(TaskBase):
         self._outside_seen = False
         self._min_clearance = math.inf
         self._last_physical_state = OvertakeState.CRUISE
+        self._review = OvertakeReview() if review_footprints else None
         self._retry_after_yield = retry_after_yield
         self._retry_track: int | None = None
         self._retry_clear_s = 0.0
@@ -353,7 +355,7 @@ class OvertakeTask(TaskBase):
                 and not (self._overlap_seen or self._outside_seen))
 
     def maneuver_evidence(self) -> dict:
-        return {
+        evidence = {
             "complete": self.maneuver_complete,
             "home_lane": self.home_lane,
             "left_lane": self.left_lane,
@@ -376,6 +378,9 @@ class OvertakeTask(TaskBase):
                                            if math.isfinite(self._min_clearance) else None),
             "stopped_preparation_attempts": self._retry_count,
         }
+        if self._review is not None:
+            evidence["independent_footprint_review"] = self._review.evidence()
+        return evidence
 
     def step(self, msg, st, dt):
         if not self._topology_checked:
@@ -401,11 +406,14 @@ class OvertakeTask(TaskBase):
         return_clear, _, return_conflicts = self._lane_conflicts(
             traffic, home_e, st.v, half_length, half_width, 4.0,
         )
-        left_clear = left_clear and self._topology == "confirmed" and left_e > 1.0
+        review_overlap = (self._review.observe(msg, st, PHYSICAL_TYPES, traffic, left_conflicts, return_conflicts)
+                          if self._review is not None else False)
+        left_clear = left_clear and self._topology == "confirmed" and left_e > 1.0 and not review_overlap
 
         closest = math.inf
         preparation_margin = math.inf
-        hard_stop = False
+        hard_stop = review_overlap
+        self._overlap_seen |= review_overlap
         for obj in traffic:
             lon = abs(obj.gap) - half_length - obj.half_length
             lat = abs(obj.offset - ego_e) - half_width - obj.half_width
