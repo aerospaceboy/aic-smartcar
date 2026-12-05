@@ -168,11 +168,16 @@ class SceneSession:
     signal25_diagnostics: bool = False
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
-        from .continuous import CONTINUOUS_KEYS, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask
+        from .continuous import (
+            CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L1_PARK_AUDIT_KEY, L2_PARK_AUDIT_KEY,
+            ContinuousRecoveryProbe, ContinuousTask,
+        )
 
+        expected_scene = CONTINUOUS_PARK_AUDIT_SCENES.get(self.task_key)
+        if expected_scene is not None and self.scene_key != expected_scene:
+            raise ValueError(f"连续泊车候选 {self.task_key} 仅用于 {expected_scene}")
+        l1_park_audit = self.task_key == L1_PARK_AUDIT_KEY
         l2_park_audit = self.task_key == L2_PARK_AUDIT_KEY
-        if l2_park_audit and self.scene_key != "lianxu2":
-            raise ValueError("连续平行泊车驻车搜弧候选仅用于 lianxu2")
         if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
             raise ValueError("停止线诊断仅用于场景25的停车等待候选")
         recovery = None
@@ -204,8 +209,9 @@ class SceneSession:
         goal = sub.end_point
         path = build_path(static, goal)
         task_key = self.task_key or self.scene_key
-        task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, l2_park_audit=True)
-                          if l2_park_audit else build_task(task_key, path, goal, self.sp, static=static))
+        task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static,
+                                        l1_park_audit=l1_park_audit, l2_park_audit=l2_park_audit)
+                          if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)

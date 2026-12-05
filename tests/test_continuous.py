@@ -5,7 +5,8 @@ from types import SimpleNamespace as Data
 from metacar import GearMode, ObstacleType, VehicleControl
 import pytest
 
-from aic.continuous import L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route
+from aic.continuous import L1_PARK_AUDIT_KEY, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route
+from aic.continuous_parking import L1VerticalParkTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.params import SceneParams
@@ -111,6 +112,57 @@ def test_l2_parallel_parking_refuses_unverified_final_checkpoint():
         assert task.parking_tasks == {}
     with pytest.raises(ValueError, match="lianxu2"):
         SceneSession("lianxu", L2_PARK_AUDIT_KEY).run()
+
+
+def test_l1_parking_stays_on_approach_until_the_published_hard_lines_bind():
+    points = [(i, 0) for i in range(31)]
+    target = Data(name="垂直泊车", start_point=point(0, 0), end_point=point(30, 0))
+    static = scene(points, elements=[target])
+    task = ContinuousTask(RoutePath(points), target.end_point, SceneParams(), static=static, l1_park_audit=True)
+    msg = packet(0, 0, 0.0, target.name, target.end_point)
+    msg.main_vehicle = Data(speed=1.0, gear=GearMode.DRIVE, length=4.814, width=2.18, brake=0.0, throttle=0.0)
+    task.step(msg, task.frame_state(msg, None), 0.033)
+    trial = task.parking_tasks[0]
+    assert isinstance(trial, L1VerticalParkTask) and trial.maneuver.marking is None
+    assert trial.maneuver.stationary is None
+    near = VehicleState(21.0, 0.0, 0.0, 0.0, 1.0, 0.0, 21.0, 0.0, 9.0, 1.0)
+    out = task.step(msg, near, 0.033)
+    assert out.vc.brake > 0 and trial.maneuver.stationary["search_attempts"] == 0
+    assert trial.acceptance["continuous_marking_handoff"]["last_refusal"]["reason"]
+    with pytest.raises(ValueError, match="lianxu"):
+        SceneSession("lianxu2", L1_PARK_AUDIT_KEY).run()
+
+
+@pytest.mark.parametrize("observations, searches_expected", (("fresh", 1), ("stale", 0), ("duplicate", 0), ("no neighbor", 0)))
+def test_l1_search_revalidates_slot_and_neighbor_from_acknowledged_park_frame(monkeypatch, observations, searches_expected):
+    lane = RoutePath([(-20, 0), (20, 0)])
+    goal = point(0, 0)
+    target = Data(name="垂直泊车", start_point=point(-20, 0), end_point=goal)
+    task = L1VerticalParkTask(lane, goal, SceneParams(), static=scene(lane.pts, elements=[target]), active_element=target)
+    maneuver = task.maneuver
+    maneuver.marking = Data(stopping_envelope_safe=lambda *args, **kwargs: True)
+    maneuver.past_route = lane
+    searches = []
+
+    def reject(*args):
+        searches.append(args)
+        maneuver.plan_reason = "no checked arc"
+        return False
+
+    monkeypatch.setattr(maneuver, "_choose_plan", reject)
+    slot = Data(type=ObstacleType.PARKING_SLOT, length=5.5, width=2.5, pos_x=0.0, pos_y=0.0, ori_z=0.0)
+    neighbor = Data(type=ObstacleType.CAR, length=4.0, width=1.8, pos_x=-4.0, pos_y=4.0, ori_z=0.0)
+    msg = Data(main_vehicle=Data(gear=GearMode.PARKING, length=4.814, width=2.18, brake=1.0, throttle=0.0),
+               obstacles=[slot, neighbor])
+    state = VehicleState(4.5, 0.0, 0.0, 0.0, 0.0, 0.0, 24.5, 0.0, 4.5, 1.0)
+    maneuver.step(msg, state, 0.1, goal)
+    assert not searches
+    msg.obstacles = {"fresh": [slot, neighbor], "stale": [neighbor], "duplicate": [slot, slot, neighbor],
+                     "no neighbor": [slot]}[observations]
+    for _ in range(3):
+        command, done = maneuver.step(msg, state, 0.1, goal)
+    assert not done and command.gear is GearMode.PARKING
+    assert len(searches) == searches_expected and maneuver.failure
 
 
 def test_sdk_geometry_archive_preserves_directed_links_and_published_landmarks():
