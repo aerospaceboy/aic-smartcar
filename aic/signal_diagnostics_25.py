@@ -56,7 +56,8 @@ class Signal25Diagnostics:
         if os.environ.get("AIC_SIGNAL25_PHASE_CAPTURE") == "1":
             from .signal25_phase_capture import Signal25PhaseCapture
 
-            self.phase_capture = Signal25PhaseCapture(directory / "phase_capture")
+            self.phase_capture = Signal25PhaseCapture(
+                directory / "phase_capture", approach_views=os.environ.get("AIC_SIGNAL25_APPROACH_VIEWS") == "1")
 
     def observe(self, msg, state, frames, stop_context):
         if self.first_error is not None:

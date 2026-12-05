@@ -18,7 +18,7 @@ CAPTURE_SPAN_S = 1.5
 
 
 class Signal25PhaseCapture:
-    def __init__(self, directory):
+    def __init__(self, directory, *, approach_views=False):
         self.directory = directory
         directory.mkdir(parents=True, exist_ok=True)
         self.timeline = directory / "frames.jsonl"
@@ -31,6 +31,8 @@ class Signal25PhaseCapture:
         self._last_burst_t = float("-inf")
         self._before = deque(maxlen=PRE_TRANSITION_FRAMES)
         self._saved_frames = set()
+        self._approach_bands = [(10.0, 12.0), (5.0, 7.0), (2.2, 3.0)] if approach_views else []
+        self._approach_samples = []
 
     @staticmethod
     def _append(path, row):
@@ -57,6 +59,8 @@ class Signal25PhaseCapture:
         frame_id = self.frames
         self.frames += 1
         sensors = {camera.id: camera for camera in msg.sensor.ego_rgb_cams}
+        band = next((bounds for bounds in self._approach_bands
+                     if front_m is not None and bounds[0] <= front_m <= bounds[1]), None)
         # Use SDK-paired arrays directly. CameraFrame has no encoded payload field.
         camera_arrays, received_shapes = [], []
         for frame in frames:
@@ -64,7 +68,7 @@ class Signal25PhaseCapture:
             shape = list(image.shape) if image is not None else None
             full_size = bool(camera is not None and shape and shape[:2] == [camera.image_height, camera.image_width])
             received_shapes.append({"camera_id": frame.id, "shape": shape, "matches_published_resolution": full_size})
-            if stopped and full_size and image.ndim in (2, 3):
+            if (stopped or band is not None) and full_size and image.ndim in (2, 3):
                 camera_arrays.append((frame.id, image.copy()))
         pose, body = msg.pose_gnss, msg.main_vehicle
         self._append(self.timeline, {
@@ -83,6 +87,13 @@ class Signal25PhaseCapture:
             "received_camera_shapes": received_shapes,
         })
         capture = (frame_id, state.sim_t, camera_arrays)
+        if band is not None and camera_arrays:
+            self._save(*capture)
+            self._approach_bands.remove(band)
+            sample = {"frame_id": frame_id, "sim_t": state.sim_t, "front_to_line_m": front_m,
+                      "band_m": band, "camera_ids": [camera_id for camera_id, _ in camera_arrays]}
+            self._approach_samples.append(sample)
+            self._append(self.directory / "approach_views.jsonl", sample)
         changed = self._phase is not None and phase != self._phase
         if changed:
             self.transitions += 1
@@ -112,5 +123,6 @@ class Signal25PhaseCapture:
     def evidence(self):
         return {"directory": self.directory.name, "sdk_frames": self.frames, "phase_transitions": self.transitions,
                 "stationary_image_bursts": self.bursts, "images": self.images,
+                "approach_views": self._approach_samples,
                 "image_encoding": "PNG preserving decoded public SDK pixels",
                 "original_encoded_bytes_available": False, "authorizes_release": False}

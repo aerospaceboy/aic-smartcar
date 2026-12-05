@@ -101,3 +101,26 @@ def test_diagnostic_records_first_capture_error_and_stops_sampling(tmp_path, mon
     assert first.startswith("AttributeError:") and "pose_gnss" in first
     diag.observe(None, state, [], ("0", 1.5))
     assert diag.evidence["first_error"] == first
+
+
+def test_approach_views_take_one_native_sample_per_band(tmp_path, monkeypatch):
+    monkeypatch.setenv("AIC_SIGNAL25_PHASE_CAPTURE", "1")
+    monkeypatch.setenv("AIC_SIGNAL25_APPROACH_VIEWS", "1")
+    camera = CameraInfo.model_validate({
+        "Id": "front", "Position": {"x": 0, "y": 0, "z": 0}, "Angle": {"orix": 0, "oriy": 0, "oriz": 0},
+        "Fov": 60, "IntrinsicMatrix": [], "ImageW": 8, "ImageH": 7,
+    })
+    pose = SimpleNamespace(pos_x=0, pos_y=0, pos_z=0, vel_x=0, vel_y=0, vel_z=0, ori_x=0, ori_y=0, ori_z=0)
+    vehicle = SimpleNamespace(length=4.8, width=2.18, height=1.55, speed=1.0, gear=GearMode.DRIVE)
+    msg = SimpleNamespace(traffic_light_groups=[], sensor=SimpleNamespace(ego_rgb_cams=[camera]),
+                          obstacles=[], pose_gnss=pose, main_vehicle=vehicle)
+    diag = Signal25Diagnostics(tmp_path, {}, lambda *_: None)
+    st = SimpleNamespace(sim_t=0, x=0, y=0, yaw=0, v=1.0, s=0)
+    pixels = np.zeros((7, 8, 3), dtype=np.uint8)
+    frame = CameraFrame(camera.id, pixels)
+    for i, distance in enumerate((11, 10.9, 10.8, 6, 2.8, 2.7, -.1)):
+        st.sim_t = i / 30
+        diag.observe(msg, st, [] if i == 0 else [frame], ("ego-road", distance))
+    evidence = diag.evidence["phase_capture"]
+    assert [x["frame_id"] for x in evidence["approach_views"]] == [1, 3, 4]
+    assert evidence["images"] == 3 and evidence["authorizes_release"] is False
