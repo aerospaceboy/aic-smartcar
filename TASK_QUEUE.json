@@ -405,7 +405,8 @@
     "parking_settlement": {
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/130836_chunzhichedaoboche_r1/diagnosis.json",
-      "next": "L1捕捉SDK结束；21延长等待与客户端只读取证"
+      "paired_diagnosis": "logs/runs/131007_lianxu_r1/diagnosis.json",
+      "next": "21延长等待与客户端只读取证；平台停稳口径与得分可见性人工核对"
     }
   },
   "runtime_regression": {
@@ -429,7 +430,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 92,
+    "unit_tests": 100,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
   }

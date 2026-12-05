@@ -289,3 +289,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 ## 20. 真实结算与全赛项验收
 
 - 21 轮次 130836 收到 SDK 平台结束，无本地 break；3.981s 本地保持，进程等8s后温和退出，前后均无得分。首次重叠 road4/lane9 左侧 MIDDLE_LINE，实图为道路双黄实线。
+- L1 轮次 131007 用 `python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 390 --tag sdk-finish-evidence-l1 --no-record` 通过前四个检查点。末项车身边距 0.149 m、位置误差 0.061 m、航向误差 0.15°，停稳 4.320 s 后平台结束，温和退出前后均无得分。逐元素时间及边界证据在 `logs/runs/131007_lianxu_r1/summary.json`。

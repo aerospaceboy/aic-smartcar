@@ -333,6 +333,22 @@ class SceneSession:
             "scene_log_bytes": PLAYER_LOG.stat().st_size if PLAYER_LOG.exists() else None,
             "artifacts": {"dir": str(out), "frames_csv": str(out / "frames.csv"), "snapshots": shots},
         }
+        if hasattr(task, "maneuver"):
+            plan_layout = {
+                "route_xy": [[point.x, point.y] for point in static.route],
+                "roads": [{
+                    "id": road.id,
+                    "lanes": [{
+                        "id": lane.id, "width": lane.width,
+                        "center": [[point.x, point.y] for point in lane.path_points],
+                        "borders": [{
+                            "kind": border.type.name,
+                            "xy": [[point.x, point.y] for point in border.path_points],
+                        } for border in (lane.left_border, lane.right_border)],
+                    } for lane in road.lanes],
+                } for road in static.roads],
+            }
+            (out / "parking_geometry.json").write_text(json.dumps(plan_layout, ensure_ascii=False), encoding="utf-8")
         if rows:
             with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))

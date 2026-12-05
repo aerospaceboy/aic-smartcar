@@ -1,0 +1,135 @@
+{
+  "paired_archives": {
+    "130836_chunzhichedaoboche_r1": {
+      "final_sim_s": 55.573,
+      "final_wall_s": 55.653,
+      "median_frame_sim_delta_s": 0.033,
+      "log_has_score_line": false,
+      "earliest_parking_command_start_s": 32.676,
+      "final_continuous_parking_command_start_s": 51.258,
+      "earliest_parking_feedback_start_s": 32.709,
+      "final_continuous_parking_feedback_start_s": 51.292,
+      "consecutive_hold_note_timestamp_span_s": 4.315,
+      "strict_hold_s": 3.981
+    },
+    "131007_lianxu_r1": {
+      "final_sim_s": 359.563,
+      "final_wall_s": 359.629,
+      "median_frame_sim_delta_s": 0.033,
+      "log_has_score_line": false,
+      "earliest_parking_command_start_s": 339.572,
+      "final_continuous_parking_command_start_s": 355.176,
+      "earliest_parking_feedback_start_s": 339.605,
+      "final_continuous_parking_feedback_start_s": 355.209,
+      "consecutive_hold_note_timestamp_span_s": 4.387,
+      "strict_hold_s": 4.32
+    }
+  },
+  "l1_settlement": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 359.63,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close",
+    "process_cleanup_wall_s": 368.469
+  },
+  "l1_parking": {
+    "position_error_m": 0.061,
+    "heading_error_deg": 0.15,
+    "footprint_margin_m": 0.149,
+    "min_obstacle_clearance_m": 0.924,
+    "hold_s": 4.32,
+    "complete": false,
+    "plan": "pre-align",
+    "pre_align": [
+      -430.07,
+      505.21,
+      -1.571
+    ],
+    "tracking_axle_offset_m": 1.45,
+    "segments": [
+      {
+        "gear": "D",
+        "radius_m": 32.0,
+        "length_m": 14.967,
+        "curvature_per_m": 0.03125,
+        "start_pose": [
+          -419.25343287273614,
+          505.9201252610801,
+          -3.027465573801884
+        ],
+        "end_pose": [
+          -433.19567511082863,
+          500.862528559039,
+          -2.5597377384492255
+        ]
+      },
+      {
+        "gear": "R",
+        "radius_m": 6.939,
+        "length_m": 6.863,
+        "curvature_per_m": -0.14410500889841732,
+        "start_pose": [
+          -433.19567511082863,
+          500.862528559039,
+          -2.5597377384492255
+        ],
+        "end_pose": [
+          -430.07,
+          506.66,
+          -1.5707963267948966
+        ]
+      },
+      {
+        "gear": "R",
+        "radius_m": null,
+        "length_m": 3.95,
+        "curvature_per_m": 0.0,
+        "start_pose": [
+          -430.07,
+          506.66,
+          -1.5707963267948966
+        ],
+        "end_pose": [
+          -430.07,
+          510.61,
+          -1.5707963267948966
+        ]
+      }
+    ],
+    "attempts": [
+      {
+        "s": 1328.77,
+        "t": 325.33,
+        "distance_m": 9.975,
+        "reason": "pre-align"
+      }
+    ]
+  },
+  "l1_first_hard_line_overlap": {
+    "MIDDLE_LINE": {
+      "sim_t": 334.00960633332716,
+      "vehicle_xy": [
+        -429.632,
+        502.932
+      ],
+      "line_segment_xy": [
+        -435.28,
+        500.99,
+        -431.3,
+        500.99
+      ],
+      "published_lane_borders": [
+        {
+          "road": "6",
+          "lane": "13",
+          "side": "left",
+          "type": "MIDDLE_LINE"
+        }
+      ]
+    }
+  },
+  "scope": "SDK Code5 precedes local cleanup in both runs. This evidence cannot determine the platform scoring decision or attribute missing score to an observed line overlap."
+}

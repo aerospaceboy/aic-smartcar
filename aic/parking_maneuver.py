@@ -312,12 +312,21 @@ class ParkingManeuver:
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
                      f"clearance={clearance:.2f}m")
-        if (self.slope_trial and gear == GearMode.DRIVE and not at_end and end_pos > 0.8
+        if (self.slope_trial and gear == GearMode.DRIVE and not at_end and 0.8 < end_pos < 2.4
                 and abs(st.v) < 0.16 and clearance > 0.60 and control.brake == 0
                 and abs(st.a) < 4.0 and self.slope_boost_s < 2.0):
+            sample = [st.sim_t, st.x, st.y, msg.pose_gnss.pos_z, st.v]
+            self.acceptance.setdefault("slope_torque_probe_start", sample)
+            self.acceptance["slope_torque_probe_last"] = sample
             self.slope_boost_s += dt
             control.throttle = max(control.throttle, 0.024)
             self.note += " | bounded slope torque test"
+        elif self.slope_trial and self.slope_boost_s >= 2.0 and abs(st.v) < 0.06 and end_pos > 0.8:
+            start = self.acceptance["slope_torque_probe_start"]
+            if math.hypot(st.x - start[1], st.y - start[2]) < 0.15:
+                self.failure = "坡道诊断驱动力已确认下发，车辆仍未有效移动"
+                self.note = self.failure
+                return VehicleControl(gear=gear, brake=0.12), False
         if at_end and abs(st.v) <= 0.06:
             self.settle += dt
             if self.settle >= 0.18:
