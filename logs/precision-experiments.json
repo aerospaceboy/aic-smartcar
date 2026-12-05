@@ -1,7 +1,7 @@
 {
   "06": {
-    "analysis": "六轮到点。相同脉冲配置110/110/100/110；连续起步两轮100。两种连续起步本地峰值降到12.06/12.57但超限帧增加到9/10。得分较低，保留A。100分画面提示加速度超限，归档不含裁判逐帧计算。",
-    "next_experiment": "已有起步对照无分数收益，暂转07。",
+    "analysis": "本轮A图100，66m已见警告；在65.762m速度2.665m/s，差分+5.43发生在当帧制动之前。a_lat=1.6首次UI110，复测三轮UI100；其中204342在65.692m再次+5.932，并非稳定满分。保留原配置。",
+    "next_experiment": "暂停现有速度曲率参数继续下调，后续验证队员低速速度恢复策略。",
     "trials": [
       {
         "run": "193027_uxingwan_r1",
@@ -38,11 +38,41 @@
         "label": "C-plain-low",
         "purpose": "保持连续起步模式，将油门0.0165降低到0.013，验证能否减轻冲击。",
         "command_log": "logs/precision-06-C-plain-low.log"
+      },
+      {
+        "run": "203924_uxingwan_r1",
+        "label": "R1-sync",
+        "purpose": "冻结原配置并同步截取66/69m训练警告；弯前差分+5.43m/s²，结算UI100。",
+        "command_log": "logs/precision-06-R1-sync.log"
+      },
+      {
+        "run": "204056_uxingwan_r1",
+        "label": "R1-curve16",
+        "purpose": "只将a_lat_max由1.8降为1.6，保留起步及转向；两个取证点未显示告警，结算UI110。",
+        "command_log": "logs/precision-06-R1-curve16.log"
+      },
+      {
+        "run": "204221_uxingwan_r1",
+        "label": "R1-curve16-repeat1",
+        "purpose": "按1.6曲率限速配置复测，检验平稳加分可重复性。",
+        "command_log": "logs/precision-06-R1-curve16-repeat1.log"
+      },
+      {
+        "run": "204342_uxingwan_r1",
+        "label": "R1-curve16-repeat2",
+        "purpose": "按1.6曲率限速配置复测，检验平稳加分可重复性。",
+        "command_log": "logs/precision-06-R1-curve16-repeat2.log"
+      },
+      {
+        "run": "204504_uxingwan_r1",
+        "label": "R1-curve16-repeat3",
+        "purpose": "按1.6曲率限速配置复测，检验平稳加分可重复性。",
+        "command_log": "logs/precision-06-R1-curve16-repeat3.log"
       }
     ],
     "generalization": "18组独立构造U形几何和规定车速/横向偏移，平移及旋转后最大输出差3.60e-13。限开环几何不变性；未检验真实动力学泛化。见logs/precision-06-generalization.json。",
     "regression": "只用场景级既有CLI参数。公共控制源码未变。",
-    "blocker": "同配置三次复测出现100分，未稳定。完整计分口径和可重复减弱起步冲击的队员方案待验证。"
+    "blocker": "现有公开界面只有事件秒、训练总分，无精确评分帧。保留弯前警告与控制输出供队员改进速度恢复。"
   },
   "07": {
     "analysis": "弯速参数1.8/1.65/2.0的到点用时56.965/59.260/54.360s，超限帧16/18/12，均未触碰硬线，界面均100。2.0用时改善，未获额外训练分。",

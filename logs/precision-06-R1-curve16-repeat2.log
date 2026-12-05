@@ -1,0 +1,47 @@
+[extension command] ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-final-5ec458a-d6ace01d\\run_scene.py", "--scene", "uxingwan", "--turn-lookahead", "14", "--a-lat", "1.6", "--settlement-wait", "22", "--rounds", "1", "--no-record", "--tag", "extension-5ec458a-06"]
+[uxingwan r1] 监听 127.0.0.1:5061/5063，等待场景接入…
+[uxingwan r1] 06 U 型弯 | 路线 143 点/141.87 m | 终点 (-36.00,0.00) | 时限 60s | 障碍物 8 条道路
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 22411 (\N{CJK UNIFIED IDEOGRAPH-578B}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 24367 (\N{CJK UNIFIED IDEOGRAPH-5F2F}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 22411 (\N{CJK UNIFIED IDEOGRAPH-578B}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 24367 (\N{CJK UNIFIED IDEOGRAPH-5F2F}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+[uxingwan r1] 结束：SDK 平台结束事件 | 官方得分 None | 用时 41.412s | vmax 4.92 m/s | a∈[-2.82,14.61] | 超限帧 6 | 参考线偏差帧 0 | min_gap None
+
+========== 汇总 ==========
+R1: 得分=None 到达=True 用时=41.412s vmax=4.919m/s a∈[-2.82,14.61] 超限=6 参考线偏差帧=0 min_gap=None 结束=SDK 平台结束事件
+
+| 编号 | 场景 | 基础满分 | 理论满分 | 当前最高分 | 平均分 | 连续满分次数 | 运行次数 | 状态 | 主要失分原因 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| 01 | 车辆直行 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 02 | 车辆停止 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 03 | 车辆跟随 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 04 | 车辆紧急停止 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 05 | 直角转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 06 | U 型弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 07 | 连续转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 08 | 环形转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 09 | 限速行驶 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 10 | 匝道行驶 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 11 | 车辆变道 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 12 | 辅路驶入、驶出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 13 | 环岛驶入、驶出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 14 | 左侧车道超车 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 15 | 复杂路况超车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 16 | 上下坡驻车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 17 | 丁字路口通行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 18 | 十字路口通行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 19 | 无保护左转 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 20 | 有行人右转 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 21 | 垂直车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 22 | 平行车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 23 | 异形车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 24 | 斜坡泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 25 | 绿灯禁行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 26 | 车辆汇入 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 27 | 车辆切出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+
+**基础训练逐项最高分合计 0.0**（连续道路另计，动作与规则仍须独立核验）

@@ -90,6 +90,38 @@ def load_trace(folder, rows):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def hold_metrics(rows, hold):
+    if hold is None:
+        return None
+    timestamp = float(rows[hold]["sim_t"])
+    segment = rows[hold:]
+    parked = next((i for i, r in enumerate(segment) if r["gear_feedback"] == "PARKING"), None)
+    first_brake = next((r for r in segment if float(r["brk"]) > 0), None)
+    entered = segment[0]
+    after_switch = segment[1] if len(segment) > 1 else entered
+    approach = [r for r in rows[:hold] if float(r["sim_t"]) >= timestamp - 2]
+    release = [r for r in segment if float(r["sim_t"]) <= timestamp + 2]
+    result = {"handover_s": timestamp, "speed_mps": float(entered["v"]),
+              "reported_target_mps": float(entered["v_target"]), "controller_target_mps": float(entered["target"]),
+              "brake_at_handover": float(entered["brk"]),
+              "brake_on_next_frame": float(after_switch["brk"]),
+              "throttle_at_handover": float(entered["thr"]),
+              "max_accel_in_2s_before_mps2": max((float(r["a"]) for r in approach), default=None),
+              "min_accel_in_2s_after_mps2": min(float(r["a"]) for r in release),
+              "first_brake_command": float(first_brake["brk"]) if first_brake else None,
+              "first_brake_command_delay_s": round(float(first_brake["sim_t"]) - timestamp, 3) if first_brake else None}
+    if parked is not None:
+        parked_rows = segment[parked:]
+        start = parked_rows[0]
+        distances = [np.hypot(float(r["x"]) - float(start["x"]), float(r["y"]) - float(start["y"]))
+                     for r in parked_rows]
+        result.update(park_feedback_delay_s=round(float(start["sim_t"]) - timestamp, 3),
+                      max_speed_after_park_feedback_mps=max(abs(float(r["v"])) for r in parked_rows),
+                      max_position_drift_after_park_feedback_m=round(max(distances), 4),
+                      final_brake_feedback=float(parked_rows[-1]["brake_feedback"]))
+    return result
+
+
 def review(run, output):
     folder = RUNS / run
     summary = json.loads((folder / "summary.json").read_bytes())
@@ -127,7 +159,7 @@ def review(run, output):
         "whole_run": metrics(rows),
         "regions": {f"{start:g}-{end:g}m": metrics(part) if part else None for start, end in ROUTES.get(scene, ())
                     for part in [[r for r in rows if start <= float(r["s"]) <= end]]},
-        "hold_time_s": float(times[hold]) if hold is not None else None,
+        "hold": hold_metrics(rows, hold),
         "windows": len(centers),
     }
 
