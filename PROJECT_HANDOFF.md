@@ -292,3 +292,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - L1 轮次 131007 用 `python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 390 --tag sdk-finish-evidence-l1 --no-record` 通过前四个检查点。末项车身边距 0.149 m、位置误差 0.061 m、航向误差 0.15°，停稳 4.320 s 后平台结束，温和退出前后均无得分。逐元素时间及边界证据在 `logs/runs/131007_lianxu_r1/summary.json`。
 - 21 轮次 131834 使用同候选和 `--settlement-wait 35`，平台结束后持续读取 `Player.log`，无得分。桌面客户端只显示训练列表，未见对应轮次的成绩弹窗。
 - 三项 VLA 均已实测。文字导航轮次 131728 真图识别后向 SDK 写入333帧，仍为驻车探针；停车区轮次130641采集20帧，车贴不可辨；功能区轮次131646前移0.716 m，54帧，规则识别仍有错字，保护停车。三项日志均为0分。文字导航使用隔离 OCR 环境运行 `python tools/run_vla.py --scene vla_TextNavParking --secs 24 --max-images 24`，功能区复现加 `--capture-only --approach-board 4 --secs 24 --max-images 54`。
+- 22 轮次 132039 用 `python run_scene.py --scene pingxingchedaoboche --task park-audit --v-cruise 3 --timeout 80 --tag safe-geometry-22 --no-record` 完成 D/R 两段入位，误差 0.088 m / 0.01°，车身边距 0.099 m，最小障碍净空 0.252 m。停稳 4.345 s 时平台结束，未获取分数，观测到中线和侧线重叠。

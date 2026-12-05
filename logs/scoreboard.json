@@ -2495,10 +2495,199 @@
         "max_kmh": 10.91,
         "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.19m; approach clearance=0.20m; approach clearance=0.22m; approach clearance=0.24m; approach clearance=0.27m; approach clearance=0.31m; approach clearance=0.34m; approach clearance=0.39m; 第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:23:28",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "safe-geometry-22",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "position_error_m": 0.088,
+          "heading_error_deg": 0.01,
+          "footprint_margin_m": 0.099,
+          "min_obstacle_clearance_m": 0.252,
+          "hold_s": 4.345,
+          "complete": false,
+          "last_planning_geometry": {
+            "center_xy_yaw": [
+              -8.286,
+              13.015,
+              -1.6847488736576064
+            ],
+            "body_length_m": 4.814,
+            "body_width_m": 2.18,
+            "slot_corners": [
+              [
+                -8.53,
+                -5.59
+              ],
+              [
+                -11.03,
+                -5.59
+              ],
+              [
+                -11.03,
+                -0.08999999999999994
+              ],
+              [
+                -8.53,
+                -0.08999999999999977
+              ]
+            ],
+            "obstacle_corners": [
+              [
+                [
+                  -8.934999999999999,
+                  -10.97
+                ],
+                [
+                  -10.625,
+                  -10.97
+                ],
+                [
+                  -10.625,
+                  -6.970000000000001
+                ],
+                [
+                  -8.934999999999999,
+                  -6.970000000000001
+                ]
+              ],
+              [
+                [
+                  -8.875,
+                  1.79
+                ],
+                [
+                  -10.684999999999999,
+                  1.79
+                ],
+                [
+                  -10.684999999999999,
+                  5.79
+                ],
+                [
+                  -8.875,
+                  5.79
+                ]
+              ]
+            ]
+          },
+          "plan": "checked-arc-family",
+          "pre_align": [
+            -6.93,
+            -6.59,
+            -1.571
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 19.12,
+              "length_m": 17.274,
+              "curvature_per_m": 0.05230125523012553,
+              "start_pose": [
+                -8.121126167828272,
+                14.455595925117454,
+                -1.6847488736576064
+              ],
+              "end_pose": [
+                -2.589097342177615,
+                -1.2940304560750153,
+                -0.78127094021837
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": 4.22,
+              "length_m": 9.925,
+              "curvature_per_m": -0.23699144052671614,
+              "start_pose": [
+                -2.589097342177615,
+                -1.2940304560750153,
+                -0.78127094021837
+              ],
+              "end_pose": [
+                -9.78,
+                -4.29,
+                1.5707963267948966
+              ]
+            }
+          ],
+          "attempts": [
+            {
+              "s": 17.1,
+              "t": 21.73,
+              "distance_m": 15.925,
+              "reason": "checked-arc-family"
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1588,
+          "footprint_frames": 1709,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 153,
+            "SIDE_LINE": 57
+          },
+          "first_line_overlap": {
+            "MIDDLE_LINE": {
+              "sim_t": 35.6169128,
+              "vehicle_xy": [
+                -2.377,
+                -1.585
+              ],
+              "line_segment_xy": [
+                0.02,
+                -5.01,
+                0.03,
+                -1.02
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "2",
+                  "lane": "5",
+                  "side": "left",
+                  "type": "MIDDLE_LINE"
+                }
+              ]
+            },
+            "SIDE_LINE": {
+              "sim_t": 50.44452,
+              "vehicle_xy": [
+                -9.224,
+                -1.658
+              ],
+              "line_segment_xy": [
+                -10.94,
+                -1.02,
+                -10.96,
+                -5.01
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "11",
+                  "lane": "24",
+                  "side": "right",
+                  "type": "SIDE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 57.162,
+        "arrived": false,
+        "a_over_5": 22,
+        "lane": 772,
+        "min_gap": null,
+        "max_kmh": 10.93,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\132039_pingxingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 4 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 22 帧；车身线框重叠 MIDDLE_LINE 153帧, SIDE_LINE 57帧"
   },
   "xiepoboche": {
     "runs": [
