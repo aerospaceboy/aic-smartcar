@@ -1,0 +1,1022 @@
+{
+  "scope": "capture evidence and comparison only; no simulator was launched for this audit",
+  "official_rules_entry": "https://www.aicomp.cn/tracks/6181.html",
+  "verified_sdk": {
+    "metacar_version": "0.4.0",
+    "public_scene_api": [
+      "connect",
+      "get_scene_static_data",
+      "main_loop",
+      "retry_level",
+      "set_vehicle_control",
+      "skip_level"
+    ],
+    "camera_telemetry_fields": [
+      "id",
+      "position",
+      "orientation",
+      "fov",
+      "intrinsic_matrix",
+      "image_width",
+      "image_height"
+    ],
+    "vehicle_control_fields": [
+      "throttle",
+      "brake",
+      "steering",
+      "gear",
+      "left_blinker_on",
+      "right_blinker_on",
+      "hazard_lights_on",
+      "headlights_on"
+    ],
+    "reported_headlight_feedback_field": "headlights_on",
+    "camera_configuration_setter_available": false,
+    "observed_identical_camera_setups": [
+      {
+        "run": "20261205_131646_345251_vla_ZoneComplianceCheck",
+        "cameras": [
+          {
+            "id": "0",
+            "position": [
+              1.67,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "1",
+            "position": [
+              0.0,
+              -1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              90.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "2",
+            "position": [
+              0.0,
+              1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              270.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "3",
+            "position": [
+              -2.17,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              180.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+        "cameras": [
+          {
+            "id": "0",
+            "position": [
+              1.67,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "1",
+            "position": [
+              0.0,
+              -1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              90.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "2",
+            "position": [
+              0.0,
+              1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              270.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "3",
+            "position": [
+              -2.17,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              180.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          }
+        ]
+      },
+      {
+        "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+        "cameras": [
+          {
+            "id": "0",
+            "position": [
+              1.67,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "1",
+            "position": [
+              0.0,
+              -1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              90.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "2",
+            "position": [
+              0.0,
+              1.09,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              270.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          },
+          {
+            "id": "3",
+            "position": [
+              -2.17,
+              0.0,
+              1.91
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              180.0
+            ],
+            "fov_deg": 120.000008,
+            "intrinsic_matrix": [
+              184.752075,
+              0.0,
+              320.0,
+              0.0,
+              138.564056,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_size_px": [
+              640,
+              480
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "board_evidence": {
+    "archived_front_views": [
+      {
+        "run": "20261205_130712_558163_vla_ZoneComplianceCheck",
+        "front_image": "016_003.29s.png",
+        "sha256": "91a0d8b8da9ae8ae606eb4cb9c4501df4d2e95d27812a999df3203ba53e8ea4a",
+        "board_boxes_xywh_px": [
+          [
+            248,
+            167,
+            120,
+            53
+          ]
+        ],
+        "approach": null
+      },
+      {
+        "run": "20261205_131646_345251_vla_ZoneComplianceCheck",
+        "front_image": "052_013.21s.png",
+        "sha256": "94482a8c4f649be9c3a58e8d67e1bab56deb7fd21522749136ee5c5c0f9281f8",
+        "board_boxes_xywh_px": [
+          [
+            241,
+            160,
+            132,
+            55
+          ]
+        ],
+        "approach": {
+          "phase": "parked",
+          "reason": "位姿或车速超出观测窗口",
+          "requested_m": 4.0,
+          "travel_limit_m": 4.0,
+          "distance_m": 0.716,
+          "start_region_clearance_m": 9.600999999999999,
+          "max_speed_mps": 1.046,
+          "last_visual": {
+            "pavement_fraction": 0.9976,
+            "other_max_area_fraction": 0.0024,
+            "board_px": [
+              246,
+              164,
+              124,
+              54
+            ],
+            "clear": true
+          }
+        }
+      },
+      {
+        "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+        "front_image": "050_016.41s.png",
+        "sha256": "9208189d2fbe919d2bbf0030f830a4ec0a8b065939c09f11f16ee09999eeabfe",
+        "board_boxes_xywh_px": [
+          [
+            230,
+            148,
+            150,
+            66
+          ]
+        ],
+        "approach": {
+          "phase": "parked",
+          "reason": "帧间速度变化超出加速度观测窗口",
+          "requested_m": 4.0,
+          "travel_limit_m": 4.0,
+          "distance_m": 1.618,
+          "start_region_clearance_m": 9.597999999999999,
+          "max_speed_mps": 0.961,
+          "max_frame_speed_derivative_mps2": 5.161,
+          "last_visual": {
+            "pavement_fraction": 1.0,
+            "other_max_area_fraction": 0.0,
+            "board_px": [
+              234,
+              153,
+              144,
+              60
+            ],
+            "clear": true
+          }
+        }
+      },
+      {
+        "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+        "front_image": "071_027.22s.png",
+        "sha256": "5754d55609041d20e0423d9f6c614c6ea6266338be1f84a6af4eb5c0ceeb690b",
+        "board_boxes_xywh_px": [
+          [
+            240,
+            158,
+            134,
+            58
+          ]
+        ],
+        "approach": {
+          "phase": "parked",
+          "reason": "帧间速度变化超出加速度观测窗口",
+          "requested_m": 4.0,
+          "travel_limit_m": 4.0,
+          "distance_m": 0.876,
+          "start_region_clearance_m": 9.597999999999999,
+          "max_speed_mps": 0.967,
+          "max_frame_speed_derivative_mps2": 5.804,
+          "last_visual": {
+            "pavement_fraction": 0.9988,
+            "other_max_area_fraction": 0.0012,
+            "board_px": [
+              243,
+              162,
+              128,
+              55
+            ],
+            "clear": true
+          },
+          "first_stop": {
+            "sim_t": 26.4774361,
+            "distance_m": 0.583,
+            "signed_speed_mps": 0.696,
+            "max_frame_speed_derivative_mps2": 5.804
+          },
+          "pulse": {
+            "throttle": 0.016,
+            "energized_frames": 1
+          }
+        }
+      }
+    ],
+    "visible_board_count_at_best_known_stop": 1,
+    "visible_rule_lines_on_same_board": [
+      "R01",
+      "R02"
+    ],
+    "other_readable_board_observed": false,
+    "related_r01_readability_review": "r01_multiframe_review.json"
+  },
+  "vehicle_marker_geometry": {
+    "samples": [
+      {
+        "run": "20261205_130712_558163_vla_ZoneComplianceCheck",
+        "file": "018_003.29s.png",
+        "sha256": "e617d9e6a3e36f80d3faf31e3560223ba4655b7a6f072a8d02b83010ea909bef",
+        "camera": "2",
+        "roi": [
+          582,
+          236,
+          615,
+          251
+        ],
+        "ego_pose": null,
+        "yellow_component_xywh_area_px": [
+          592,
+          242,
+          12,
+          3,
+          15
+        ],
+        "interpretation": "birth position, camera 2"
+      },
+      {
+        "run": "20261205_131646_345251_vla_ZoneComplianceCheck",
+        "file": "050_012.47s.png",
+        "sha256": "f02df2b88d66355df4dfef8f3b510b6e985ff76c8cf49ec938563dabb856aa79",
+        "camera": "2",
+        "roi": [
+          576,
+          236,
+          608,
+          251
+        ],
+        "ego_pose": {
+          "position": [
+            33.885,
+            -4.05,
+            -0.042
+          ],
+          "orientation_deg": [
+            0.0,
+            -359.78,
+            180.0
+          ]
+        },
+        "yellow_component_xywh_area_px": [
+          587,
+          242,
+          11,
+          3,
+          24
+        ],
+        "interpretation": "0.716 m archive, camera 2"
+      },
+      {
+        "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+        "file": "074_027.84s.png",
+        "sha256": "f67539dd2a2af58066cfb8596caef53c41ced69f441e1bc1d5cde4e18bc504f0",
+        "camera": "2",
+        "roi": [
+          574,
+          236,
+          608,
+          251
+        ],
+        "ego_pose": {
+          "position": [
+            33.722,
+            -4.05,
+            -0.042
+          ],
+          "orientation_deg": [
+            0.0,
+            -359.776,
+            180.0
+          ]
+        },
+        "yellow_component_xywh_area_px": [
+          584,
+          242,
+          11,
+          3,
+          18
+        ],
+        "interpretation": "0.876 m archive, camera 2"
+      },
+      {
+        "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+        "file": "052_016.41s.png",
+        "sha256": "10816116bc0bea8cdbd8b7306b212ed04826903bca8aad3c65f8194a614d2db6",
+        "camera": "2",
+        "roi": [
+          566,
+          236,
+          598,
+          251
+        ],
+        "ego_pose": {
+          "position": [
+            32.98,
+            -4.05,
+            -0.042
+          ],
+          "orientation_deg": [
+            0.0,
+            -359.78,
+            180.0
+          ]
+        },
+        "yellow_component_xywh_area_px": [
+          578,
+          242,
+          10,
+          3,
+          19
+        ],
+        "interpretation": "1.618 m archive, camera 2"
+      }
+    ],
+    "method": "人工先定位画面中的主体并指定ROI，按HSV黄色连通块量自然像素宽高。色块为候选，不能判定号码或保证跨轮同一车辆。",
+    "camera_0": "规则牌和车辆可见；中部车顶候选色块4×4，同一真实P位不见可辨字符。",
+    "camera_1": "斜侧车辆可见，两车存在轮廓近邻；像素与透视均限制车顶候选，不能由蓝底判断贴标。",
+    "camera_2": "最有利可见车顶黄色色块没有整块被遮；原生纵高仍只有3像素，近拍站位没有增加纵向采样。",
+    "camera_3": "主要为区外铺装，没有可复核车辆编号。"
+  },
+  "fixed_pose_pixels": {
+    "camera2_vehicle_marker": {
+      "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+      "camera": "2",
+      "crop_xyxy_px": [
+        564,
+        238,
+        604,
+        248
+      ],
+      "recorded_fixed_pose": {
+        "position": [
+          32.98,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "frame_count": 7,
+      "distinct_native_patches": 5,
+      "mean_abs_gray_difference_to_temporal_median": 0.585,
+      "gray_span_p95": 16.0,
+      "fraction_pixels_with_gray_span_over_8": 0.15,
+      "frames": [
+        {
+          "image": "028_011.50s.png",
+          "sim_t": 11.50253,
+          "sha256": "483752f07673b07fa6a4ad24b49ba9eecfd7951c546bb0e7e725dd9f0651306a",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              4
+            ],
+            "area_px": 21
+          }
+        },
+        {
+          "image": "032_012.31s.png",
+          "sim_t": 12.3092566,
+          "sha256": "8c2f0b08bb3192c64e32ada384472fac8d80d3865d581d12545e3f6277f762bd",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        },
+        {
+          "image": "036_013.15s.png",
+          "sim_t": 13.1460648,
+          "sha256": "7566110c8e439a231909ae9d6e353843a851792d2f73d6db438fa1011b8b20ce",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        },
+        {
+          "image": "040_013.99s.png",
+          "sim_t": 13.9854612,
+          "sha256": "66369e3c0309226fc84ab9c1282cea17162aabcb8ad7c4ab256601bf42144cd7",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        },
+        {
+          "image": "044_014.80s.png",
+          "sim_t": 14.7953081,
+          "sha256": "8c6e5b76c4eaa712943a77e8054c2300087f490027b8cf2d19a689b507c42117",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        },
+        {
+          "image": "048_015.60s.png",
+          "sim_t": 15.6022015,
+          "sha256": "085c33a60af91d5fec147da2416288ce706378c6df922f981e66c08623d747f0",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        },
+        {
+          "image": "052_016.41s.png",
+          "sim_t": 16.4144859,
+          "sha256": "10816116bc0bea8cdbd8b7306b212ed04826903bca8aad3c65f8194a614d2db6",
+          "largest_yellow_component": {
+            "xywh_px": [
+              578,
+              242,
+              10,
+              3
+            ],
+            "area_px": 19
+          }
+        }
+      ],
+      "interpretation": "同一公开位姿的原始像素对照；黄区仅测可见色块，不确认类别、车辆关联或贴纸编号。",
+      "offline_ocr_4x": {
+        "first": [],
+        "last": [],
+        "median": []
+      }
+    },
+    "camera0_central_vehicle": {
+      "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+      "camera": "0",
+      "crop_xyxy_px": [
+        349,
+        233,
+        380,
+        253
+      ],
+      "recorded_fixed_pose": {
+        "position": [
+          32.98,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "frame_count": 7,
+      "distinct_native_patches": 4,
+      "mean_abs_gray_difference_to_temporal_median": 0.301,
+      "gray_span_p95": 10.0,
+      "fraction_pixels_with_gray_span_over_8": 0.0806,
+      "frames": [
+        {
+          "image": "026_011.50s.png",
+          "sim_t": 11.50253,
+          "sha256": "fe8f804c91552a414be37db90841f74226b16ff627ab4bf64c78234ea39fdd84",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "030_012.31s.png",
+          "sim_t": 12.3092566,
+          "sha256": "e0e5c676b2ad9a51acabed1c8c4d0e35fe230ce978df2d3e72751a6852983fcd",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "034_013.15s.png",
+          "sim_t": 13.1460648,
+          "sha256": "1974cd10e1fa236a849d68bbfe16f820346e6d9d2fad96275ff25cebcf1623db",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "038_013.99s.png",
+          "sim_t": 13.9854612,
+          "sha256": "76befdb345e0913871d57b5f15ab39d26e0ede6ef02d02b757fb8a5377115940",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "042_014.80s.png",
+          "sim_t": 14.7953081,
+          "sha256": "7f61a294a1830f4506613aa572ab41a0bed248d6fe55001e2471c5c0d4057110",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "046_015.60s.png",
+          "sim_t": 15.6022015,
+          "sha256": "ed6041abf9e81ae34ab37a9cad95f78ef31b56672a2ad6d27b2acc076629099d",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        },
+        {
+          "image": "050_016.41s.png",
+          "sim_t": 16.4144859,
+          "sha256": "9208189d2fbe919d2bbf0030f830a4ec0a8b065939c09f11f16ee09999eeabfe",
+          "largest_yellow_component": {
+            "xywh_px": [
+              364,
+              238,
+              4,
+              4
+            ],
+            "area_px": 9
+          }
+        }
+      ],
+      "interpretation": "同一公开位姿的原始像素对照；黄区仅测可见色块，不确认类别、车辆关联或贴纸编号。",
+      "offline_ocr_4x": {
+        "first": [],
+        "last": [],
+        "median": []
+      }
+    },
+    "camera1_oblique_vehicle": {
+      "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+      "camera": "1",
+      "crop_xyxy_px": [
+        168,
+        237,
+        210,
+        248
+      ],
+      "recorded_fixed_pose": {
+        "position": [
+          32.98,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "frame_count": 7,
+      "distinct_native_patches": 3,
+      "mean_abs_gray_difference_to_temporal_median": 0.481,
+      "gray_span_p95": 14.95,
+      "fraction_pixels_with_gray_span_over_8": 0.1364,
+      "frames": [
+        {
+          "image": "027_011.50s.png",
+          "sim_t": 11.50253,
+          "sha256": "31299980b807480bdfeb419801661d6593f956fd0d09613b6287e781a943b797",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "031_012.31s.png",
+          "sim_t": 12.3092566,
+          "sha256": "86b4cab84e243e79b1115371463ff2c10becac8794ee0d48d4862d0b486aec4e",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "035_013.15s.png",
+          "sim_t": 13.1460648,
+          "sha256": "d37fd7c18c7b48b4b9f2bed7f4b1c634c0965a64d8f5796274bb0f5e4e2ca45e",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "039_013.99s.png",
+          "sim_t": 13.9854612,
+          "sha256": "da9667b5ff3087b28f4ddc8703f6ada6c5fa27f257bd0da3ce3440f78f83a31f",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "043_014.80s.png",
+          "sim_t": 14.7953081,
+          "sha256": "dc931631d6b8d5e07edbe710abe3027731f0ec2b19ae9f0157a68bf01c3db9ca",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "047_015.60s.png",
+          "sim_t": 15.6022015,
+          "sha256": "fe395f711bcbc8e48d04474b7ae882fc18acdddcf85835eb31dee538d0f7c227",
+          "largest_yellow_component": null
+        },
+        {
+          "image": "051_016.41s.png",
+          "sim_t": 16.4144859,
+          "sha256": "d25ad4c062aa0014a0a825eab033863094a5d6b33fc8f34a90fa97b7312c9bf9",
+          "largest_yellow_component": null
+        }
+      ],
+      "interpretation": "同一公开位姿的原始像素对照；黄区仅测可见色块，不确认类别、车辆关联或贴纸编号。",
+      "offline_ocr_4x": {
+        "first": [],
+        "last": [],
+        "median": []
+      }
+    },
+    "comparison_image": "stationary_view_comparison.png",
+    "measurement_limit": "同一固定 pose 无新的视角。像素差异允许有渲染抖动，既无完整新笔画，也无独立位置支持。"
+  },
+  "next_trial": {
+    "suggested_now": false,
+    "capture_reason": "在同一P姿态延长取景或上采样没有新几何尺度。曾取得0.716/0.876/1.618m的取景分支已经触发速度或差分加速度保护，不能复用为安全巡检。",
+    "new_legal_discriminant": {
+      "condition": "若参赛队要专门复核照度，使用P挡零油门零转向的OFF→ON→OFF配对，逐帧核验实际灯反馈且位姿与姿态保持。前灯只是公开光照控制，尚无实测，无法改变字号或视线。",
+      "timing": "固定时段0–4s关、4–8s开、8–12s关；以实际反馈和同姿态两帧为有效，切换瞬态不计。",
+      "success": "关/开/关对照证明确有同主体的稳定对比度提升，并在视觉可见原片找到完整编号；否则以照度诊断终结。",
+      "stop": "任何非P、超出已验证静止边界，或无法确认灯态/图像配对，停止观察。保持不提交。"
+    },
+    "real_patrol_prerequisites": "若另有真实外侧可达观察点、更大原始字号，或官方发布合法相机配置，先用比较器验证同一主体标记与遮挡。路径和车辆输出由参赛队独立确认。",
+    "no_vehicle_ids_or_rule_guesses": true
+  }
+}
