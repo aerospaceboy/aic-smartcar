@@ -3,9 +3,8 @@
   "official_total": 1560.0,
   "counts": {
     "OFFICIAL_PASS": 11,
-    "HISTORICAL_TELEMETRY": 6,
+    "UI_PENDING": 10,
     "REAL_FAILED": 1,
-    "UI_PENDING": 4,
     "REAL_PARTIAL": 5
   },
   "tasks": [
@@ -62,8 +61,9 @@
       "name": "U型弯",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145655_uxingwan_r1"
     },
     {
       "id": "07",
@@ -71,8 +71,9 @@
       "name": "连续转弯",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145805_lianxuzhuanwan_r1"
     },
     {
       "id": "08",
@@ -99,8 +100,9 @@
       "name": "匝道行驶",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "150129_zadaoxingshi_r1"
     },
     {
       "id": "11",
@@ -118,8 +120,9 @@
       "name": "辅路驶入驶出",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "150315_fulushirushichu_r1"
     },
     {
       "id": "13",
@@ -252,8 +255,9 @@
       "name": "车辆汇入",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145932_chelianghuiru_r1"
     },
     {
       "id": "27",
@@ -261,26 +265,27 @@
       "name": "车辆切出",
       "max": 110,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "UI_PENDING",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "150021_cheliangqiechu_r1"
     }
   ],
   "modules": {
     "basis": {
-      "status": "21 telemetry_pass / 3 official / 6 failed",
+      "status": "合计见 official_total；逐轮见 logs/training_ui.html 和 logs/training_audit.csv",
       "note": "见 SCOREBOARD.csv"
     },
     "parking": {
-      "status": "已实现 ParkTask，21 完成(0.26m/0°待改)，22/23/24 需倒车"
+      "status": "21/22 整车入位且硬线零重叠；23/24未完成"
     },
     "overtake": {
-      "status": "仍为设计稿（ACC/Turn 兜底已证伪）"
+      "status": "OvertakeMachine 已接入14/15，未安全完成超车"
     },
     "continuous": {
-      "status": "L1 已真实运行至 67.9% 后偏出撞墙；lianxu1–5 入口可用"
+      "status": "各关分别记录SDK事件，不把跳关计为通过；见SCOREBOARD.csv"
     },
     "multimodal": {
-      "status": "4 个 VLA 场景已下载，未开始实现"
+      "status": "双帧OCR门控和SDK单次发送；导航及巡检未闭环"
     },
     "multivehicle": {
       "status": "资源阻塞：无多车场景；仅可离线实现"
@@ -294,20 +299,21 @@
     },
     "parking": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json",
-      "next": "21 验证平台驻车时间；22/23 搜索不同入位几何；24 标定坡道响应",
+      "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
+      "next": "复验21/22入位轨迹与标线。核查23车位边线及24坡向可行性。",
       "brake_settle_evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json",
       "retests_22_24": {
         "22": "logs/runs/121824_pingxingchedaoboche_r1/summary.json",
         "23": "logs/runs/121944_yixingchedaoboche_r1/summary.json",
         "24": "logs/runs/122036_xiepoboche_r1/summary.json"
-      }
+      },
+      "parallel_evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json"
     },
     "overtake": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/120211_zuocechedaochaoche_r1/summary.json",
-      "next": "保留最优候选，复核真实回道和静止拥堵安全窗口",
-      "scene15_evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json",
+      "evidence": "logs/runs/152732_zuocechedaochaoche_r1/summary.json",
+      "next": "核对训练时间门和正式时限，现有安全间距下不能盲目放行。",
+      "scene15_evidence": "logs/runs/152833_fuzalukuangchaoche_r1/summary.json",
       "guard_evidence": "logs/runs/121141_zuocechedaochaoche_r1/summary.json",
       "scene15_retry": "logs/runs/121227_fuzalukuangchaoche_r1/summary.json",
       "experimental_retry_command": "python run_scene.py --scene fuzalukuangchaoche --task overtake-retry-15 --v-cruise 6 --timeout 75 --no-record"
@@ -409,14 +415,14 @@
     },
     "vla": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/vla/20261205_131728_793731_vla_TextNavParking/summary.json",
+      "evidence": "logs/vla/20261205_145437_504194_vla_TextNavParking/summary.json",
       "official_score": 0,
-      "transport_frames": 1665,
+      "transport_frames": 1,
       "illegal_parking_evidence": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
       "zone_compliance_evidence": "logs/vla/20261205_131646_345251_vla_ZoneComplianceCheck/summary.json",
       "target_path_audit": "logs/vla/20261205_131728_793731_vla_TextNavParking/target_path_audit.json",
       "candidate_text_format": "--structured-phrases",
-      "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴",
+      "next": "核实巡检空间、编号和出口，缺图像证据不提交最终判定。",
       "structured_format_live": "logs/vla/20261205_134124_900173_vla_TextNavParking/diagnosis.json",
       "platform_save_confirmed": false,
       "illegal_parking_scout": "logs/vla/20261205_135046_342342_vla_IllegalParkingDetection/summary.json",
@@ -427,14 +433,14 @@
       "next": "由赛方提供仿真场景"
     },
     "parking_settlement": {
-      "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/130836_chunzhichedaoboche_r1/diagnosis.json",
+      "status": "UI_CAPTURED",
+      "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
       "paired_diagnosis": "logs/runs/131007_lianxu_r1/diagnosis.json",
       "extended_21_wait_evidence": "logs/runs/131834_chunzhichedaoboche_r1/summary.json",
-      "parallel_22_evidence": "logs/runs/132039_pingxingchedaoboche_r1/summary.json",
+      "parallel_22_evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
       "oblique_23_evidence": "logs/runs/133019_yixingchedaoboche_r1/summary.json",
       "incline_24_evidence": "logs/runs/133243_xiepoboche_r1/summary.json",
-      "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹",
+      "next": "按参赛者确认的结束UI记训练分，平台提前结束与本地5秒规则分开记录。",
       "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json",
       "oblique_23_stationary": "logs/runs/134527_yixingchedaoboche_r1/summary.json",
       "incline_24_cusp": "logs/runs/134613_xiepoboche_r1/summary.json",
@@ -521,11 +527,10 @@
       "evidence": "logs/runs/134815_straight_r1/summary.json"
     },
     "02": {
-      "official_score": null,
-      "time_s": 19.454,
-      "final_speed_mps": 0.0,
-      "code_revision": "0c01a667242d7463f08c152fca9ac08d4a659296",
-      "evidence": "logs/runs/134901_stop_r1/summary.json"
+      "evidence": "logs/runs/144833_stop_r1/summary.json",
+      "official_score": 110,
+      "source": "ui_confirmation.json",
+      "code_revision": "2e3eaa974a1b38f028f4e023ee0340867a614179"
     },
     "16": {
       "official_score": 200.0,
@@ -543,33 +548,10 @@
   },
   "checkpoint": {
     "branch": "aerospaceboy",
-    "base": "91e32da",
     "worktree": "F:\\aic智能驾驶",
-    "last_completed_milestones": [
-      "21 Code5/35秒结算对照",
-      "L1/P停车Code5确认",
-      "22全车入位",
-      "23负净空保护复核",
-      "24坡道换档失败定位",
-      "14/15全动作窗口",
-      "L2七元素长测",
-      "VLA三类真图"
-    ],
-    "running_at_checkpoint": {
-      "batch_evidence": "logs/workflow_20261205_141445/",
-      "latest_completed": [
-        "park24-reverse-traction"
-      ],
-      "current": null
-    },
-    "pending": [
-      "平台核对缺分轮次及VLA结束请求HTTP 400",
-      "参赛队审查合法泊车、完整超车、连续道路时限及VLA视觉导航核心候选",
-      "确认官方多车协仿真资源"
-    ],
-    "pending_runs": [],
-    "active_runner": null,
-    "latest_commit_command": "git log -1 --oneline"
+    "base": "ba4b021",
+    "latest": "git log -1 --oneline",
+    "evidence_index": "logs/training_ui.html"
   },
   "historical_runtime_regression": {
     "01": {
@@ -753,6 +735,42 @@
       "evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
       "state": "UI_PENDING",
       "note": "UI200；D/D/R/R/D整车入位边距0.010m；最小障碍净距0.182m；零标线重叠，未判稳定"
+    },
+    "150129": {
+      "evidence": "logs/runs/150129_zadaoxingshi_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI110，已保存截图"
+    },
+    "150315": {
+      "evidence": "logs/runs/150315_fulushirushichu_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI110，已保存截图"
+    },
+    "145932": {
+      "evidence": "logs/runs/145932_chelianghuiru_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI110，已保存截图"
+    },
+    "150021": {
+      "evidence": "logs/runs/150021_cheliangqiechu_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI110，已保存截图"
+    },
+    "153130": {
+      "evidence": "logs/runs/153130_lianxu_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI620；4次切换+末段泊入整场结束；中线386帧，未确认全元素规则通过"
+    },
+    "145655": {
+      "evidence": "logs/runs/145655_uxingwan_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI100，已保存截图"
+    },
+    "145805": {
+      "evidence": "logs/runs/145805_lianxuzhuanwan_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI100，已保存截图"
     }
-  }
+  },
+  "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json"
 }

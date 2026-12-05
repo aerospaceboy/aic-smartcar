@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -33,8 +34,10 @@ def register(run, score, confirmation):
     with board.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     row = next(r for r in rows if r["scene"] == s["scene"])
-    if (not s["code_revision"] or s["settlement"]["sdk_event"] != "platform_end"
-            or not 0 <= score <= float(row["理论满分"])
+    ceiling = float(row["理论满分"]) if row["理论满分"] else math.inf
+    if (not (row["编号"].isdigit() or row["编号"].startswith("L"))
+            or not s["code_revision"] or s["settlement"]["sdk_event"] != "platform_end"
+            or not math.isfinite(score) or not 0 <= score <= ceiling
             or s["official_score"] not in (None, score)):
         raise ValueError("结束事件、版本或成绩不匹配")
     source = "参赛者人工确认训练结束界面"
@@ -58,6 +61,8 @@ def register(run, score, confirmation):
     report._save(data)
     if score >= float(row["官方得分"] or 0):
         status = "OFFICIAL_PASS" if score > 0 else "OFFICIAL_ZERO"
+        if score > 0 and row["编号"].startswith("L"):
+            status = "OFFICIAL_SCORED"
         overlap = s["acceptance"].get("full_footprint_line_overlap_frames")
         row.update({"官方得分":score, "状态":status, "用时s":s["task_time_s"],
                     "路长m":s["route_length_m"], "压线":sum(overlap.values()) if overlap is not None else "",
@@ -67,6 +72,7 @@ def register(run, score, confirmation):
             if item["scene"] == s["scene"]:
                 item.update(status=status, official=score, evidence=run)
     q["official_total"] = sum(float(r["官方得分"] or 0) for r in rows if r["编号"].isdigit())
+    q["continuous_training_total"] = sum(float(r["官方得分"] or 0) for r in rows if r["编号"].startswith("L"))
     q["counts"] = dict(Counter(t["status"] for t in q["tasks"] if t["id"].isdigit()))
     q["updated"] = datetime.now().isoformat(timespec="seconds")
     q.setdefault("training_ui_confirmations", {})[run] = entry
