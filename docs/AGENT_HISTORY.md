@@ -151,3 +151,5 @@
 ## 20. 本地训练取证冲刺（aerospaceboy，起点 ba4b021）
 
 09 144505、18 144729 结束原图获参赛者确认，共新增320分，首批累计740。每轮记录版本、源码与原图哈希，代码最新提交用 git log -1 --oneline 核对。设置 `$env:AIC_RESULT_AUDIT=1`，`python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10`。生成 stream_end.json 后，在正常关窗前保存可见结束图。只有参赛者核图确认后才执行 `python tools/confirm_training.py 运行名 分数 --participant-reply 原话`。
+
+第一批训练 UI 原图见 logs/UI_batch1.png。参赛者确认02、03、04、05各110，11为100，17为180，20为210，去重新增820分，累计1560分。02更新当前回归。23/24历史停滞对照见 logs/parking_stall_review.json。

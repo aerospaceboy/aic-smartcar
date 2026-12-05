@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T14:50:11",
-  "official_total": 740.0,
+  "updated": "2026-12-05T14:55:47",
+  "official_total": 1560.0,
   "counts": {
-    "OFFICIAL_PASS": 5,
-    "HISTORICAL_TELEMETRY": 10,
+    "OFFICIAL_PASS": 11,
+    "HISTORICAL_TELEMETRY": 6,
     "REAL_FAILED": 4,
     "FAILED": 1,
-    "REAL_PARTIAL": 7
+    "REAL_PARTIAL": 5
   },
   "tasks": [
     {
@@ -22,35 +22,39 @@
       "scene": "stop",
       "name": "车辆停止",
       "max": 110,
-      "official": 110.0,
-      "status": "OFFICIAL_PASS"
+      "official": 110,
+      "status": "OFFICIAL_PASS",
+      "evidence": "144833_stop_r1"
     },
     {
       "id": "03",
       "scene": "follow",
       "name": "车辆跟随",
       "max": 110,
-      "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "official": 110,
+      "status": "OFFICIAL_PASS",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145240_follow_r1"
     },
     {
       "id": "04",
       "scene": "emergencystop",
       "name": "车辆紧急停止",
       "max": 110,
-      "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "official": 110,
+      "status": "OFFICIAL_PASS",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145326_emergencystop_r1"
     },
     {
       "id": "05",
       "scene": "rightangleturn",
       "name": "直角转弯",
       "max": 110,
-      "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "official": 110,
+      "status": "OFFICIAL_PASS",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "144921_rightangleturn_r1"
     },
     {
       "id": "06",
@@ -103,9 +107,10 @@
       "scene": "cheliangbiandao",
       "name": "车辆变道",
       "max": 110,
-      "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "official": 100,
+      "status": "OFFICIAL_PASS",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "145012_cheliangbiandao_r1"
     },
     {
       "id": "12",
@@ -155,9 +160,10 @@
       "scene": "dingzilukoutongxing",
       "name": "丁字路口通行",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "135834位置到达；SIDE_LINE 60帧；路口规则未完整核验；无分数"
+      "official": 180,
+      "status": "OFFICIAL_PASS",
+      "verification": "135834位置到达；SIDE_LINE 60帧；路口规则未完整核验；无分数",
+      "evidence": "145152_dingzilukoutongxing_r1"
     },
     {
       "id": "18",
@@ -183,9 +189,10 @@
       "scene": "youxingrenyouzhuan",
       "name": "有行人右转",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "140117位置到达；未有邻近行人样本可验证礼让；无分数"
+      "official": 210,
+      "status": "OFFICIAL_PASS",
+      "verification": "140117位置到达；未有邻近行人样本可验证礼让；无分数",
+      "evidence": "145052_youxingrenyouzhuan_r1"
     },
     {
       "id": "21",
@@ -629,6 +636,69 @@
       "score": 210.0,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认两项"
+    },
+    "144833_stop_r1": {
+      "run": "144833_stop_r1",
+      "scene": "stop",
+      "revision": "2e3eaa974a1b38f028f4e023ee0340867a614179",
+      "ui_sha256": "ccd71cb0bab0251f3fe993b18d8e38ae0d130bbb1cb7f289e2180eee49e069b7",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "144921_rightangleturn_r1": {
+      "run": "144921_rightangleturn_r1",
+      "scene": "rightangleturn",
+      "revision": "2e3eaa974a1b38f028f4e023ee0340867a614179",
+      "ui_sha256": "44b590f39dc4436147d7805e0de672714184e4a40db0974e30044e3756f25bbb",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "145012_cheliangbiandao_r1": {
+      "run": "145012_cheliangbiandao_r1",
+      "scene": "cheliangbiandao",
+      "revision": "42baf75d20e56e985be93b1a69e20e70b768d2ce",
+      "ui_sha256": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "145052_youxingrenyouzhuan_r1": {
+      "run": "145052_youxingrenyouzhuan_r1",
+      "scene": "youxingrenyouzhuan",
+      "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "ui_sha256": "24ef18ef7fd6f5d441926e8873488601b0c8660c91c0df2a0343d85ea153572d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "145152_dingzilukoutongxing_r1": {
+      "run": "145152_dingzilukoutongxing_r1",
+      "scene": "dingzilukoutongxing",
+      "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "ui_sha256": "cdf03860f171750f24e193779a08bc6f060b20a585ad8bef25562fb592ffb95f",
+      "score": 180,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "145240_follow_r1": {
+      "run": "145240_follow_r1",
+      "scene": "follow",
+      "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "ui_sha256": "5ba541d65499518220adebfec374cc709ef6fdbf6e2c5d913f701b619ab8d7d9",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
+    },
+    "145326_emergencystop_r1": {
+      "run": "145326_emergencystop_r1",
+      "scene": "emergencystop",
+      "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "ui_sha256": "99459cc1cb27814eb5c45246448e0c104f53432c944beeaca860e9701a87cb0c",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这七项"
     }
   }
 }

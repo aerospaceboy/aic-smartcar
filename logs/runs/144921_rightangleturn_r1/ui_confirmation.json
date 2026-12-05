@@ -1,0 +1,9 @@
+{
+  "run": "144921_rightangleturn_r1",
+  "scene": "rightangleturn",
+  "revision": "2e3eaa974a1b38f028f4e023ee0340867a614179",
+  "ui_sha256": "44b590f39dc4436147d7805e0de672714184e4a40db0974e30044e3756f25bbb",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认这七项"
+}

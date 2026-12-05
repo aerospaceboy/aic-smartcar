@@ -1,0 +1,9 @@
+{
+  "run": "145012_cheliangbiandao_r1",
+  "scene": "cheliangbiandao",
+  "revision": "42baf75d20e56e985be93b1a69e20e70b768d2ce",
+  "ui_sha256": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a",
+  "score": 100,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认这七项"
+}
