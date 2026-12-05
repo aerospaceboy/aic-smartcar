@@ -25,6 +25,7 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [
         {
           "run": "193027_uxingwan_r1",
@@ -389,6 +390,7 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [
         {
           "run": "193852_lianxuzhuanwan_r1",
@@ -597,6 +599,7 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [
         {
           "run": "194324_cheliangbiandao_r1",
@@ -745,6 +748,7 @@
           "score": 200.0
         }
       ],
+      "launch_attempts": [],
       "trials": [
         {
           "run": "194512_shangxiapotingche_r1",
@@ -1063,6 +1067,7 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [
         {
           "run": "195225_dingzilukoutongxing_r1",
@@ -1211,17 +1216,24 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [
+        {
+          "run": "195438_wubaohuzuozhuan_r1",
+          "evidence": "logs/runs/195438_wubaohuzuozhuan_r1/start_failure.json",
+          "score": null
+        }
+      ],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
       "longest_consecutive_full": 0,
       "repeat_full_after_first": 0,
-      "analysis": null,
-      "next_experiment": null,
+      "analysis": "统一版本启动后持续监听105s，服务未提供静态信息或驾驶帧。无结算。历史150917为200。",
+      "next_experiment": "待其他场景证明服务可用且本题客户端状态有新证据后复试；本轮无可比较A/B。",
       "generalization": null,
       "affected_scene_regression": null,
-      "blocker": null
+      "blocker": "本轮未完成官方SDK握手，具体原因未知。"
     },
     "13": {
       "scene": "huandaoshirushichu",
@@ -1244,6 +1256,7 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1282,6 +1295,7 @@
           "score": 200.0
         }
       ],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1320,6 +1334,7 @@
           "score": 200.0
         }
       ],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1358,6 +1373,7 @@
           "score": 200.0
         }
       ],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1377,6 +1393,7 @@
       "historic_best_at_4e1056e": null,
       "historic_evidence": null,
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1396,6 +1413,7 @@
       "historic_best_at_4e1056e": null,
       "historic_evidence": null,
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1415,6 +1433,7 @@
       "historic_best_at_4e1056e": null,
       "historic_evidence": null,
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1434,6 +1453,7 @@
       "historic_best_at_4e1056e": null,
       "historic_evidence": null,
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
@@ -1453,6 +1473,7 @@
       "historic_best_at_4e1056e": null,
       "historic_evidence": null,
       "scored_unified_runs_before_sprint": [],
+      "launch_attempts": [],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,

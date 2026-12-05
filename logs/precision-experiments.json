@@ -159,5 +159,18 @@
         "command_log": "logs/precision-17-B-speed.log"
       }
     ]
+  },
+  "19": {
+    "launch_attempts": [
+      {
+        "run": "195438_wubaohuzuozhuan_r1",
+        "evidence": "logs/runs/195438_wubaohuzuozhuan_r1/start_failure.json",
+        "score": null
+      }
+    ],
+    "analysis": "统一版本启动后持续监听105s，服务未提供静态信息或驾驶帧。无结算。历史150917为200。",
+    "blocker": "本轮未完成官方SDK握手，具体原因未知。",
+    "next_experiment": "待其他场景证明服务可用且本题客户端状态有新证据后复试；本轮无可比较A/B。",
+    "trials": []
   }
 }

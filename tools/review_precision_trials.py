@@ -72,6 +72,7 @@ def report():
             "historic_evidence": prior.get("historical", {}).get("roster_original_proof"),
             "scored_unified_runs_before_sprint": [{"run": r["run"], "score": r["score_evidence"]["training_score"]}
                                                  for r in prior.get("same_source_live_runs", []) if r["score_evidence"]],
+            "launch_attempts": case.get("launch_attempts", []),
             "trials": trials, "current_best_verified_trial": best["run"] if best else None,
             "current_best_score": best["score"] if best else None, "current_consecutive_full": streak,
             "longest_consecutive_full": longest_streak, "repeat_full_after_first": max(0, longest_streak - 1),

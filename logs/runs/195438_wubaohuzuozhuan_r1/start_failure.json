@@ -1,0 +1,17 @@
+{
+  "run": "195438_wubaohuzuozhuan_r1",
+  "scene": "wubaohuzuozhuan",
+  "driver": "5ec458a",
+  "sdk": "0.4.0",
+  "package": {
+    "version": 6,
+    "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+  },
+  "command_log": "logs\\precision-19-A.log",
+  "command_log_sha256": "66caa0b7035225e70c7b3d85bf0c6e033b219cc0ff0ec97a16dcc4e9f3dc3ccf",
+  "received_static": false,
+  "frames": 0,
+  "training_score": null,
+  "reason": "监听105秒仍未收到SDK静态数据。采集画面未显示训练或错误原因，不能归因为HTTP 400。",
+  "close": "graceful window close; released owned pre-SDK Python listener"
+}
