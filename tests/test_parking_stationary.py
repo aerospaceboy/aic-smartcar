@@ -22,6 +22,27 @@ def _state(t, distance, speed):
     return Data(x=distance, y=0.0, yaw=0.0, v=speed, a=0.0, sim_t=t, d_goal=distance)
 
 
+def test_checked_staging_only_joins_a_same_direction_forward_leg():
+    from aic.parking_maneuver import CheckedLeadParking
+    from aic.parking_plan import Slot
+
+    for endpoint, expected in [((8., 0., 0.), 1), ((1., 0., 0.), 0)]:
+        m = CheckedLeadParking()
+        m.stationary = {"checked_lead_m": 4.0}
+        m.slot = Slot(0., 0., 0., 5.5, 2.5)
+        joint = (4., 0., 0.)
+        m.plan = (m.planner._straight_path((0., 0., 0.), joint)
+                  + m.planner._straight_path(joint, endpoint))
+        m.endpoint = endpoint
+        m._sample_plan()
+        vc, _ = m.step(_message(GearMode.DRIVE), _state(1, 3.92 + m.axle_offset, .4),
+                       .033, Data(x=0, y=0))
+        assert m.index == expected
+        assert vc.gear == GearMode.DRIVE
+        if not expected:
+            assert vc.brake > 0
+
+
 def test_stop_before_search_waits_for_actual_brake_and_park_feedback():
     maneuver = StationaryParkingManeuver()
     goal = Data(x=0, y=0)

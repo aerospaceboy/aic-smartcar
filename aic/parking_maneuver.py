@@ -418,6 +418,18 @@ class ParkingManeuver:
         interlock = self._gear_interlock(gear, msg.main_vehicle.gear, abs(st.v), dt)
         if interlock is not None:
             return interlock, False
+        if (getattr(self, "join_forward_lead", False) and self.index == 0
+                and self.stationary.get("checked_lead_m") and len(self.plan) >= 2
+                and segment.gear == self.plan[1].gear == "D"
+                and end_pos <= .18 and abs(end_yaw) <= math.radians(3)
+                and 0 <= st.v <= .98 and abs(self.plan[1].curvature - segment.curvature) <= .04):
+            # Same confirmed gear at a tangent joint, not a direction change.
+            # Do not inject P between the already checked D portions.
+            self.acceptance["joined_forward_lead"] = {
+                "t_s": st.sim_t, "speed_mps": st.v, "joint_error_m": end_pos}
+            self.index, self.settle = 1, 0.0
+            segment = self.plan[1]
+            end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         control, at_end = self._track(st, segment, rear)
         if self.tracking_deviation_guard and self.failure:
             self.note = self.failure
@@ -644,6 +656,7 @@ class CheckedLeadParking(MarkingPastParkingManeuver):
     """
 
     max_early_m = 10.0
+    join_forward_lead = True
 
     def _planning_site_error(self, pose, target, distance):
         reason = super()._planning_site_error(pose, target, distance)
