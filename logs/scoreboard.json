@@ -553,10 +553,22 @@
         "max_kmh": 18.17,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\011751_huanxingzhuanwan_r1"
+      },
+      {
+        "ts": "2026-12-05T10:33:11",
+        "score": null,
+        "time_s": 95.011,
+        "arrived": false,
+        "a_over_5": 11,
+        "lane": 103,
+        "min_gap": null,
+        "max_kmh": 17.96,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\103111_huanxingzhuanwan_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 19 帧；压线 25 帧"
+    "loss_reason": "未到达终点；加速度超限 11 帧；压线 103 帧"
   },
   "zadaoxingshi": {
     "runs": [
@@ -1133,5 +1145,23 @@
     ],
     "status": "",
     "loss_reason": "未到达终点；加速度超限 2 帧"
+  },
+  "lianxu": {
+    "runs": [
+      {
+        "ts": "2026-12-05T11:03:35",
+        "score": null,
+        "time_s": 145.465,
+        "arrived": false,
+        "a_over_5": 71,
+        "lane": 48544,
+        "min_gap": null,
+        "max_kmh": 30.0,
+        "end_reason": "异常退出 ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\103319_lianxu_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "未到达终点；加速度超限 71 帧；压线 48544 帧"
   }
 }

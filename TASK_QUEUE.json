@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T10:07:06",
+  "updated": "2026-12-05T11:03:45",
   "official_total": 420.0,
   "counts": {
     "official": 3,
@@ -224,5 +224,26 @@
       "official": null,
       "status": "TELEMETRY_PASS"
     }
-  ]
+  ],
+  "modules": {
+    "basis": {
+      "status": "21 telemetry_pass / 3 official / 6 failed",
+      "note": "见 SCOREBOARD.csv"
+    },
+    "parking": {
+      "status": "已实现 ParkTask，21 完成(0.26m/0°待改)，22/23/24 需倒车"
+    },
+    "overtake": {
+      "status": "仍为设计稿（ACC/Turn 兜底已证伪）"
+    },
+    "continuous": {
+      "status": "L1 已真实运行至 67.9% 后偏出撞墙；lianxu1–5 入口可用"
+    },
+    "multimodal": {
+      "status": "4 个 VLA 场景已下载，未开始实现"
+    },
+    "multivehicle": {
+      "status": "资源阻塞：无多车场景；仅可离线实现"
+    }
+  }
 }
