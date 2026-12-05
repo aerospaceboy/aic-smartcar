@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T19:32:49",
+  "updated": "2026-12-05T19:39:33+08:00",
   "official_total": 3110.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -64,8 +64,8 @@
       "max": 110,
       "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "193027_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "193027_uxingwan_r1"
+      "verification": "193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "193457_uxingwan_r1"
     },
     {
       "id": "07",
@@ -607,10 +607,10 @@
   "checkpoint": {
     "branch": "aerospaceboy",
     "worktree": "F:\\aic智能驾驶",
-    "base": "afc04bd",
+    "base": "4e1056e",
     "latest": "git log -1 --oneline",
-    "evidence_index": "logs/unified-training-5ec458a-roster25.json",
-    "paused_work": "用户选择离线核验。仿真已退出；参赛队暂无可验证的新核心实现。见PROJECT_HANDOFF第22节。",
+    "evidence_index": "logs/basic-precision.json",
+    "paused_work": "本轮执行状态见precision_training与逐场景档案。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -973,6 +973,51 @@
       "score": 110.0,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对，确认 110 分"
+    },
+    "193217_uxingwan_r1": {
+      "run": "193217_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "91418aa4e65572bee3c1c3cc7df6269ed120525fe29242f32bf48cedb0a45cf2",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，依次 110、100、110"
+    },
+    "193333_uxingwan_r1": {
+      "run": "193333_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "98b5b10c8700a2ff56aef5bc064401a173896ad500e291c2b88399dc7f4f430e",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，依次 110、100、110"
+    },
+    "193457_uxingwan_r1": {
+      "run": "193457_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "e69ae15aa8c7296f1581f97693a089dece98e78479769435c5c52151d09f82d7",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，依次 110、100、110"
+    },
+    "193618_uxingwan_r1": {
+      "run": "193618_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "69593d1341d45a0612211585ed2cf45cf241b09c6ee942c271b9f8e4c67f19b7",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，均为 100 分"
+    },
+    "193739_uxingwan_r1": {
+      "run": "193739_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "37cb69f3a7250fc64758f831b770b75a314a98f06d33f9e658eec73ffb857cd7",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，均为 100 分"
     }
   },
   "sprint_vla": [
@@ -1528,5 +1573,12 @@
     "historical_argv_verified": 25,
     "isolated_cli_parses": 25,
     "team_signal_binding_review": "627ebd4"
+  },
+  "precision_training": {
+    "start": "4e1056e",
+    "candidate": "5ec458a",
+    "report": "logs/basic-precision.json",
+    "historical_base_training": 3100,
+    "confirmed_basic_delta": 10.0
   }
 }

@@ -778,10 +778,135 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\193027_uxingwan_r1",
         "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T19:36:28",
+        "score": 110.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-06",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1200,
+          "footprint_frames": 1200,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 40.104,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.69,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\193217_uxingwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T19:36:29",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-06",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1200,
+          "footprint_frames": 1200,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 40.143,
+        "arrived": true,
+        "a_over_5": 5,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.68,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\193333_uxingwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T19:36:30",
+        "score": 110.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-06",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1199,
+          "footprint_frames": 1199,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 40.139,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.68,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\193457_uxingwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T19:39:05",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-06",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1201,
+          "footprint_frames": 1201,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 40.14,
+        "arrived": true,
+        "a_over_5": 9,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.61,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\193618_uxingwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T19:39:06",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-06",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1197,
+          "footprint_frames": 1197,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 40.278,
+        "arrived": true,
+        "a_over_5": 10,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.77,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\193739_uxingwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 5 帧"
+    "loss_reason": "加速度超限 10 帧"
   },
   "lianxuzhuanwan": {
     "runs": [

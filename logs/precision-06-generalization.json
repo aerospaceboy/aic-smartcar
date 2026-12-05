@@ -1,0 +1,145 @@
+{
+  "scope": "Synthetic open-loop controller observations at prescribed states; no actuator dynamics, official scenario changes or platform scores.",
+  "channels": [
+    "steering",
+    "throttle",
+    "brake",
+    "target_speed_mps"
+  ],
+  "source_file_sha256": {
+    "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+    "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+    "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+    "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+    "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+    "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868"
+  },
+  "cases": [
+    {
+      "radius_m": 35.0,
+      "offset_m": -0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 4.440892098500626e-15
+    },
+    {
+      "radius_m": 35.0,
+      "offset_m": -0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 9.392486788328824e-14
+    },
+    {
+      "radius_m": 35.0,
+      "offset_m": 0.0,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 3.598787934322445e-13
+    },
+    {
+      "radius_m": 35.0,
+      "offset_m": 0.0,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.1257661469699087e-13
+    },
+    {
+      "radius_m": 35.0,
+      "offset_m": 0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 6.217248937900877e-15
+    },
+    {
+      "radius_m": 35.0,
+      "offset_m": 0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.0091927293842673e-13
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": -0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 3.552713678800501e-15
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": -0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 8.215650382226158e-14
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": 0.0,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 2.7977620220553945e-13
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": 0.0,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.1640688413194766e-13
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": 0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 3.9968028886505635e-15
+    },
+    {
+      "radius_m": 50.0,
+      "offset_m": 0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.1518563880486e-13
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": -0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 3.9968028886505635e-15
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": -0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.2068124277675452e-13
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": 0.0,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 2.451649994128502e-13
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": 0.0,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.0269562977782698e-13
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": 0.2,
+      "speed_mps": 2.5,
+      "frames": 117,
+      "max_command_difference": 3.552713678800501e-15
+    },
+    {
+      "radius_m": 65.0,
+      "offset_m": 0.2,
+      "speed_mps": 4.5,
+      "frames": 117,
+      "max_command_difference": 1.0447198661722723e-13
+    }
+  ]
+}

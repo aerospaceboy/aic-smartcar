@@ -1,0 +1,9 @@
+{
+  "run": "193739_uxingwan_r1",
+  "scene": "uxingwan",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "ui_sha256": "37cb69f3a7250fc64758f831b770b75a314a98f06d33f9e658eec73ffb857cd7",
+  "score": 100.0,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对，均为 100 分"
+}

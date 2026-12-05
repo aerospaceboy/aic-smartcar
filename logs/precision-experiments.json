@@ -1,14 +1,47 @@
 {
   "06": {
-    "analysis": "基线结算仅有总分。193027起步0.769–0.902s五帧纵向加速度超过5，仍确认110。仅依据本地超限帧不能归因评分。193333结果画面显示加速度警告。",
-    "next_experiment": "保持原源码/路径/保护，先连续复测；仅改已标定的起步模式作对照。",
+    "analysis": "六轮到点。相同脉冲配置110/110/100/110；连续起步两轮100。两种连续起步本地峰值降到12.06/12.57但超限帧增加到9/10。得分较低，保留A。100分画面提示加速度超限，归档不含裁判逐帧计算。",
+    "next_experiment": "已有起步对照无分数收益，暂转07。",
     "trials": [
       {
         "run": "193027_uxingwan_r1",
         "label": "baseline",
         "purpose": "统一候选使用历史驾驶参数，核实到点、平台总分、安全指标。",
         "command_log": "logs/precision-06-A.log"
+      },
+      {
+        "run": "193217_uxingwan_r1",
+        "label": "repeat1",
+        "command_log": "logs/precision-06-repeat1.log",
+        "purpose": "基线同驾驶参数连续复测"
+      },
+      {
+        "run": "193333_uxingwan_r1",
+        "label": "repeat2",
+        "command_log": "logs/precision-06-repeat2.log",
+        "purpose": "基线同驾驶参数连续复测"
+      },
+      {
+        "run": "193457_uxingwan_r1",
+        "label": "repeat3",
+        "command_log": "logs/precision-06-repeat3.log",
+        "purpose": "基线同驾驶参数连续复测"
+      },
+      {
+        "run": "193618_uxingwan_r1",
+        "label": "B-plain",
+        "purpose": "以已标定连续起步配置代替脉冲，其他驾驶参数固定。",
+        "command_log": "logs/precision-06-B-plain.log"
+      },
+      {
+        "run": "193739_uxingwan_r1",
+        "label": "C-plain-low",
+        "purpose": "保持连续起步模式，将油门0.0165降低到0.013，验证能否减轻冲击。",
+        "command_log": "logs/precision-06-C-plain-low.log"
       }
-    ]
+    ],
+    "generalization": "18组独立构造U形几何和规定车速/横向偏移，平移及旋转后最大输出差3.60e-13。限开环几何不变性；未检验真实动力学泛化。见logs/precision-06-generalization.json。",
+    "regression": "只用场景级既有CLI参数。公共控制源码未变。",
+    "blocker": "同配置三次复测出现100分，未稳定。完整计分口径和可重复减弱起步冲击的队员方案待验证。"
   }
 }

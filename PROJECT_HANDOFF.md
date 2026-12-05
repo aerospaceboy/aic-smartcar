@@ -417,3 +417,5 @@ L2 180746、153759的整车停在16→15道路接缝，道路16缺已发布外�
 离线检查使用 aic2026 环境，在项目根目录运行 `python tools/recover_l2_training_source.py --verify`、`python tools/review_unified_training_roster.py --output logs/unified-training-5ec458a-roster25.json` 和 `python -m pytest tests -q`。176项测试通过。连续道路回放及动作输入格式见 `tools/review_continuous_dispatch.py --help`；VLA输入/错误因果见 `logs/vla-task-causality-and-interface-audit.json`。23/L2约束和三次成功泊车的实际跟踪误差分别见 `logs/parking-reserves-afc04bd.json`、`logs/parking-tracking-afc04bd.json`。参赛者暂无独立调度、导航巡检和进向灯关联实现。
 
 25个历史轮次的原始启动参数已按标签、运行目录和实际用时对应到原stdout，见 `logs/historical-launch-recovery.json`。在独立临时目录以原始源码验证时，25/25可编译、显示CLI帮助并解析各自真实参数。复核命令为 `python tools/validate_training_archives.py --output logs/historical-cli-offline-check.json`；程序在解析处退出。原始进程的未记录环境变量和历史场景包字节仍有缺口。
+
+精细化06从4e1056e启动，统一驾驶源码5ec458a。基线193027及三轮同配置110/110/100/110，轮次193217/193333/193457为复测。另两次连续小油门均100。基础历史最高合计3110，06同配置未通过连续复测满分验收。原证及命令见logs/basic-precision.json，下一场07。
