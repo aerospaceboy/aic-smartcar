@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:06:13+08:00",
+  "updated": "2026-12-05T21:13:18+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "纵向专项离线诊断、原控制器回放及候选命令验收工具已保存。桌面和仿真等待明确恢复授权。",
+    "paused_work": "用户在本轮粘贴任务中明确恢复合法训练及桌面取证。历史档案保留，优先推进未确认正分场景。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1754,7 +1754,7 @@
     "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
     "offline_repeat_audit": "logs/precision-repeat-evidence.json",
     "next_scene": "21",
-    "live_training_authorized": false,
+    "live_training_authorized": true,
     "interrupted_run": "205313_chunzhichedaoboche_r1",
     "longitudinal_validation": "docs/LONGITUDINAL_VALIDATION.md",
     "longitudinal_evidence": "logs/longitudinal-transition-audit/findings.json",
@@ -1813,5 +1813,79 @@
       "source": "Player.log 解析（第 1 条结算记录）",
       "log_sha256": "217e8114c7e3e38ed4db81980974c1feb0d657fd68c87fff6e7104dcf425bd21"
     }
+  },
+  "zero_score_sprint": {
+    "start_commit": "dad1b07",
+    "training_authorized": true,
+    "stop_condition": "physical Esc or explicit stop",
+    "history_basic_training": 3140.0,
+    "history_continuous_training": 1580.0,
+    "positive_score_pending": [
+      {
+        "id": "25",
+        "scene": "lvdengjinxing",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": 210
+      },
+      {
+        "id": "23",
+        "scene": "yixingchedaoboche",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": 210
+      },
+      {
+        "id": "14",
+        "scene": "zuocechedaochaoche",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": 110
+      },
+      {
+        "id": "15",
+        "scene": "fuzalukuangchaoche",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": 210
+      },
+      {
+        "id": "08",
+        "scene": "huanxingzhuanwan",
+        "confirmed_training": null,
+        "baseline_status": "REAL_FAILED",
+        "maximum": 110
+      },
+      {
+        "id": "L4",
+        "scene": "lianxu4",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": null
+      },
+      {
+        "id": "L5",
+        "scene": "lianxu5",
+        "confirmed_training": null,
+        "baseline_status": "REAL_PARTIAL",
+        "maximum": null
+      }
+    ],
+    "vla_order": [
+      "text_navigation_parking",
+      "parking_zone_violation",
+      "functional_zone_compliance"
+    ],
+    "next": "23/14/15/08",
+    "runs": [
+      {
+        "id": "25",
+        "run": "210959_lvdengjinxing_r1",
+        "driver": "b2c4de6",
+        "training_score": null,
+        "status": "protected_wait",
+        "analysis": "2240帧无进向路0灯态。车头线前1.599m；两张前视原图距线6.633m与2.600m，未识别可关联的本车灯。独立复算收到157帧CAR占用，2240帧有与灯柱共址STATIC；离开观察样本不证明出口可用。"
+      }
+    ]
   }
 }
