@@ -5,11 +5,13 @@ from types import SimpleNamespace as Data
 from metacar import GearMode, ObstacleType, VehicleControl
 import pytest
 
-from aic.continuous import ContinuousRecoveryProbe, ContinuousTask, plan_route
+from aic.continuous import L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.params import SceneParams
-from aic.tasks import TaskOutput
+from aic.parking_maneuver import StationaryParkingManeuver
+from aic.scene import SceneSession, _sdk_geometry
+from aic.tasks import AuditedParkTask, ParkTask, TaskOutput
 
 
 def point(x, y):
@@ -53,6 +55,83 @@ def packet(x, y, t, name, end, speed=1.0, time_limit=100.0):
     return Data(pose_gnss=Data(pos_x=x, pos_y=y, ori_z=0.0), main_vehicle=Data(speed=speed),
                 scene_status=Data(used_time=t, sub_scene_name=name, end_point=end, time_limit=time_limit),
                 traffic_light_groups=(), obstacles=())
+
+
+def test_l2_final_parallel_parking_waits_for_p_feedback_and_uses_existing_audit(monkeypatch):
+    points = [(i, 0) for i in range(66)]
+    approach = Data(name="道路", start_point=point(0, 0), end_point=point(10, 0))
+    parking = Data(name="平行车道泊车", start_point=point(10, 0), end_point=point(65, 0))
+    static = scene(points, elements=[approach, parking])
+    task = ContinuousTask(RoutePath(points), approach.end_point, SceneParams(), static=static, l2_park_audit=True)
+    prior = task.frame_state(packet(9, 0, 1.0, approach.name, approach.end_point), None)
+    msg = packet(10, 0, 0.033, parking.name, parking.end_point)
+    assert task.frame_state(msg, (prior.v, prior.sim_t)).x == parking.start_point.x
+    msg.main_vehicle = Data(length=4.814, width=2.18, gear=GearMode.DRIVE, throttle=0.017, brake=0.0)
+    msg.obstacles = [Data(type=ObstacleType.PARKING_SLOT, length=5.5, width=2.5,
+                          pos_x=65.0, pos_y=0.0, ori_z=0.0)]
+    moving = VehicleState(48.4, 0.0, 0.0, 0.0, 3.0, 0.0, 48.4, 0.0, 16.6, 20.0)
+    searches = []
+
+    def reject_plan(maneuver, *args):
+        assert maneuver.audit_variant and maneuver.gear_ack_wall_guard
+        searches.append(args)
+        maneuver.plan_reason = "full-body sweep rejected"
+        return False
+
+    monkeypatch.setattr(StationaryParkingManeuver, "_choose_plan", reject_plan)
+    assert task.step(msg, moving, 0.1).vc.brake > 0
+    assert not searches and not task.elements_completed - {0}
+    assert isinstance(task.parking_tasks[1], AuditedParkTask)
+    msg.main_vehicle.throttle, msg.main_vehicle.brake = 0.0, 0.05
+    stopped = replace(moving, x=49.1, d_goal=15.9, v=0.0)
+    assert task.step(msg, stopped, 0.1).vc.gear is GearMode.PARKING
+    assert not searches
+    msg.main_vehicle.gear = GearMode.PARKING
+    for _ in range(3):
+        result = task.step(msg, stopped, 0.1)
+    assert len(searches) == 1 and result.vc.gear is GearMode.PARKING and result.failure
+    task.step(msg, stopped, 0.1)
+    assert len(searches) == 1
+
+    plain = ContinuousTask(RoutePath(points), approach.end_point, SceneParams(), static=static)
+    plain.element_index = 1
+    plain.step(msg, replace(stopped, x=30.0, d_goal=35.0), 0.1)
+    assert type(plain.parking_tasks[1]) is ParkTask
+
+
+def test_l2_parallel_parking_refuses_unverified_final_checkpoint():
+    points = [(i, 0) for i in range(31)]
+    target = Data(name="平行车道泊车", start_point=point(0, 0), end_point=point(30, 0))
+    opts = dict(static=scene(points, elements=[target]), l2_park_audit=True)
+    for name, goal in ((target.name, None), (target.name, point(27, 0)), ("垂直车道泊车", target.end_point)):
+        task = ContinuousTask(RoutePath(points), target.end_point, SceneParams(), **opts)
+        msg = packet(0, 0, 0.033, name, goal, speed=0.0)
+        out = task.step(msg, task.frame_state(msg, None), 0.033)
+        assert out.vc.gear is GearMode.PARKING and "SDK 检查点" in out.failure
+        assert task.parking_tasks == {}
+    with pytest.raises(ValueError, match="lianxu2"):
+        SceneSession("lianxu", L2_PARK_AUDIT_KEY).run()
+
+
+def test_sdk_geometry_archive_preserves_directed_links_and_published_landmarks():
+    p0, p1 = Data(x=0, y=1, z=2), Data(x=3, y=4, z=5)
+    left = Data(type=Data(name="MIDDLE_LINE"), path_points=[p0, p1])
+    right = Data(type=Data(name="DASH_LINE"), path_points=[p1, p0])
+    lane = Data(id="B1", width=3.5, left_lane_id="B2", right_lane_id="", path_points=[p0, p1],
+                left_border=left, right_border=right)
+    published_road = Data(id="B", begin_pos=p0, end_pos=p1, driving_type=Data(name="MOTOR_VEHICLE_ALLOWED"),
+                          traffic_sign_type=Data(name="STOP_SIGN"), predecessor_ids=["A"], successor_ids=["C"],
+                          stop_line=[p0, p1], lanes=[lane])
+    static = Data(route=[p0, p1], roads=[published_road],
+                  sub_scenes=[Data(name="first", start_point=None, end_point=p1)])
+    layout = _sdk_geometry(static)
+    assert layout["route_xy"] == [[0, 1], [3, 4]]
+    assert layout["sub_scenes"] == [{"name": "first", "start_xyz": None, "end_xyz": [3, 4, 5]}]
+    road = layout["roads"][0]
+    assert (road["predecessor_ids"], road["successor_ids"]) == (["A"], ["C"])
+    assert road["traffic_sign_type"] == "STOP_SIGN" and road["stop_line"] == [[0, 1], [3, 4]]
+    assert road["lanes"][0]["left_lane_id"] == "B2"
+    assert road["lanes"][0]["borders"][0] == {"kind": "MIDDLE_LINE", "xy": [[0, 1], [3, 4]]}
 
 
 def test_subscene_reset_is_not_a_completed_element_without_pose_evidence():

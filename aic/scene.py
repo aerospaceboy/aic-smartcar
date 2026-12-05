@@ -25,7 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from metacar import GearMode, SceneAPI, VehicleControl
+from metacar import GearMode, SceneAPI, SceneStaticData, VehicleControl
 
 from . import params as P
 from .acceptance import REQUIRED, RoadObservations
@@ -123,6 +123,36 @@ def _graceful_close(proc: subprocess.Popen | None, wait_natural: float = 8.0,
         return False
 
 
+def _sdk_geometry(static: SceneStaticData) -> dict:
+    """Archive the public route, topology, and boundaries without SDK path metadata."""
+    def xy(points):
+        return [[point.x, point.y] for point in points]
+
+    def xyz(point):
+        return [point.x, point.y, point.z] if point is not None else None
+
+    return {
+        "route_xy": xy(static.route),
+        "sub_scenes": [{"name": sub.name, "start_xyz": xyz(sub.start_point), "end_xyz": xyz(sub.end_point)}
+                       for sub in static.sub_scenes],
+        "roads": [{
+            "id": road.id,
+            "begin_xyz": xyz(road.begin_pos), "end_xyz": xyz(road.end_pos),
+            "driving_type": road.driving_type.name,
+            "traffic_sign_type": road.traffic_sign_type.name,
+            "stop_line": xy(road.stop_line),
+            "predecessor_ids": list(road.predecessor_ids), "successor_ids": list(road.successor_ids),
+            "lanes": [{
+                "id": lane.id, "width": lane.width,
+                "left_lane_id": lane.left_lane_id, "right_lane_id": lane.right_lane_id,
+                "center": xy(lane.path_points),
+                "borders": [{"kind": border.type.name, "xy": xy(border.path_points)}
+                            for border in (lane.left_border, lane.right_border)],
+            } for lane in road.lanes],
+        } for road in static.roads],
+    }
+
+
 @dataclass
 class SceneSession:
     """一次真实场景会话。"""
@@ -137,10 +167,13 @@ class SceneSession:
     continuous_recovery: str | None = None
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
+        from .continuous import CONTINUOUS_KEYS, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask
+
+        l2_park_audit = self.task_key == L2_PARK_AUDIT_KEY
+        if l2_park_audit and self.scene_key != "lianxu2":
+            raise ValueError("连续平行泊车驻车搜弧候选仅用于 lianxu2")
         recovery = None
         if self.continuous_recovery is not None:
-            from .continuous import CONTINUOUS_KEYS, ContinuousRecoveryProbe
-
             if self.scene_key not in CONTINUOUS_KEYS or self.task_key not in ("", self.scene_key):
                 raise ValueError("恢复诊断仅用于原始连续道路任务")
             recovery = ContinuousRecoveryProbe(self.continuous_recovery)
@@ -168,12 +201,17 @@ class SceneSession:
         goal = sub.end_point
         path = build_path(static, goal)
         task_key = self.task_key or self.scene_key
-        task: TaskBase = build_task(task_key, path, goal, self.sp, static=static)
+        task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, l2_park_audit=True)
+                          if l2_park_audit else build_task(task_key, path, goal, self.sp, static=static))
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
         if frame_state:
             path = task.path
+        geometry_path = None
+        if frame_state or hasattr(task, "maneuver"):
+            geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
+            geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         route_length = getattr(task, "travel_length", path.length)
         result_audit = os.environ.get("AIC_RESULT_AUDIT") == "1"
         road_observer = RoadObservations(static, task_key) if manages_completion or task_key in REQUIRED or result_audit else None
@@ -361,22 +399,8 @@ class SceneSession:
             "scene_log_bytes": PLAYER_LOG.stat().st_size if PLAYER_LOG.exists() else None,
             "artifacts": {"dir": str(out), "frames_csv": str(out / "frames.csv"), "snapshots": shots},
         }
-        if hasattr(task, "maneuver"):
-            plan_layout = {
-                "route_xy": [[point.x, point.y] for point in static.route],
-                "roads": [{
-                    "id": road.id,
-                    "lanes": [{
-                        "id": lane.id, "width": lane.width,
-                        "center": [[point.x, point.y] for point in lane.path_points],
-                        "borders": [{
-                            "kind": border.type.name,
-                            "xy": [[point.x, point.y] for point in border.path_points],
-                        } for border in (lane.left_border, lane.right_border)],
-                    } for lane in road.lanes],
-                } for road in static.roads],
-            }
-            (out / "parking_geometry.json").write_text(json.dumps(plan_layout, ensure_ascii=False), encoding="utf-8")
+        if geometry_path is not None:
+            summary["artifacts"]["sdk_geometry"] = str(geometry_path)
         if rows:
             with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
