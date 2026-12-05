@@ -21,8 +21,10 @@ CONTINUOUS_KEYS = frozenset(("lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5
 L1_PARK_AUDIT_KEY = "continuous-l1-park-audit"
 L1_PARK_SLOW_KEY = "continuous-l1-park-slow"
 L2_PARK_AUDIT_KEY = "continuous-l2-park-audit"
+L2_PARK_FRESH_KEY = "continuous-l2-park-fresh"
 CONTINUOUS_PARK_AUDIT_SCENES = {
-    L1_PARK_AUDIT_KEY: "lianxu", L1_PARK_SLOW_KEY: "lianxu", L2_PARK_AUDIT_KEY: "lianxu2",
+    L1_PARK_AUDIT_KEY: "lianxu", L1_PARK_SLOW_KEY: "lianxu",
+    L2_PARK_AUDIT_KEY: "lianxu2", L2_PARK_FRESH_KEY: "lianxu2",
 }
 _VERTICAL_PARKING_NAMES = ("垂直车道泊车", "垂直泊车")
 _PARALLEL_PARKING_NAMES = ("平行车道泊车", "平行泊车")
@@ -562,6 +564,10 @@ class ContinuousTask(TaskBase):
                     self.parking_tasks[self.element_index] = L1VerticalParkTask(
                         self.path, goal, sp, static=self.static, active_element=self.elements[self.element_index],
                         slow_approach=self.parking_profile == L1_PARK_SLOW_KEY)
+                elif audit_final and self.parking_profile == L2_PARK_FRESH_KEY:
+                    from .l2_parking_audit import L2FreshParkingTask
+
+                    self.parking_tasks[self.element_index] = L2FreshParkingTask(self.path, goal, sp)
                 else:
                     task_type = _StationaryParallelParkTask if audit_final else ParkTask
                     self.parking_tasks[self.element_index] = task_type(self.path, goal, sp)

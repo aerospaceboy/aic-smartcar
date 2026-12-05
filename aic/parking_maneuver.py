@@ -528,6 +528,9 @@ class StationaryParkingManeuver(ParkingManeuver):
     def _planning_site_error(self, pose, target, distance):
         return None
 
+    def _pause_before_search(self, msg, st):
+        return False
+
     def step(self, msg, st, dt, goal):
         if self.failure:
             control = self._brake(msg.main_vehicle.gear) if abs(st.v) >= 0.06 else VehicleControl(gear=GearMode.PARKING)
@@ -591,6 +594,9 @@ class StationaryParkingManeuver(ParkingManeuver):
             return VehicleControl(gear=GearMode.PARKING), False
 
         evidence["park_confirmed"] = sample
+        if self._pause_before_search(msg, st):
+            self.note = "已确认P挡，保持停车观测当帧障碍"
+            return VehicleControl(gear=GearMode.PARKING), False
         if evidence["brake_start_speed_mps"] >= 0.15 and "first_brake_feedback" not in evidence:
             return self._park_after_failure("已经驻车，但SDK未确认行进中的制动反馈，跳过搜弧")
         if self.slot is None:
