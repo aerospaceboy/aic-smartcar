@@ -1,0 +1,2125 @@
+{
+  "assumptions": [
+    "First-reject budget is the archived candidate forecast at measured entry and capped passing speeds. The sensitivity replay keeps the sampled same-target motion and grants instantaneous peak ego speed. It does not certify future traffic or motion with altered commands.",
+    "The post-conflict check grants instant peak speed and a stationary lead. It compares against the published SDK time window, with passing clearance and stable return kept sequential.",
+    "The rectangle recheck covers only the archived minimum sample. Other footprint counts are archived observations, with gaps between samples and no swept-motion proof.",
+    "Command statistics and available feedback describe recorded behavior only, with no actuator hard-limit inference."
+  ],
+  "constants": {
+    "required_ego_lead_m": 15.0,
+    "nominal_return_travel_m": 20.0,
+    "return_stability_s": 1.0
+  },
+  "runs": [
+    {
+      "run": "003749_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "9487f01e45d75cdbacd7274a980eb787d1dcae10c592950248491fb1d0dc5a56",
+        "frames.csv": "5b1a8b85a1d4d5c18db9a9eacfb9eb5a5bf7ae23aea095e073fbd2769332e0e9"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 4.679,
+      "actual_transitions": [],
+      "observed_stable_return": null,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": null,
+      "recorded_full_footprint_line_overlap_frames": null,
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "004130_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "aee598df370a6ad1a5ff8a9da376e11c9db39f68b597b954ece64ce531a454ba",
+        "frames.csv": "f2cd9ce41a28aec7fd316372de53f568b7784b922371660d6cbf87185e345b6f"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 4.582,
+      "actual_transitions": [],
+      "observed_stable_return": null,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": null,
+      "recorded_full_footprint_line_overlap_frames": null,
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "010317_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "0db6dae2d08b4e6651aa03ce3c409cfb25d5e51773ef0502df2aa1cdd27aacd7",
+        "frames.csv": "836ea7439b824fc04f0c27fe8c0c979046a1407dcfbc183f5793722c5511a1b5"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 4.583,
+      "actual_transitions": [],
+      "observed_stable_return": null,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": null,
+      "recorded_full_footprint_line_overlap_frames": null,
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "010658_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "8e1078d43cb510e32449a247381434a7bdef8ac0480169b325f0cf78c0910189",
+        "frames.csv": "841098a8f01ee19a0056f65f659f090b19327218822a6a04be9e97ec4315a2d2"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 4.599,
+      "actual_transitions": [],
+      "observed_stable_return": null,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": null,
+      "recorded_full_footprint_line_overlap_frames": null,
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "114301_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "c368592f7c8b03c88ad8e5753be411f220285ab867f86e24dc239047e6aa3b59",
+        "frames.csv": "105c87cffb21543076837727a3e1f3e19867799894348ed9efc4599d30542656"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 4.985,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "gap_m": 28.49,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 7.46,
+          "s_m": 25.91,
+          "target_id": -344300,
+          "gap_m": 24.95,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 14.988,
+          "s_m": 57.25,
+          "target_id": -344300,
+          "gap_m": 15.18,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 3.545,
+            "ego_s_m": 8.558,
+            "ego_speed_mps": 4.934,
+            "lead_center_gap_m": 30.562,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": null,
+          "last_blocked": {
+            "t_s": 3.646,
+            "ego_s_m": 9.059,
+            "ego_speed_mps": 4.89,
+            "lead_center_gap_m": 30.361,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 3.68,
+            "ego_s_m": 9.22,
+            "ego_speed_mps": 4.796,
+            "lead_center_gap_m": 30.3,
+            "target_id": "-344300",
+            "target_track": null
+          }
+        },
+        {
+          "start": {
+            "t_s": 4.047,
+            "ego_s_m": 10.83,
+            "ego_speed_mps": 4.783,
+            "lead_center_gap_m": 29.77,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": null,
+          "last_blocked": {
+            "t_s": 4.383,
+            "ego_s_m": 12.434,
+            "ego_speed_mps": 4.687,
+            "lead_center_gap_m": 29.186,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 4.416,
+            "ego_s_m": 12.589,
+            "ego_speed_mps": 4.595,
+            "lead_center_gap_m": 29.131,
+            "target_id": "-344300",
+            "target_track": null
+          }
+        },
+        {
+          "start": {
+            "t_s": 4.852,
+            "ego_s_m": 14.43,
+            "ego_speed_mps": 4.585,
+            "lead_center_gap_m": 28.6,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": null,
+          "last_blocked": {
+            "t_s": 5.386,
+            "ego_s_m": 16.916,
+            "ego_speed_mps": 4.345,
+            "lead_center_gap_m": 27.704,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 5.42,
+            "ego_s_m": 17.063,
+            "ego_speed_mps": 4.3,
+            "lead_center_gap_m": 27.657,
+            "target_id": "-344300",
+            "target_track": null
+          }
+        },
+        {
+          "start": {
+            "t_s": 5.755,
+            "ego_s_m": 18.411,
+            "ego_speed_mps": 4.327,
+            "lead_center_gap_m": 27.319,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": null,
+          "last_blocked": {
+            "t_s": 14.687,
+            "ego_s_m": 56.15,
+            "ego_speed_mps": 3.802,
+            "lead_center_gap_m": 16.28,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 14.72,
+            "ego_s_m": 56.27,
+            "ego_speed_mps": 3.878,
+            "lead_center_gap_m": 16.16,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "optimistic_time_check": null
+        }
+      ],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 14.72,
+        "last_t_s": 15.693,
+        "v": {
+          "n": 30,
+          "min": 2.519,
+          "median": 3.1235,
+          "max": 3.898
+        },
+        "v_target": {
+          "n": 30,
+          "min": 1.561,
+          "median": 2.2105,
+          "max": 3.08
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0127
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0237,
+          "max": 0.0287
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": null,
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "114941_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "552c0190673d7d237e45dc873e3d9cdba77246613a182164b8a5d6953eeeeb7f",
+        "frames.csv": "9cfff419e95610076d849e21ddc019a04a4b5e68d4cac8a054f28c7dae46960e"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 5.011,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "gap_m": 30.3,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 7.089,
+          "s_m": 26.6,
+          "target_id": -344300,
+          "gap_m": 24.96,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 14.386,
+          "s_m": 57.91,
+          "target_id": -344300,
+          "gap_m": 14.52,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 4.348,
+            "ego_s_m": 13.482,
+            "ego_speed_mps": 4.789,
+            "lead_center_gap_m": 29.848,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": [
+            -344300
+          ],
+          "last_blocked": {
+            "t_s": 14.086,
+            "ego_s_m": 57.029,
+            "ego_speed_mps": 3.013,
+            "lead_center_gap_m": 15.401,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 14.12,
+            "ego_s_m": 57.129,
+            "ego_speed_mps": 3.008,
+            "lead_center_gap_m": 15.301,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "optimistic_time_check": null
+        }
+      ],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 14.12,
+        "last_t_s": 15.091,
+        "v": {
+          "n": 30,
+          "min": 1.781,
+          "median": 2.5595,
+          "max": 3.008
+        },
+        "v_target": {
+          "n": 30,
+          "min": 1.436,
+          "median": 1.966,
+          "max": 2.651
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.0175,
+          "median": 0.0354,
+          "max": 0.0393
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "115052_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "bc1eccadbde1bad6d85d871a2a3fe6ffa43b0c8637901c1df9a7bd8431118900",
+        "frames.csv": "2250f526bfa934bbfc6ce94d74537bc20732726cf5bef28eff8ef4464903db08"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 5.004,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "gap_m": 30.37,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 7.096,
+          "s_m": 26.66,
+          "target_id": -344300,
+          "gap_m": 24.99,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": null,
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 4.22,
+            "ego_s_m": 12.908,
+            "ego_speed_mps": 4.796,
+            "lead_center_gap_m": 30.112,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_candidate_conflicts": [
+            -344300
+          ],
+          "last_blocked": {
+            "t_s": 23.271,
+            "ego_s_m": 74.341,
+            "ego_speed_mps": 0.116,
+            "lead_center_gap_m": 10.579,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "first_clear": {
+            "t_s": 23.304,
+            "ego_s_m": 74.345,
+            "ego_speed_mps": 0.096,
+            "lead_center_gap_m": 10.575,
+            "target_id": "-344300",
+            "target_track": null
+          },
+          "optimistic_time_check": null
+        }
+      ],
+      "controls_at_opening_or_change_start": null,
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 23.304,
+        "last_t_s": 24.272,
+        "v": {
+          "n": 30,
+          "min": -0.092,
+          "median": 0.006,
+          "max": 0.096
+        },
+        "v_target": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.096
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.003
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "120211_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "d793d72661a79101f68bfb2569bc54ab5ee1747531f20c3e7ca06d551893e4e6",
+        "frames.csv": "0d86c7750db73d03d336d54a3ef30067326c752a4c4bc7a35fa92da9d5a5c6ab"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 4.997,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 28.8,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.219,
+          "s_m": 22.46,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.97,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 6.52,
+          "s_m": 23.9,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.46,
+          "reason": ""
+        },
+        {
+          "state": "PASS",
+          "t_s": 10.733,
+          "s_m": 43.6,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 17.38,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_RETURN",
+          "t_s": 20.197,
+          "s_m": 87.54,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": -15.11,
+          "reason": ""
+        },
+        {
+          "state": "RETURN",
+          "t_s": 20.231,
+          "s_m": 87.7,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": -15.27,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": {
+        "change_to_pass_clear_s": 13.677,
+        "ego_travel_m": 63.64,
+        "relative_gain_m": 39.57,
+        "target_travel_m": 24.07,
+        "average_relative_gain_mps": 2.893,
+        "pass_clear_past_nominal_checkpoint_m": 7.54
+      },
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 18.392,
+        "ego_s_m": 79.982,
+        "ego_speed_mps": 4.148,
+        "lead_center_gap_m": -7.552,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 72.43
+      },
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.52,
+        "last_t_s": 10.5,
+        "v": {
+          "n": 120,
+          "min": 4.767,
+          "median": 4.778,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 120,
+          "min": 4.784,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 120,
+          "min": 0.0246,
+          "median": 0.0256,
+          "max": 0.0257
+        },
+        "brk": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": {
+        "first_t_s": 6.553,
+        "last_t_s": 15.419,
+        "v": {
+          "n": 266,
+          "min": 4.767,
+          "median": 4.782,
+          "max": 4.785
+        },
+        "v_target": {
+          "n": 266,
+          "min": 5.978,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 266,
+          "min": 0.0246,
+          "median": 0.0257,
+          "max": 0.0257
+        },
+        "brk": {
+          "n": 266,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {
+        "MIDDLE_LINE": 61
+      },
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "120325_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "956fa55424b5a5372758ad64d140a8f128e50c8b087746f4a55f7419e6b1f19f",
+        "frames.csv": "560c1fb9ce4df7281c2e72537042a6f12545badb716655ec875f4ce601c3d56b"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 4.996,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 28.97,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.362,
+          "s_m": 23.12,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.94,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 6.665,
+          "s_m": 24.57,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.39,
+          "reason": ""
+        },
+        {
+          "state": "ABORT",
+          "t_s": 7.501,
+          "s_m": 28.54,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 22.93,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "CRUISE",
+          "t_s": 9.609,
+          "s_m": 38.61,
+          "target_id": null,
+          "target_track": null,
+          "gap_m": 19.17,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "FOLLOW",
+          "t_s": 9.643,
+          "s_m": 38.77,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 19.11,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 9.676,
+          "s_m": 38.93,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 19.05,
+          "reason": "left_lane_conflict"
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 29.907,
+        "ego_s_m": 76.635,
+        "ego_speed_mps": 0.047,
+        "lead_center_gap_m": 8.315,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 84.95
+      },
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 7.501,
+            "ego_s_m": 28.543,
+            "ego_speed_mps": 4.773,
+            "lead_center_gap_m": 22.927,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 51.47
+          },
+          "first_candidate_conflicts": [
+            [
+              -344300,
+              2
+            ]
+          ],
+          "last_blocked": {
+            "t_s": 24.658,
+            "ego_s_m": 76.633,
+            "ego_speed_mps": -0.091,
+            "lead_center_gap_m": 8.317,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.95
+          },
+          "first_clear": {
+            "t_s": 24.692,
+            "ego_s_m": 76.634,
+            "ego_speed_mps": 0.095,
+            "lead_center_gap_m": 8.316,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.95
+          },
+          "optimistic_time_check": null
+        }
+      ],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.665,
+        "last_t_s": 7.501,
+        "v": {
+          "n": 26,
+          "min": 4.772,
+          "median": 4.773,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 26,
+          "min": 4.773,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 26,
+          "min": 0.0249,
+          "median": 0.0256,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 26,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": {
+        "first_t_s": 6.699,
+        "last_t_s": 7.467,
+        "v": {
+          "n": 24,
+          "min": 4.772,
+          "median": 4.773,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 24,
+          "min": 6.0,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 24,
+          "min": 0.0249,
+          "median": 0.0256,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 24,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 24.692,
+        "last_t_s": 25.66,
+        "v": {
+          "n": 30,
+          "min": -0.101,
+          "median": 0.015,
+          "max": 0.1
+        },
+        "v_target": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "121141_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "eb2fa40478a61f62d2b48c9ac4ec7a785b32828aa779e8cb532dad5c70c869a7",
+        "frames.csv": "7b194c7875a32e2536efb5c22e4ccfd99471484394f71879257959dbbc1490c9"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 5.002,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 29.1,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.388,
+          "s_m": 23.28,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.98,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 6.689,
+          "s_m": 24.71,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.44,
+          "reason": ""
+        },
+        {
+          "state": "PASS",
+          "t_s": 10.902,
+          "s_m": 44.41,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 17.36,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 19.642,
+        "ego_s_m": 77.494,
+        "ego_speed_mps": 0.088,
+        "lead_center_gap_m": -5.074,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 72.42
+      },
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.689,
+        "last_t_s": 10.668,
+        "v": {
+          "n": 120,
+          "min": 4.767,
+          "median": 4.778,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 120,
+          "min": 4.783,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 120,
+          "min": 0.0249,
+          "median": 0.0256,
+          "max": 0.0257
+        },
+        "brk": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": {
+        "first_t_s": 6.722,
+        "last_t_s": 14.678,
+        "v": {
+          "n": 239,
+          "min": 4.767,
+          "median": 4.781,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 239,
+          "min": 5.963,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 239,
+          "min": 0.025,
+          "median": 0.0257,
+          "max": 0.0257
+        },
+        "brk": {
+          "n": 239,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "121227_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "f7af6745d2e13b0fd527069257a41d6e347a6ea8ed6150e9da4bee23d5ff305b",
+        "frames.csv": "c0c3f3620c85a373f7a794ca16ccdacf13efc1ed68a0e6f7ac192638d518db05"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 5.0,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 28.67,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.161,
+          "s_m": 22.19,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.95,
+          "reason": ""
+        },
+        {
+          "state": "CHANGE_LANE",
+          "t_s": 6.463,
+          "s_m": 23.63,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.44,
+          "reason": ""
+        },
+        {
+          "state": "ABORT",
+          "t_s": 7.366,
+          "s_m": 27.93,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 22.84,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "CRUISE",
+          "t_s": 9.638,
+          "s_m": 38.77,
+          "target_id": null,
+          "target_track": null,
+          "gap_m": 18.8,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "FOLLOW",
+          "t_s": 9.671,
+          "s_m": 38.93,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 18.74,
+          "reason": "left_lane_conflict"
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 9.704,
+          "s_m": 39.09,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 18.68,
+          "reason": "left_lane_conflict"
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 49.298,
+        "ego_s_m": 76.861,
+        "ego_speed_mps": 0.034,
+        "lead_center_gap_m": 8.099,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 84.96
+      },
+      "opening": null,
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 7.366,
+            "ego_s_m": 27.93,
+            "ego_speed_mps": 4.774,
+            "lead_center_gap_m": 22.84,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 50.77
+          },
+          "first_candidate_conflicts": [
+            [
+              -344300,
+              2
+            ]
+          ],
+          "last_blocked": {
+            "t_s": 24.723,
+            "ego_s_m": 76.607,
+            "ego_speed_mps": -0.042,
+            "lead_center_gap_m": 8.353,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.96
+          },
+          "first_clear": {
+            "t_s": 24.757,
+            "ego_s_m": 76.608,
+            "ego_speed_mps": 0.037,
+            "lead_center_gap_m": 8.352,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.96
+          },
+          "optimistic_time_check": null
+        }
+      ],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.463,
+        "last_t_s": 7.366,
+        "v": {
+          "n": 28,
+          "min": 4.772,
+          "median": 4.773,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 28,
+          "min": 4.774,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 28,
+          "min": 0.0245,
+          "median": 0.0254,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 28,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": {
+        "first_t_s": 6.496,
+        "last_t_s": 7.333,
+        "v": {
+          "n": 26,
+          "min": 4.772,
+          "median": 4.773,
+          "max": 4.783
+        },
+        "v_target": {
+          "n": 26,
+          "min": 6.0,
+          "median": 6.0,
+          "max": 6.0
+        },
+        "thr": {
+          "n": 26,
+          "min": 0.0245,
+          "median": 0.0254,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 26,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 24.757,
+        "last_t_s": 25.727,
+        "v": {
+          "n": 30,
+          "min": -0.098,
+          "median": 0.0175,
+          "max": 1.097
+        },
+        "v_target": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 1.05
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0155
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "throttle_feedback": null,
+        "brake_feedback": null,
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "132201_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "24cfe8cef8a79352920d84dacd0264b19528c7b3ba62cb6e806d7d9e679d8081",
+        "frames.csv": "baf0176823cbbb2599d5de4cf45527e9fa10fb91d364fe75a93209cdd7242045"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 5.0,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 28.49,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.048,
+          "s_m": 21.65,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.96,
+          "reason": ""
+        },
+        {
+          "state": "FOLLOW",
+          "t_s": 15.272,
+          "s_m": 64.45,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 7.95,
+          "reason": "ttc_low"
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 34.766,
+        "ego_s_m": 64.874,
+        "ego_speed_mps": 0.047,
+        "lead_center_gap_m": 7.526,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 72.4
+      },
+      "opening": {
+        "recorded_budget": {
+          "t_s": 6.081,
+          "s_m": 21.81,
+          "target_track": 1,
+          "available_m": 55.48,
+          "sdk_time_left_s": 23.92,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 3.02,
+          "target_gap_m": 24.9,
+          "required_m": 127.35,
+          "required_s": 25.66,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 16.15,
+          "return_and_stabilize_time_s": 5.0,
+          "effective_pass_speed_mps": 5.0,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "travel_deficit_m": 71.87,
+        "time_deficit_s": 1.74,
+        "first_rejected_frame": {
+          "t_s": 6.081,
+          "ego_s_m": 21.811,
+          "ego_speed_mps": 4.784,
+          "lead_center_gap_m": 24.899,
+          "target_id": "-344300",
+          "target_track": "1",
+          "lead_s_m": 46.71
+        },
+        "constant_speed_forecast_recomputed_with_rounded_inputs": {
+          "dt_s": 0.033,
+          "closing_speed_during_pass_mps": 1.98,
+          "outbound_relative_gain_m": 7.892,
+          "passing_time_s": 16.166,
+          "total_m": 127.427,
+          "total_s": 25.683,
+          "difference_from_archived_total_m": 0.077
+        },
+        "deadline_on_simulation_clock_s": 30.0,
+        "lead_axis_gain_by_first_conflict": null,
+        "same_track_samples": 1166,
+        "lead_bound_without_return_distance": {
+          "ego_coordinate_cap_m": 77.29,
+          "maximum_optimistic_ego_lead_m": 4.89,
+          "peak_sample_t_s": 17.181,
+          "target_s_m": 72.4,
+          "first_sample_meeting_pass_clear": null
+        },
+        "lead_bound_reserving_nominal_return_distance": {
+          "ego_coordinate_cap_m": 57.29,
+          "maximum_optimistic_ego_lead_m": -10.704,
+          "peak_sample_t_s": 13.17,
+          "target_s_m": 67.96,
+          "first_sample_meeting_pass_clear": null
+        }
+      },
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.081,
+        "last_t_s": 10.059,
+        "v": {
+          "n": 120,
+          "min": 4.782,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 120,
+          "min": 4.782,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "thr": {
+          "n": 120,
+          "min": 0.0213,
+          "median": 0.0219,
+          "max": 0.0247
+        },
+        "brk": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": {
+          "n": 120,
+          "min": 0.021,
+          "median": 0.022,
+          "max": 0.025
+        },
+        "brake_feedback": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "133112_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "f884e17605e638214bb1d24f999b55f5e1d35d8204d22645c6e51c89b8638495",
+        "frames.csv": "e9af5f0e9e423f3e4c98eec87e60c097a54700d4edeb4614d3872a5b181d1f6c"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 5.002,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 28.46,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.025,
+          "s_m": 21.55,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.98,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 19.767,
+        "ego_s_m": 76.594,
+        "ego_speed_mps": 0.063,
+        "lead_center_gap_m": 8.326,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 84.92
+      },
+      "opening": {
+        "recorded_budget": {
+          "t_s": 6.059,
+          "s_m": 21.7,
+          "target_track": 1,
+          "available_m": 123.59,
+          "sdk_time_left_s": 23.94,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 3.02,
+          "target_gap_m": 24.93,
+          "required_m": 127.64,
+          "required_s": 25.71,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 16.2,
+          "return_and_stabilize_time_s": 5.0,
+          "effective_pass_speed_mps": 5.0,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "travel_deficit_m": 4.05,
+        "time_deficit_s": 1.77,
+        "first_rejected_frame": {
+          "t_s": 6.059,
+          "ego_s_m": 21.705,
+          "ego_speed_mps": 4.783,
+          "lead_center_gap_m": 24.925,
+          "target_id": "-344300",
+          "target_track": "1",
+          "lead_s_m": 46.63
+        },
+        "constant_speed_forecast_recomputed_with_rounded_inputs": {
+          "dt_s": 0.034,
+          "closing_speed_during_pass_mps": 1.98,
+          "outbound_relative_gain_m": 7.892,
+          "passing_time_s": 16.181,
+          "total_m": 127.508,
+          "total_s": 25.699,
+          "difference_from_archived_total_m": -0.132
+        },
+        "deadline_on_simulation_clock_s": 30.0,
+        "lead_axis_gain_by_first_conflict": {
+          "elapsed_s": 1.235,
+          "ego_travel_m": 5.908,
+          "lead_travel_m": 3.79,
+          "gap_closed_m": 2.118,
+          "confirmed_outbound_duration_s_from_forecast": 4.48
+        },
+        "same_track_samples": 1614,
+        "lead_bound_without_return_distance": {
+          "ego_coordinate_cap_m": 145.29,
+          "maximum_optimistic_ego_lead_m": 56.378,
+          "peak_sample_t_s": 29.968,
+          "target_s_m": 84.92,
+          "first_sample_meeting_pass_clear": {
+            "t_s": 21.711,
+            "target_s_m": 84.92,
+            "optimistic_ego_s_m": 99.996,
+            "optimistic_ego_lead_m": 15.076
+          }
+        },
+        "lead_bound_reserving_nominal_return_distance": {
+          "ego_coordinate_cap_m": 125.29,
+          "maximum_optimistic_ego_lead_m": 40.37,
+          "peak_sample_t_s": 26.79,
+          "target_s_m": 84.92,
+          "first_sample_meeting_pass_clear": {
+            "t_s": 21.711,
+            "target_s_m": 84.92,
+            "optimistic_ego_s_m": 99.996,
+            "optimistic_ego_lead_m": 15.076
+          }
+        }
+      },
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 7.294,
+            "ego_s_m": 27.613,
+            "ego_speed_mps": 4.784,
+            "lead_center_gap_m": 22.807,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 50.42
+          },
+          "first_candidate_conflicts": [
+            [
+              -344300,
+              2
+            ]
+          ],
+          "last_blocked": {
+            "t_s": 24.785,
+            "ego_s_m": 76.593,
+            "ego_speed_mps": 0.058,
+            "lead_center_gap_m": 8.327,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.92
+          },
+          "first_clear": {
+            "t_s": 24.818,
+            "ego_s_m": 76.592,
+            "ego_speed_mps": -0.059,
+            "lead_center_gap_m": 8.328,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.92
+          },
+          "optimistic_time_check": {
+            "sdk_advertised_deadline_s": 30.0,
+            "time_left_s": 5.182,
+            "relative_displacement_needed_m": 23.328,
+            "pass_only_s_at_peak_with_stationary_lead": 4.664,
+            "pass_plus_stability_with_zero_time_return_s": 5.664,
+            "pass_plus_stability_time_shortfall_s": 0.482,
+            "pass_then_existing_return_and_stability_s": 9.662,
+            "existing_return_time_shortfall_s": 4.48
+          }
+        }
+      ],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.059,
+        "last_t_s": 7.294,
+        "v": {
+          "n": 38,
+          "min": 4.783,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 38,
+          "min": 4.783,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "thr": {
+          "n": 38,
+          "min": 0.0211,
+          "median": 0.0232,
+          "max": 0.0246
+        },
+        "brk": {
+          "n": 38,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": {
+          "n": 38,
+          "min": 0.021,
+          "median": 0.0235,
+          "max": 0.025
+        },
+        "brake_feedback": {
+          "n": 38,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 24.818,
+        "last_t_s": 25.786,
+        "v": {
+          "n": 30,
+          "min": -0.101,
+          "median": 0.002,
+          "max": 0.1
+        },
+        "v_target": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "throttle_feedback": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brake_feedback": {
+          "n": 30,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": null,
+      "recorded_sampled_footprint_overlap_frames": null,
+      "independent_rectangle_recheck_of_archived_minimum_sample": null
+    },
+    {
+      "run": "152732_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "3b522ec41b66e34df679ee5ee883da05b4a96cdaf888705eb7a2b7147a017ee5",
+        "frames.csv": "fb44774f4254109820a4c440f5292068041bba0161c23cb96aa5637b7e39d197"
+      },
+      "route_length_m": 80.0,
+      "recorded_peak_speed_mps": 4.999,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 29.29,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.558,
+          "s_m": 24.07,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.96,
+          "reason": ""
+        },
+        {
+          "state": "FOLLOW",
+          "t_s": 15.185,
+          "s_m": 64.46,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 7.94,
+          "reason": "ttc_low"
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 15.588,
+        "ego_s_m": 64.846,
+        "ego_speed_mps": 0.116,
+        "lead_center_gap_m": 7.554,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 72.4
+      },
+      "opening": {
+        "recorded_budget": {
+          "t_s": 6.591,
+          "s_m": 24.23,
+          "target_track": 1,
+          "available_m": 53.07,
+          "sdk_time_left_s": 23.41,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 2.98,
+          "target_gap_m": 24.91,
+          "required_m": 125.46,
+          "required_s": 25.29,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 15.78,
+          "return_and_stabilize_time_s": 5.0,
+          "effective_pass_speed_mps": 5.0,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "travel_deficit_m": 72.39,
+        "time_deficit_s": 1.88,
+        "first_rejected_frame": {
+          "t_s": 6.591,
+          "ego_s_m": 24.225,
+          "ego_speed_mps": 4.784,
+          "lead_center_gap_m": 24.905,
+          "target_id": "-344300",
+          "target_track": "1",
+          "lead_s_m": 49.13
+        },
+        "constant_speed_forecast_recomputed_with_rounded_inputs": {
+          "dt_s": 0.033,
+          "closing_speed_during_pass_mps": 2.02,
+          "outbound_relative_gain_m": 8.071,
+          "passing_time_s": 15.762,
+          "total_m": 125.407,
+          "total_s": 25.279,
+          "difference_from_archived_total_m": -0.053
+        },
+        "deadline_on_simulation_clock_s": 30.0,
+        "lead_axis_gain_by_first_conflict": null,
+        "same_track_samples": 941,
+        "lead_bound_without_return_distance": {
+          "ego_coordinate_cap_m": 77.3,
+          "maximum_optimistic_ego_lead_m": 4.9,
+          "peak_sample_t_s": 17.228,
+          "target_s_m": 72.4,
+          "first_sample_meeting_pass_clear": null
+        },
+        "lead_bound_reserving_nominal_return_distance": {
+          "ego_coordinate_cap_m": 57.3,
+          "maximum_optimistic_ego_lead_m": -11.66,
+          "peak_sample_t_s": 13.213,
+          "target_s_m": 68.96,
+          "first_sample_meeting_pass_clear": null
+        }
+      },
+      "observed_projected_lane_conflict_intervals": [],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.591,
+        "last_t_s": 10.573,
+        "v": {
+          "n": 120,
+          "min": 4.782,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 120,
+          "min": 4.782,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "thr": {
+          "n": 120,
+          "min": 0.0218,
+          "median": 0.0219,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": {
+          "n": 120,
+          "min": 0.022,
+          "median": 0.022,
+          "max": 0.026
+        },
+        "brake_feedback": {
+          "n": 120,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": null,
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": 942,
+      "recorded_sampled_footprint_overlap_frames": 0,
+      "independent_rectangle_recheck_of_archived_minimum_sample": {
+        "t_s": 15.588,
+        "sdk_obstacle_id": -344300,
+        "obstacle_track": 1,
+        "ego_axis_gaps_m": [
+          3.147,
+          -1.995
+        ],
+        "obstacle_axis_gaps_m": [
+          3.147,
+          -1.995
+        ],
+        "positive_area_overlap": false
+      }
+    },
+    {
+      "run": "152833_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "score": null,
+      "inputs_sha256": {
+        "summary.json": "262be6addbed611cb4ce034dd6b3793c71f6021b341875a4a6c8970aabcfb951",
+        "frames.csv": "2fd9e5033de610b8a4c09ccdb5ca58bde6a98b70b6992f2e247210f7e6130b66"
+      },
+      "route_length_m": 148.0,
+      "recorded_peak_speed_mps": 5.012,
+      "actual_transitions": [
+        {
+          "state": "FOLLOW",
+          "t_s": 0.0,
+          "s_m": 0.0,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 29.28,
+          "reason": ""
+        },
+        {
+          "state": "CHECK_GAP",
+          "t_s": 6.556,
+          "s_m": 24.04,
+          "target_id": -344300,
+          "target_track": 1,
+          "gap_m": 24.97,
+          "reason": ""
+        }
+      ],
+      "observed_stable_return": false,
+      "observed_change_through_pass_clear": null,
+      "closest_signed_target_gap_before_nominal_route_end": {
+        "t_s": 19.471,
+        "ego_s_m": 76.921,
+        "ego_speed_mps": 0.087,
+        "lead_center_gap_m": 8.009,
+        "target_id": "-344300",
+        "target_track": "1",
+        "lead_s_m": 84.93
+      },
+      "opening": {
+        "recorded_budget": {
+          "t_s": 6.589,
+          "s_m": 24.2,
+          "target_track": 1,
+          "available_m": 121.09,
+          "sdk_time_left_s": 23.41,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 3.0,
+          "target_gap_m": 24.91,
+          "required_m": 125.94,
+          "required_s": 25.33,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 15.83,
+          "return_and_stabilize_time_s": 4.99,
+          "effective_pass_speed_mps": 5.01,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "travel_deficit_m": 4.85,
+        "time_deficit_s": 1.92,
+        "first_rejected_frame": {
+          "t_s": 6.589,
+          "ego_s_m": 24.203,
+          "ego_speed_mps": 4.783,
+          "lead_center_gap_m": 24.907,
+          "target_id": "-344300",
+          "target_track": "1",
+          "lead_s_m": 49.11
+        },
+        "constant_speed_forecast_recomputed_with_rounded_inputs": {
+          "dt_s": 0.033,
+          "closing_speed_during_pass_mps": 2.01,
+          "outbound_relative_gain_m": 7.982,
+          "passing_time_s": 15.885,
+          "total_m": 126.192,
+          "total_s": 25.394,
+          "difference_from_archived_total_m": 0.252
+        },
+        "deadline_on_simulation_clock_s": 30.0,
+        "lead_axis_gain_by_first_conflict": {
+          "elapsed_s": 0.937,
+          "ego_travel_m": 4.485,
+          "lead_travel_m": 2.81,
+          "gap_closed_m": 1.675,
+          "confirmed_outbound_duration_s_from_forecast": 4.48
+        },
+        "same_track_samples": 1090,
+        "lead_bound_without_return_distance": {
+          "ego_coordinate_cap_m": 145.29,
+          "maximum_optimistic_ego_lead_m": 56.514,
+          "peak_sample_t_s": 29.981,
+          "target_s_m": 84.93,
+          "first_sample_meeting_pass_clear": {
+            "t_s": 21.714,
+            "target_s_m": 84.93,
+            "optimistic_ego_s_m": 100.009,
+            "optimistic_ego_lead_m": 15.079
+          }
+        },
+        "lead_bound_reserving_nominal_return_distance": {
+          "ego_coordinate_cap_m": 125.29,
+          "maximum_optimistic_ego_lead_m": 40.36,
+          "peak_sample_t_s": 26.767,
+          "target_s_m": 84.93,
+          "first_sample_meeting_pass_clear": {
+            "t_s": 21.714,
+            "target_s_m": 84.93,
+            "optimistic_ego_s_m": 100.009,
+            "optimistic_ego_lead_m": 15.079
+          }
+        }
+      },
+      "observed_projected_lane_conflict_intervals": [
+        {
+          "start": {
+            "t_s": 7.526,
+            "ego_s_m": 28.688,
+            "ego_speed_mps": 4.783,
+            "lead_center_gap_m": 23.232,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 51.92
+          },
+          "first_candidate_conflicts": [
+            [
+              -344300,
+              2
+            ]
+          ],
+          "last_blocked": {
+            "t_s": 7.526,
+            "ego_s_m": 28.688,
+            "ego_speed_mps": 4.783,
+            "lead_center_gap_m": 23.232,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 51.92
+          },
+          "first_clear": {
+            "t_s": 7.56,
+            "ego_s_m": 28.847,
+            "ego_speed_mps": 4.784,
+            "lead_center_gap_m": 23.173,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 52.02
+          }
+        },
+        {
+          "start": {
+            "t_s": 7.593,
+            "ego_s_m": 29.006,
+            "ego_speed_mps": 4.783,
+            "lead_center_gap_m": 23.114,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 52.12
+          },
+          "first_candidate_conflicts": [
+            [
+              -344300,
+              2
+            ]
+          ],
+          "last_blocked": {
+            "t_s": 24.656,
+            "ego_s_m": 76.919,
+            "ego_speed_mps": -0.021,
+            "lead_center_gap_m": 8.011,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.93
+          },
+          "first_clear": {
+            "t_s": 24.69,
+            "ego_s_m": 76.921,
+            "ego_speed_mps": 0.02,
+            "lead_center_gap_m": 8.009,
+            "target_id": "-344300",
+            "target_track": "1",
+            "lead_s_m": 84.93
+          },
+          "optimistic_time_check": {
+            "sdk_advertised_deadline_s": 30.0,
+            "time_left_s": 5.31,
+            "relative_displacement_needed_m": 23.009,
+            "pass_only_s_at_peak_with_stationary_lead": 4.591,
+            "pass_plus_stability_with_zero_time_return_s": 5.591,
+            "pass_plus_stability_time_shortfall_s": 0.281,
+            "pass_then_existing_return_and_stability_s": 9.581,
+            "existing_return_time_shortfall_s": 4.271
+          }
+        }
+      ],
+      "controls_at_opening_or_change_start": {
+        "first_t_s": 6.589,
+        "last_t_s": 7.526,
+        "v": {
+          "n": 29,
+          "min": 4.783,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "v_target": {
+          "n": 29,
+          "min": 4.783,
+          "median": 4.783,
+          "max": 4.784
+        },
+        "thr": {
+          "n": 29,
+          "min": 0.0218,
+          "median": 0.0247,
+          "max": 0.0256
+        },
+        "brk": {
+          "n": 29,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "throttle_feedback": {
+          "n": 29,
+          "min": 0.022,
+          "median": 0.025,
+          "max": 0.026
+        },
+        "brake_feedback": {
+          "n": 29,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "published_v_limit_samples": 0
+      },
+      "controls_during_logged_6mps_target_outbound_or_pass": null,
+      "controls_in_first_second_after_last_conflict": {
+        "first_t_s": 24.69,
+        "last_t_s": 25.661,
+        "v": {
+          "n": 30,
+          "min": -0.098,
+          "median": -0.0115,
+          "max": 0.1
+        },
+        "v_target": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "thr": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brk": {
+          "n": 30,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "throttle_feedback": {
+          "n": 30,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "brake_feedback": {
+          "n": 30,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "published_v_limit_samples": 0
+      },
+      "recorded_projected_overlap": false,
+      "recorded_full_footprint_line_overlap_frames": {},
+      "recorded_near_obstacles_frames": 1114,
+      "recorded_sampled_footprint_overlap_frames": 0,
+      "independent_rectangle_recheck_of_archived_minimum_sample": {
+        "t_s": 13.115,
+        "sdk_obstacle_id": -344300,
+        "obstacle_track": 2,
+        "ego_axis_gaps_m": [
+          -0.088,
+          1.505
+        ],
+        "obstacle_axis_gaps_m": [
+          -0.088,
+          1.505
+        ],
+        "positive_area_overlap": false
+      }
+    }
+  ]
+}
