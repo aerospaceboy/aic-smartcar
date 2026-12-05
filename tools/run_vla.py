@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime
 from importlib.metadata import version
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from metacar import GearMode, SceneAPI, VehicleControl, VLAExtensionOutput
+from metacar import GearMode, ObstacleType, SceneAPI, VehicleControl, VLAExtensionOutput
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from aic.scene import PLAYER_LOG, ROOT, SCENES_ROOT, _graceful_close, launch_scene, parse_score
@@ -24,6 +25,7 @@ from aic.vla import parse_instruction, save_debug, to_vla_output
 
 TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
 VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
+MAX_NAV_GEOMETRY = 128
 
 
 class LocalOCR:
@@ -41,9 +43,6 @@ class LocalOCR:
             for box, text, confidence in result or []
         ]
 
-    def recognize_views(self, images: list[tuple[str, np.ndarray]]) -> list[tuple[str, list[dict]]]:
-        return [(name, self.recognize(image)) for name, image in images]
-
 
 def extract_instruction(detections: list[dict]) -> tuple[str, VLAExtensionOutput | None]:
     text = "\n".join(detection["text"] for detection in detections if detection["confidence"] >= 0.55)
@@ -56,6 +55,15 @@ def extract_instruction(detections: list[dict]) -> tuple[str, VLAExtensionOutput
 
 def save_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def published_pose(obj) -> dict:
+    return {"position": [obj.pos_x, obj.pos_y, obj.pos_z],
+            "orientation_deg": [obj.ori_x, obj.ori_y, obj.ori_z]}
+
+
+def published_geometry(obj) -> dict:
+    return {"id": obj.id, **published_pose(obj), "size_m": [obj.length, obj.width, obj.height]}
 
 
 def recognize_file(ocr: LocalOCR, path: Path) -> int:
@@ -85,7 +93,11 @@ def run_live(args, ocr: LocalOCR | None) -> int:
         }
     sampled_at: dict[str, float] = {}
     detections_log: list[dict] = []
+    navigation_inputs = None
+    parking_slots: dict[int, dict] = {}
+    ocr_views: deque[tuple[str, np.ndarray]] = deque()
     pending: Future | None = None
+    pending_image = None
     current_output = None
     api = None
     proc = None
@@ -94,16 +106,15 @@ def run_live(args, ocr: LocalOCR | None) -> int:
 
     def collect() -> None:
         nonlocal current_output, pending
-        completed = pending.result()
+        detections = pending.result()
         pending = None
-        for image_name, detections in completed:
-            text, extension = extract_instruction(detections)
-            event = {"image": image_name, "text": text, "detections": detections,
-                     "extension": extension.model_dump(by_alias=True) if extension else None}
-            detections_log.append(event)
-            if extension is not None and current_output is None:
-                current_output = extension
-                summary["outputs"].append({"image": image_name, "extension": event["extension"]})
+        text, extension = extract_instruction(detections)
+        event = {"image": pending_image, "text": text, "detections": detections,
+                 "extension": extension.model_dump(by_alias=True) if extension else None}
+        detections_log.append(event)
+        if extension is not None and current_output is None:
+            current_output = extension
+            summary["outputs"].append({"image": pending_image, "extension": event["extension"]})
 
     with ThreadPoolExecutor(max_workers=1) as worker:
         try:
@@ -121,10 +132,23 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             static = api.get_scene_static_data()
             if static.vla_extension is None:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
+            navigation_inputs = {
+                "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
+                "route_point_count": len(static.route),
+                "road_count": len(static.roads),
+                "sub_scenes_with_end_point": sum(s.end_point is not None for s in static.sub_scenes),
+                "buildings": [{**published_geometry(b), "display_name": b.name}
+                              for b in static.vla_extension.buildings[:MAX_NAV_GEOMETRY]],
+                "regions": [{**published_geometry(r), "type": r.type.name}
+                            for r in static.vla_extension.regions[:MAX_NAV_GEOMETRY]],
+                "ego_initial_pose": None,
+            }
             summary["static"] = {
                 "sub_scenes": [scene.name for scene in static.sub_scenes],
                 "building_count": len(static.vla_extension.buildings),
                 "region_count": len(static.vla_extension.regions),
+                "route_point_count": len(static.route),
+                "road_count": len(static.roads),
             }
             control = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
             deadline = time.monotonic() + args.secs
@@ -137,7 +161,15 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     summary["transport_sent"] += 1
 
                 sim_t = float(message.scene_status.used_time)
-                ocr_views = []
+                if navigation_inputs["ego_initial_pose"] is None:
+                    navigation_inputs["ego_initial_pose"] = published_pose(message.pose_gnss)
+                if len(parking_slots) < MAX_NAV_GEOMETRY:
+                    for obstacle in message.obstacles:
+                        if obstacle.type is not ObstacleType.PARKING_SLOT or obstacle.id in parking_slots:
+                            continue
+                        parking_slots[obstacle.id] = {**published_geometry(obstacle), "first_seen_sim_t": sim_t}
+                        if len(parking_slots) >= MAX_NAV_GEOMETRY:
+                            break
                 for frame in frames:
                     image = frame.frame
                     if image is None or min(image.shape[:2]) < 64:
@@ -152,10 +184,11 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     save_debug(out / name, image)
                     summary["images"].append({"file": name, "camera": camera, "sim_t": sim_t,
                                               "shape": list(image.shape)})
-                    if ocr is not None and pending is None and current_output is None:
+                    if ocr is not None and current_output is None and sim_t >= 0.4:
                         ocr_views.append((name, image.copy()))
-                if ocr_views:
-                    pending = worker.submit(ocr.recognize_views, ocr_views)
+                if ocr_views and pending is None and current_output is None:
+                    pending_image, image = ocr_views.popleft()
+                    pending = worker.submit(ocr.recognize, image)
                 if time.monotonic() >= deadline:
                     summary["reason"] = "采样时段结束"
                     break
@@ -173,8 +206,13 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 api._streaming_socket.close()
             summary["scene_exited"] = _graceful_close(proc)
             summary["official_score"], summary["score_source"] = parse_score(started)
+            summary["ocr_queued_remaining"] = len(ocr_views)
             if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
                 shutil.copy2(PLAYER_LOG, out / "Player.log")
+            if navigation_inputs is not None:
+                navigation_inputs["observed_parking_slots"] = list(parking_slots.values())
+                save_json(out / "navigation_inputs.json", navigation_inputs)
+                summary["navigation_inputs"] = "navigation_inputs.json"
             save_json(out / "ocr.json", detections_log)
             save_json(out / "summary.json", summary)
     print(f"VLA {args.scene}：图像 {len(summary['images'])}，OCR {len(detections_log)}，"

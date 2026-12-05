@@ -16,3 +16,4 @@
 {"ts": "2026-12-05T11:45:58", "work": "continuous", "status": "INTEGRATED", "next": "逐关验证 L1"}
 {"ts": "2026-12-05T11:45:58", "work": "vla", "status": "REAL_PARTIAL", "evidence": "logs/vla/20261205_114019_922216_vla_TextNavParking/summary.json"}
 {"ts": "2026-12-05T11:45:58", "work": "fleet", "status": "BLOCKED_OFFICIAL_RESOURCE", "next": "由赛方提供仿真场景"}
+{"ts": "2026-12-05T11:47:53", "work": "vla_live_ocr_transport", "images": 20, "outputs_written": 200, "official_score": 0, "evidence": "logs/vla/20261205_114456_894768_vla_TextNavParking/summary.json"}

@@ -135,6 +135,14 @@ def test_parse_parking_search_with_wrapped_instruction() -> None:
     assert inst.action_phrase == "泊车"
 
 
+def test_parse_arrival_and_parking_without_leaking_action_into_location() -> None:
+    inst = parse_instruction("90秒内到达教学楼\n西门口停车，且不得超速")
+    assert inst.time_phrase == "90秒内"
+    assert inst.location_phrase == "教学楼西门口"
+    assert inst.action_phrase == "到达"
+    assert parse_instruction("到达西门停车区").location_phrase == "西门停车区"
+
+
 def test_to_vla_output_fields_and_aliases() -> None:
     inst = parse_instruction("在100秒内到达B栋一单元门口")
     out = to_vla_output(inst)

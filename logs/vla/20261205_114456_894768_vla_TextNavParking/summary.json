@@ -1,0 +1,239 @@
+{
+  "scene": "vla_TextNavParking",
+  "capture_only": false,
+  "parked_probe": true,
+  "transport_sent": 200,
+  "outputs": [
+    {
+      "image": "004_000.81s.png",
+      "extension": {
+        "TextInfo": {
+          "OcrText": "在100秒内到达锦汇华庭\nG栋二单元门口停车，并\n且全程不得超过30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭G栋二单元门口停车",
+          "ActionText": "到达"
+        },
+        "FunctionZoneResult": null,
+        "ParkingResult": null
+      }
+    }
+  ],
+  "images": [
+    {
+      "file": "000_000.00s.png",
+      "camera": "0",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "001_000.00s.png",
+      "camera": "1",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "002_000.00s.png",
+      "camera": "2",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "003_000.00s.png",
+      "camera": "3",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "004_000.81s.png",
+      "camera": "0",
+      "sim_t": 0.809709847,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "005_000.81s.png",
+      "camera": "1",
+      "sim_t": 0.809709847,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "006_000.81s.png",
+      "camera": "2",
+      "sim_t": 0.809709847,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "007_000.81s.png",
+      "camera": "3",
+      "sim_t": 0.809709847,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "008_001.61s.png",
+      "camera": "0",
+      "sim_t": 1.61153853,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "009_001.61s.png",
+      "camera": "1",
+      "sim_t": 1.61153853,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "010_001.61s.png",
+      "camera": "2",
+      "sim_t": 1.61153853,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "011_001.61s.png",
+      "camera": "3",
+      "sim_t": 1.61153853,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "012_002.45s.png",
+      "camera": "0",
+      "sim_t": 2.44892764,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "013_002.45s.png",
+      "camera": "1",
+      "sim_t": 2.44892764,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "014_002.45s.png",
+      "camera": "2",
+      "sim_t": 2.44892764,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "015_002.45s.png",
+      "camera": "3",
+      "sim_t": 2.44892764,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "016_003.26s.png",
+      "camera": "0",
+      "sim_t": 3.25880861,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "017_003.26s.png",
+      "camera": "1",
+      "sim_t": 3.25880861,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "018_003.26s.png",
+      "camera": "2",
+      "sim_t": 3.25880861,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    },
+    {
+      "file": "019_003.26s.png",
+      "camera": "3",
+      "sim_t": 3.25880861,
+      "shape": [
+        480,
+        640,
+        3
+      ]
+    }
+  ],
+  "reason": "采样时段结束",
+  "official_score": 0.0,
+  "ocr_engine": {
+    "rapidocr_onnxruntime": "1.4.4",
+    "onnxruntime": "1.23.2"
+  },
+  "static": {
+    "sub_scenes": [
+      "文本导航与规范停车"
+    ],
+    "building_count": 8,
+    "region_count": 0
+  },
+  "scene_exited": true,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "ocr_queued_remaining": 7
+}
