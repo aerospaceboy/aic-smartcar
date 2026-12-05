@@ -128,6 +128,13 @@ def test_parse_instruction_ocr_spaces_and_empty() -> None:
     assert no_action.action_phrase == "" and no_action.location_phrase == ""
 
 
+def test_parse_parking_search_with_wrapped_instruction() -> None:
+    inst = parse_instruction("80秒内寻找访客泊位\n并泊车，且不得超过20km/h")
+    assert inst.time_phrase == "80秒内"
+    assert inst.location_phrase == "访客泊位"
+    assert inst.action_phrase == "泊车"
+
+
 def test_to_vla_output_fields_and_aliases() -> None:
     inst = parse_instruction("在100秒内到达B栋一单元门口")
     out = to_vla_output(inst)

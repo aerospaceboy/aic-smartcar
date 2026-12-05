@@ -164,6 +164,11 @@ _TIME_RE = re.compile(
 _ACTION_RE = re.compile("|".join(_ACTIONS))
 _CLAUSE_END_RE = re.compile(r"[，,。.;；!?！？、\n\r:：]")
 _STRIP_CHARS = " \t\r\n\"'“”‘’（）()[]【】<>《》"
+_PARKING_SEARCH_RE = re.compile(
+    r"(?P<verb>找到|寻找|查找|选择|驶入|停入)"
+    r"(?P<place>[^，,。.;；!?！？、:：]{0,35}?(?:停车位|泊车位|车位|泊位|停车区))"
+    r"(?:(?:并|然后)?(?:完成)?(?P<park>停车|泊车|停稳))?"
+)
 
 
 def _time_seconds(match: re.Match) -> float:
@@ -213,6 +218,11 @@ def parse_instruction(text: str) -> TextInstruction:
         tail = compact[am.end():].lstrip(" \t:：，,、")
         location_phrase = _CLAUSE_END_RE.split(tail, maxsplit=1)[0]
         location_phrase = _TIME_RE.sub("", location_phrase).strip(_STRIP_CHARS)
+    else:
+        parking = _PARKING_SEARCH_RE.search(compact)
+        if parking:
+            location_phrase = parking.group("place")
+            action_phrase = parking.group("park") or parking.group("verb")
 
     return TextInstruction(
         raw_text=raw,
