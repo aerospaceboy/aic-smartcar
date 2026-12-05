@@ -1,15 +1,20 @@
 {
-  "state": "original_argv_recovered_effective_configuration_partial",
-  "scope": "The 18 scored runs with partial original configuration in the pinned 25-scene roster. CLI flags omitted at launch remain absent.",
+  "state": "original_argv_recovered_for_25_historical_runs",
+  "scope": "The 18 partial rows in the pinned roster and seven additional runs in the separate historical source collection. The six older runs are distinct from the final unified reruns. CLI flags omitted at launch remain absent.",
   "source_roster": {
     "commit": "1bdadcedea771161d77109838eef226c36c8b21f",
     "file": "logs/unified-training-5ec458a-roster25.json",
     "sha256": "6a7239749edf8e2cb929bf8cc2dc60bcb5e7289977448c24f473e6675df062dc"
   },
+  "historical_source_collection": {
+    "commit": "1bdadcedea771161d77109838eef226c36c8b21f",
+    "file": "logs/historical-sources-afc04bd.json",
+    "sha256": "99cffec99cff91c5919d473722968a082f3ca35d3a1f525a2ac31e848a413bdd"
+  },
   "verification": "Each original direct call or expanded queue links to a unique archived summary via scene, tag, run directory timestamp and the task duration in its original stdout. The duration is simulation time. Queue position counts preceding launches even when outside this roster.",
   "remaining_gaps": {
     "all": [
-      "No complete effective runtime parameter snapshot for these runs. Only explicit argv and launch/settlement fields captured by the recorded summary are shown.",
+      "Only L3 has an original effective runtime parameter snapshot within this collection. In all rows argv and launch/settlement fields keep their respective source records.",
       "Other process environment variables, original interpreter installation/version, complete dependency snapshot and scene package hashes were not recorded."
     ],
     "serial": [
@@ -18,7 +23,7 @@
     "listener": [
       "Original launcher used the project tool working directory and --no-launch. The external simulator process argv and any inherited AIC_RESULT_AUDIT value are unrecorded."
     ],
-    "l2": [
+    "direct": [
       "Original workdir was F:\\aic智能驾驶, explicitly set on its recorded direct call."
     ]
   },
@@ -99,38 +104,292 @@
       "record_line": 2187,
       "excerpt_sha256": "49154bca5f29793706945a65061e6f85e7ab8c4be2fdcaf6a087e38b13773782",
       "excerpt": "const o=await tools.exec_command({cmd:\"$env:AIC_RESULT_AUDIT='1'; $env:PYTHONUTF8='1'; & 'D:\\\\anaconda\\\\anaco\\\\envs\\\\aic2026\\\\python.exe' -B -u run_scene.py --scene lianxu2 --task continuous-l2-park-audit --continuous-recovery-probe terminal-skip --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --settlement-wait 25 --tag l2-final-skip-evidence --no-record *> logs/sprint-l2-final-skip-evidence.log\",workdir:\"F:\\\\aic智能驾驶\",yield_time_ms:1000,max_output_tokens:1000});text(o);"
+    },
+    "direct-L3": {
+      "recorded_at_utc": "2026-12-05T09:44:03.536Z",
+      "local_record": "rollout-2026-12-05T11-34-53-01a24444-dd6d-78d2-8d1d-46be7709dbc5.jsonl",
+      "record_line": 3559,
+      "excerpt_sha256": "23a271a545a2382b4edba34ef2bc9ca47b306dcf2678f2f63222dc2c6a8a0d9b",
+      "excerpt": "const o=await tools.exec_command({cmd:\"$env:AIC_RESULT_AUDIT='1'; $env:PYTHONUTF8='1'; & 'D:\\\\anaconda\\\\anaco\\\\envs\\\\aic2026\\\\python.exe' -B -u run_scene.py --scene lianxu3 --continuous-recovery-probe l3-guarded-recovery --v-cruise 4.5 --a-lat 1.5 --timeout 850 --settlement-wait 25 --tag l3-guarded-continuation --no-record *> logs/sprint-l3-guarded-continuation.log\",workdir:\"F:\\\\aic智能驾驶\",yield_time_ms:1000,max_output_tokens:1000});text(o);"
+    },
+    "older-regression": {
+      "recorded_at_utc": "2026-12-05T08:14:15.168Z",
+      "local_record": "rollout-2026-12-05T09-51-18-01a243e6-0610-7c63-99b5-04422ff3edd8.jsonl",
+      "record_line": 7768,
+      "excerpt_sha256": "c79ed80209a93c1c0c2ea1f1b12b2b3854e2e3cbd4cd09322bf402c8332d4edd",
+      "excerpt": "await eval(load(\"sim\"))('xiepoboche','--task park-slope-parallel-adjust --v-cruise 0.8 --launch-mode plain --launch-throttle 0.0165 --timeout 137','cusp')\nfor(let k of ['straight','stop','shangxiapotingche'])await eval(load(\"sim\"))(k,'--timeout 85','regression',k=='stop')"
+    },
+    "older-capture-center": {
+      "recorded_at_utc": "2026-12-05T08:19:55.802Z",
+      "local_record": "rollout-2026-12-05T09-51-18-01a243e6-0610-7c63-99b5-04422ff3edd8.jsonl",
+      "record_line": 7917,
+      "excerpt_sha256": "7add402b09f38f4dd7c41fa126b462563a3d9d4b46e39eac5cee2def0ccdd45c",
+      "excerpt": "await eval(load('sim'))(\"stop\",\"--timeout 65\",\"capture\")\nawait eval(load(\"sim\"))(\"xiepoboche\",\"--task park-slope-parallel-adjust --v-cruise 0.8 --launch-mode plain --launch-throttle 0.0165 --timeout 135\",\"center\")"
+    },
+    "older-join21": {
+      "recorded_at_utc": "2026-12-05T07:23:42.472Z",
+      "local_record": "rollout-2026-12-05T09-51-18-01a243e6-0610-7c63-99b5-04422ff3edd8.jsonl",
+      "record_line": 6593,
+      "excerpt_sha256": "f8cfff1ea2df556f32fd66c4c35ed3ad5ffbd89494906b15fef4d33c18a2196b",
+      "excerpt": "for(let [k,o] of [[\"chunzhichedaoboche\",\"--task park-marking-lead --v-cruise 1.1\"],[\"pingxingchedaoboche\",\"--task park-parallel-adjust --v-cruise 0.8\"]])await eval(load(\"sim\"))(k,o+\" --launch-mode plain --launch-throttle 0.0165 --timeout 110\",\"join\")"
     }
   },
   "runs": {
+    "161625_straight_r1": {
+      "scene_id": "01",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "straight", "--tag", "sprint-regression", "--no-record", "--settlement-wait", "4", "--timeout", "85"],
+      "launch_template": "serial-template",
+      "launch_call": "older-regression",
+      "queue_position": 2,
+      "tool_call_to_run_directory_s": 129.832,
+      "binding": {
+        "scene": "straight",
+        "tag": "sprint-regression",
+        "archived_stdout_task_time_s": 24.651,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/161625_straight_r1/summary.json",
+        "sha256": "5b685a22f4354e4a46ff18e3b2330977535dc196aab0e622014e37d560243b2e"
+      },
+      "stdout": {
+        "file": "logs/sprint-straight-regression.log",
+        "sha256": "5bc67d346f2a1843383e4615f1a8af09555145ece2322b803df3dadf13266d77"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "settlement_wait_s": 4.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "161956_stop_r1": {
+      "scene_id": "02",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "stop", "--tag", "sprint-capture", "--no-record", "--settlement-wait", "10", "--timeout", "65"],
+      "launch_template": "serial-template",
+      "launch_call": "older-capture-center",
+      "queue_position": 1,
+      "tool_call_to_run_directory_s": 0.198,
+      "binding": {
+        "scene": "stop",
+        "tag": "sprint-capture",
+        "archived_stdout_task_time_s": 19.508,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/161956_stop_r1/summary.json",
+        "sha256": "46fde5f0f867e407edbe5fbd38337daef14557c9d2bb911b672ffd17170dac15"
+      },
+      "stdout": {
+        "file": "logs/sprint-stop-capture.log",
+        "sha256": "f7917f164542a271b3307b2a1ddcec0e6d0e96600e13176db7326f9a0ca236a9"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "settlement_wait_s": 10.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "161758_shangxiapotingche_r1": {
+      "scene_id": "16",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "shangxiapotingche", "--tag", "sprint-regression", "--no-record", "--settlement-wait", "4", "--timeout", "85"],
+      "launch_template": "serial-template",
+      "launch_call": "older-regression",
+      "queue_position": 4,
+      "tool_call_to_run_directory_s": 222.832,
+      "binding": {
+        "scene": "shangxiapotingche",
+        "tag": "sprint-regression",
+        "archived_stdout_task_time_s": 37.606,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/161758_shangxiapotingche_r1/summary.json",
+        "sha256": "30db0137ef4e0c8f28ebb633adf624f79809f32ce30a9124cf067d58fe71c126"
+      },
+      "stdout": {
+        "file": "logs/sprint-shangxiapotingche-regression.log",
+        "sha256": "2e46bcc905db2872c3dfd9e46792b126c20c8423ec59b8a5cce172c5047fadfe"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "settlement_wait_s": 4.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "152344_chunzhichedaoboche_r1": {
+      "scene_id": "21",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "chunzhichedaoboche", "--tag", "sprint-join", "--no-record", "--settlement-wait", "10", "--task", "park-marking-lead", "--v-cruise", "1.1", "--launch-mode", "plain", "--launch-throttle", "0.0165", "--timeout", "110"],
+      "launch_template": "serial-template",
+      "launch_call": "older-join21",
+      "queue_position": 1,
+      "tool_call_to_run_directory_s": 1.528,
+      "binding": {
+        "scene": "chunzhichedaoboche",
+        "tag": "sprint-join",
+        "archived_stdout_task_time_s": 61.13,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
+        "sha256": "1798d25f47eb9d189c0e2598b156faeb0743a07c99012d8c4e920b6fe3f53be9"
+      },
+      "stdout": {
+        "file": "logs/sprint-chunzhichedaoboche-join.log",
+        "sha256": "a106207ef5b92f4b01d4e1c6945052abcb823944d400d25aceb130286966bf2c"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "plain",
+          "plain_throttle": 0.0165
+        },
+        "settlement_wait_s": 10.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "152949_pingxingchedaoboche_r1": {
+      "scene_id": "22",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "pingxingchedaoboche", "--tag", "sprint-reverse", "--no-record", "--settlement-wait", "10", "--task", "park-parallel-adjust", "--v-cruise", "0.8", "--launch-mode", "plain", "--launch-throttle", "0.0165", "--timeout", "100"],
+      "launch_template": "serial-template",
+      "launch_call": "continuous-L1",
+      "queue_position": 1,
+      "tool_call_to_run_directory_s": 0.742,
+      "binding": {
+        "scene": "pingxingchedaoboche",
+        "tag": "sprint-reverse",
+        "archived_stdout_task_time_s": 72.681,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
+        "sha256": "c289cb9677b1aa9122bcb26daab74bfbdd649172f04c43ba7423ed11c43a294d"
+      },
+      "stdout": {
+        "file": "logs/sprint-pingxingchedaoboche-reverse.log",
+        "sha256": "596b06ec4813c2289b87d8e0941a5db0888d6998ca631b1880f34d50a3348cfd"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "plain",
+          "plain_throttle": 0.0165
+        },
+        "settlement_wait_s": 10.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "162045_xiepoboche_r1": {
+      "scene_id": "24",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "xiepoboche", "--tag", "sprint-center", "--no-record", "--settlement-wait", "10", "--task", "park-slope-parallel-adjust", "--v-cruise", "0.8", "--launch-mode", "plain", "--launch-throttle", "0.0165", "--timeout", "135"],
+      "launch_template": "serial-template",
+      "launch_call": "older-capture-center",
+      "queue_position": 2,
+      "tool_call_to_run_directory_s": 49.198,
+      "binding": {
+        "scene": "xiepoboche",
+        "tag": "sprint-center",
+        "archived_stdout_task_time_s": 95.346,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/162045_xiepoboche_r1/summary.json",
+        "sha256": "9e25041d4f64d4d2459767bf7a91267c229669dd0f5bfa7e7be1e8ee3287713c"
+      },
+      "stdout": {
+        "file": "logs/sprint-xiepoboche-center.log",
+        "sha256": "99213954639225ae2a07d037d9e314558bb72d25de141b1ce44004c40cfb1906"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "plain",
+          "plain_throttle": 0.0165
+        },
+        "settlement_wait_s": 10.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
+    },
+    "174404_lianxu3_r1": {
+      "scene_id": "L3",
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "-u", "run_scene.py", "--scene", "lianxu3", "--continuous-recovery-probe", "l3-guarded-recovery", "--v-cruise", "4.5", "--a-lat", "1.5", "--timeout", "850", "--settlement-wait", "25", "--tag", "l3-guarded-continuation", "--no-record"],
+      "launch_template": "direct-L3",
+      "launch_call": "direct-L3",
+      "queue_position": 1,
+      "tool_call_to_run_directory_s": 0.464,
+      "binding": {
+        "scene": "lianxu3",
+        "tag": "l3-guarded-continuation",
+        "archived_stdout_task_time_s": 551.979,
+        "run_folder_matches": 1,
+        "sdk_end": "platform_end"
+      },
+      "summary": {
+        "file": "logs/runs/174404_lianxu3_r1/summary.json",
+        "sha256": "591aa3663feb294533d4aed685ec80dc54dfd179d1ad6b6a24c1ecf89c9d3aa4"
+      },
+      "stdout": {
+        "file": "logs/sprint-l3-guarded-continuation.log",
+        "sha256": "65fcd0c1fc795a10f41abdc20f7d6b13b1d264c1f79286e42c9cab9d4030a201"
+      },
+      "observed_run_settings": {
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "settlement_wait_s": 25.0
+      },
+      "environment_overrides": {
+        "PYTHONUTF8": "1",
+        "AIC_RESULT_AUDIT": "1"
+      },
+      "gap_profile": "direct",
+      "effective_settings_in_original_summary": true
+    },
     "165245_lianxu2_r1": {
       "scene_id": "L2",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "-u",
-        "run_scene.py",
-        "--scene",
-        "lianxu2",
-        "--task",
-        "continuous-l2-park-audit",
-        "--continuous-recovery-probe",
-        "terminal-skip",
-        "--v-cruise",
-        "4.5",
-        "--a-lat",
-        "1.5",
-        "--launch-mode",
-        "plain",
-        "--launch-throttle",
-        "0.0165",
-        "--timeout",
-        "465",
-        "--settlement-wait",
-        "25",
-        "--tag",
-        "l2-final-skip-evidence",
-        "--no-record"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "-u", "run_scene.py", "--scene", "lianxu2", "--task", "continuous-l2-park-audit", "--continuous-recovery-probe", "terminal-skip", "--v-cruise", "4.5", "--a-lat", "1.5", "--launch-mode", "plain", "--launch-throttle", "0.0165", "--timeout", "465", "--settlement-wait", "25", "--tag", "l2-final-skip-evidence", "--no-record"],
       "launch_template": "direct-L2",
       "launch_call": "direct-L2",
       "queue_position": 1,
@@ -161,24 +420,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "l2"
+      "gap_profile": "direct",
+      "effective_settings_in_original_summary": false
     },
     "145240_follow_r1": {
       "scene_id": "03",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "follow",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "60"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "follow", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "60"],
       "launch_template": "serial-template",
       "launch_call": "audit-timeout",
       "queue_position": 6,
@@ -209,24 +456,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145326_emergencystop_r1": {
       "scene_id": "04",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "emergencystop",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "60"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "emergencystop", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "60"],
       "launch_template": "serial-template",
       "launch_call": "audit-timeout",
       "queue_position": 7,
@@ -257,24 +492,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "144921_rightangleturn_r1": {
       "scene_id": "05",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "rightangleturn",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "60"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "rightangleturn", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "60"],
       "launch_template": "serial-template",
       "launch_call": "audit-timeout",
       "queue_position": 2,
@@ -305,22 +528,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145655_uxingwan_r1": {
       "scene_id": "06",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "uxingwan",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "uxingwan", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 1,
@@ -351,22 +564,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145805_lianxuzhuanwan_r1": {
       "scene_id": "07",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "lianxuzhuanwan",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "lianxuzhuanwan", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 2,
@@ -397,22 +600,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "144505_xiansuxingshi_r1": {
       "scene_id": "09",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "xiansuxingshi",
-        "--no-launch",
-        "--timeout",
-        "65",
-        "--tag",
-        "ui09-sprint"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "xiansuxingshi", "--no-launch", "--timeout", "65", "--tag", "ui09-sprint"],
       "launch_template": "listener-template",
       "launch_call": "listener09",
       "queue_position": 1,
@@ -442,22 +635,12 @@
       "environment_overrides": {
         "PYTHONUTF8": "1"
       },
-      "gap_profile": "listener"
+      "gap_profile": "listener",
+      "effective_settings_in_original_summary": false
     },
     "150129_zadaoxingshi_r1": {
       "scene_id": "10",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "zadaoxingshi",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "zadaoxingshi", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 5,
@@ -488,24 +671,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145012_cheliangbiandao_r1": {
       "scene_id": "11",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "cheliangbiandao",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "60"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "cheliangbiandao", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "60"],
       "launch_template": "serial-template",
       "launch_call": "audit-timeout",
       "queue_position": 3,
@@ -536,22 +707,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "150315_fulushirushichu_r1": {
       "scene_id": "12",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "fulushirushichu",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "fulushirushichu", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 6,
@@ -582,26 +743,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "151417_huandaoshirushichu_r1": {
       "scene_id": "13",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "huandaoshirushichu",
-        "--tag",
-        "sprint-curve",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--a-lat",
-        "1.5",
-        "--timeout",
-        "198"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "huandaoshirushichu", "--tag", "sprint-curve", "--no-record", "--settlement-wait", "10", "--a-lat", "1.5", "--timeout", "198"],
       "launch_template": "serial-template",
       "launch_call": "curve13",
       "queue_position": 3,
@@ -632,28 +779,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "161137_dingzilukoutongxing_r1": {
       "scene_id": "17",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "dingzilukoutongxing",
-        "--tag",
-        "sprint-response",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--v-cruise",
-        "3.2",
-        "--k-steer",
-        "4.5",
-        "--timeout",
-        "70"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "dingzilukoutongxing", "--tag", "sprint-response", "--no-record", "--settlement-wait", "10", "--v-cruise", "3.2", "--k-steer", "4.5", "--timeout", "70"],
       "launch_template": "serial-template",
       "launch_call": "response17",
       "queue_position": 4,
@@ -684,24 +815,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "144729_shizilukoutongxing_r1": {
       "scene_id": "18",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "shizilukoutongxing",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "65"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "shizilukoutongxing", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "65"],
       "launch_template": "serial-template",
       "launch_call": "single18",
       "queue_position": 1,
@@ -732,26 +851,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "150917_wubaohuzuozhuan_r1": {
       "scene_id": "19",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "wubaohuzuozhuan",
-        "--tag",
-        "sprint-trial",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--v-cruise",
-        "3",
-        "--timeout",
-        "85"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "wubaohuzuozhuan", "--tag", "sprint-trial", "--no-record", "--settlement-wait", "10", "--v-cruise", "3", "--timeout", "85"],
       "launch_template": "serial-template",
       "launch_call": "trial19",
       "queue_position": 3,
@@ -782,24 +887,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145052_youxingrenyouzhuan_r1": {
       "scene_id": "20",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "youxingrenyouzhuan",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--timeout",
-        "60"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "youxingrenyouzhuan", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10", "--timeout", "60"],
       "launch_template": "serial-template",
       "launch_call": "audit-timeout",
       "queue_position": 4,
@@ -830,22 +923,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "145932_chelianghuiru_r1": {
       "scene_id": "26",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "chelianghuiru",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "chelianghuiru", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 3,
@@ -876,22 +959,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "150021_cheliangqiechu_r1": {
       "scene_id": "27",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "cheliangqiechu",
-        "--tag",
-        "sprint-audit",
-        "--no-record",
-        "--settlement-wait",
-        "10"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "cheliangqiechu", "--tag", "sprint-audit", "--no-record", "--settlement-wait", "10"],
       "launch_template": "serial-template",
       "launch_call": "audit-no-timeout-argument",
       "queue_position": 4,
@@ -922,28 +995,12 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     },
     "153130_lianxu_r1": {
       "scene_id": "L1",
-      "argv": [
-        "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
-        "-B",
-        "run_scene.py",
-        "--scene",
-        "lianxu",
-        "--tag",
-        "sprint-result",
-        "--no-record",
-        "--settlement-wait",
-        "10",
-        "--v-cruise",
-        "4.8",
-        "--a-lat",
-        "1.5",
-        "--timeout",
-        "400"
-      ],
+      "argv": ["D:\\anaconda\\anaco\\envs\\aic2026\\python.exe", "-B", "run_scene.py", "--scene", "lianxu", "--tag", "sprint-result", "--no-record", "--settlement-wait", "10", "--v-cruise", "4.8", "--a-lat", "1.5", "--timeout", "400"],
       "launch_template": "serial-template",
       "launch_call": "continuous-L1",
       "queue_position": 2,
@@ -974,7 +1031,8 @@
         "PYTHONUTF8": "1",
         "AIC_RESULT_AUDIT": "1"
       },
-      "gap_profile": "serial"
+      "gap_profile": "serial",
+      "effective_settings_in_original_summary": false
     }
   }
 }
