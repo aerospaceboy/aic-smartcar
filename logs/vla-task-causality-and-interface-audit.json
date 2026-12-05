@@ -1,0 +1,567 @@
+{
+  "scope": "离线归档核验。未重读原图、未重跑OCR、未启动仿真。Player.log只抽取结算与HTTP事件标签、行号；不保存请求内容。",
+  "prior_evidence": [
+    "logs/vla-camera-input-audit.json",
+    "logs\\vla\\20261205_134124_900173_vla_TextNavParking\\single_submission_replay.json",
+    "logs\\vla\\20261205_165059_368437_vla_TextNavParking_02\\engineering_review.json",
+    "logs\\vla\\20261205_180705_851499_vla_ZoneComplianceCheck\\stationary_light_paired_review.json"
+  ],
+  "new_checks": [
+    "以归档SHA恢复162748实际runner Git blob，核实运行边界。",
+    "逐轮比较首个HTTP400、其后重试、SDK写入次数和已找到的分数行。",
+    "两种检测DTO用已存在的纯测试样本做内存序列化，索引可调用接口。"
+  ],
+  "clock_reset_causal_check": {
+    "run": "20261205_162748_081432_vla_TextNavParking",
+    "recorded_head_at_launch": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+    "matching_git_blob_commit": "992e04a826291cd450125373cdb32ce348d0e6a3",
+    "archived_entrypoint_sha256": "1ba24b82859d5a6e2492cd0710bd1da43131df60f8b22f2a53ecd0023e1d0035",
+    "git_head_blob_matches_run": false,
+    "exact_source_landmarks": {
+      "launch_scene(args.scene)": 152,
+      "api.connect()": 154,
+      "api.main_loop()": 186,
+      "clock[\"regressions\"] += 1": 197,
+      "submission.discard_pending()": 200,
+      "save_debug(out / \"front_after_reset.png\", image)": 254,
+      "submission.send(api, control, sim_t, wall_elapsed)": 219
+    },
+    "script_structure": "仅一次进程启动、SDK连接与主流循环，回退分支清OCR候选并在本循环采同名重置后的图；无主动retry/skip或重连。",
+    "reset_event": {
+      "previous_s": 99.93425,
+      "new_s": 0.0,
+      "capture_wall_s": 100.093,
+      "previous_scene_name": "文本导航与规范停车",
+      "new_scene_name": "文本导航与规范停车",
+      "submission_already_attempted": true,
+      "front_after_reset": "front_after_reset.png"
+    },
+    "same_board_existing_ocr_artifact": "logs\\vla\\20261205_162748_081432_vla_TextNavParking\\front_after_reset_ocr.json",
+    "same_board_text_at_comparison": true,
+    "sdk_write_at": {
+      "sim_t": 3.324628,
+      "wall_s": 3.453
+    },
+    "writes_before_reset": 1,
+    "writes_after_reset": 0,
+    "sdk_end_event": null,
+    "last_sdk_time_s": 5.90098333,
+    "capture_wall_s": 106.015,
+    "process": {
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close"
+    },
+    "local_run_finding": "同一次本地SDK运行内的时钟回零；不是两次本地启动的拼接。",
+    "platform_boundary": "没有正式task attempt ID、应用回执或保存回执，服务端是否新建评测周期、保留此前写入和是否丢失均未知。没有观察到客户端再次发送。"
+  },
+  "controls_of_400": {
+    "134124": {
+      "run": "20261205_134124_900173_vla_TextNavParking",
+      "summary_sha256": "e6a157aeb6327dd0c7ff3de5a80c060a95c57c47f07a3d9b9683e8a654b8f2b6",
+      "player_log_sha256": "83bc5767a76dfba25467ead543e148f6453fb35429440729a4018a2671c845f1",
+      "sdk_result_writes": 1665,
+      "capture_only": false,
+      "images": 24,
+      "published_sub_scene_names": [
+        "文本导航与规范停车"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": null,
+      "last_sdk_time_s": 11.9108248,
+      "score_rows": [
+        {
+          "line": 6817,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [
+        {
+          "line": 6818,
+          "status": 400
+        },
+        {
+          "line": 6820,
+          "status": 400
+        },
+        {
+          "line": 6822,
+          "status": 400
+        },
+        {
+          "line": 6824,
+          "status": 400
+        }
+      ],
+      "finish_retry_log_rows": [
+        6819,
+        6821,
+        6823,
+        6825
+      ],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": null,
+      "declared_text_field_presence": [
+        [
+          "OcrText",
+          "TimeText",
+          "LocationText",
+          "ActionText"
+        ]
+      ],
+      "server_ack": null,
+      "platform_save_confirmed": null,
+      "first_text_result_all_four_fields_nonblank": true
+    },
+    "145437": {
+      "run": "20261205_145437_504194_vla_TextNavParking",
+      "summary_sha256": "e79a9555d3a94f916db151cf63051be8bbe5c0b09407fe56251f59600e7094ca",
+      "player_log_sha256": "f77710674bcb019872ae7672498f4c1a9c019c146136eae3345c590736cb606f",
+      "sdk_result_writes": 1,
+      "capture_only": false,
+      "images": 36,
+      "published_sub_scene_names": [
+        "文本导航与规范停车"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 26.015,
+      "last_sdk_time_s": 25.9147358,
+      "score_rows": [
+        {
+          "line": 162,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [],
+      "finish_retry_log_rows": [],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": true,
+      "declared_text_field_presence": [
+        [
+          "OcrText",
+          "TimeText",
+          "LocationText",
+          "ActionText"
+        ]
+      ],
+      "server_ack": false,
+      "platform_save_confirmed": null
+    },
+    "162748": {
+      "run": "20261205_162748_081432_vla_TextNavParking",
+      "summary_sha256": "ced5ff604ad280beb52a15ec81ce0f47acd3a030eafbe343ada4f7d5d7e6f9b8",
+      "player_log_sha256": "65e386a978568c02a7d13917c3cc48e08e06042e53dc1d18144c8aae51650b7d",
+      "sdk_result_writes": 1,
+      "capture_only": false,
+      "images": 32,
+      "published_sub_scene_names": [
+        "文本导航与规范停车"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 106.015,
+      "last_sdk_time_s": 5.90098333,
+      "score_rows": [
+        {
+          "line": 161,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [
+        {
+          "line": 162,
+          "status": 400
+        },
+        {
+          "line": 164,
+          "status": 400
+        },
+        {
+          "line": 166,
+          "status": 400
+        },
+        {
+          "line": 168,
+          "status": 400
+        }
+      ],
+      "finish_retry_log_rows": [
+        163,
+        165,
+        167,
+        169
+      ],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": true,
+      "declared_text_field_presence": [
+        [
+          "OcrText",
+          "TimeText",
+          "LocationText",
+          "ActionText"
+        ]
+      ],
+      "server_ack": false,
+      "platform_save_confirmed": null,
+      "first_text_result_all_four_fields_nonblank": true
+    },
+    "165059": {
+      "run": "20261205_165059_368437_vla_TextNavParking_02",
+      "summary_sha256": "cc7e867585204b95f3207aa88565f17d05f3df5e3a6e773e9b67b7042d024c90",
+      "player_log_sha256": "4ee58d5f09bfcdc25d9908474bd23397c935944e5070bff523640f5e5d7d1dd7",
+      "sdk_result_writes": 1,
+      "capture_only": false,
+      "images": 28,
+      "published_sub_scene_names": [
+        "文本导航与规范停车（二）"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 20.0,
+      "last_sdk_time_s": 19.8722,
+      "score_rows": [
+        {
+          "line": 161,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [],
+      "finish_retry_log_rows": [],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": true,
+      "declared_text_field_presence": [
+        [
+          "OcrText",
+          "TimeText",
+          "LocationText",
+          "ActionText"
+        ]
+      ],
+      "server_ack": false,
+      "platform_save_confirmed": null,
+      "first_text_result_all_four_fields_nonblank": true
+    },
+    "175445": {
+      "run": "20261205_175445_053188_vla_TextNavParking_02",
+      "summary_sha256": "6e87eb2db7a7a519bbb31a7906bb0a448b496c12326724d6e17c04956f3cbbfa",
+      "player_log_sha256": "9e6610f9545e68076de9e47ef040091a53d7eabe66e6edc82ac0b163bb3ce993",
+      "sdk_result_writes": 1,
+      "capture_only": false,
+      "images": 28,
+      "published_sub_scene_names": [
+        "文本导航与规范停车（二）"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 20.031,
+      "last_sdk_time_s": 19.92996,
+      "score_rows": [
+        {
+          "line": 161,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [],
+      "finish_retry_log_rows": [],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": true,
+      "declared_text_field_presence": [
+        [
+          "OcrText",
+          "TimeText",
+          "LocationText",
+          "ActionText"
+        ]
+      ],
+      "server_ack": false,
+      "platform_save_confirmed": null,
+      "first_text_result_all_four_fields_nonblank": true
+    },
+    "130641": {
+      "run": "20261205_130641_649568_vla_IllegalParkingDetection",
+      "summary_sha256": "256fc59db386587c541d75eaa2d850b6869eb6370299868f4c29629d417873c0",
+      "player_log_sha256": "36f117dff06c3a437ce864f4ca0bca5123de8450c2ef1a869c93088fa1316ee1",
+      "sdk_result_writes": 0,
+      "capture_only": true,
+      "images": 20,
+      "published_sub_scene_names": [
+        "停车区违规检测任务"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": null,
+      "last_sdk_time_s": null,
+      "score_rows": [
+        {
+          "line": 77,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [
+        {
+          "line": 78,
+          "status": 400
+        },
+        {
+          "line": 80,
+          "status": 400
+        },
+        {
+          "line": 82,
+          "status": 400
+        },
+        {
+          "line": 84,
+          "status": 400
+        }
+      ],
+      "finish_retry_log_rows": [
+        79,
+        81,
+        83,
+        85
+      ],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": null,
+      "declared_text_field_presence": [],
+      "server_ack": null,
+      "platform_save_confirmed": null
+    },
+    "170143": {
+      "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+      "summary_sha256": "4250c37b45f67f54cce197277666c71d413149c0e4e7eb82f9a82a863115bc7f",
+      "player_log_sha256": "c53439757944135761eef9f0adcc7ed8b8a7d87ef85436984caa42e3f98dd9e0",
+      "sdk_result_writes": 0,
+      "capture_only": true,
+      "images": 21,
+      "published_sub_scene_names": [
+        "停车区违规检测任务"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 5.312,
+      "last_sdk_time_s": 5.20870447,
+      "score_rows": [
+        {
+          "line": 77,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [],
+      "finish_retry_log_rows": [],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": false,
+      "declared_text_field_presence": [],
+      "server_ack": false,
+      "platform_save_confirmed": null
+    },
+    "145553": {
+      "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+      "summary_sha256": "9fabc2e7a6196f3f6121bc38a9f55bf04ddd329d44efdf4a012890b77906a4a3",
+      "player_log_sha256": "8575fbb8e821e56e4f0593f3670a9333fbae66b7a14dc770939c60710a02d14b",
+      "sdk_result_writes": 0,
+      "capture_only": true,
+      "images": 75,
+      "published_sub_scene_names": [
+        "功能区合规检测任务"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 28.0,
+      "last_sdk_time_s": 27.9114437,
+      "score_rows": [
+        {
+          "line": 66,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [
+        {
+          "line": 67,
+          "status": 400
+        },
+        {
+          "line": 69,
+          "status": 400
+        },
+        {
+          "line": 71,
+          "status": 400
+        },
+        {
+          "line": 73,
+          "status": 400
+        }
+      ],
+      "finish_retry_log_rows": [
+        68,
+        70,
+        72,
+        74
+      ],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": false,
+      "declared_text_field_presence": [],
+      "server_ack": false,
+      "platform_save_confirmed": null
+    },
+    "180705": {
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "summary_sha256": "d3795c9488af07e58f897e7a28ac4af6e73dfec5fc63d6b70cba41cf20831698",
+      "player_log_sha256": "a826656322311f5a84f7aeb3fac1374bf2b722bb8776954d254cec7e9079d1c8",
+      "sdk_result_writes": 0,
+      "capture_only": true,
+      "images": 48,
+      "published_sub_scene_names": [
+        "功能区合规检测任务"
+      ],
+      "sdk_end_event": null,
+      "wall_capture_s": 10.047,
+      "last_sdk_time_s": 9.783771,
+      "score_rows": [
+        {
+          "line": 66,
+          "score": 0.0
+        }
+      ],
+      "finish_http_status_rows": [],
+      "finish_retry_log_rows": [],
+      "server_detail_or_duplicate_diagnostic_rows": [],
+      "write_returned": false,
+      "declared_text_field_presence": [],
+      "server_ack": false,
+      "platform_save_confirmed": null
+    }
+  },
+  "finish_400_causal_checks": {
+    "log_order": "每个四次400的正例先见一条总分0解析记录和第一条HTTP400，其后才有重试事件与后续400。",
+    "repeated_result_or_any_result_as_necessity": "162748一次写入、两种检测零写入仍400；134124重复写入也400。客户端VLA结果写入或重复写入都不是这组400的必要条件。",
+    "repeated_finish_as_candidate": "日志表明客户端在首个可见400后才报告重试，该重试链不能导致它之前的首错；服务端是否已有重复结算状态，或四次HTTP的事务是否相同，当前证据不足。",
+    "missing_parameters_as_candidate": "本地TextInfo别名齐整并写入SDK，只能证明本地DTO。日志未提供HTTP结束请求参数、响应体或事务标识，无法由此确认缺少必要参数或排除该原因。",
+    "no_400_control": "145437、165059、175445同样写一次、日志0且未观察到400；没有保存回执，不推定结算成功。"
+  },
+  "task_verdicts": {
+    "text_navigation": {
+      "actual_text_writes_exist": true,
+      "navigation_completion_verified": false,
+      "evidence": [
+        "logs\\vla\\20261205_175445_053188_vla_TextNavParking_02\\native_board_live_blind_review.json",
+        "logs\\vla\\20261205_173024_583815_vla_TextNavParking_02\\target_path_audit.json"
+      ],
+      "decision": "采图/解析/SDK写入是真实证据。没有楼门/空位到达与停稳闭环，也没有服务器确认。"
+    },
+    "illegal_parking": {
+      "actual_detection_result_writes_in_all_current_archives": 0,
+      "verified_full_survey_before_any_possible_result": false,
+      "verified_vehicle_numbers": [],
+      "coverage_evidence": [
+        "logs\\vla\\20261205_170143_477304_vla_IllegalParkingDetection\\plain_observation_review.json",
+        "logs\\vla\\20261205_130641_649568_vla_IllegalParkingDetection\\navigation_inputs.json"
+      ],
+      "existing_before_after_54_frame_source": "logs\\vla\\20261205_165059_368437_vla_TextNavParking_02\\detection54_raw_ocr.json",
+      "decision": "历史54图原地/区外，最新最多0.431m后停止，仍未覆盖完整正常区与禁停区。原图没有可核实号码，0写入不是0辆违规。",
+      "all_archived_detection_runs": [
+        {
+          "run": "20261205_130535_721174_vla_IllegalParkingDetection",
+          "images": 0,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_130641_649568_vla_IllegalParkingDetection",
+          "images": 20,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_135046_342342_vla_IllegalParkingDetection",
+          "images": 54,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_145521_542229_vla_IllegalParkingDetection",
+          "images": 43,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_155607_332742_vla_IllegalParkingDetection",
+          "images": 20,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+          "images": 21,
+          "sdk_result_writes": 0
+        }
+      ]
+    },
+    "zone_compliance": {
+      "actual_detection_result_writes_in_all_current_archives": 0,
+      "verified_full_survey_before_any_possible_result": false,
+      "verified_vehicle_numbers": [],
+      "coverage_evidence": [
+        "logs\\vla\\20261205_180705_851499_vla_ZoneComplianceCheck\\stationary_light_paired_review.json",
+        "logs\\vla\\20261205_145553_860084_vla_ZoneComplianceCheck\\visual_variant_audit.json"
+      ],
+      "decision": "P挡照度相位及过去1.618m以内区外近拍只提供局部视野。规则片段不等于车辆编号、主体关联、覆盖或违规结论。",
+      "all_archived_detection_runs": [
+        {
+          "run": "20261205_130600_519455_vla_ZoneComplianceCheck",
+          "images": 0,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_130712_558163_vla_ZoneComplianceCheck",
+          "images": 20,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_131646_345251_vla_ZoneComplianceCheck",
+          "images": 54,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+          "images": 54,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+          "images": 75,
+          "sdk_result_writes": 0
+        },
+        {
+          "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+          "images": 48,
+          "sdk_result_writes": 0
+        }
+      ]
+    }
+  },
+  "team_offline_interfaces": {
+    "existing_callability_test_command": "python -m pytest -q tests/test_vla.py -k 'candidate_sdk_send or parse_function_zone_rules or parse_parking_violations or stable_text_submission or public_text_scene_switch or text_runner_rejects'",
+    "existing_tests_passed": 7,
+    "text": {
+      "existing_wire_replay": "logs\\vla\\20261205_134124_900173_vla_TextNavParking\\single_submission_replay.json",
+      "callables": [
+        "aic.vla.parse_instruction",
+        "aic.vla.to_vla_output",
+        "aic.vla_submit.TextSubmission"
+      ],
+      "existing_test": "tests/test_vla.py::test_candidate_sdk_send_preserves_actual_aliases_without_a_socket"
+    },
+    "parking": {
+      "existing_tests": [
+        "tests/test_vla.py::test_parse_parking_violations_text_dedupe_keeps_order",
+        "tests/test_vla.py::test_parse_parking_violations_iterable_sort_and_empty"
+      ],
+      "callable": "aic.vla.parse_parking_violations(confirmed_sticker_ids)",
+      "dry_sdk_alias_path": "SimCarMsg.VLAExtension.ParkingResult.violatingStickerIds",
+      "wire_shape_checked_using_synthetic_test_fixture": [
+        "violatingStickerIds"
+      ]
+    },
+    "zone": {
+      "existing_test": "tests/test_vla.py::test_parse_function_zone_rules",
+      "callable": "aic.vla.parse_function_zone_rules(confirmed_rule_and_sticker_text)",
+      "dry_sdk_alias_path": "SimCarMsg.VLAExtension.FunctionZoneResult.violations[*].{ruleCode,stickerIds}",
+      "wire_shape_checked_using_synthetic_test_fixture": [
+        "ruleCode",
+        "stickerIds"
+      ]
+    },
+    "existing_real_input_manifest": "logs/vla-camera-input-audit.json",
+    "guard": "测试用结果串和号码是纯合成，API只打到内存序列化接收器。现场没有可核验覆盖和车贴时，不创建检测扩展。"
+  }
+}
