@@ -268,13 +268,17 @@ class SceneSession:
         sdk_logger.addHandler(end_evidence)
         local_break = None
         finish = {}
+        recovery_request_archived = False
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
                 st = frame_state(msg, prev) if frame_state else parse_state(msg, path, goal, prev)
                 dt = 1.0 / 30 if prev is None else max(1e-3, st.sim_t - prev[1])
                 prev = (st.v, st.sim_t)
-                out_t: TaskOutput = task.step(msg, st, dt)
+                # The recovery probe owns the parked vehicle after the first
+                # refusal. Do not propagate that old failure into a new element.
+                out_t: TaskOutput = (TaskOutput(VehicleControl(gear=GearMode.PARKING))
+                                     if recovery is not None and recovery.owns_control else task.step(msg, st, dt))
                 if recovery is not None:
                     sdk_running = (end_evidence.reason is None and (proc is None or proc.poll() is None) and
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
@@ -302,6 +306,11 @@ class SceneSession:
                 api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
+                    if (result_audit and not recovery_request_archived and
+                            recovery.evidence.get("request_frame_send_completed")):
+                        (out / "recovery_request.json").write_text(
+                            json.dumps(recovery.evidence, ensure_ascii=False), encoding="utf-8")
+                        recovery_request_archived = True
                 if signal_diag is not None and signal_diag.first_error is None:
                     try:
                         signal_diag.observe(msg, st, frames, task.signal_context)

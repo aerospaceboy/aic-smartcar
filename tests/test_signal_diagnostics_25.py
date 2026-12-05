@@ -65,23 +65,25 @@ def test_phase_capture_pairs_full_decoded_images_and_all_sdk_inputs(tmp_path, mo
     diag = Signal25Diagnostics(tmp_path, {}, lambda *_: None)
     state = SimpleNamespace(sim_t=0.0, x=2.0, y=0.0, yaw=1.0, v=0.0, s=16.0)
     image = np.arange(8 * 7 * 3, dtype=np.uint8).reshape(7, 8, 3)
-    for idx in range(9):
+    for idx in range(10):
         lights = [{"id": str(i), "roadId": str(i), "Position": point,
                    "straightState": 1 if idx < 4 else 2, "straightRemainder": 4.0,
                    "turnLeftState": 1, "turnLeftRemainder": 0.0, "turnRightState": 1, "turnRightRemainder": 0.0}
                   for i in range(4)]
         msg.traffic_light_groups = [TrafficLightGroupInfo.model_validate({"id": "g", "trafficLightState": lights})]
         state.sim_t = idx / 30
-        diag.observe(msg, state, [CameraFrame(camera.id, image + idx)], ("0", 1.5))
+        pixels = np.zeros((2, 2, 3), dtype=np.uint8) if idx == 6 else image + idx
+        diag.observe(msg, state, [CameraFrame(camera.id, pixels)], ("0", 1.5))
     capture = diag.phase_capture
     records = [json.loads(row) for row in capture.timeline.read_text(encoding="utf-8").splitlines()]
     photos = [json.loads(row) for row in capture.index.read_text(encoding="utf-8").splitlines()]
-    assert len(records) == 9 and records[4]["frame_id"] == 4
+    assert len(records) == 10 and records[4]["frame_id"] == 4
     assert records[4]["pose_gnss"]["pos_z"] == 0.25
     assert len(records[4]["traffic_light_groups"][0]["traffic_lights"]) == 4
     assert {k: records[4]["obstacles"][0][k] for k in speed} == speed
     assert "extension" not in records[4]["obstacles"][0]
-    assert [photo["frame_id"] for photo in photos] == list(range(1, 9))
+    assert records[6]["received_camera_shapes"][0]["matches_published_resolution"] is False
+    assert [photo["frame_id"] for photo in photos] == [1, 2, 3, 4, 5, 7, 8, 9]
     for photo in photos:
         encoded = (capture.directory / photo["file"]).read_bytes()
         restored = cv2.imdecode(np.frombuffer(encoded, dtype=np.uint8), cv2.IMREAD_UNCHANGED)

@@ -14,6 +14,7 @@ from .signal_diagnostics_25 import sdk_camera, sdk_light_groups, sdk_obstacle
 PRE_TRANSITION_FRAMES = 3
 POST_TRANSITION_FRAMES = 4
 CAPTURE_COOLDOWN_S = 0.5
+CAPTURE_SPAN_S = 1.5
 
 
 class Signal25PhaseCapture:
@@ -26,6 +27,7 @@ class Signal25PhaseCapture:
         self.frames = self.images = self.transitions = self.bursts = 0
         self._phase = None
         self._post_left = 0
+        self._post_expires = float("-inf")
         self._last_burst_t = float("-inf")
         self._before = deque(maxlen=PRE_TRANSITION_FRAMES)
         self._saved_frames = set()
@@ -39,7 +41,7 @@ class Signal25PhaseCapture:
         if frame_id in self._saved_frames:
             return
         for number, (camera_id, image) in enumerate(cameras):
-            if image.dtype not in (np.uint8, np.uint16) or (image.ndim == 3 and image.shape[2] not in (1, 3, 4)):
+            if image.dtype not in (np.uint8, np.uint16) or (image.ndim == 3 and image.shape[2] not in (3, 4)):
                 raise ValueError("SDK pixel layout cannot be archived as PNG without conversion")
             ok, encoded = cv2.imencode(".png", image, [cv2.IMWRITE_PNG_COMPRESSION, 1])
             if not ok:
@@ -56,8 +58,14 @@ class Signal25PhaseCapture:
         self.frames += 1
         sensors = {camera.id: camera for camera in msg.sensor.ego_rgb_cams}
         # Use SDK-paired arrays directly. CameraFrame has no encoded payload field.
-        camera_arrays = [(frame.id, frame.frame.copy()) for frame in frames if stopped and frame.id in sensors
-                         and frame.frame is not None and frame.frame.size > 0 and frame.frame.ndim in (2, 3)]
+        camera_arrays, received_shapes = [], []
+        for frame in frames:
+            image, camera = frame.frame, sensors.get(frame.id)
+            shape = list(image.shape) if image is not None else None
+            full_size = bool(camera is not None and shape and shape[:2] == [camera.image_height, camera.image_width])
+            received_shapes.append({"camera_id": frame.id, "shape": shape, "matches_published_resolution": full_size})
+            if stopped and full_size and image.ndim in (2, 3):
+                camera_arrays.append((frame.id, image.copy()))
         pose, body = msg.pose_gnss, msg.main_vehicle
         self._append(self.timeline, {
             "frame_id": frame_id, "sim_t": state.sim_t, "route_s_m": state.s, "ego_speed_mps": state.v,
@@ -72,6 +80,7 @@ class Signal25PhaseCapture:
             "obstacles": [sdk_obstacle(obj) for obj in msg.obstacles],
             "camera_metadata": [sdk_camera(camera) for camera in sensors.values()],
             "received_camera_ids": [frame.id for frame in frames],
+            "received_camera_shapes": received_shapes,
         })
         capture = (frame_id, state.sim_t, camera_arrays)
         changed = self._phase is not None and phase != self._phase
@@ -83,14 +92,17 @@ class Signal25PhaseCapture:
             if burst:
                 self.bursts += 1
                 for previous in self._before:
-                    self._save(*previous)
-                self._post_left = POST_TRANSITION_FRAMES + 1
+                    if state.sim_t - previous[1] <= CAPTURE_SPAN_S:
+                        self._save(*previous)
+                self._post_left = POST_TRANSITION_FRAMES + bool(camera_arrays)
+                self._post_expires = state.sim_t + CAPTURE_SPAN_S
                 self._last_burst_t = state.sim_t
         if stopped:
-            if self._post_left:
+            if self._post_left and state.sim_t <= self._post_expires and camera_arrays:
                 self._save(*capture)
                 self._post_left -= 1
-            self._before.append(capture)
+            if camera_arrays:
+                self._before.append(capture)
         else:
             self._before.clear()
             self._post_left = 0

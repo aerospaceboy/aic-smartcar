@@ -634,6 +634,10 @@ class ContinuousRecoveryProbe:
         self.target_index = None
         self.request_clock = None
 
+    @property
+    def owns_control(self):
+        return self.failure_at is not None and not self.evidence["driving_resumed"]
+
     @staticmethod
     def _matches(element, status):
         goal, reported = element.end_point, status.end_point

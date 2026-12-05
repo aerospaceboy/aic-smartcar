@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 
-from .continuous import _GOAL_TOL, ContinuousRecoveryProbe
+from .continuous import _GOAL_TOL, ContinuousRecoveryProbe, _angle_difference
 from .path_tools import project_segment
 from .tasks import TaskOutput
 
@@ -54,12 +54,15 @@ class ContinuousSkipRetryProbe(ContinuousRecoveryProbe):
         target = task.elements[self.target_index]
         row = self._pose(st, msg)
         row.update(label=label, start_distance_m=round(task._distance(st.x, st.y, target.start_point), 3),
+                   yaw_deg=round(math.degrees(st.yaw) % 360, 3), acceleration_mps2=round(st.a, 3),
                    trajectory_point_count=len(points), next_route_distance_m=None)
         if self.target_route is not None:
             _, path, start_s, end_s = self.target_route
             projected = project_segment(path, st.x, st.y, start_s, end_s)
             if projected is not None:
-                row["next_route_distance_m"] = round(math.dist(path.point_at(projected[0]), (st.x, st.y)), 3)
+                s, _, heading = projected
+                row.update(next_route_s_m=round(s, 3), next_route_distance_m=round(math.dist(path.point_at(s), (st.x, st.y)), 3),
+                           next_route_heading_error_deg=round(abs(math.degrees(_angle_difference(st.yaw, heading))), 3))
         if points:
             row["trajectory_sha256"] = hashlib.sha256(json.dumps(points, separators=(",", ":")).encode()).hexdigest()
             row["trajectory_bounds_xyz"] = [points[0], points[-1]]
