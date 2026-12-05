@@ -153,3 +153,5 @@
 09 144505、18 144729 结束原图获参赛者确认，共新增320分，首批累计740。每轮记录版本、源码与原图哈希，代码最新提交用 git log -1 --oneline 核对。设置 `$env:AIC_RESULT_AUDIT=1`，`python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10`。生成 stream_end.json 后，在正常关窗前保存可见结束图。只有参赛者核图确认后才执行 `python tools/confirm_training.py 运行名 分数 --participant-reply 原话`。
 
 第一批训练 UI 原图见 logs/UI_batch1.png。参赛者确认02、03、04、05各110，11为100，17为180，20为210，去重新增820分，累计1560分。02更新当前回归。23/24历史停滞对照见 logs/parking_stall_review.json。
+
+VLA 145437 真实双帧+单次结构结果上报，145521/145553未提交未经核实的编号。145553的R02规则已在原图及增强图交叉读出。三轮未完成，日志均0。命令、来源与HTTP对照见 logs/vla/VLA_1454_REAL_AUDIT.md。

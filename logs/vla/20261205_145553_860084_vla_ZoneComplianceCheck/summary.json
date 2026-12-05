@@ -1,0 +1,1846 @@
+{
+  "scene": "vla_ZoneComplianceCheck",
+  "capture_only": true,
+  "parked_probe": false,
+  "transport_sent": 0,
+  "outputs": [],
+  "images": [
+    {
+      "file": "000_000.00s.png",
+      "camera": "0",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.6,
+          -4.05,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          180.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "001_000.00s.png",
+      "camera": "1",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.6,
+          -4.05,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          180.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "002_000.00s.png",
+      "camera": "2",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.6,
+          -4.05,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          180.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "003_000.00s.png",
+      "camera": "3",
+      "sim_t": 0.0,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.6,
+          -4.05,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          180.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "004_000.80s.png",
+      "camera": "0",
+      "sim_t": 0.800108433,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.759,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "005_001.61s.png",
+      "camera": "0",
+      "sim_t": 1.61265326,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "006_001.61s.png",
+      "camera": "1",
+      "sim_t": 1.61265326,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "007_001.61s.png",
+      "camera": "2",
+      "sim_t": 1.61265326,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "008_002.45s.png",
+      "camera": "0",
+      "sim_t": 2.445758,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "009_003.24s.png",
+      "camera": "1",
+      "sim_t": 3.242299,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "010_003.24s.png",
+      "camera": "2",
+      "sim_t": 3.242299,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "011_003.31s.png",
+      "camera": "0",
+      "sim_t": 3.3093214,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "012_004.14s.png",
+      "camera": "0",
+      "sim_t": 4.136314,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "013_004.85s.png",
+      "camera": "1",
+      "sim_t": 4.852556,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "014_004.85s.png",
+      "camera": "2",
+      "sim_t": 4.852556,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "015_004.96s.png",
+      "camera": "0",
+      "sim_t": 4.95852041,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "016_005.76s.png",
+      "camera": "0",
+      "sim_t": 5.759356,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "017_006.51s.png",
+      "camera": "1",
+      "sim_t": 6.514145,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "018_006.51s.png",
+      "camera": "2",
+      "sim_t": 6.514145,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.598,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "019_006.58s.png",
+      "camera": "0",
+      "sim_t": 6.581861,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.597,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "020_007.43s.png",
+      "camera": "0",
+      "sim_t": 7.431803,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.552,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "021_008.13s.png",
+      "camera": "1",
+      "sim_t": 8.133835,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.549,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "022_008.13s.png",
+      "camera": "2",
+      "sim_t": 8.133835,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.549,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "023_008.27s.png",
+      "camera": "0",
+      "sim_t": 8.268941,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.549,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "024_009.08s.png",
+      "camera": "0",
+      "sim_t": 9.080898,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.549,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "025_009.76s.png",
+      "camera": "1",
+      "sim_t": 9.756709,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.548,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "026_009.76s.png",
+      "camera": "2",
+      "sim_t": 9.756709,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.548,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "027_009.89s.png",
+      "camera": "0",
+      "sim_t": 9.892604,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.544,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.768,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "028_010.71s.png",
+      "camera": "0",
+      "sim_t": 10.7053194,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.54,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "029_011.41s.png",
+      "camera": "1",
+      "sim_t": 11.4055958,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.534,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.786,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "030_011.41s.png",
+      "camera": "2",
+      "sim_t": 11.4055958,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.534,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.786,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "031_011.54s.png",
+      "camera": "0",
+      "sim_t": 11.5389309,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.534,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.775,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "032_012.38s.png",
+      "camera": "0",
+      "sim_t": 12.37551,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.534,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "033_013.04s.png",
+      "camera": "1",
+      "sim_t": 13.0442457,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.533,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "034_013.04s.png",
+      "camera": "2",
+      "sim_t": 13.0442457,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.533,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "035_013.18s.png",
+      "camera": "0",
+      "sim_t": 13.1777992,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.533,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "036_014.02s.png",
+      "camera": "0",
+      "sim_t": 14.01819,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.533,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "037_014.71s.png",
+      "camera": "1",
+      "sim_t": 14.7052107,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.522,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "038_014.71s.png",
+      "camera": "2",
+      "sim_t": 14.7052107,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.522,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "039_014.84s.png",
+      "camera": "0",
+      "sim_t": 14.8387165,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.522,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.772,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "040_015.66s.png",
+      "camera": "0",
+      "sim_t": 15.6569815,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.505,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.772,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "041_016.31s.png",
+      "camera": "1",
+      "sim_t": 16.3103142,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.499,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "042_016.31s.png",
+      "camera": "2",
+      "sim_t": 16.3103142,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.499,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "043_016.49s.png",
+      "camera": "0",
+      "sim_t": 16.4884853,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.499,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "044_017.31s.png",
+      "camera": "0",
+      "sim_t": 17.3125076,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.498,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "045_017.96s.png",
+      "camera": "1",
+      "sim_t": 17.956255,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.497,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "046_017.96s.png",
+      "camera": "2",
+      "sim_t": 17.956255,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.497,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "047_018.16s.png",
+      "camera": "0",
+      "sim_t": 18.1589241,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.494,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.771,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "048_018.98s.png",
+      "camera": "0",
+      "sim_t": 18.9803753,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.488,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.786,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "049_019.57s.png",
+      "camera": "1",
+      "sim_t": 19.5741749,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.487,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "050_019.57s.png",
+      "camera": "2",
+      "sim_t": 19.5741749,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.487,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "051_019.78s.png",
+      "camera": "0",
+      "sim_t": 19.78232,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.487,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "052_020.59s.png",
+      "camera": "0",
+      "sim_t": 20.5916,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.487,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "053_021.23s.png",
+      "camera": "1",
+      "sim_t": 21.2343216,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.466,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "054_021.23s.png",
+      "camera": "2",
+      "sim_t": 21.2343216,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.466,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "055_021.44s.png",
+      "camera": "0",
+      "sim_t": 21.44012,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.466,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.775,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "056_022.29s.png",
+      "camera": "0",
+      "sim_t": 22.29023,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.34,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.819,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "057_022.87s.png",
+      "camera": "1",
+      "sim_t": 22.8694267,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.191,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.794,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "058_022.87s.png",
+      "camera": "2",
+      "sim_t": 22.8694267,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.191,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.794,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "059_023.11s.png",
+      "camera": "0",
+      "sim_t": 23.1057472,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.156,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.787,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "060_023.92s.png",
+      "camera": "0",
+      "sim_t": 23.9245644,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.072,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.785,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "061_024.50s.png",
+      "camera": "1",
+      "sim_t": 24.4982224,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.071,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "062_024.50s.png",
+      "camera": "2",
+      "sim_t": 24.4982224,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.071,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "063_024.73s.png",
+      "camera": "0",
+      "sim_t": 24.7337112,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.07,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "064_025.55s.png",
+      "camera": "0",
+      "sim_t": 25.546114,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.069,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "065_026.14s.png",
+      "camera": "1",
+      "sim_t": 26.13957,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.069,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "066_026.14s.png",
+      "camera": "2",
+      "sim_t": 26.13957,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.069,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "067_026.41s.png",
+      "camera": "0",
+      "sim_t": 26.4107628,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.053,
+          -4.05,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.697,
+          180.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "068_026.48s.png",
+      "camera": "3",
+      "sim_t": 26.4774361,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.015,
+          -4.05,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.563,
+          180.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "069_027.00s.png",
+      "camera": "1",
+      "sim_t": 27.0029869,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.872,
+          180.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "070_027.00s.png",
+      "camera": "2",
+      "sim_t": 27.0029869,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.872,
+          180.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "071_027.22s.png",
+      "camera": "0",
+      "sim_t": 27.216,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.71,
+          180.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "072_027.28s.png",
+      "camera": "3",
+      "sim_t": 27.2831268,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.747,
+          180.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "073_027.84s.png",
+      "camera": "1",
+      "sim_t": 27.8446388,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "parked"
+    },
+    {
+      "file": "074_027.84s.png",
+      "camera": "2",
+      "sim_t": 27.8446388,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          33.722,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.776,
+          180.0
+        ]
+      },
+      "approach_phase": "parked"
+    }
+  ],
+  "reason": "采样时段结束",
+  "official_score": 0.0,
+  "text_output_format": "legacy",
+  "sdk_clock": {
+    "max_s": 27.9114437,
+    "regressions": 0,
+    "first_regression": null
+  },
+  "code": {
+    "revision": "492dc273b99d9e80cf5591e076197a88155eec0e",
+    "file_sha256": {
+      "tools/run_vla.py": "bb911455c2ee785ba78e49c17430611f321eeb8af6c60a9667fdd3d2c75aaed7",
+      "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+      "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+      "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+      "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+      "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+      "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+      "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+      "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+      "aic/parking_maneuver.py": "a2f91220b7b0ea3091f3baf48a1656dee915ec21493f0688d5a63fd08c3efd0a",
+      "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+      "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+      "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+      "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+      "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+      "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+      "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+      "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+    }
+  },
+  "static": {
+    "sub_scenes": [
+      "功能区合规检测任务"
+    ],
+    "building_count": 0,
+    "region_count": 1,
+    "route_point_count": 0,
+    "road_count": 0
+  },
+  "published_time_limit_s": 120.0,
+  "capture_wall_s": 28.0,
+  "last_sim_t": 27.9114437,
+  "sdk_end": null,
+  "process": {
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close"
+  },
+  "scene_exited": true,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "ocr_queued_remaining": 0,
+  "submission": {
+    "policy": "two_consistent_frames_once",
+    "matching_frames": [],
+    "candidate_ready": false,
+    "attempted": false,
+    "written_to_sdk_socket": false,
+    "attempt_at": null,
+    "platform_ack_observed": false
+  },
+  "board_approach": {
+    "phase": "parked",
+    "reason": "帧间速度变化超出加速度观测窗口",
+    "requested_m": 4.0,
+    "travel_limit_m": 4.0,
+    "distance_m": 0.876,
+    "start_region_clearance_m": 9.597999999999999,
+    "max_speed_mps": 0.967,
+    "max_frame_speed_derivative_mps2": 5.804,
+    "last_visual": {
+      "pavement_fraction": 0.9988,
+      "other_max_area_fraction": 0.0012,
+      "board_px": [
+        243,
+        162,
+        128,
+        55
+      ],
+      "clear": true
+    },
+    "first_stop": {
+      "sim_t": 26.4774361,
+      "distance_m": 0.583,
+      "signed_speed_mps": 0.696,
+      "max_frame_speed_derivative_mps2": 5.804
+    },
+    "pulse": {
+      "throttle": 0.016,
+      "energized_frames": 1
+    }
+  },
+  "finish_request_http_statuses": [
+    400,
+    400,
+    400,
+    400
+  ],
+  "settlement": {
+    "player_log_score": 0.0,
+    "http_error_observed": true,
+    "platform_end_event_observed": false,
+    "save_confirmed": null
+  },
+  "navigation_inputs": "navigation_inputs.json"
+}

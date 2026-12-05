@@ -1,0 +1,117 @@
+{
+  "scope": "Offline OCR of SDK camera frames. View windows are visual-audit crops, not confirmed IDs, rules or violations.",
+  "detector": "rapidocr_onnxruntime 1.4.4 / bundled PP-OCRv4",
+  "run": "20261205_145521_542229_vla_IllegalParkingDetection",
+  "frames": [
+    {
+      "image": "039_013.27s.png",
+      "camera": "0",
+      "region": "vehicle_image_window",
+      "xywh_px": [
+        286,
+        236,
+        68,
+        33
+      ],
+      "full_image_ocr": [],
+      "crop_variants": [
+        {
+          "scale": 4,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_contrast",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "image": "042_013.81s.png",
+      "camera": "2",
+      "region": "vehicle_image_window",
+      "xywh_px": [
+        524,
+        235,
+        77,
+        29
+      ],
+      "full_image_ocr": [],
+      "crop_variants": [
+        {
+          "scale": 4,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_contrast",
+          "lines": []
+        }
+      ]
+    }
+  ],
+  "verified_violation_ids": [],
+  "reported_results": 0
+}

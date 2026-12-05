@@ -1,0 +1,659 @@
+{
+  "scope": "Offline OCR of SDK camera frames. View windows are visual-audit crops, not confirmed IDs, rules or violations.",
+  "detector": "rapidocr_onnxruntime 1.4.4 / bundled PP-OCRv4",
+  "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+  "frames": [
+    {
+      "image": "071_027.22s.png",
+      "camera": "0",
+      "region": "yellow_board",
+      "xywh_px": [
+        240,
+        158,
+        134,
+        58
+      ],
+      "full_image_ocr": [
+        {
+          "text": "R01不品音赠色小骄车",
+          "confidence": 0.708,
+          "box": [
+            [
+              251.0,
+              160.0
+            ],
+            [
+              361.0,
+              160.0
+            ],
+            [
+              361.0,
+              175.0
+            ],
+            [
+              251.0,
+              175.0
+            ]
+          ]
+        },
+        {
+          "text": "R02禁止三轮车",
+          "confidence": 0.8121,
+          "box": [
+            [
+              266.0,
+              172.0
+            ],
+            [
+              347.0,
+              172.0
+            ],
+            [
+              347.0,
+              187.0
+            ],
+            [
+              266.0,
+              187.0
+            ]
+          ]
+        }
+      ],
+      "crop_variants": [
+        {
+          "scale": 4,
+          "method": "linear_bgr",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.927,
+              "box": [
+                [
+                  120.0,
+                  64.0
+                ],
+                [
+                  196.0,
+                  65.0
+                ],
+                [
+                  195.0,
+                  103.0
+                ],
+                [
+                  119.0,
+                  101.0
+                ]
+              ]
+            },
+            {
+              "text": "止三轮车",
+              "confidence": 0.8194,
+              "box": [
+                [
+                  245.0,
+                  62.0
+                ],
+                [
+                  423.0,
+                  60.0
+                ],
+                [
+                  423.0,
+                  107.0
+                ],
+                [
+                  245.0,
+                  108.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 4,
+          "method": "linear_contrast",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.7399,
+              "box": [
+                [
+                  117.0,
+                  65.0
+                ],
+                [
+                  198.0,
+                  65.0
+                ],
+                [
+                  198.0,
+                  104.0
+                ],
+                [
+                  117.0,
+                  104.0
+                ]
+              ]
+            },
+            {
+              "text": "禁止三轮车",
+              "confidence": 0.9431,
+              "box": [
+                [
+                  181.0,
+                  61.0
+                ],
+                [
+                  422.0,
+                  58.0
+                ],
+                [
+                  423.0,
+                  105.0
+                ],
+                [
+                  181.0,
+                  108.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_bgr",
+          "lines": [
+            {
+              "text": "801不品种贴色小折年",
+              "confidence": 0.6909,
+              "box": [
+                [
+                  54.0,
+                  13.0
+                ],
+                [
+                  482.0,
+                  20.0
+                ],
+                [
+                  481.0,
+                  68.0
+                ],
+                [
+                  53.0,
+                  61.0
+                ]
+              ]
+            },
+            {
+              "text": "R02",
+              "confidence": 0.7893,
+              "box": [
+                [
+                  121.0,
+                  65.0
+                ],
+                [
+                  196.0,
+                  65.0
+                ],
+                [
+                  196.0,
+                  103.0
+                ],
+                [
+                  121.0,
+                  103.0
+                ]
+              ]
+            },
+            {
+              "text": "禁止三伦车",
+              "confidence": 0.5946,
+              "box": [
+                [
+                  209.0,
+                  63.0
+                ],
+                [
+                  422.0,
+                  60.0
+                ],
+                [
+                  423.0,
+                  107.0
+                ],
+                [
+                  210.0,
+                  109.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_contrast",
+          "lines": [
+            {
+              "text": "102第止三伦车",
+              "confidence": 0.7611,
+              "box": [
+                [
+                  114.0,
+                  61.0
+                ],
+                [
+                  423.0,
+                  58.0
+                ],
+                [
+                  424.0,
+                  107.0
+                ],
+                [
+                  114.0,
+                  110.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 7,
+          "method": "linear_bgr",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.9429,
+              "box": [
+                [
+                  210.0,
+                  112.0
+                ],
+                [
+                  343.0,
+                  114.0
+                ],
+                [
+                  342.0,
+                  180.0
+                ],
+                [
+                  209.0,
+                  178.0
+                ]
+              ]
+            },
+            {
+              "text": "止三轮车",
+              "confidence": 0.8211,
+              "box": [
+                [
+                  428.0,
+                  108.0
+                ],
+                [
+                  740.0,
+                  106.0
+                ],
+                [
+                  740.0,
+                  187.0
+                ],
+                [
+                  429.0,
+                  189.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 7,
+          "method": "linear_contrast",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.9338,
+              "box": [
+                [
+                  205.0,
+                  114.0
+                ],
+                [
+                  347.0,
+                  114.0
+                ],
+                [
+                  347.0,
+                  181.0
+                ],
+                [
+                  205.0,
+                  181.0
+                ]
+              ]
+            },
+            {
+              "text": "禁止三轮车",
+              "confidence": 0.9215,
+              "box": [
+                [
+                  315.0,
+                  107.0
+                ],
+                [
+                  739.0,
+                  102.0
+                ],
+                [
+                  740.0,
+                  184.0
+                ],
+                [
+                  316.0,
+                  188.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_bgr",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.7968,
+              "box": [
+                [
+                  212.0,
+                  112.0
+                ],
+                [
+                  343.0,
+                  114.0
+                ],
+                [
+                  342.0,
+                  181.0
+                ],
+                [
+                  212.0,
+                  179.0
+                ]
+              ]
+            },
+            {
+              "text": "禁止三形车",
+              "confidence": 0.6036,
+              "box": [
+                [
+                  369.0,
+                  110.0
+                ],
+                [
+                  739.0,
+                  105.0
+                ],
+                [
+                  740.0,
+                  187.0
+                ],
+                [
+                  370.0,
+                  192.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_contrast",
+          "lines": [
+            {
+              "text": "R02",
+              "confidence": 0.7087,
+              "box": [
+                [
+                  207.0,
+                  114.0
+                ],
+                [
+                  350.0,
+                  114.0
+                ],
+                [
+                  350.0,
+                  184.0
+                ],
+                [
+                  207.0,
+                  184.0
+                ]
+              ]
+            },
+            {
+              "text": "2禁止三轮车",
+              "confidence": 0.7677,
+              "box": [
+                [
+                  306.0,
+                  106.0
+                ],
+                [
+                  739.0,
+                  102.0
+                ],
+                [
+                  740.0,
+                  187.0
+                ],
+                [
+                  306.0,
+                  192.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "method": "rgb_line1",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "801不品罚猫色办轿车",
+              "confidence": 0.5493
+            }
+          ]
+        },
+        {
+          "method": "sharp_line1",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "801不品普猫色小轿享",
+              "confidence": 0.5616
+            }
+          ]
+        },
+        {
+          "method": "binary_line1",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "R01不托舒殖色小孵率",
+              "confidence": 0.6562
+            }
+          ]
+        },
+        {
+          "method": "rgb_line2",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "02禁止三伦车",
+              "confidence": 0.6707
+            }
+          ]
+        },
+        {
+          "method": "sharp_line2",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "02禁止三伦",
+              "confidence": 0.7664
+            }
+          ]
+        },
+        {
+          "method": "binary_line2",
+          "scale": 7,
+          "lines": [
+            {
+              "text": "RO2赣止三格车",
+              "confidence": 0.7776
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "image": "073_027.84s.png",
+      "camera": "1",
+      "region": "vehicle_image_window",
+      "xywh_px": [
+        145,
+        235,
+        74,
+        30
+      ],
+      "full_image_ocr": [],
+      "crop_variants": [
+        {
+          "scale": 4,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_bgr",
+          "lines": [
+            {
+              "text": "国",
+              "confidence": 0.5221,
+              "box": [
+                [
+                  165.0,
+                  40.0
+                ],
+                [
+                  227.0,
+                  40.0
+                ],
+                [
+                  227.0,
+                  85.0
+                ],
+                [
+                  165.0,
+                  85.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_contrast",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "image": "074_027.84s.png",
+      "camera": "2",
+      "region": "vehicle_image_window",
+      "xywh_px": [
+        550,
+        235,
+        84,
+        32
+      ],
+      "full_image_ocr": [],
+      "crop_variants": [
+        {
+          "scale": 4,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 4,
+          "method": "lanczos_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "linear_contrast",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_bgr",
+          "lines": []
+        },
+        {
+          "scale": 7,
+          "method": "lanczos_contrast",
+          "lines": []
+        }
+      ]
+    }
+  ],
+  "verified_violation_ids": [],
+  "reported_results": 0
+}
