@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -442,6 +443,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             sdk_logger.removeHandler(sdk_end)
             sdk_logger.setLevel(previous_level)
             summary["sdk_end"] = sdk_end.reason
+            if os.environ.get("AIC_RESULT_AUDIT") == "1":
+                save_json(out / "stream_end.json", {"sdk_event": sdk_end.reason, "reason": summary["reason"]})
             summary["process"] = {}
             summary["scene_exited"] = _graceful_close(proc, evidence=summary["process"])
             summary["official_score"], summary["score_source"] = parse_score(started, player_log_before)
