@@ -79,6 +79,10 @@ class _ElementEvidence:
     pose_frames: int = 0
     line_frames: Counter = field(default_factory=Counter)
     line_coverage_frames: int = 0
+    speed_constraint_frames: Counter = field(default_factory=Counter)
+    first_speed_constraint: dict = field(default_factory=dict)
+    speed_sign_observed_frames: int = 0
+    lead_observed_frames: int = 0
 
     def report(self, index: int, checkpoint_observed: bool, parking: dict | None) -> dict:
         if self.exit is not None:
@@ -119,6 +123,10 @@ class _ElementEvidence:
             "hard_line_evidence": "observed" if self.line_coverage_frames else "unavailable",
             "frames_with_nearby_lane_geometry": self.line_coverage_frames,
             "hard_line_overlap_frames": dict(self.line_frames) if self.line_coverage_frames else None,
+            "speed_constraint_frames": dict(self.speed_constraint_frames),
+            "first_speed_constraint": self.first_speed_constraint,
+            "speed_sign_observed_frames": self.speed_sign_observed_frames,
+            "lead_observed_frames": self.lead_observed_frames,
             "official_element_score": None,
         }
 
@@ -292,6 +300,9 @@ class ContinuousTask(TaskBase):
 
     def planned_speed(self, section: int, s: float) -> float:
         """对前方局部弯速作反向制动包络，预留达到弯速所需的减速距离。"""
+        return self._route_speed_command(section, s)[0]
+
+    def _route_speed_command(self, section: int, s: float) -> tuple[float, str]:
         tools = self.geometry[section]
         tail = max(0.0, tools.path.length - s)
         stopping = self.sections[section].unverified_gap is not None
@@ -306,11 +317,23 @@ class ContinuousTask(TaskBase):
             if kappa > 1e-7:
                 braking_distance = max(0.0, distance - 1.25)
                 cap = min(cap, math.sqrt(self.sp.a_lat_max / kappa + 2.0 * decel * braking_distance))
-        if stopping:
-            cap = min(cap, math.sqrt(2.0 * decel * max(0.0, tail - 1.0)))
-        else:
-            cap = min(cap, self.ctrl.taper_speed(tail))
-        return cap
+        end_cap = (math.sqrt(2.0 * decel * max(0.0, tail - 1.0)) if stopping else
+                   self.ctrl.taper_speed(tail))
+        if end_cap < cap:
+            return end_cap, "unverified_gap_stop" if stopping else "route_endpoint_taper"
+        return cap, "curve_braking_envelope" if cap < self.ctrl.lon.v_cruise else "configured_cruise"
+
+    def _record_speed_command(self, source, speed, st, *, speed_sign, gap):
+        if self.observed_index is None:
+            return
+        record = self.element_records[self.observed_index]
+        record.speed_constraint_frames[source] += 1
+        record.first_speed_constraint.setdefault(source, {
+            "elapsed_s": round(st.sim_t, 3), "route_s_m": round(st.s, 3),
+            "command_mps": round(speed, 3), "measured_mps": round(st.v, 3),
+        })
+        record.speed_sign_observed_frames += speed_sign is not None
+        record.lead_observed_frames += gap is not None
 
     @staticmethod
     def _distance(x: float, y: float, point: Vector3 | None) -> float:
@@ -507,25 +530,33 @@ class ContinuousTask(TaskBase):
             return replace(parking, done=False, note=f"元素={name} {self.element_index + 1}/{len(self.elements)} {parking.note}")
 
         tools = self.geometry[0]
-        speed = self.planned_speed(0, st.s)
+        speed, speed_source = self._route_speed_command(0, st.s)
         measured_limit = read_speed_limit(msg)
         if measured_limit is not None:
             self.speed_limit = measured_limit
         if self.speed_limit is not None:
-            speed = min(speed, self.speed_limit * self.sp.speed_ratio)
-        if abs(st.e) > self.sp.lane_half:
-            speed = min(speed, 1.5)
+            sign_cap = self.speed_limit * self.sp.speed_ratio
+            if sign_cap < speed:
+                speed, speed_source = sign_cap, "sdk_speed_sign"
+        if abs(st.e) > self.sp.lane_half and speed > 1.5:
+            speed, speed_source = 1.5, "lateral_error_cap"
         steer = self.pp.steering(self.path, tools, st.s, st.v, st.yaw, dt, st.x, st.y)
         # 复用现有前车识别，交给制动保持的近距离保护，不以此代表交通规则验收。
         lead = find_leader(msg, self.path, st.s)
+        gap = None
         if lead is not None:
             gap, lead_speed, _ = lead
-            speed = min(speed, max(0.0, lead_speed + 0.65 * (gap - self.sp.gap_target)))
+            lead_cap = max(0.0, lead_speed + 0.65 * (gap - self.sp.gap_target))
+            if lead_cap < speed:
+                speed, speed_source = lead_cap, "lead_gap"
             if gap < self.sp.gap_min:
-                return TaskOutput(self.ctrl.brake_cmd(0.15, steer), note="本车道前车间距不足", gap=gap)
+                self._record_speed_command("lead_emergency_brake", 0.0, st, speed_sign=measured_limit, gap=gap)
+                return TaskOutput(self.ctrl.brake_cmd(0.15, steer), note="本车道前车间距不足",
+                                  gap=gap, speed_limit=self.speed_limit)
         self._check_driving_progress(st, dt, speed)
         if self.blocked is not None:
             return self._blocked_output(st)
+        self._record_speed_command(speed_source, speed, st, speed_sign=measured_limit, gap=gap)
         self.done = bool(self.elements and len(self.elements_completed) == len(self.elements) and
                          not approach_gap and tail <= _GOAL_TOL and st.d_goal <= _GOAL_TOL)
         if st.v > speed + 0.6:
@@ -534,9 +565,10 @@ class ContinuousTask(TaskBase):
             throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
             control = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steer)
         name = msg.scene_status.sub_scene_name
-        note = f"元素={name} {self.element_index + 1}/{len(self.elements)} κ={tools.curvature_at(st.s):+.3f}"
+        note = (f"元素={name} {self.element_index + 1}/{len(self.elements)} κ={tools.curvature_at(st.s):+.3f} "
+                f"speed_constraint={speed_source}")
         # 仅记录几何与子场景证据，继续等待平台正常结束和实际结算。
-        return TaskOutput(control, note=note, v_target=speed, speed_limit=self.speed_limit)
+        return TaskOutput(control, note=note, v_target=speed, gap=gap, speed_limit=self.speed_limit)
 
 
 class ContinuousRecoveryProbe:

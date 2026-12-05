@@ -2,7 +2,7 @@ from dataclasses import replace
 
 from types import SimpleNamespace as Data
 
-from metacar import GearMode, VehicleControl
+from metacar import GearMode, ObstacleType, VehicleControl
 import pytest
 
 from aic.continuous import ContinuousRecoveryProbe, ContinuousTask, plan_route
@@ -77,6 +77,28 @@ def test_velocity_envelope_brakes_before_turn_but_does_not_cap_long_approach():
     task = ContinuousTask(RoutePath(points), None, replace(SceneParams(), v_cruise=5.0), static=scene(points))
     assert task.planned_speed(0, 0) == 5.0
     assert task.planned_speed(0, 22) < 4.0
+
+
+def test_speed_constraint_records_sdk_sign_and_nominal_lead_without_changing_targets():
+    points = [(i, 0) for i in range(41)]
+    element = Data(name="bend", start_point=point(0, 0), end_point=point(40, 0))
+    task = ContinuousTask(RoutePath(points), element.end_point, SceneParams(), static=scene(points, elements=[element]))
+    msg = packet(2.0, 0, 1.0, element.name, element.end_point)
+    msg.obstacles = [Data(type=ObstacleType.SPEED_LIMIT_SIGN, extra_info="SpeedLimit|9")]
+    state = task.frame_state(msg, None)
+    signed = task.step(msg, state, 0.033)
+    assert signed.v_target == 2.375 and signed.speed_limit == 2.5
+    assert "speed_constraint=sdk_speed_sign" in signed.note
+
+    msg = packet(2.0, 0, 1.033, element.name, element.end_point)
+    msg.obstacles = [Data(type=ObstacleType.CAR, pos_x=8.0, pos_y=0.0, vel_x=1.0, vel_y=0.0)]
+    state = task.frame_state(msg, (state.v, state.sim_t))
+    following = task.step(msg, state, 0.033)
+    assert following.gap == 6.0 and following.v_target == pytest.approx(1 + 0.65 * (6.0 - 5.15))
+    assert "speed_constraint=lead_gap" in following.note
+    evidence = task.acceptance["element_evidence"][0]
+    assert evidence["speed_constraint_frames"] == {"sdk_speed_sign": 1, "lead_gap": 1}
+    assert evidence["speed_sign_observed_frames"] == evidence["lead_observed_frames"] == 1
 
 def test_same_element_clock_reset_freezes_last_trusted_projection():
     points = [(i, 0) for i in range(21)]
