@@ -1,0 +1,3085 @@
+{
+  "baseline": {
+    "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "source_scope": [
+      "run_scene.py",
+      "aic/*.py"
+    ],
+    "source_file_count": 35,
+    "anchor_summary": {
+      "file": "logs/runs/181530_straight_r1/summary.json",
+      "sha256": "630e1f6f0bcec611e3d3012b050e03fddf21940661a38d2e22718fc9f4613813"
+    },
+    "source_manifest_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+    "original_runtime_file_sha256": {
+      "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+      "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+      "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+      "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+      "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+      "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+      "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+      "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+      "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+      "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+      "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+      "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+      "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+      "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+      "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+      "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+      "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+      "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+      "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+      "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+      "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+      "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+      "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+      "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+      "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+      "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+      "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+    }
+  },
+  "search": {
+    "summary_files_read": 266,
+    "unreadable": [],
+    "candidate_named_but_nonmatching": [],
+    "exact_source_run_directories": [
+      "logs/runs/181530_straight_r1",
+      "logs/runs/181626_stop_r1",
+      "logs/runs/181719_shangxiapotingche_r1",
+      "logs/runs/181836_chunzhichedaoboche_r1",
+      "logs/runs/182008_pingxingchedaoboche_r1",
+      "logs/runs/182156_xiepoboche_r1",
+      "logs/runs/184617_dingzilukoutongxing_r1"
+    ],
+    "roster_source": {
+      "file": "SCOREBOARD.csv",
+      "sha256": "8f685cd43c526b517a595be0e38154308ab40d177629ea312c738c26f374038c"
+    }
+  },
+  "totals": {
+    "roster_scenes": 25,
+    "historical_roster_training_sum": 4680.0,
+    "historical_original_proofs_verified": 25,
+    "same_source_scene_outcomes": {
+      "training_score_verified": 6,
+      "no_exact_source_run_found": 17,
+      "live_run_without_verified_score": 1,
+      "candidate_launch_failed_without_runtime_hashes": 1
+    },
+    "same_source_best_verified_training_subtotal": 1020.0
+  },
+  "scope": "Original per-file bytes, original scoring evidence and recovered launch settings are separate observations. These files do not establish identical simulator assets, external environment or formal competition scores.",
+  "scenes": [
+    {
+      "id": "01",
+      "scene": "straight",
+      "name": "车辆直行",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "181530_straight_r1",
+          "training_score": 110.0,
+          "source": "Player.log＋summary.json",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181530_straight_r1/Player.log",
+              "sha256": "3c5f44fcf5c722d73d8ca75a7261eb56f8c7fd83e7d9e923f5e634aad4ec1502"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "005712_straight_r1",
+          "011957_straight_r1",
+          "100556_straight_r1",
+          "115943_straight_r1",
+          "134815_straight_r1",
+          "161625_straight_r1",
+          "170729_straight_r1",
+          "181530_straight_r1",
+          "223408_straight_r1",
+          "233528_straight_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/181530_straight_r1/summary.json",
+            "sha256": "630e1f6f0bcec611e3d3012b050e03fddf21940661a38d2e22718fc9f4613813"
+          },
+          "run_settings": {
+            "task_key": "straight",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 65.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "straight",
+              "--task",
+              "straight",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-01",
+              "--timeout",
+              "65.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "pulse",
+              "--v-cruise",
+              "4.0",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "181530_straight_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "181530_straight_r1",
+            "training_score": 110.0,
+            "source": "Player.log＋summary.json",
+            "original_evidence": [
+              {
+                "file": "logs/runs/181530_straight_r1/Player.log",
+                "sha256": "3c5f44fcf5c722d73d8ca75a7261eb56f8c7fd83e7d9e923f5e634aad4ec1502"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/181530_straight_r1/summary.json",
+              "sha256": "630e1f6f0bcec611e3d3012b050e03fddf21940661a38d2e22718fc9f4613813"
+            },
+            "run_settings": {
+              "task_key": "straight",
+              "parameters": {
+                "v_cruise": 4.0,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 65.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "pulse",
+              "plain_throttle": 0.013
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "straight",
+                "--task",
+                "straight",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-01",
+                "--timeout",
+                "65.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "pulse",
+                "--v-cruise",
+                "4.0",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": true,
+            "scenario_specific_completion": null,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": null,
+            "stationary_hold_s": null,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 0
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "02",
+      "scene": "stop",
+      "name": "车辆停止",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "181626_stop_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181626_stop_r1/ui_confirmation.json",
+              "sha256": "e4dd27bb6ec2740ad126f4edbf53b8d3cad3f52a47e3dd4bd1aa6ed8cd0bca60"
+            },
+            {
+              "file": "logs/runs/181626_stop_r1/result.jpg",
+              "sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "144833_stop_r1",
+          "161956_stop_r1",
+          "170824_stop_r1",
+          "181626_stop_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/181626_stop_r1/summary.json",
+            "sha256": "cd7e80baa157d538bc236aeb2563c8f0165e19d1b26c4b6ff624c121fbf3f2df"
+          },
+          "run_settings": {
+            "task_key": "stop",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 65.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "stop",
+              "--task",
+              "stop",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-02",
+              "--timeout",
+              "65.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "pulse",
+              "--v-cruise",
+              "4.0",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 5
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "181626_stop_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "181626_stop_r1",
+            "training_score": 110.0,
+            "source": "ui_confirmation.json＋result.jpg",
+            "original_evidence": [
+              {
+                "file": "logs/runs/181626_stop_r1/ui_confirmation.json",
+                "sha256": "e4dd27bb6ec2740ad126f4edbf53b8d3cad3f52a47e3dd4bd1aa6ed8cd0bca60"
+              },
+              {
+                "file": "logs/runs/181626_stop_r1/result.jpg",
+                "sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/181626_stop_r1/summary.json",
+              "sha256": "cd7e80baa157d538bc236aeb2563c8f0165e19d1b26c4b6ff624c121fbf3f2df"
+            },
+            "run_settings": {
+              "task_key": "stop",
+              "parameters": {
+                "v_cruise": 4.0,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 65.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "pulse",
+              "plain_throttle": 0.013
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "stop",
+                "--task",
+                "stop",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-02",
+                "--timeout",
+                "65.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "pulse",
+                "--v-cruise",
+                "4.0",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": true,
+            "scenario_specific_completion": null,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": null,
+            "stationary_hold_s": null,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 5
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "03",
+      "scene": "follow",
+      "name": "车辆跟随",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "145240_follow_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145240_follow_r1/ui_confirmation.json",
+              "sha256": "c834310b4ec5148fd97433847b5f4e1b6304eed6ca3d5487e5f2e14545fb9004"
+            },
+            {
+              "file": "logs/runs/145240_follow_r1/result.jpg",
+              "sha256": "5ba541d65499518220adebfec374cc709ef6fdbf6e2c5d913f701b619ab8d7d9"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145240_follow_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145240_follow_r1/summary.json",
+            "sha256": "19d8e518cfcd3f244b884bfa2abee5f0ddbf7b2f800b827bd4b0e02cdd67da36"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 4
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "04",
+      "scene": "emergencystop",
+      "name": "车辆紧急停止",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "145326_emergencystop_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145326_emergencystop_r1/ui_confirmation.json",
+              "sha256": "214a6b448a83035a1b86b60daace5128fa924ba9671cdfeed4de4a2f222053c3"
+            },
+            {
+              "file": "logs/runs/145326_emergencystop_r1/result.jpg",
+              "sha256": "99459cc1cb27814eb5c45246448e0c104f53432c944beeaca860e9701a87cb0c"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145326_emergencystop_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145326_emergencystop_r1/summary.json",
+            "sha256": "fae888d539250eb7565e81f920034873592cda9e48d554ded77cb5ea64409d1a"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 5
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "05",
+      "scene": "rightangleturn",
+      "name": "直角转弯",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "144921_rightangleturn_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/144921_rightangleturn_r1/ui_confirmation.json",
+              "sha256": "b6d0cdd24d195c0f24b0adc63c5a0437ba55960536471fecd843caccea342bae"
+            },
+            {
+              "file": "logs/runs/144921_rightangleturn_r1/result.jpg",
+              "sha256": "44b590f39dc4436147d7805e0de672714184e4a40db0974e30044e3756f25bbb"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "144921_rightangleturn_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/144921_rightangleturn_r1/summary.json",
+            "sha256": "aca3a80a7dc7a410aafea684f997d2d7b61317eb494888e7019c67416cb906fa"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 5
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "06",
+      "scene": "uxingwan",
+      "name": "U型弯",
+      "historical": {
+        "roster_training_score": 100.0,
+        "roster_original_proof": {
+          "run": "145655_uxingwan_r1",
+          "training_score": 100.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145655_uxingwan_r1/ui_confirmation.json",
+              "sha256": "c8a7fed2b1e742499f5ffbc89a5c60c441d1dcbb8540e78071a789d1f1c1f312"
+            },
+            {
+              "file": "logs/runs/145655_uxingwan_r1/result.jpg",
+              "sha256": "c6500322dc653f89f7902833e35f9c2711eca00bbf531811b6e8252485558978"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 100.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145655_uxingwan_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145655_uxingwan_r1/summary.json",
+            "sha256": "2b471e253d19172f579efbad528c2ec2ad29cb576af93be85f2e8ea3e6683d1e"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 6
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "07",
+      "scene": "lianxuzhuanwan",
+      "name": "连续转弯",
+      "historical": {
+        "roster_training_score": 100.0,
+        "roster_original_proof": {
+          "run": "145805_lianxuzhuanwan_r1",
+          "training_score": 100.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145805_lianxuzhuanwan_r1/ui_confirmation.json",
+              "sha256": "b631e182b2e501e644ace8b1ea834312ffaf17532c173b5793982f66719050ef"
+            },
+            {
+              "file": "logs/runs/145805_lianxuzhuanwan_r1/result.jpg",
+              "sha256": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 100.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145805_lianxuzhuanwan_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145805_lianxuzhuanwan_r1/summary.json",
+            "sha256": "23f5fd0718c667a2ba542f380946f9a589fb245ad2e7b20a0eb60d3de6623984"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 19
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "09",
+      "scene": "xiansuxingshi",
+      "name": "限速行驶",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "144505_xiansuxingshi_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/144505_xiansuxingshi_r1/ui_confirmation.json",
+              "sha256": "53821e3e3f62c4982e895d3b9f35aa0ebfafa230b95fd830cabc066ce3accb83"
+            },
+            {
+              "file": "logs/runs/144505_xiansuxingshi_r1/result.jpg",
+              "sha256": "02e495680d83dd2df2382b5ce1a05646d1a9ba71ba7cd19465c65e210bb88124"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "144505_xiansuxingshi_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/144505_xiansuxingshi_r1/summary.json",
+            "sha256": "dc24397d3aba979239bf2d8fda8879534564c7a75a4dda3b2b80e03d72b26db7"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": [
+            {
+              "file": "PROJECT_HANDOFF.md",
+              "line": 327,
+              "documented_command_or_flags": "python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10"
+            }
+          ]
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": null,
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "10",
+      "scene": "zadaoxingshi",
+      "name": "匝道行驶",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "150129_zadaoxingshi_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/150129_zadaoxingshi_r1/ui_confirmation.json",
+              "sha256": "7b00eb6e74a50f90d2de2bb05fbfca112369018a5fa5b82b9e3c5a38db0e9934"
+            },
+            {
+              "file": "logs/runs/150129_zadaoxingshi_r1/result.jpg",
+              "sha256": "61368d4e81c41ce5ad787bd5b560d4fa990ba45c95d8417163dd13da0000daf4"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "150129_zadaoxingshi_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/150129_zadaoxingshi_r1/summary.json",
+            "sha256": "f2eb8cc3d106e9c05c0cfdf7685bcbfd37550a647cc43adef5674c579dffd6cd"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "11",
+      "scene": "cheliangbiandao",
+      "name": "车辆变道",
+      "historical": {
+        "roster_training_score": 100.0,
+        "roster_original_proof": {
+          "run": "145012_cheliangbiandao_r1",
+          "training_score": 100.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145012_cheliangbiandao_r1/ui_confirmation.json",
+              "sha256": "b4b7e5049efc17118bed47a031f3e2724f13a1fd4e10ddbc0dd70981d116012b"
+            },
+            {
+              "file": "logs/runs/145012_cheliangbiandao_r1/result.jpg",
+              "sha256": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 100.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145012_cheliangbiandao_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145012_cheliangbiandao_r1/summary.json",
+            "sha256": "581f83ff2d16cc69e144410c3a31099dacd52e15c2cdc34e2a9a21bd9dfd9265"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "safe_lane_change",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 8
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "12",
+      "scene": "fulushirushichu",
+      "name": "辅路驶入驶出",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "150315_fulushirushichu_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/150315_fulushirushichu_r1/ui_confirmation.json",
+              "sha256": "67d6872b4279fcbc968a8fe2a007258708a7ae4ddcac4b029c0c272b8304eded"
+            },
+            {
+              "file": "logs/runs/150315_fulushirushichu_r1/result.jpg",
+              "sha256": "8750bddd9262af14c89b7b17d0611fb5aaeccfd8ae6b20e67936e0d2bd005871"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "150315_fulushirushichu_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/150315_fulushirushichu_r1/summary.json",
+            "sha256": "d9c45aeb91b4d696a5bb2987a04cb01d75e6a4b4c01a664f16d7178253a7f380"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "13",
+      "scene": "huandaoshirushichu",
+      "name": "环岛驶入驶出",
+      "historical": {
+        "roster_training_score": 80.0,
+        "roster_original_proof": {
+          "run": "151417_huandaoshirushichu_r1",
+          "training_score": 80.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/151417_huandaoshirushichu_r1/ui_confirmation.json",
+              "sha256": "0a7bce5310796af4538d14134944c341ed5b303fca6c5249c002f83acef8186e"
+            },
+            {
+              "file": "logs/runs/151417_huandaoshirushichu_r1/result.jpg",
+              "sha256": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 80.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "151417_huandaoshirushichu_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/151417_huandaoshirushichu_r1/summary.json",
+            "sha256": "56b57c4da56d4bef2199f1fd50d428feee50634e9588447203b3453dd5e631b5"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "roundabout_entry_and_exit",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "SIDE_LINE": 279
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 11
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "16",
+      "scene": "shangxiapotingche",
+      "name": "上下坡驻车",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "181719_shangxiapotingche_r1",
+          "training_score": 200.0,
+          "source": "Player.log＋summary.json",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181719_shangxiapotingche_r1/Player.log",
+              "sha256": "bdb78c7881ba1f0d5f0275054472954595d551bb3d99ac76ea6e7410981ddaab"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "003239_shangxiapotingche_r1",
+          "012212_shangxiapotingche_r1",
+          "120113_shangxiapotingche_r1",
+          "134945_shangxiapotingche_r1",
+          "161758_shangxiapotingche_r1",
+          "170913_shangxiapotingche_r1",
+          "181719_shangxiapotingche_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/181719_shangxiapotingche_r1/summary.json",
+            "sha256": "3503c010b79bfb7e6a48a227f12f1e0644945ca792118f5e153fe5fb9f2c30c7"
+          },
+          "run_settings": {
+            "task_key": "shangxiapotingche",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 95.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "shangxiapotingche",
+              "--task",
+              "shangxiapotingche",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-16",
+              "--timeout",
+              "95.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "pulse",
+              "--v-cruise",
+              "4.0",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 2
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "181719_shangxiapotingche_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "181719_shangxiapotingche_r1",
+            "training_score": 200.0,
+            "source": "Player.log＋summary.json",
+            "original_evidence": [
+              {
+                "file": "logs/runs/181719_shangxiapotingche_r1/Player.log",
+                "sha256": "bdb78c7881ba1f0d5f0275054472954595d551bb3d99ac76ea6e7410981ddaab"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/181719_shangxiapotingche_r1/summary.json",
+              "sha256": "3503c010b79bfb7e6a48a227f12f1e0644945ca792118f5e153fe5fb9f2c30c7"
+            },
+            "run_settings": {
+              "task_key": "shangxiapotingche",
+              "parameters": {
+                "v_cruise": 4.0,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 95.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "pulse",
+              "plain_throttle": 0.013
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "shangxiapotingche",
+                "--task",
+                "shangxiapotingche",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-16",
+                "--timeout",
+                "95.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "pulse",
+                "--v-cruise",
+                "4.0",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": true,
+            "scenario_specific_completion": null,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": null,
+            "stationary_hold_s": null,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 2
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "17",
+      "scene": "dingzilukoutongxing",
+      "name": "丁字路口通行",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "161137_dingzilukoutongxing_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/161137_dingzilukoutongxing_r1/ui_confirmation.json",
+              "sha256": "0d4318d75cc5206846572ceba5b95794677793fc4505fa0cfc24b9894c519e7c"
+            },
+            {
+              "file": "logs/runs/161137_dingzilukoutongxing_r1/result.jpg",
+              "sha256": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "161137_dingzilukoutongxing_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/161137_dingzilukoutongxing_r1/summary.json",
+            "sha256": "f1e035dedf7f8acc34a7ed5f6b3ef793e2805d595c6c8759aa1e90a75c499135"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": [
+            {
+              "file": "PROJECT_HANDOFF.md",
+              "line": 355,
+              "documented_command_or_flags": "--v-cruise 3.2 --k-steer 4.5"
+            }
+          ]
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "junction_clearance",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "SIDE_LINE": 19
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 19
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "184617_dingzilukoutongxing_r1",
+          "source_bytes_match": true,
+          "score_evidence": null,
+          "outcome": "live_run_without_verified_score",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/184617_dingzilukoutongxing_r1/summary.json",
+              "sha256": "05f0eade719ed79a0e444de49ccb6742b3ce3335b97e51a3ffe59bbb3ebe3c24"
+            },
+            "run_settings": {
+              "task_key": "dingzilukoutongxing",
+              "parameters": {
+                "v_cruise": 3.2,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 4.5,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 0.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "pulse",
+              "plain_throttle": 0.013
+            },
+            "original_invocation_record": {
+              "scene": "dingzilukoutongxing",
+              "argv": [
+                "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
+                "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-final-5ec458a-d6ace01d\\run_scene.py",
+                "--scene",
+                "dingzilukoutongxing",
+                "--v-cruise",
+                "3.2",
+                "--k-steer",
+                "4.5",
+                "--settlement-wait",
+                "12",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "extension-5ec458a-17"
+              ],
+              "evidence": {
+                "file": "logs/sprint-extension-5ec458a-17.log",
+                "sha256": "b8c7ff2caa259f2fa2a382a9057b4d5ef7389e3bd01ae997a09f900b565c27c4"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--tag": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--k-steer": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": true,
+            "scenario_specific_completion": null,
+            "required_traffic_evidence": "junction_clearance",
+            "traffic_rules_verified": false,
+            "hard_line_overlap_frames": {
+              "SIDE_LINE": 13
+            },
+            "body_margin_m": null,
+            "stationary_hold_s": null,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 20
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "live_run_without_verified_score",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "18",
+      "scene": "shizilukoutongxing",
+      "name": "十字路口通行",
+      "historical": {
+        "roster_training_score": 210.0,
+        "roster_original_proof": {
+          "run": "144729_shizilukoutongxing_r1",
+          "training_score": 210.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/144729_shizilukoutongxing_r1/ui_confirmation.json",
+              "sha256": "19eb175f56ecb4d84acae481c063a8e1238f18ff33532aee2409990864f539cb"
+            },
+            {
+              "file": "logs/runs/144729_shizilukoutongxing_r1/result.jpg",
+              "sha256": "3f0df19dc404845adbed127794d543f1ae7feed1278a126d21bf2c757cb4a8fe"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 210.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "144729_shizilukoutongxing_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/144729_shizilukoutongxing_r1/summary.json",
+            "sha256": "206979b6c281ce0ce77967d7a6ae7272888654737d57c8ebf3489141cfc0033d"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": [
+            {
+              "file": "PROJECT_HANDOFF.md",
+              "line": 327,
+              "documented_command_or_flags": "python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10"
+            }
+          ]
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "signal_and_junction_clearance",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [
+        {
+          "run": "184429_shizilukoutongxing_r1",
+          "state": "startup_failed_without_runtime_snapshot",
+          "visible_error": "网络或服务器错误：HTTP/1.1 400 Bad Request",
+          "score": null,
+          "original_invocation_record": {
+            "scene": "shizilukoutongxing",
+            "argv": [
+              "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
+              "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-final-5ec458a-d6ace01d\\run_scene.py",
+              "--scene",
+              "shizilukoutongxing",
+              "--settlement-wait",
+              "10",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "extension-5ec458a-18"
+            ],
+            "evidence": {
+              "file": "logs/sprint-extension-5ec458a-18.log",
+              "sha256": "381e76f8dc439fab2d17a247e8d451618770b1ee6d619eca4857f18bef177657"
+            }
+          },
+          "evidence": [
+            {
+              "file": "logs/runs/184429_shizilukoutongxing_r1/launch_error.json",
+              "sha256": "465477c59528a6588a1abf0ad73fd6f17b0fa6dc0ebf1315e9a951ca947982d7"
+            },
+            {
+              "file": "logs/runs/184429_shizilukoutongxing_r1/launch_error.jpg",
+              "sha256": "e3c71f43d5df9ca1925386db0f4c2e78ae3336bcd01880f316728806811a869d"
+            }
+          ],
+          "source_attribution": "Command references the candidate worktree. No runtime summary or exact per-file observation."
+        }
+      ],
+      "same_source_outcome": "candidate_launch_failed_without_runtime_hashes",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "19",
+      "scene": "wubaohuzuozhuan",
+      "name": "无保护左转",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "150917_wubaohuzuozhuan_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/150917_wubaohuzuozhuan_r1/ui_confirmation.json",
+              "sha256": "972eccf019d96f9955bd59d429ca1982c2f57e1ac6a0585a421d2a4e744981d5"
+            },
+            {
+              "file": "logs/runs/150917_wubaohuzuozhuan_r1/result.jpg",
+              "sha256": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "150917_wubaohuzuozhuan_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/150917_wubaohuzuozhuan_r1/summary.json",
+            "sha256": "b61458ba059d01647f2694e287f2937577ce776260d74aac83af733dd4d0f10d"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "yield_to_oncoming_traffic",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 7
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "20",
+      "scene": "youxingrenyouzhuan",
+      "name": "有行人右转",
+      "historical": {
+        "roster_training_score": 210.0,
+        "roster_original_proof": {
+          "run": "145052_youxingrenyouzhuan_r1",
+          "training_score": 210.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145052_youxingrenyouzhuan_r1/ui_confirmation.json",
+              "sha256": "7dd0edbf25ccb954ab24454b760ebbef430bfa8a838a9354a3ed54fe512fa931"
+            },
+            {
+              "file": "logs/runs/145052_youxingrenyouzhuan_r1/result.jpg",
+              "sha256": "24ef18ef7fd6f5d441926e8873488601b0c8660c91c0df2a0343d85ea153572d"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 210.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145052_youxingrenyouzhuan_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145052_youxingrenyouzhuan_r1/summary.json",
+            "sha256": "9ef353bae71dd37acc3754f2361257149a1f71461fa7cef778460250065243a5"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "yield_to_pedestrian",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "21",
+      "scene": "chunzhichedaoboche",
+      "name": "垂直车道泊车",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "181836_chunzhichedaoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181836_chunzhichedaoboche_r1/ui_confirmation.json",
+              "sha256": "2fab55d41d36c693710404a6ddfb7fffaface2baee9745aff60459502cda73fd"
+            },
+            {
+              "file": "logs/runs/181836_chunzhichedaoboche_r1/result.jpg",
+              "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "152344_chunzhichedaoboche_r1",
+          "173114_chunzhichedaoboche_r1",
+          "181836_chunzhichedaoboche_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/181836_chunzhichedaoboche_r1/summary.json",
+            "sha256": "6219b46efc4f13fcf9742fd11affa7d08bfc03d75b393cca1a993dfd25875b31"
+          },
+          "run_settings": {
+            "task_key": "park-marking-lead",
+            "parameters": {
+              "v_cruise": 1.1,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 110.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "plain",
+            "plain_throttle": 0.0165
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "chunzhichedaoboche",
+              "--task",
+              "park-marking-lead",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-21",
+              "--timeout",
+              "110.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "plain",
+              "--v-cruise",
+              "1.1",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0",
+              "--launch-throttle",
+              "0.0165"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--launch-throttle": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": false,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": 0.131,
+          "stationary_hold_s": 4.053,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 52
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "181836_chunzhichedaoboche_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "181836_chunzhichedaoboche_r1",
+            "training_score": 200.0,
+            "source": "ui_confirmation.json＋result.jpg",
+            "original_evidence": [
+              {
+                "file": "logs/runs/181836_chunzhichedaoboche_r1/ui_confirmation.json",
+                "sha256": "2fab55d41d36c693710404a6ddfb7fffaface2baee9745aff60459502cda73fd"
+              },
+              {
+                "file": "logs/runs/181836_chunzhichedaoboche_r1/result.jpg",
+                "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/181836_chunzhichedaoboche_r1/summary.json",
+              "sha256": "6219b46efc4f13fcf9742fd11affa7d08bfc03d75b393cca1a993dfd25875b31"
+            },
+            "run_settings": {
+              "task_key": "park-marking-lead",
+              "parameters": {
+                "v_cruise": 1.1,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 110.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "plain",
+              "plain_throttle": 0.0165
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "chunzhichedaoboche",
+                "--task",
+                "park-marking-lead",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-21",
+                "--timeout",
+                "110.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "plain",
+                "--v-cruise",
+                "1.1",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0",
+                "--launch-throttle",
+                "0.0165"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--launch-throttle": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": false,
+            "scenario_specific_completion": false,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": 0.131,
+            "stationary_hold_s": 4.053,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 52
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "22",
+      "scene": "pingxingchedaoboche",
+      "name": "平行车道泊车",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "182008_pingxingchedaoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/182008_pingxingchedaoboche_r1/ui_confirmation.json",
+              "sha256": "7cec091b2544ebb03c30fcdc894f5bcc68267db54e629d46a99c3a8f13cd0ad5"
+            },
+            {
+              "file": "logs/runs/182008_pingxingchedaoboche_r1/result.jpg",
+              "sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "152949_pingxingchedaoboche_r1",
+          "173245_pingxingchedaoboche_r1",
+          "182008_pingxingchedaoboche_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/182008_pingxingchedaoboche_r1/summary.json",
+            "sha256": "445b04ab551d809aced8a8a7e1899a3fcb520614e14e32a32b35b6d281aaadbb"
+          },
+          "run_settings": {
+            "task_key": "park-parallel-adjust",
+            "parameters": {
+              "v_cruise": 0.8,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 100.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "plain",
+            "plain_throttle": 0.0165
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "pingxingchedaoboche",
+              "--task",
+              "park-parallel-adjust",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-22",
+              "--timeout",
+              "100.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "plain",
+              "--v-cruise",
+              "0.8",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0",
+              "--launch-throttle",
+              "0.0165"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--launch-throttle": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": false,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": 0.01,
+          "stationary_hold_s": 4.283,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 86
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "182008_pingxingchedaoboche_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "182008_pingxingchedaoboche_r1",
+            "training_score": 200.0,
+            "source": "ui_confirmation.json＋result.jpg",
+            "original_evidence": [
+              {
+                "file": "logs/runs/182008_pingxingchedaoboche_r1/ui_confirmation.json",
+                "sha256": "7cec091b2544ebb03c30fcdc894f5bcc68267db54e629d46a99c3a8f13cd0ad5"
+              },
+              {
+                "file": "logs/runs/182008_pingxingchedaoboche_r1/result.jpg",
+                "sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/182008_pingxingchedaoboche_r1/summary.json",
+              "sha256": "445b04ab551d809aced8a8a7e1899a3fcb520614e14e32a32b35b6d281aaadbb"
+            },
+            "run_settings": {
+              "task_key": "park-parallel-adjust",
+              "parameters": {
+                "v_cruise": 0.8,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 100.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "plain",
+              "plain_throttle": 0.0165
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "pingxingchedaoboche",
+                "--task",
+                "park-parallel-adjust",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-22",
+                "--timeout",
+                "100.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "plain",
+                "--v-cruise",
+                "0.8",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0",
+                "--launch-throttle",
+                "0.0165"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--launch-throttle": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": false,
+            "scenario_specific_completion": false,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": 0.01,
+            "stationary_hold_s": 4.283,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 86
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "24",
+      "scene": "xiepoboche",
+      "name": "斜坡泊车",
+      "historical": {
+        "roster_training_score": 200.0,
+        "roster_original_proof": {
+          "run": "182156_xiepoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/182156_xiepoboche_r1/ui_confirmation.json",
+              "sha256": "1c06d8e65d51744d9401b30122cce72f58f49dd5c32804bd12434086e3f65aa9"
+            },
+            {
+              "file": "logs/runs/182156_xiepoboche_r1/result.jpg",
+              "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 200.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "162045_xiepoboche_r1",
+          "173655_xiepoboche_r1",
+          "182156_xiepoboche_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/182156_xiepoboche_r1/summary.json",
+            "sha256": "5af591a3d1ab88ad992fe71727a5d548fa5b3dbea60b9696a4f9981c4fa263c5"
+          },
+          "run_settings": {
+            "task_key": "park-slope-parallel-adjust",
+            "parameters": {
+              "v_cruise": 0.8,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 135.0,
+            "settlement_wait_s": 12.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "plain",
+            "plain_throttle": 0.0165
+          },
+          "original_invocation_record": {
+            "argv": [
+              "--scene",
+              "xiepoboche",
+              "--task",
+              "park-slope-parallel-adjust",
+              "--rounds",
+              "1",
+              "--no-record",
+              "--tag",
+              "final-5ec458a-24",
+              "--timeout",
+              "135.0",
+              "--settlement-wait",
+              "12.0",
+              "--launch-mode",
+              "plain",
+              "--v-cruise",
+              "0.8",
+              "--a-lat",
+              "1.8",
+              "--k-k",
+              "0.6",
+              "--smooth",
+              "2.0",
+              "--k-steer",
+              "9.0",
+              "--turn-lookahead",
+              "14.0",
+              "--launch-throttle",
+              "0.0165"
+            ],
+            "evidence": {
+              "file": "logs/sprint-final-5ec458a-launch.json",
+              "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+            }
+          },
+          "invocation_flags_vs_recorded_settings": {
+            "--scene": true,
+            "--task": true,
+            "--tag": true,
+            "--launch-mode": true,
+            "--launch-throttle": true,
+            "--timeout": true,
+            "--settlement-wait": true,
+            "--v-cruise": true,
+            "--a-lat": true,
+            "--k-k": true,
+            "--smooth": true,
+            "--k-steer": true,
+            "--turn-lookahead": true
+          },
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": false,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": null,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": 0.075,
+          "stationary_hold_s": 3.725,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 173
+        }
+      },
+      "same_source_live_runs": [
+        {
+          "run": "182156_xiepoboche_r1",
+          "source_bytes_match": true,
+          "score_evidence": {
+            "run": "182156_xiepoboche_r1",
+            "training_score": 200.0,
+            "source": "ui_confirmation.json＋result.jpg",
+            "original_evidence": [
+              {
+                "file": "logs/runs/182156_xiepoboche_r1/ui_confirmation.json",
+                "sha256": "1c06d8e65d51744d9401b30122cce72f58f49dd5c32804bd12434086e3f65aa9"
+              },
+              {
+                "file": "logs/runs/182156_xiepoboche_r1/result.jpg",
+                "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71"
+              }
+            ]
+          },
+          "outcome": "training_score_verified",
+          "settings": {
+            "state": "effective_settings_recorded",
+            "summary_evidence": {
+              "file": "logs/runs/182156_xiepoboche_r1/summary.json",
+              "sha256": "5af591a3d1ab88ad992fe71727a5d548fa5b3dbea60b9696a4f9981c4fa263c5"
+            },
+            "run_settings": {
+              "task_key": "park-slope-parallel-adjust",
+              "parameters": {
+                "v_cruise": 0.8,
+                "a_lim": 1.5,
+                "a_dec": 1.2,
+                "v_end": 1.2,
+                "gap_target": 5.15,
+                "gap_min": 5.0,
+                "a_lat_max": 1.8,
+                "k_k": 0.6,
+                "smooth_window": 2.0,
+                "k_steer": 9.0,
+                "turn_lookahead": 14.0,
+                "lane_half": 0.7849999999999999,
+                "stop_tol": 0.1,
+                "hold_sec": 5.0,
+                "speed_ratio": 0.95
+              },
+              "requested_timeout_s": 135.0,
+              "settlement_wait_s": 12.0,
+              "continuous_recovery": null,
+              "signal25_diagnostics": false,
+              "signal25_phase_capture": false,
+              "result_audit": true
+            },
+            "launch": {
+              "mode": "plain",
+              "plain_throttle": 0.0165
+            },
+            "original_invocation_record": {
+              "argv": [
+                "--scene",
+                "xiepoboche",
+                "--task",
+                "park-slope-parallel-adjust",
+                "--rounds",
+                "1",
+                "--no-record",
+                "--tag",
+                "final-5ec458a-24",
+                "--timeout",
+                "135.0",
+                "--settlement-wait",
+                "12.0",
+                "--launch-mode",
+                "plain",
+                "--v-cruise",
+                "0.8",
+                "--a-lat",
+                "1.8",
+                "--k-k",
+                "0.6",
+                "--smooth",
+                "2.0",
+                "--k-steer",
+                "9.0",
+                "--turn-lookahead",
+                "14.0",
+                "--launch-throttle",
+                "0.0165"
+              ],
+              "evidence": {
+                "file": "logs/sprint-final-5ec458a-launch.json",
+                "sha256": "8181d24fa986ad0f38c3acb51695685efa23ec047b40a270c037d43cfadc9645"
+              }
+            },
+            "invocation_flags_vs_recorded_settings": {
+              "--scene": true,
+              "--task": true,
+              "--tag": true,
+              "--launch-mode": true,
+              "--launch-throttle": true,
+              "--timeout": true,
+              "--settlement-wait": true,
+              "--v-cruise": true,
+              "--a-lat": true,
+              "--k-k": true,
+              "--smooth": true,
+              "--k-steer": true,
+              "--turn-lookahead": true
+            },
+            "documented_flags_or_reproduction_commands": []
+          },
+          "observations": {
+            "sdk_end": "platform_end",
+            "positional_arrival": false,
+            "scenario_specific_completion": false,
+            "required_traffic_evidence": null,
+            "traffic_rules_verified": null,
+            "hard_line_overlap_frames": {},
+            "body_margin_m": 0.075,
+            "stationary_hold_s": 3.725,
+            "continuous_elements_expected": null,
+            "continuous_checkpoints_completed": null,
+            "acceleration_over_limit_frames": 173
+          }
+        }
+      ],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "training_score_verified",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 1,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "26",
+      "scene": "chelianghuiru",
+      "name": "车辆汇入",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "145932_chelianghuiru_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/145932_chelianghuiru_r1/ui_confirmation.json",
+              "sha256": "4490017df3cdd0d3643876e3cd8107483c86a8c6979f027ea87a8bad392f1919"
+            },
+            {
+              "file": "logs/runs/145932_chelianghuiru_r1/result.jpg",
+              "sha256": "989ce88df8399f3ed866cd32d5ca7385321838bfceba2e3e92db0c1d0b84f273"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "145932_chelianghuiru_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/145932_chelianghuiru_r1/summary.json",
+            "sha256": "5aa2e2732ecee248293da7cbf97da2c9e0acc9377e140b18fa50086aab55a0a1"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "merge_gap",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "SIDE_LINE": 149
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "27",
+      "scene": "cheliangqiechu",
+      "name": "车辆切出",
+      "historical": {
+        "roster_training_score": 110.0,
+        "roster_original_proof": {
+          "run": "150021_cheliangqiechu_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/150021_cheliangqiechu_r1/ui_confirmation.json",
+              "sha256": "20d5d765e0ede2c8129389cf45acbd11bdcfeabdb53ca9262c9105d09caa76ca"
+            },
+            {
+              "file": "logs/runs/150021_cheliangqiechu_r1/result.jpg",
+              "sha256": "830c6fff860dd49b13ab079a7e674f31e4752a9c48bd37070094faa096a5ac86"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 110.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "150021_cheliangqiechu_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/150021_cheliangqiechu_r1/summary.json",
+            "sha256": "ddba7dab997a5d7e552a60925c66438b77b9c183ab2e7a0f3f4f95e146f46b7f"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": true,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": "exit_lane_change",
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {},
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": null,
+          "continuous_checkpoints_completed": null,
+          "acceleration_over_limit_frames": 0
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "L1",
+      "scene": "lianxu",
+      "name": "连续道路 L1",
+      "historical": {
+        "roster_training_score": 620.0,
+        "roster_original_proof": {
+          "run": "153130_lianxu_r1",
+          "training_score": 620.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/153130_lianxu_r1/ui_confirmation.json",
+              "sha256": "5a0c99538924fbaebe8cdbf7df5cd32d3d4165ec5c24c8a3f94b9958296dd925"
+            },
+            {
+              "file": "logs/runs/153130_lianxu_r1/result.jpg",
+              "sha256": "239d2a92641b9405781ba86baf98929da3ac1b8d02072c7d4288c4d2ced79165"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 620.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "153130_lianxu_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/153130_lianxu_r1/summary.json",
+            "sha256": "fef3220d7b84e3b458b40835e3a805b84363e9447ea2a64715f9ffc3e610ee27"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": [
+            {
+              "file": "PROJECT_HANDOFF.md",
+              "line": 343,
+              "documented_command_or_flags": "python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 400 --no-record"
+            }
+          ]
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "MIDDLE_LINE": 386
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": 5,
+          "continuous_checkpoints_completed": 4,
+          "acceleration_over_limit_frames": 31
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "L2",
+      "scene": "lianxu2",
+      "name": "连续道路 L2",
+      "historical": {
+        "roster_training_score": 520.0,
+        "roster_original_proof": {
+          "run": "165245_lianxu2_r1",
+          "training_score": 520.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/165245_lianxu2_r1/ui_confirmation.json",
+              "sha256": "f81a923f21d30c44abdefe85587174aa779bba352c2c924599e5e88cf149ae25"
+            },
+            {
+              "file": "logs/runs/165245_lianxu2_r1/result.jpg",
+              "sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 520.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "165245_lianxu2_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "partial",
+          "summary_evidence": {
+            "file": "logs/runs/165245_lianxu2_r1/summary.json",
+            "sha256": "658b496a4cb58a4afdf8a6d74ac98b22f213c74d2b50b4584a0bb474284e2e5d"
+          },
+          "run_settings": null,
+          "launch": {
+            "mode": "plain",
+            "plain_throttle": 0.0165
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "SIDE_LINE": 875,
+            "MIDDLE_LINE": 102
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": 7,
+          "continuous_checkpoints_completed": 6,
+          "acceleration_over_limit_frames": 139
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    },
+    {
+      "id": "L3",
+      "scene": "lianxu3",
+      "name": "连续道路 L3",
+      "historical": {
+        "roster_training_score": 440.0,
+        "roster_original_proof": {
+          "run": "174404_lianxu3_r1",
+          "training_score": 440.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/174404_lianxu3_r1/ui_confirmation.json",
+              "sha256": "1dfa48481c9a590afbee73f51b6c1eec59da0e7c61416aa2738e241058d49cb8"
+            },
+            {
+              "file": "logs/runs/174404_lianxu3_r1/result.jpg",
+              "sha256": "a9cfce64519f4da670e70e21717bc916d6f13c1629eeedb9c43b0b7f553c341f"
+            }
+          ]
+        },
+        "roster_original_score_verified": true,
+        "archived_max_verified_training_score": 440.0,
+        "archived_runs_tied_for_max_verified_score": [
+          "174404_lianxu3_r1"
+        ],
+        "archived_max_matches_roster": true,
+        "original_settings": {
+          "state": "effective_settings_recorded",
+          "summary_evidence": {
+            "file": "logs/runs/174404_lianxu3_r1/summary.json",
+            "sha256": "591aa3663feb294533d4aed685ec80dc54dfd179d1ad6b6a24c1ecf89c9d3aa4"
+          },
+          "run_settings": {
+            "task_key": "lianxu3",
+            "parameters": {
+              "v_cruise": 4.5,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.5,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 850.0,
+            "settlement_wait_s": 25.0,
+            "continuous_recovery": "l3-guarded-recovery",
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "original_invocation_record": null,
+          "invocation_flags_vs_recorded_settings": null,
+          "documented_flags_or_reproduction_commands": []
+        },
+        "original_observations": {
+          "sdk_end": "platform_end",
+          "positional_arrival": false,
+          "scenario_specific_completion": null,
+          "required_traffic_evidence": null,
+          "traffic_rules_verified": false,
+          "hard_line_overlap_frames": {
+            "MIDDLE_LINE": 574
+          },
+          "body_margin_m": null,
+          "stationary_hold_s": null,
+          "continuous_elements_expected": 8,
+          "continuous_checkpoints_completed": 4,
+          "acceleration_over_limit_frames": 182
+        }
+      },
+      "same_source_live_runs": [],
+      "candidate_startup_failures": [],
+      "same_source_outcome": "no_exact_source_run_found",
+      "stability": {
+        "stated_historical_status": "OFFICIAL_SCORED",
+        "max_verified_scored_repetitions_on_one_exact_configuration": 0,
+        "acceptance_status": "stable_task_acceptance_not_established_by_these_archives"
+      }
+    }
+  ]
+}
