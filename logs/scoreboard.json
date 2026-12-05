@@ -955,10 +955,91 @@
         "max_kmh": 16.5,
         "end_reason": "超时 195s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\010317_zuocechedaochaoche_r1"
+      },
+      {
+        "ts": "2026-12-05T11:45:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "overtake-first",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "complete": false,
+          "home_lane": "2",
+          "left_lane": "3",
+          "topology": "confirmed",
+          "lanes": {
+            "home": {
+              "id": "2",
+              "width_m": 3.75,
+              "left_neighbor": "3",
+              "right_neighbor": "-1",
+              "left_border": "DASH_LINE",
+              "right_border": "SIDE_LINE"
+            },
+            "left": {
+              "id": "3",
+              "width_m": 3.75,
+              "left_neighbor": "-1",
+              "right_neighbor": "2",
+              "left_border": "MIDDLE_LINE",
+              "right_border": "DASH_LINE"
+            }
+          },
+          "initial_traffic": [
+            {
+              "id": -344300,
+              "relative_s_m": 28.49,
+              "offset_m": 0.0,
+              "speed_along_mps": 0.0
+            }
+          ],
+          "target_id": -344300,
+          "states": [
+            {
+              "state": "FOLLOW",
+              "t_s": 0.0,
+              "s_m": 0.0,
+              "target_id": -344300,
+              "gap_m": 28.49,
+              "reason": ""
+            },
+            {
+              "state": "CHECK_GAP",
+              "t_s": 7.46,
+              "s_m": 25.91,
+              "target_id": -344300,
+              "gap_m": 24.95,
+              "reason": ""
+            },
+            {
+              "state": "CHANGE_LANE",
+              "t_s": 14.988,
+              "s_m": 57.25,
+              "target_id": -344300,
+              "gap_m": 15.18,
+              "reason": ""
+            }
+          ],
+          "observed_left_lane": false,
+          "observed_pass_clear": false,
+          "observed_return": false,
+          "observed_overlap": false,
+          "observed_outside_lane_pair": true,
+          "min_projected_clearance_m": 5.561,
+          "requires_scenario_evidence": true
+        },
+        "time_s": 45.019,
+        "arrived": false,
+        "a_over_5": 11,
+        "lane": 944,
+        "min_gap": 10.15,
+        "max_kmh": 17.95,
+        "end_reason": "脚本时限 45s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 1244 帧；最小间距 4.69m <5m"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 11 帧；压线 944 帧"
   },
   "fuzalukuangchaoche": {
     "runs": [
@@ -1063,10 +1144,57 @@
         "max_kmh": 8.32,
         "end_reason": "任务状态机完成（驻车保持结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\100142_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T11:45:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-plan-1",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 3.44,
+          "heading_error_deg": 30.39,
+          "footprint_margin_m": -3.259,
+          "min_obstacle_clearance_m": 0.01,
+          "hold_s": 0.0,
+          "complete": false,
+          "plan": "pre-align",
+          "pre_align": [
+            -3.85,
+            -0.12,
+            -0.0
+          ],
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 32.0,
+              "length_m": 10.796
+            },
+            {
+              "gear": "R",
+              "radius_m": 5.361,
+              "length_m": 6.56
+            },
+            {
+              "gear": "R",
+              "radius_m": null,
+              "length_m": 3.95
+            }
+          ],
+          "requires_scenario_evidence": true
+        },
+        "time_s": 51.05,
+        "arrived": false,
+        "a_over_5": 12,
+        "lane": 680,
+        "min_gap": null,
+        "max_kmh": 9.77,
+        "end_reason": "候选任务未完成：remaining measured obstacle clearance below 0.075 m",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\114103_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 16 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 12 帧；压线 680 帧"
   },
   "pingxingchedaoboche": {
     "runs": [

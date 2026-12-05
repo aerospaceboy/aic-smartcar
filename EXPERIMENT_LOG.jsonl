@@ -10,3 +10,9 @@
 {"ts": "2026-12-05T00:12:34", "scene": "zadaoxingshi", "run": "000442_zadaoxingshi_r1", "time_s": 55.001, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 286.967, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
 {"ts": "2026-12-05T00:12:34", "scene": "cheliangbiandao", "run": "000606_cheliangbiandao_r1", "time_s": 12.67, "arrived": true, "lane_cross": 0, "a_over_5": 5, "route_m": 49.99, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
 {"ts": "2026-12-05T00:12:34", "scene": "fulushirushichu", "run": "000647_fulushirushichu_r1", "time_s": 55.033, "arrived": true, "lane_cross": 0, "a_over_5": 0, "route_m": 444.923, "end_reason": "场景终点触发，平台已结算（连接正常结束）"}
+{"ts": "2026-12-05T11:45:58", "work": "reverse_calibration", "status": "REAL_PARTIAL", "evidence": "logs/calib_reverse/steer_0/summary.json", "next": "单轮采集档位反馈"}
+{"ts": "2026-12-05T11:45:58", "work": "parking", "status": "REAL_PARTIAL", "evidence": "logs/runs/114103_chunzhichedaoboche_r1/summary.json"}
+{"ts": "2026-12-05T11:45:58", "work": "overtake", "status": "REAL_PARTIAL", "evidence": "logs/runs/114301_zuocechedaochaoche_r1/summary.json"}
+{"ts": "2026-12-05T11:45:58", "work": "continuous", "status": "INTEGRATED", "next": "逐关验证 L1"}
+{"ts": "2026-12-05T11:45:58", "work": "vla", "status": "REAL_PARTIAL", "evidence": "logs/vla/20261205_114019_922216_vla_TextNavParking/summary.json"}
+{"ts": "2026-12-05T11:45:58", "work": "fleet", "status": "BLOCKED_OFFICIAL_RESOURCE", "next": "由赛方提供仿真场景"}

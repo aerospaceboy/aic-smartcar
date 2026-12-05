@@ -1,6 +1,8 @@
 # PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
 
-> 本文件为**当前有效状态**，取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
+> 当前运行状态以第 19 节和逐轮证据为准。以下保留前序交接背景。
+>
+> 本文件取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
 > 更新时间：2026-12-05（Agent 2 收尾）。基线版本：`v1-straight-110`；最新提交见第 16 节。
 
 ---
@@ -231,11 +233,11 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 
 ## 16. Git 与远程
 
-- 当前分支：`master`（本地仓库，`git branch -vv` 显示无上游）
-- 最新提交：`fe81c73 feat: parallel modules A(vla 22 tests) B(parking_plan 9) C(overtake 11) D(fleet 7); 74 tests green`
+- 当前开发分支：`aerospaceboy`。以本地 `git log -1 --oneline` 为最新检查点。
+- 本轮起点：`f756438`，并行会话已补本地检查点 `6ec8eaf` / `1ae7696`。
 - 本轮前序提交：`4f1b7f7`（L1 路径修复）、`1f0077d`（L1 探测/极速修正/多车资源结论）
 - 历史基线 tag：`v1-straight-110`
-- **远程仓库：本仓库当前未配置任何 remote**（`git remote -v` 为空）。推送到 `origin aerospaceboy` 需要先提供仓库 URL，见第 17 节。
+- 按参赛者要求，本轮以本地 Git 和留存证据交接，远程同步不作为依赖。
 
 ---
 
@@ -263,3 +265,13 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 | `logs/calib_reverse/`、`logs/vla/`、`logs/runs/114103_*` | 倒车标定、VLA 帧样本与一次真实运行证据 |
 
 **状态**：单测 80 passed；这些模块尚未完成真机复测，属于「已实现、待真实仿真验证」，不要视为已通过。
+
+
+## 19. 自主开发检查点
+
+- R 档五个舵角各有一轮实测响应，原始数据见 `logs/calib_reverse/steer_*/`。R 油门沿车头反向加速，0.10 制动减速，直倒末速 1.14 m/s，运动出现延迟 0.067–0.501 s，制动段 0.267–0.367 s，满舵半径 3.61 m。后续准备补独立单轮实测档位反馈。
+- `114103_chunzhichedaoboche_r1` 执行三段预对齐泊车，51.05 s 净空保护停车。末段前航向残差约 45°，最终距目标 3.44 m。新版候选校验换段位姿，待再次实跑。
+- `114301_zuocechedaochaoche_r1` 已识别同向左车道、虚线和目标车，并在 14.988 s 进入 CHANGE_LANE。未完整占左道、超越或返回，按未完成记录。
+- `vla_TextNavParking` 前两轮官方分 0，四路真实图像已采集。首批图像离线 OCR 找到停车指令，队列修订后需核验实际 SDK 输出及结算。
+- L1 新候选读取道路和后继关系以验证路径连接，累计 SDK 子场景时间。首轮候选真实运行待调度；历史第二异常位置仍未复核。
+- 官方基础分保留 420。08 历史的约 100 s 两轮仍距终点逾 100 m，取消遥测通过标签。真实候选与官方得分各自留档。

@@ -1,11 +1,12 @@
 {
-  "updated": "2026-12-05T11:03:45",
+  "updated": "2026-12-05T11:45:58",
   "official_total": 420.0,
   "counts": {
-    "official": 3,
-    "telemetry": 18,
-    "failed": 6,
-    "pending": 0
+    "OFFICIAL_PASS": 3,
+    "HISTORICAL_TELEMETRY": 16,
+    "REAL_FAILED": 1,
+    "FAILED": 5,
+    "REAL_PARTIAL": 2
   },
   "tasks": [
     {
@@ -30,7 +31,8 @@
       "name": "车辆跟随",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "04",
@@ -38,7 +40,8 @@
       "name": "车辆紧急停止",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "05",
@@ -46,7 +49,8 @@
       "name": "直角转弯",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "06",
@@ -54,7 +58,8 @@
       "name": "U型弯",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "07",
@@ -62,7 +67,8 @@
       "name": "连续转弯",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "08",
@@ -70,7 +76,8 @@
       "name": "环形转弯",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "REAL_FAILED",
+      "verification": "约100秒两轮仍距终点105.66–128.22m，无官方分"
     },
     {
       "id": "09",
@@ -78,7 +85,8 @@
       "name": "限速行驶",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "10",
@@ -86,7 +94,8 @@
       "name": "匝道行驶",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "11",
@@ -94,7 +103,8 @@
       "name": "车辆变道",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "12",
@@ -102,7 +112,8 @@
       "name": "辅路驶入驶出",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "13",
@@ -118,7 +129,8 @@
       "name": "左侧车道超车",
       "max": 110,
       "official": null,
-      "status": "FAILED"
+      "status": "REAL_PARTIAL",
+      "verification": "左侧邻接和目标已验证，变道/超越/返回未完成"
     },
     {
       "id": "15",
@@ -142,7 +154,8 @@
       "name": "丁字路口通行",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "18",
@@ -150,7 +163,8 @@
       "name": "十字路口通行",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "19",
@@ -158,7 +172,8 @@
       "name": "无保护左转",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "20",
@@ -166,7 +181,8 @@
       "name": "有行人右转",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "21",
@@ -174,7 +190,8 @@
       "name": "垂直车道泊车",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "REAL_PARTIAL",
+      "verification": "历史0.26m、航向26°；预对齐候选净空停车"
     },
     {
       "id": "22",
@@ -206,7 +223,8 @@
       "name": "绿灯禁行",
       "max": 210,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "26",
@@ -214,7 +232,8 @@
       "name": "车辆汇入",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     },
     {
       "id": "27",
@@ -222,7 +241,8 @@
       "name": "车辆切出",
       "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS"
+      "status": "HISTORICAL_TELEMETRY",
+      "verification": "历史遥测，场景专用完整验收未确认"
     }
   ],
   "modules": {
@@ -244,6 +264,33 @@
     },
     "multivehicle": {
       "status": "资源阻塞：无多车场景；仅可离线实现"
+    }
+  },
+  "work_items": {
+    "reverse_calibration": {
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/calib_reverse/steer_0/summary.json",
+      "next": "单轮采集档位反馈"
+    },
+    "parking": {
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/runs/114103_chunzhichedaoboche_r1/summary.json"
+    },
+    "overtake": {
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/runs/114301_zuocechedaochaoche_r1/summary.json"
+    },
+    "continuous": {
+      "status": "INTEGRATED",
+      "next": "逐关验证 L1"
+    },
+    "vla": {
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/vla/20261205_114019_922216_vla_TextNavParking/summary.json"
+    },
+    "fleet": {
+      "status": "BLOCKED_OFFICIAL_RESOURCE",
+      "next": "由赛方提供仿真场景"
     }
   }
 }

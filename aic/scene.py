@@ -26,6 +26,7 @@ import numpy as np
 from metacar import GearMode, SceneAPI, VehicleControl
 
 from . import params as P
+from .acceptance import REQUIRED, RoadObservations
 from .controller import build_path, parse_state
 from .tasks import TaskBase, TaskOutput, build_task
 
@@ -125,6 +126,7 @@ class SceneSession:
         if frame_state:
             path = task.path
         route_length = getattr(task, "travel_length", path.length)
+        road_observer = RoadObservations(static, task_key) if manages_completion or task_key in REQUIRED else None
         time_limit = float(getattr(sub, "time_limit", 0.0) or 0.0) or 60.0
         # 官方规则时限：05–08 弯道 100s、09–14 匝道/变道/辅路 200s；场景报文 TimeLimit 常为 60s，
         # 取两者较大值，等待平台结算或可验证的结束。
@@ -152,6 +154,8 @@ class SceneSession:
                 prev = (st.v, st.sim_t)
                 out_t: TaskOutput = task.step(msg, st, dt)
                 vc = out_t.vc
+                if road_observer is not None:
+                    road_observer.observe(msg, st)
                 prog = 0.0 if route_length <= 0 else st.s / route_length
 
                 for mark, name in list(marks.items()):
@@ -230,10 +234,9 @@ class SceneSession:
             acceptance["complete"] = task.maneuver_complete
         if not manages_completion:
             acceptance["positional_arrival"] = bool(arrived or done)
-        acceptance["requires_scenario_evidence"] = manages_completion or task_key in {
-            "cheliangbiandao", "huandaoshirushichu", "dingzilukoutongxing", "shizilukoutongxing",
-            "wubaohuzuozhuan", "youxingrenyouzhuan", "lvdengjinxing", "chelianghuiru", "cheliangqiechu",
-        }
+        if road_observer is not None:
+            acceptance.update(road_observer.evidence())
+        acceptance["requires_scenario_evidence"] = manages_completion or task_key in REQUIRED
         summary = {
             "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
             "end_reason": end_reason, "official_score": score, "score_source": score_src,

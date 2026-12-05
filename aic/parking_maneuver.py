@@ -118,23 +118,25 @@ class ParkingManeuver:
     def _track(self, st, segment, pose):
         # Project to this segment only. Using global route projection during a
         # reverse arc can select another section at the same coordinates.
-        progress, _ = min(self.samples[self.index], key=lambda point: math.dist(pose[:2], point[1][:2]))
+        progress, ref = min(self.samples[self.index], key=lambda point: math.dist(pose[:2], point[1][:2]))
         distance = math.dist(pose[:2], segment.end_pose[:2])
         remaining = max(segment.arc_len - progress, distance)
         gear = GearMode.REVERSE if segment.gear == "R" else GearMode.DRIVE
         direction = -1.0 if segment.gear == "R" else 1.0
-        motion_yaw = st.yaw + (math.pi if direction < 0 else 0.0)
-        look = segment.pose_at(progress + 0.80)
-        dx, dy = look[0] - st.x, look[1] - st.y
-        chord = math.hypot(dx, dy)
-        tracking_curvature = direction * 2 * math.sin(math.atan2(dy, dx) - motion_yaw) / max(chord, 0.4)
-        curvature = tracking_curvature if chord > 0.24 else segment.curvature
-        steering = max(-1.0, min(1.0, -4.0 * curvature))
+        ref_motion_yaw = ref[2] + (math.pi if direction < 0 else 0.0)
+        cross = (ref[0] - st.x) * -math.sin(ref_motion_yaw) + (ref[1] - st.y) * math.cos(ref_motion_yaw)
+        heading = wrap(ref[2] - st.yaw)
+        curvature = segment.curvature + direction * (0.68 * heading + 0.38 * cross)
+        # The R calibration measured 0.153/m at 0.60 and 0.277/m at 1.00.
+        magnitude = abs(curvature)
+        steer_mag = (magnitude / 0.255 if magnitude <= 0.153 else
+                     0.60 + (magnitude - 0.153) / 0.31)
+        steering = -math.copysign(min(1.0, steer_mag), curvature)
         speed = abs(st.v)
         end = remaining <= max(0.10, speed * 0.13 + speed**2 / 4.0) or progress >= segment.arc_len - 0.04
         if end:
             return VehicleControl(gear=gear, brake=0.10, steering=steering), True
-        cap = min(1.05, max(0.27, math.sqrt(1.4 * max(0.0, remaining - 0.10))))
+        cap = min(0.86, max(0.26, math.sqrt(1.2 * max(0.0, remaining - 0.10))))
         if speed > cap + 0.12:
             return VehicleControl(gear=gear, brake=0.045, steering=steering), False
         throttle = max(0.0, params.THR_DEAD + (1.25 * (cap - speed) + 0.04) / params.K_THR)
@@ -178,13 +180,18 @@ class ParkingManeuver:
             return VehicleControl(gear=gear, brake=0.12), False
         self.blocked = 0.0
         control, at_end = self._track(st, segment, pose)
-        self.note = f"park {self.index + 1}/{len(self.plan)} {segment.gear}"
+        end_pos, end_yaw = self.planner.pose_error(pose, segment.end_pose)
+        self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
+                     f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
+                     f"clearance={clearance:.2f}m")
         if at_end and abs(st.v) <= 0.06:
             self.settle += dt
             if self.settle >= 0.18:
                 self.settle = 0.0
-                if self.index + 1 < len(self.plan):
+                if self.index + 1 < len(self.plan) and end_pos <= 0.36 and abs(end_yaw) <= math.radians(12):
                     self.index += 1
+                elif self.index + 1 < len(self.plan):
+                    self.failure = "segment endpoint pose outside tracking tolerance"
                 else:
                     self.failure = "plan exhausted before full parking pose acceptance"
             return VehicleControl(gear=GearMode.PARKING), False
