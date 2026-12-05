@@ -47,7 +47,7 @@ def inspect_corridor(image: np.ndarray) -> dict:
 class BoardApproach:
     """Capture a closer view while remaining outside the published zone."""
 
-    def __init__(self, distance: float, regions, *, parking_area: bool = False):
+    def __init__(self, distance: float, regions, *, parking_area: bool = False, gentle: bool = False):
         self.requested = distance
         self.parking_area = parking_area
         types = ({RegionType.NORMAL_PARKING, RegionType.RESTRICTED_PARKING} if parking_area
@@ -62,10 +62,11 @@ class BoardApproach:
         self.max_abs_acceleration = 0.0
         self.phase = "wait_visual"
         self.reason = ""
+        self.first_stop = None
         self.visual = None
         self.last_frame = -math.inf
         self.valid_frames = 0
-        self.creep = PulseCreep(on=2)
+        self.creep = PulseCreep(thr=0.016, on=1) if gentle else PulseCreep(on=2)
         self.stopper = HoldStop(hold_sec=0.7)
         self.last_t = None
         self.last_speed = None
@@ -73,6 +74,9 @@ class BoardApproach:
     def stop(self, reason: str) -> None:
         if self.phase not in {"stopping", "parked"}:
             self.phase, self.reason = "stopping", reason
+            self.first_stop = {"sim_t": self.last_t, "distance_m": round(self.distance, 3),
+                               "signed_speed_mps": self.last_speed,
+                               "max_frame_speed_derivative_mps2": round(self.max_abs_acceleration, 3)}
 
     def step(self, message, frames, now: float) -> VehicleControl:
         pose, main = message.pose_gnss, message.main_vehicle
@@ -158,7 +162,8 @@ class BoardApproach:
                 "travel_limit_m": round(self.travel_limit, 3), "distance_m": round(self.distance, 3),
                 "start_region_clearance_m": self.start_clearance, "max_speed_mps": round(self.max_speed, 3),
                 "max_frame_speed_derivative_mps2": round(self.max_abs_acceleration, 3),
-                "last_visual": self.visual}
+                "last_visual": self.visual, "first_stop": self.first_stop,
+                "pulse": {"throttle": self.creep.thr, "energized_frames": self.creep.on}}
         if self.parking_area:
             evidence["parking_region_edges"] = self.start_parking_edges
         return evidence

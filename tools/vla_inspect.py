@@ -21,7 +21,7 @@ def inspect(run: Path, max_frames: int) -> Path:
     camera_frames_used: dict[str, int] = {}
     results = []
     frames = summary["images"]
-    if summary.get("board_approach"):
+    if summary.get("board_approach") or summary.get("parking_approach"):
         frames = sorted(frames, key=lambda frame: frame["sim_t"], reverse=True)
     for frame in frames:
         camera = str(frame["camera"])

@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from aic.parking_plan import GeometricPlanner, PathSegment, Slot, VehicleFootprint
 from aic.vla_observe import inspect_corridor
 
 SLOT_CODE = r"(?:[A-Z]{1,3}-?)?\d+(?:-\d+)?"
@@ -106,6 +107,65 @@ def building_risks(start, target: dict, buildings: list[dict]) -> dict:
             "safety_limit": "该线终点为建筑体中心，仅检查示意风险。矩形未相交不代表途中可通行。"}
 
 
+def sweep_rejections(start, finish, buildings: list[dict]) -> list[dict]:
+    """Check a body hypothetically aligned with a line, under four footprint interpretations."""
+    heading = math.atan2(finish[1] - start[1], finish[0] - start[0])
+    segment = PathSegment("D", math.inf, math.dist(start, finish), (*start, heading), (*finish, heading), 0.0)
+    planner, body = GeometricPlanner(), VehicleFootprint()
+    issues = []
+    for b in {b["id"]: b for b in buildings}.values():
+        width_options = {"width": b["size_m"][1], "height": b["size_m"][2]}
+        rejected = {}
+        for name, width in width_options.items():
+            for turn in (0, 90):
+                yaw = -math.radians(b["orientation_deg"][2] + turn)
+                rectangle = VehicleFootprint(b["size_m"][0], width).corners(*b["position"][:2], yaw)
+                ok, detail = planner.path_collision_free([segment], [rectangle], body)
+                if not ok:
+                    rejected[f"length_by_{name}_yaw_plus_{turn}deg"] = detail
+        if rejected:
+            issues.append({"building_id": b["id"], "building_name": b["display_name"], "rejected": rejected})
+    return issues
+
+
+def probe_public_slots(geometry: dict, ego: dict) -> dict:
+    start = ego["position"][:2]
+    yaw = -math.radians(ego["orientation_deg"][2])
+    cosine, sine = math.cos(yaw), math.sin(yaw)
+    four_m_ahead = start[0] + 4 * cosine, start[1] + 4 * sine
+    front = next((c for c in geometry.get("cameras", []) if str(c["id"]) == "0"), None)
+    slots = []
+    for value in geometry["observed_parking_slots"]:
+        aim = value["position"][:2]
+        aim_yaw = math.atan2(aim[1] - start[1], aim[0] - start[0])
+        slot = {"sdk_observation_id": value["id"], "unverified_center_xy_m": aim,
+                "distance_m": round(math.dist(start, aim), 2), "visual_occupancy_verified": False,
+                "heading_error_deg": round(abs(math.degrees(math.atan2(math.sin(aim_yaw - yaw), math.cos(aim_yaw - yaw)))), 2),
+                "illustrative_aligned_line_body_sweep_rejections": sweep_rejections(start, aim, geometry["buildings"])}
+        if front is not None and max(map(abs, front["orientation_deg"])) <= 0.05:
+            fx, _, cx, _, fy, cy, *_ = front["intrinsic_matrix"]
+            cam_x, cam_y, cam_z = front["position"]
+            x, y, z = value["position"]
+            rect = Slot(x, y, -math.radians(value["orientation_deg"][2]), *value["size_m"][:2])
+            corners = []
+            for mx, my in rect.slot_corners():
+                dx, dy = mx - start[0], my - start[1]
+                depth = cosine * dx + sine * dy - cam_x
+                left = -sine * dx + cosine * dy - cam_y
+                if depth > 0:
+                    height = ego["position"][2] + cam_z - z
+                    corners.append([round(cx - fx * left / depth, 2), round(cy + fy * height / depth, 2)])
+            if len(corners) == 4:
+                slot["camera0_nominal_corners_px"] = corners
+                slot["camera0_nominal_vertical_span_px"] = round(max(c[1] for c in corners) - min(c[1] for c in corners), 2)
+        slots.append(slot)
+    return {"body_model_size_m": [VehicleFootprint().length, VehicleFootprint().width],
+            "geometry_only": True, "autonomous_route_authorized": False,
+            "forward_4m_known_building_sweep_rejections": sweep_rejections(start, four_m_ahead, geometry["buildings"]),
+            "slot_candidates_unmatched": slots,
+            "limits": "矩形取 SDK 尺寸与朝向假设，投影取零仰角针孔与车位平面。未建图区域、车身前盲带、可见边线和空位均不能由几何推断。"}
+
+
 def audit(run: Path) -> Path:
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     geometry = json.loads((run / "navigation_inputs.json").read_text(encoding="utf-8"))
@@ -138,6 +198,9 @@ def audit(run: Path) -> Path:
         if matched := target.get("matched_building"):
             origin = frame.get("ego_pose") or geometry["ego_initial_pose"]
             item["straight_to_building_center_risk"] = building_risks(origin["position"][:2], matched, geometry["buildings"])
+        if target["kind"] in {"any_empty_slot", "numbered_slot"}:
+            origin = frame.get("ego_pose") or geometry["ego_initial_pose"]
+            item["short_route_geometry_probe"] = probe_public_slots(geometry, origin)
         observations.append(item)
 
     evidence = {"scene": summary["scene"], "observation_only": True,

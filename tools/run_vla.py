@@ -24,6 +24,7 @@ from aic.scene import (PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_
                        finish_request_status_codes, launch_scene, parse_score)
 from aic.vla import parse_instruction, save_debug, to_vla_output
 from aic.vla_observe import BoardApproach
+from aic.vla_submit import TextSubmission
 
 TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
 VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
@@ -106,10 +107,11 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     navigation_inputs = None
     parking_slots: dict[int, dict] = {}
     approach = None
-    ocr_views: deque[tuple[str, np.ndarray]] = deque()
+    standstill_started = None
+    ocr_views: deque[tuple[dict, np.ndarray]] = deque()
     pending: Future | None = None
-    pending_image = None
-    current_output = None
+    pending_frame = None
+    submission = TextSubmission()
     api = None
     proc = None
     loop = None
@@ -122,16 +124,16 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     sdk_logger.addHandler(sdk_end)
 
     def collect() -> None:
-        nonlocal current_output, pending
+        nonlocal pending
         detections = pending.result()
         pending = None
         text, extension = extract_instruction(detections, structured_phrases=args.structured_phrases)
-        event = {"image": pending_image, "text": text, "detections": detections,
+        live_epoch = pending_frame["clock_epoch"] == summary["sdk_clock"]["regressions"]
+        event = {**pending_frame, "live_epoch": live_epoch, "text": text, "detections": detections,
                  "extension": extension.model_dump(by_alias=True) if extension else None}
         detections_log.append(event)
-        if extension is not None and current_output is None:
-            current_output = extension
-            summary["outputs"].append({"image": pending_image, "extension": event["extension"]})
+        if extension is not None and live_epoch:
+            submission.observe(extension, pending_frame["image"], pending_frame["sim_t"])
 
     with ThreadPoolExecutor(max_workers=1) as worker:
         try:
@@ -151,7 +153,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
             if approach_distance:
                 approach = BoardApproach(approach_distance, static.vla_extension.regions,
-                                         parking_area=bool(args.approach_parking))
+                                         parking_area=bool(args.approach_parking), gentle=args.gentle_approach)
             navigation_inputs = {
                 "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
                 "route_point_count": len(static.route),
@@ -185,6 +187,12 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 previous = summary.get("last_sim_t")
                 if previous is not None and sim_t < previous - 0.5:
                     clock["regressions"] += 1
+                    sampled_at.clear()
+                    ocr_views.clear()
+                    submission.discard_pending()
+                    if approach is not None:
+                        approach.stop("SDK 时钟回退，结束取景前移")
+                    standstill_started = None
                     if clock["first_regression"] is None:
                         clock["first_regression"] = {"previous_s": previous, "new_s": sim_t,
                                                      "capture_wall_s": round(wall_elapsed, 3)}
@@ -196,9 +204,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if time.monotonic() >= deadline:
                         approach.stop("达到采样时间预算")
                     control = approach.step(message, frames, sim_t)
-                api.set_vehicle_control(control, vla_extension=current_output)
-                if current_output is not None:
-                    summary["transport_sent"] += 1
+                submission.send(api, control, sim_t, wall_elapsed)
 
                 if navigation_inputs["ego_initial_pose"] is None:
                     navigation_inputs["ego_initial_pose"] = published_pose(message.pose_gnss)
@@ -223,9 +229,12 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if image is None or min(image.shape[:2]) < 64:
                         continue
                     camera = str(frame.id)
+                    interval = 0.8
                     if approach is not None and approach.phase == "approach" and camera != "0":
-                        continue
-                    if sim_t - sampled_at.get(camera, -10.0) < 0.8:
+                        if not args.gentle_approach or camera not in {"1", "2"}:
+                            continue
+                        interval = 1.6
+                    if sim_t - sampled_at.get(camera, -10.0) < interval:
                         continue
                     sampled_at[camera] = sim_t
                     if len(summary["images"]) >= args.max_images:
@@ -236,11 +245,29 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                                               "shape": list(image.shape),
                                               "ego_pose": published_pose(message.pose_gnss),
                                               "approach_phase": approach.phase if approach else None})
-                    if ocr is not None and current_output is None and sim_t >= 0.4:
-                        ocr_views.append((name, image.copy()))
-                if ocr_views and pending is None and current_output is None:
-                    pending_image, image = ocr_views.popleft()
+                    if ocr is not None and submission.selected is None and sim_t >= 0.4:
+                        source = {"image": name, "camera": camera, "sim_t": sim_t,
+                                  "clock_epoch": clock["regressions"]}
+                        ocr_views.append((source, image.copy()))
+                if ocr_views and pending is None and submission.selected is None:
+                    pending_frame, image = ocr_views.popleft()
                     pending = worker.submit(ocr.recognize, image)
+                if args.settle_after_survey and approach.phase == "parked":
+                    if message.main_vehicle.gear is GearMode.PARKING and abs(message.main_vehicle.speed) <= 0.05:
+                        if standstill_started is None:
+                            standstill_started = (sim_t, wall_elapsed)
+                    else:
+                        standstill_started = None
+                    if (standstill_started is not None and summary["images"]
+                            and sim_t - standstill_started[0] >= 1.0 and wall_elapsed - standstill_started[1] >= 1.0):
+                        summary["survey_capture_finish"] = {
+                            "close_mode": "local_stop_after_park_ack", "scene_success": None,
+                            "start_sim_s": standstill_started[0], "end_sim_s": sim_t,
+                            "start_wall_s": round(standstill_started[1], 3), "end_wall_s": round(wall_elapsed, 3),
+                            "observation_result": approach.reason,
+                        }
+                        summary["reason"] = "SDK 已回报驻车停稳，本地取景结束"
+                        break
                 if time.monotonic() >= deadline and (approach is None or approach.phase == "parked"
                                                      or time.monotonic() >= deadline + 3.0):
                     summary["reason"] = "采样时段结束"
@@ -264,6 +291,12 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             summary["scene_exited"] = _graceful_close(proc, evidence=summary["process"])
             summary["official_score"], summary["score_source"] = parse_score(started, player_log_before)
             summary["ocr_queued_remaining"] = len(ocr_views)
+            summary["submission"] = submission.evidence()
+            summary["transport_sent"] = int(submission.written)
+            if submission.selected is not None:
+                summary["outputs"].append({"image": submission.frames[-1]["image"],
+                                           "extension": submission.selected.model_dump(by_alias=True),
+                                           "written_to_sdk_socket": submission.written})
             if approach is not None:
                 key = "parking_approach" if args.approach_parking else "board_approach"
                 summary[key] = approach.evidence()
@@ -271,6 +304,11 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 log_path = out / "Player.log"
                 shutil.copy2(PLAYER_LOG, log_path)
                 summary["finish_request_http_statuses"] = finish_request_status_codes(log_path)
+            statuses = summary.get("finish_request_http_statuses", [])
+            summary["settlement"] = {"player_log_score": summary["official_score"],
+                                     "http_error_observed": any(status >= 400 for status in statuses),
+                                     "platform_end_event_observed": sdk_end.reason == "platform_end",
+                                     "save_confirmed": None}
             if navigation_inputs is not None:
                 navigation_inputs["observed_parking_slots"] = list(parking_slots.values())
                 save_json(out / "navigation_inputs.json", navigation_inputs)
@@ -298,6 +336,8 @@ def main() -> int:
                             help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
     approaches.add_argument("--approach-parking", type=float, default=0.0, metavar="M",
                             help="停车区培训观察用，验证视觉近地通道并在公开停车区域外接近至多 4 m")
+    parser.add_argument("--gentle-approach", action="store_true", help="取景前移使用单帧小油门候选并补采两侧相机")
+    parser.add_argument("--settle-after-survey", action="store_true", help="SDK 确认驻车且停稳后主动关闭本地取景，保留结算来源")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
         parser.error("--secs 和 --max-images 必须为正数")
@@ -311,6 +351,8 @@ def main() -> int:
         parser.error("--approach-parking 必须在 0 到 4 m 之间")
     if args.approach_parking and (args.scene != "vla_IllegalParkingDetection" or not args.capture_only or args.image):
         parser.error("--approach-parking 仅支持停车区 --capture-only 训练观察")
+    if (args.gentle_approach or args.settle_after_survey) and not (args.approach_board or args.approach_parking):
+        parser.error("--gentle-approach 与 --settle-after-survey 仅支持两种取景前移模式")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     ocr = LocalOCR() if args.image or not args.capture_only else None
     return (recognize_file(ocr, args.image, structured_phrases=args.structured_phrases)

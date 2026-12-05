@@ -30,6 +30,7 @@ from aic.vla import (
     yellow_board_candidates,
 )
 from aic.vla_observe import BoardApproach, inspect_corridor, region_forward_clearance
+from aic.vla_submit import TextSubmission
 from tools.run_vla import extract_instruction, published_geometry
 
 
@@ -314,6 +315,54 @@ def test_parse_function_zone_rules() -> None:
 
 
 # ---------------------------------------------------------------- OCR 后端
+
+
+def test_stable_text_submission_is_written_once() -> None:
+    detections = [{"text": "限时80秒内到达教学楼东门口停车", "confidence": 0.98}]
+    _, output = extract_instruction(detections, structured_phrases=True)
+    assert output is not None
+    submission = TextSubmission()
+    sent = []
+    api = SimpleNamespace(set_vehicle_control=lambda _, vla_extension: sent.append(vla_extension))
+    control = VehicleControl(gear=GearMode.PARKING)
+
+    submission.observe(output, "camera0-a.png", 0.8)
+    submission.observe(output, "camera1-a.png", 0.8)
+    submission.send(api, control, 1.0, 1.0)
+    assert sent == [None]
+
+    submission.observe(output, "camera0-b.png", 1.6)
+    submission.send(api, control, 1.8, 1.8)
+    submission.discard_pending()
+    submission.send(api, control, 0.1, 4.0)
+    submission.send(api, control, 0.2, 4.1)
+    assert sent == [None, output, None, None]
+    assert submission.written and submission.attempted
+
+
+def test_text_submission_does_not_retry_an_uncertain_write() -> None:
+    _, output = extract_instruction([{"text": "60秒内去到练习楼入口", "confidence": 0.99}])
+    assert output is not None
+    submission = TextSubmission()
+    submission.observe(output, "source-a.png", 0.8)
+    submission.discard_pending()
+    submission.observe(output, "source-b.png", 0.8)
+    assert submission.selected is None
+    submission.observe(output, "source-c.png", 1.6)
+    seen = []
+
+    def send(_, vla_extension):
+        seen.append(vla_extension)
+        if vla_extension is not None:
+            raise ConnectionError("partial write uncertain")
+
+    api = SimpleNamespace(set_vehicle_control=send)
+    control = VehicleControl(gear=GearMode.PARKING)
+    with pytest.raises(ConnectionError):
+        submission.send(api, control, 1.8, 1.8)
+    submission.send(api, control, 1.9, 1.9)
+    assert seen == [output, None]
+    assert submission.attempted and not submission.written
 
 
 def test_stub_ocr_chain() -> None:
