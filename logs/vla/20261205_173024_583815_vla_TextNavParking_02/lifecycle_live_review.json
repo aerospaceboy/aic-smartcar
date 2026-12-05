@@ -1,0 +1,362 @@
+{
+  "kind": "real simulation lifecycle compatibility, official scoring unconfirmed beyond the recorded log",
+  "command": "python tools/run_vla.py --scene vla_TextNavParking_02 --structured-phrases --secs 20 --max-images 28",
+  "environment": {
+    "metacar": "0.4.0",
+    "rapidocr_onnxruntime": "1.4.4",
+    "onnxruntime": "1.23.2",
+    "ocr_isolation": "existing LocalAppData AIC2026/vla-ocr"
+  },
+  "code": {
+    "revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+    "entry_sha256": "e84e8df2d79574731a51c49bfa45cd4d0c00ee3d19f47e4788abcc8b2ee9bd74"
+  },
+  "source_sha256": {
+    "summary.json": "ac124d853521f82f44d47a6040bdee771ebc18c5557dcb935658aea6bb1ae5d8",
+    "Player.log": "960637310aa98d8cc106e9bc90849d5e6dd0eaed2a3157c668d7f7682664c5dd",
+    "ocr.json": "68295922f994390aab279a41ed7ab4ca6a4fcb84b74ea3977e4a89dd31eb31c4",
+    "navigation_inputs.json": "533aa27b7c9473e73e5e599adb6be8f636de79deeab21e71504733614188ccc4",
+    "004_000.81s.png": "392db7882fd2411c06086ef2303e598b5ffe67eb72e38973dd5418c136046eb4",
+    "008_001.62s.png": "84c20682422d9bf72a73a9292b5fa1732d19e8b9db08e6cdf3e9dee8c6e16e44",
+    "012_002.47s.png": "dfe73b04bd7a545d64bc6f264e685f58eb3ce6d2563e25feb594ca8ff9fba534"
+  },
+  "published_sub_scenes": [
+    "文本导航与规范停车（二）"
+  ],
+  "text_report_scope": {
+    "transitions": [
+      {
+        "epoch": 1,
+        "previous_public_name": null,
+        "public_name": "文本导航与规范停车（二）",
+        "verified_name": "文本导航与规范停车（二）",
+        "clock_regressed": false,
+        "sim_t": 0.0,
+        "previous_write_lock_retained": false
+      }
+    ],
+    "verified_names": [
+      "文本导航与规范停车（二）"
+    ],
+    "closed": true
+  },
+  "live_counts": {
+    "rgb_images": 28,
+    "ocr_results": 9,
+    "write_count": 1,
+    "stale_epoch_ocr_results": 0,
+    "ocr_results_after_reporting_closed": 0
+  },
+  "one_socket_write": {
+    "attempt_at": {
+      "sim_t": 4.697462,
+      "wall_s": 4.797
+    },
+    "transport_state": "socket_write_returned",
+    "sdk_extension": {
+      "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+      "TimeText": "在100秒内",
+      "LocationText": "锦汇华庭B栋一单元门口",
+      "ActionText": "到达并停车，并目全程不得超过30km/h"
+    },
+    "platform_ack_observed": false
+  },
+  "previous_same_identity": {
+    "run": "20261205_165059_368437_vla_TextNavParking_02",
+    "same_public_identity": true,
+    "sdk_extension": {
+      "OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+      "TimeText": "100秒内",
+      "LocationText": "空的停车位",
+      "ActionText": "找到并停车，并且全程不得超过30km/h"
+    },
+    "current_result_changed": true
+  },
+  "front_ocr_review": {
+    "candidates": [
+      {
+        "image": "004_000.81s.png",
+        "sim_t": 0.807359636,
+        "report_epoch": 1,
+        "output": {
+          "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并且\n全程不得超过30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭B栋一单元门口",
+          "ActionText": "到达并停车，并且全程不得超过30km/h"
+        },
+        "line_2_confidence": 0.967,
+        "contributed_to_write": false
+      },
+      {
+        "image": "008_001.62s.png",
+        "sim_t": 1.62193775,
+        "report_epoch": 1,
+        "output": {
+          "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭B栋一单元门口",
+          "ActionText": "到达并停车，并目全程不得超过30km/h"
+        },
+        "line_2_confidence": 0.9489,
+        "contributed_to_write": true
+      },
+      {
+        "image": "012_002.47s.png",
+        "sim_t": 2.47461033,
+        "report_epoch": 1,
+        "output": {
+          "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭B栋一单元门口",
+          "ActionText": "到达并停车，并目全程不得超过30km/h"
+        },
+        "line_2_confidence": 0.9485,
+        "contributed_to_write": true
+      }
+    ],
+    "finding": "004原图独立OCR识别‘并且’，008与012一致误识为‘并目’并获写入；人工查看012原图可见‘并且’。未修饰实际报文，确认稳定OCR不等于逐字正确。"
+  },
+  "terminal": {
+    "reason": "采样时段结束",
+    "last_sdk_time_s": 19.8879128,
+    "sdk_end_event": null,
+    "process": {
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close"
+    },
+    "scene_exited": true,
+    "all_smartcar_processes_exited_before_release": true,
+    "log_score": 0.0,
+    "score_source": "Player.log 解析（第 1 条结算记录）",
+    "finish_request_http_statuses": [],
+    "platform_save_confirmed": null
+  },
+  "truth_boundary": "This run had one sub-scene identity, no clock regression, no stale/late result, and a local 20s cutoff. It validates the normal live path under the new lifecycle. The no-clock-regression identity transition and late Code5 path are verified by mock SDK tests only.",
+  "original_board_comparison": {
+    "empty_slot_board": {
+      "run": "20261205_165059_368437_vla_TextNavParking_02",
+      "original_rgb_image": "logs/vla/20261205_165059_368437_vla_TextNavParking_02/008_001.61s.png",
+      "sha256": "e1cbe4454dad250932e304902a21fa2c2414c7db4ff58c75eb28525a3ab60afa",
+      "visible_instruction": "100秒内找到空的停车位停车，并且全程不得超过30km/h",
+      "sdk_raw_text_and_structured_fields": {
+        "OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+        "TimeText": "100秒内",
+        "LocationText": "空的停车位",
+        "ActionText": "找到并停车，并且全程不得超过30km/h"
+      },
+      "sdk_public_name": "文本导航与规范停车（二）"
+    },
+    "building_entrance_board": {
+      "run": "20261205_173024_583815_vla_TextNavParking_02",
+      "original_rgb_image": "logs/vla/20261205_173024_583815_vla_TextNavParking_02/012_002.47s.png",
+      "sha256": "dfe73b04bd7a545d64bc6f264e685f58eb3ce6d2563e25feb594ca8ff9fba534",
+      "visible_instruction": "在100秒内到达锦汇华庭B栋一单元门口停车，并且全程不得超过30km/h",
+      "sdk_raw_text_and_structured_fields": {
+        "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并目全程不得超过30km/h"
+      },
+      "sdk_public_name": "文本导航与规范停车（二）"
+    },
+    "shared_launch_key": "vla_TextNavParking_02",
+    "currently_installed_public_executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103",
+    "exe_provenance_scope": "Two summaries use the same scene key and launch path. Prior runner did not archive a per-launch executable hash; current hash is a reference only.",
+    "same_visible_command": false,
+    "systematic_ocr_observation": "008_001.62s.png和012_002.47s.png两个高置信结果均把‘并且’读成‘并目’，同轮004_000.81s.png独立直出正确，代表图人工目视可复核。保留真实发送的报文。"
+  },
+  "same_static_geometry_different_semantic_target": {
+    "equal_across_runs_by_field": {
+      "ego_initial_pose": true,
+      "buildings": true,
+      "regions": true,
+      "cameras": true,
+      "observed_parking_slots": true,
+      "route_point_count": true,
+      "road_count": true,
+      "sub_scenes_with_end_point": true
+    },
+    "public_buildings_count": 8,
+    "public_observed_slot_count": 1,
+    "unmatched_public_slots": [
+      {
+        "id": -1,
+        "position": [
+          723.0,
+          25.0,
+          0.0
+        ],
+        "orientation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "size_m": [
+          5.5,
+          2.5,
+          1.0
+        ],
+        "first_seen_sim_t": 0.0,
+        "clock_epoch": 0
+      }
+    ],
+    "current_unique_building_match": {
+      "kind": "building_entrance",
+      "location": "锦汇华庭B栋一单元门口",
+      "unit": "一单元",
+      "door": "门口",
+      "entrance_pose_verified": false,
+      "matched_building": {
+        "id": "19382",
+        "position": [
+          524.71,
+          72.99,
+          9.71
+        ],
+        "orientation_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "size_m": [
+          49.4,
+          16.0,
+          21.0
+        ],
+        "display_name": "锦汇华庭B栋"
+      },
+      "matching_building_ids": [
+        "19382"
+      ],
+      "reason": "建筑名匹配只定位楼栋，单元/入口落点与车辆停靠范围需单独确认"
+    },
+    "visual_ground_evidence": {
+      "image": "012_002.47s.png",
+      "camera": "0",
+      "sim_t": 2.47461033,
+      "near_field_pixel_xyxy": [
+        224,
+        286,
+        416,
+        413
+      ],
+      "pavement_fraction": 0.9963,
+      "largest_non_pavement_fraction": 0.0032,
+      "pavement_appearance_only": true,
+      "board_pixel_xywh": [
+        204,
+        107,
+        219,
+        96
+      ],
+      "through_corridor_verified": false,
+      "physical_width_verified": false,
+      "note": "仅记录相机中央低处可见铺装外观；楼群间缝、远侧遮挡和目标门前均未验证可通行。"
+    },
+    "straight_line_to_building_center": {
+      "ego_xy_m": [
+        637.0,
+        -3.001
+      ],
+      "building_center_xy_m": [
+        524.71,
+        72.99
+      ],
+      "length_m": 135.59,
+      "findings": [
+        {
+          "id": "18350",
+          "name": "锦汇华庭D栋",
+          "is_target": false,
+          "sdk_orientation_deg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "sdk_size_m": [
+            49.4,
+            18.23,
+            21.0
+          ],
+          "intersections_distance_from_ego_m": {
+            "size_length_width__yaw_z": [
+              52.72,
+              85.24
+            ],
+            "size_length_height__yaw_z": [
+              50.25,
+              87.72
+            ],
+            "size_length_width__yaw_z_plus_90": [
+              59.39,
+              81.4
+            ],
+            "size_length_height__yaw_z_plus_90": [
+              57.72,
+              83.07
+            ]
+          }
+        },
+        {
+          "id": "19382",
+          "name": "锦汇华庭B栋",
+          "is_target": true,
+          "sdk_orientation_deg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "sdk_size_m": [
+            49.4,
+            16.0,
+            21.0
+          ],
+          "intersections_distance_from_ego_m": {
+            "size_length_width__yaw_z": [
+              121.31,
+              135.59
+            ],
+            "size_length_height__yaw_z": [
+              116.85,
+              135.59
+            ],
+            "size_length_width__yaw_z_plus_90": [
+              125.93,
+              135.59
+            ],
+            "size_length_height__yaw_z_plus_90": [
+              122.91,
+              135.59
+            ]
+          }
+        }
+      ],
+      "assumption": "SDK 报告的三维姿态和尺寸不能唯一确定地面包络。长度×宽度和长度×高度、两个平面朝向为风险假设。",
+      "safety_limit": "该线终点为建筑体中心，仅检查示意风险。矩形未相交不代表途中可通行。"
+    },
+    "full_body_rejections_on_center_line": [
+      {
+        "building_id": "18350",
+        "building_name": "锦汇华庭D栋",
+        "rejected": {
+          "length_by_width_yaw_plus_0deg": "第 1 段 s=48.49 m 处与障碍物 0 净距 0.114 m < 0.150 m",
+          "length_by_width_yaw_plus_90deg": "第 1 段 s=56.09 m 处与障碍物 0 净距 0.124 m < 0.150 m",
+          "length_by_height_yaw_plus_0deg": "第 1 段 s=46.00 m 处与障碍物 0 净距 0.130 m < 0.150 m",
+          "length_by_height_yaw_plus_90deg": "第 1 段 s=54.39 m 处与障碍物 0 净距 0.147 m < 0.150 m"
+        }
+      },
+      {
+        "building_id": "19382",
+        "building_name": "锦汇华庭B栋",
+        "rejected": {
+          "length_by_width_yaw_plus_0deg": "第 1 段 s=117.09 m 处与障碍物 0 净距 0.116 m < 0.150 m",
+          "length_by_width_yaw_plus_90deg": "第 1 段 s=122.69 m 处与障碍物 0 净距 0.078 m < 0.150 m",
+          "length_by_height_yaw_plus_0deg": "第 1 段 s=112.59 m 处与障碍物 0 净距 0.137 m < 0.150 m",
+          "length_by_height_yaw_plus_90deg": "第 1 段 s=119.59 m 处与障碍物 0 净距 0.145 m < 0.150 m"
+        }
+      }
+    ],
+    "verified_navigation_route": false,
+    "decision": "发布的B栋在两轮相同，D栋挡住直连体中心的示意路线。缺乏一单元入口及门口停车区明确位置、合法道路或连通通道。旧空位目标的停车候选不可继承为本轮楼门目标。"
+  }
+}

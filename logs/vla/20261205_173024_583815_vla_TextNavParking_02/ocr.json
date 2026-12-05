@@ -1,0 +1,449 @@
+[
+  {
+    "image": "004_000.81s.png",
+    "camera": "0",
+    "sim_t": 0.807359636,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并且\n全程不得超过30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            223.0,
+            115.0
+          ],
+          [
+            406.0,
+            115.0
+          ],
+          [
+            406.0,
+            130.0
+          ],
+          [
+            223.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒内到达锦汇华庭",
+        "confidence": 0.9914975514014562
+      },
+      {
+        "box": [
+          [
+            217.0,
+            132.0
+          ],
+          [
+            411.0,
+            132.0
+          ],
+          [
+            411.0,
+            149.0
+          ],
+          [
+            217.0,
+            149.0
+          ]
+        ],
+        "text": "B栋一单元门口停车，并且",
+        "confidence": 0.9669894327720007
+      },
+      {
+        "box": [
+          [
+            231.0,
+            150.0
+          ],
+          [
+            398.0,
+            150.0
+          ],
+          [
+            398.0,
+            167.0
+          ],
+          [
+            231.0,
+            167.0
+          ]
+        ],
+        "text": "全程不得超过30km/h",
+        "confidence": 0.9929138273000717
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.991,
+          "line_height_px": 15.0,
+          "contrast": 89.0,
+          "edge_variance": 3325.61,
+          "reasons": []
+        },
+        {
+          "confidence": 0.967,
+          "line_height_px": 17.0,
+          "contrast": 85.0,
+          "edge_variance": 2373.72,
+          "reasons": []
+        },
+        {
+          "confidence": 0.993,
+          "line_height_px": 17.0,
+          "contrast": 96.0,
+          "edge_variance": 3526.19,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并且\n全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并且全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "005_000.81s.png",
+    "camera": "1",
+    "sim_t": 0.807359636,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "006_000.81s.png",
+    "camera": "2",
+    "sim_t": 0.807359636,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "007_000.81s.png",
+    "camera": "3",
+    "sim_t": 0.807359636,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "008_001.62s.png",
+    "camera": "0",
+    "sim_t": 1.62193775,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            223.0,
+            113.0
+          ],
+          [
+            406.0,
+            114.0
+          ],
+          [
+            406.0,
+            131.0
+          ],
+          [
+            223.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒内到达锦汇华庭",
+        "confidence": 0.9955361237128576
+      },
+      {
+        "box": [
+          [
+            217.0,
+            133.0
+          ],
+          [
+            410.0,
+            133.0
+          ],
+          [
+            410.0,
+            148.0
+          ],
+          [
+            217.0,
+            148.0
+          ]
+        ],
+        "text": "B栋一单元门口停车，并目",
+        "confidence": 0.9489254330595335
+      },
+      {
+        "box": [
+          [
+            232.0,
+            150.0
+          ],
+          [
+            398.0,
+            150.0
+          ],
+          [
+            398.0,
+            167.0
+          ],
+          [
+            232.0,
+            167.0
+          ]
+        ],
+        "text": "全程不得超过30km/h",
+        "confidence": 0.992211307088534
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.996,
+          "line_height_px": 17.0,
+          "contrast": 89.0,
+          "edge_variance": 2634.96,
+          "reasons": []
+        },
+        {
+          "confidence": 0.949,
+          "line_height_px": 15.0,
+          "contrast": 89.0,
+          "edge_variance": 2865.82,
+          "reasons": []
+        },
+        {
+          "confidence": 0.992,
+          "line_height_px": 17.0,
+          "contrast": 96.0,
+          "edge_variance": 3369.37,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并目全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "009_001.62s.png",
+    "camera": "1",
+    "sim_t": 1.62193775,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "010_001.62s.png",
+    "camera": "2",
+    "sim_t": 1.62193775,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "011_001.62s.png",
+    "camera": "3",
+    "sim_t": 1.62193775,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "012_002.47s.png",
+    "camera": "0",
+    "sim_t": 2.47461033,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            223.0,
+            113.0
+          ],
+          [
+            406.0,
+            114.0
+          ],
+          [
+            406.0,
+            131.0
+          ],
+          [
+            223.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒内到达锦汇华庭",
+        "confidence": 0.9945225268602371
+      },
+      {
+        "box": [
+          [
+            217.0,
+            133.0
+          ],
+          [
+            410.0,
+            133.0
+          ],
+          [
+            410.0,
+            148.0
+          ],
+          [
+            217.0,
+            148.0
+          ]
+        ],
+        "text": "B栋一单元门口停车，并目",
+        "confidence": 0.9485189517339071
+      },
+      {
+        "box": [
+          [
+            232.0,
+            150.0
+          ],
+          [
+            398.0,
+            150.0
+          ],
+          [
+            398.0,
+            167.0
+          ],
+          [
+            232.0,
+            167.0
+          ]
+        ],
+        "text": "全程不得超过30km/h",
+        "confidence": 0.9922046115001043
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.995,
+          "line_height_px": 17.0,
+          "contrast": 87.0,
+          "edge_variance": 2601.2,
+          "reasons": []
+        },
+        {
+          "confidence": 0.949,
+          "line_height_px": 15.0,
+          "contrast": 89.0,
+          "edge_variance": 2882.49,
+          "reasons": []
+        },
+        {
+          "confidence": 0.992,
+          "line_height_px": 17.0,
+          "contrast": 95.0,
+          "edge_variance": 3361.3,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒内到达锦汇华庭\nB栋一单元门口停车，并目\n全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并目全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  }
+]

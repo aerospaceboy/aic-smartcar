@@ -1041,6 +1041,25 @@
         "position_then_stable": true,
         "training_score": null,
         "evidence": "logs/runs/171218_lianxu5_r1/delayed_skip_reentry_review.json"
+      },
+      "172342_lianxu3_r1": {
+        "scene": "lianxu3",
+        "status": "real post-update run",
+        "checkpoints": 2,
+        "expected": 8,
+        "skip_written": 1,
+        "retry": 0,
+        "relocation_after_first_frame_s": 0.034,
+        "score": null,
+        "evidence": "logs/runs/172342_lianxu3_r1/summary.json"
+      },
+      "20261205_173024_583815_vla_TextNavParking_02": {
+        "scene": "vla_TextNavParking_02",
+        "status": "real single-identity output",
+        "sdk_writes": 1,
+        "training_log_score": 0,
+        "task_completed": false,
+        "evidence": "logs/vla/20261205_173024_583815_vla_TextNavParking_02/lifecycle_live_review.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
