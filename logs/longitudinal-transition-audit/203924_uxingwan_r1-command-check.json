@@ -1,0 +1,20 @@
+{
+  "run": "203924_uxingwan_r1",
+  "frames_sha256": "e1e100c1646e20209eef558668b5b7ac19b47c8621b7c4d8bf15a1640351a876",
+  "trace_sha256": "b18d187687bf2fd3b0cd841bd3411cc6a0cf29767d27cec176f439db2a152579",
+  "mechanism": null,
+  "commands_sha256": null,
+  "observed_commands": {
+    "frames": 1201,
+    "normal_max_command_change_per_frame": {
+      "throttle": 0.02,
+      "brake": 0.02
+    },
+    "coast_frames": 352,
+    "active_pedal_switches": 93,
+    "violations": [],
+    "command_checks_passed": true,
+    "scope": "Command-only replay on supplied states. No simulated movement, safety verdict, or score is inferred."
+  },
+  "candidate_commands": null
+}

@@ -1,0 +1,20 @@
+{
+  "run": "145326_emergencystop_r1",
+  "frames_sha256": "a9a8c97f8305d5c0f9b2be259df58e4837351cb5671fde6491a4ad9eab935d6f",
+  "trace_sha256": null,
+  "mechanism": null,
+  "commands_sha256": null,
+  "observed_commands": {
+    "frames": 674,
+    "normal_max_command_change_per_frame": {
+      "throttle": 0.0257,
+      "brake": 0.08
+    },
+    "coast_frames": 198,
+    "active_pedal_switches": 3,
+    "violations": [],
+    "command_checks_passed": true,
+    "scope": "Command-only replay on supplied states. No simulated movement, safety verdict, or score is inferred."
+  },
+  "candidate_commands": null
+}

@@ -1,0 +1,20 @@
+{
+  "run": "144505_xiansuxingshi_r1",
+  "frames_sha256": "ea74e64bd8d0547a121087a3060dd918559bffbcb5880bf6d62e2ffc3087ca07",
+  "trace_sha256": null,
+  "mechanism": null,
+  "commands_sha256": null,
+  "observed_commands": {
+    "frames": 1017,
+    "normal_max_command_change_per_frame": {
+      "throttle": 0.02,
+      "brake": 0.0111
+    },
+    "coast_frames": 755,
+    "active_pedal_switches": 1,
+    "violations": [],
+    "command_checks_passed": true,
+    "scope": "Command-only replay on supplied states. No simulated movement, safety verdict, or score is inferred."
+  },
+  "candidate_commands": null
+}

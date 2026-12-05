@@ -7,7 +7,10 @@ from pathlib import Path
 
 import numpy as np
 
-from audit_training import archived_score
+if __package__:
+    from .audit_training import archived_score
+else:
+    from audit_training import archived_score
 
 
 ROOT = Path(__file__).resolve().parents[1]

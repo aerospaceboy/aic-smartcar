@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T20:55:10+08:00",
+  "updated": "2026-12-05T21:06:13+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "用户按下实体Esc。21运行205313正常结束后温和退出，成绩留空；桌面和训练暂停。",
+    "paused_work": "纵向专项离线诊断、原控制器回放及候选命令验收工具已保存。桌面和仿真等待明确恢复授权。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1753,9 +1753,16 @@
     "confirmed_basic_delta": 40.0,
     "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
     "offline_repeat_audit": "logs/precision-repeat-evidence.json",
-    "next_scene": "24",
+    "next_scene": "21",
     "live_training_authorized": false,
-    "interrupted_run": "205313_chunzhichedaoboche_r1"
+    "interrupted_run": "205313_chunzhichedaoboche_r1",
+    "longitudinal_validation": "docs/LONGITUDINAL_VALIDATION.md",
+    "longitudinal_evidence": "logs/longitudinal-transition-audit/findings.json",
+    "remaining_parking_order": [
+      "21",
+      "24",
+      "22"
+    ]
   },
   "training_log_confirmations": {
     "194512_shangxiapotingche_r1": {

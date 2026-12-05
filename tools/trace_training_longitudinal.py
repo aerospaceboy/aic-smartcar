@@ -8,6 +8,21 @@ import sys
 from time import perf_counter_ns, time_ns
 
 
+def trace_control_send(send, frames, clock=perf_counter_ns):
+    """Record the public SDK call boundary, including the final safety-selected command."""
+    def observe(api, control, *args, **kwargs):
+        if not frames:
+            return send(api, control, *args, **kwargs)
+        frame = frames[-1]
+        frame.update(sent_throttle=control.throttle, sent_brake=control.brake,
+                     sent_steering=control.steering, sent_gear=control.gear.name)
+        frame["sdk_send_enter_ns"] = clock()
+        result = send(api, control, *args, **kwargs)
+        frame["sdk_send_return_ns"] = clock()
+        return result
+    return observe
+
+
 def main():
     staged, project = (Path(arg).resolve() for arg in sys.argv[1:3])
     scene_id, *flags = sys.argv[3:]
@@ -26,7 +41,9 @@ def main():
     from aic.pid import PID
 
     read_frame = driver.parse_state
+    send = driver.SceneAPI.set_vehicle_control
     drive = LongitudinalController.step
+    sync = LongitudinalController.sync_to
     pid_step = PID.step
     frames = []
     current = {}
@@ -36,13 +53,17 @@ def main():
     pending_markers = [66, 69] if scene_id == "06" else []
 
     def observe_frame(msg, path, goal, prev):
+        parse_enter = perf_counter_ns()
+        wall_enter = time_ns()
         state = read_frame(msg, path, goal, prev)
         car = msg.main_vehicle
         current.clear()
         current.update(sdk_t=state.sim_t, sdk_dt=state.sim_t - prev[1] if prev else None,
-                       receive_ns=perf_counter_ns(), s=state.s, v=state.v, a=state.a,
+                       parse_enter_ns=parse_enter, parse_return_ns=perf_counter_ns(), host_wall_enter_ns=wall_enter,
+                       s=state.s, v=state.v, a=state.a, z=msg.pose_gnss.pos_z,
                        lateral_error=state.e, gear_feedback=car.gear.name,
-                       throttle_feedback=car.throttle, brake_feedback=car.brake)
+                       throttle_feedback=car.throttle, brake_feedback=car.brake,
+                       steering_feedback=car.steering)
         frames.append(current.copy())
         if pending_markers and state.s >= pending_markers[0]:
             run_dirs = set(runs.glob(f"*_{scene}_r1")) - existing
@@ -79,15 +100,26 @@ def main():
             throttle_request=throttle_request, brake_request=brake_request, **pid_values)
         return throttle, brake, a_cmd
 
+    def observe_sync(self, speed):
+        before = (self.v_ref_lim, self.pid._i, self.trim)
+        result = sync(self, speed)
+        frames[-1].update(sync_reference_before=before[0], sync_integral_before=before[1], sync_trim_before=before[2],
+                          sync_reference_after=self.v_ref_lim, sync_integral_after=self.pid._i, sync_trim_after=self.trim)
+        return result
+
     driver.parse_state = observe_frame
+    driver.SceneAPI.set_vehicle_control = trace_control_send(send, frames)
     LongitudinalController.step = observe_drive
+    LongitudinalController.sync_to = observe_sync
     PID.step = observe_pid
     sys.argv = [str(entry), str(project), scene_id, *flags]
     try:
         runpy.run_path(str(entry), run_name="__main__")
     finally:
         driver.parse_state = read_frame
+        driver.SceneAPI.set_vehicle_control = send
         LongitudinalController.step = drive
+        LongitudinalController.sync_to = sync
         PID.step = pid_step
         new = set(runs.glob(f"*_{scene}_r1")) - existing
         if len(new) == 1 and frames:
@@ -101,7 +133,8 @@ def main():
                 "wrapper_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 "launcher_sha256": hashlib.sha256(entry.read_bytes()).hexdigest(),
                 "recorded_frames": len(frames),
-                "note": "Driver source fingerprint in summary.json. Feedback precedes output in each row.",
+                "note": ("Feedback precedes command in each row. Monotonic timestamps bracket parser entry "
+                         "and public SDK send, with no timestamp from inside the simulator."),
             }, indent=2) + "\n", encoding="utf-8")
 
 

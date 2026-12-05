@@ -1,0 +1,20 @@
+{
+  "run": "181530_straight_r1",
+  "frames_sha256": "83e8c321f7dff144a4e8b801fa92e0f177c027ddf6f43e9ce4fbc480d3782c3b",
+  "trace_sha256": null,
+  "mechanism": null,
+  "commands_sha256": null,
+  "observed_commands": {
+    "frames": 730,
+    "normal_max_command_change_per_frame": {
+      "throttle": 0.02,
+      "brake": 0.01
+    },
+    "coast_frames": 526,
+    "active_pedal_switches": 1,
+    "violations": [],
+    "command_checks_passed": true,
+    "scope": "Command-only replay on supplied states. No simulated movement, safety verdict, or score is inferred."
+  },
+  "candidate_commands": null
+}

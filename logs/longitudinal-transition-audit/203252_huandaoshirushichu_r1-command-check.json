@@ -1,0 +1,20 @@
+{
+  "run": "203252_huandaoshirushichu_r1",
+  "frames_sha256": "7063e7817987d15879d0bb8ed7a2a218506011f3f1a4a2763424547b6924dd6f",
+  "trace_sha256": "957e3a59ff25763779d2af33d02999022b55f7670564b083f22f8625ec18331c",
+  "mechanism": null,
+  "commands_sha256": null,
+  "observed_commands": {
+    "frames": 3844,
+    "normal_max_command_change_per_frame": {
+      "throttle": 0.02,
+      "brake": 0.02
+    },
+    "coast_frames": 1335,
+    "active_pedal_switches": 115,
+    "violations": [],
+    "command_checks_passed": true,
+    "scope": "Command-only replay on supplied states. No simulated movement, safety verdict, or score is inferred."
+  },
+  "candidate_commands": null
+}

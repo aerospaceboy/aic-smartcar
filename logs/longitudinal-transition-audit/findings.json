@@ -1,0 +1,4804 @@
+{
+  "interpretation": "On the archived runs the exact SDK send timestamp is not recorded. Control in a row follows the received state for that row. Speed-rise intervals are observations at specified delta-v thresholds, without a causal attribution.",
+  "checksum_scope": "Run source, original telemetry and archived score evidence.",
+  "cases": {
+    "13": [
+      {
+        "run": "203252_huandaoshirushichu_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "huandaoshirushichu",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.5,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 4.5,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 198.0,
+          "settlement_wait_s": 22.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 100.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "a4a84573d5805a6ef6ab59530ae2cc1bd80ba6d577bf760e9e19949052587733",
+        "frames_sha256": "7063e7817987d15879d0bb8ed7a2a218506011f3f1a4a2763424547b6924dd6f",
+        "trace_sha256": "957e3a59ff25763779d2af33d02999022b55f7670564b083f22f8625ec18331c",
+        "raw_sdk_precision": true,
+        "positive_deltas": 3843,
+        "max_abs_a_recompute_error_mps2": 0.0,
+        "over_5_recomputed": 8,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": {
+          "replayed_steps": 3844,
+          "source_identity": {
+            "aic/longitudinal.py": "line endings only",
+            "aic/pid.py": "line endings only",
+            "aic/params.py": "exact"
+          },
+          "max_abs_error": {
+            "throttle": 0.0,
+            "brake": 0.0,
+            "a_cmd": 0.0
+          },
+          "max_integral_error": 0.0
+        },
+        "switches": [
+          {
+            "start": {
+              "frame": 3396,
+              "time_s": 113.813835,
+              "distance_m": 405.86,
+              "speed_mps": 1.217,
+              "accel_mps2": -0.23891294609527478,
+              "sdk_interval_s": 0.03348499999999888,
+              "controller": {
+                "target": 1.419909798198463,
+                "reference": 1.419909798198463,
+                "p": 0.3652376367572332,
+                "i": -0.3294606735935186,
+                "d": 0.023202321964585618,
+                "integral_state": -0.8236516839837965,
+                "trim": -0.05591073059109718,
+                "a_cmd": 0.05897928512830021,
+                "inverse_net": 0.06391855453720303,
+                "throttle_request": 0.012343648142673134,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.42,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0232,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.009 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3388,
+              "time_s": 113.546143,
+              "distance_m": 405.525,
+              "speed_mps": 1.317,
+              "accel_mps2": -0.33007261597549437,
+              "sdk_interval_s": 0.03332600000000241,
+              "controller": {
+                "target": 1.31738979643632,
+                "reference": 1.31738979643632,
+                "p": 0.0007016335853759604,
+                "i": -0.3418706196407732,
+                "d": -6.978558222380007e-05,
+                "integral_state": -0.8546765491019329,
+                "trim": -0.0751250607656084,
+                "a_cmd": -0.34123877163762106,
+                "inverse_net": -0.3505138324032294,
+                "throttle_request": 0.0,
+                "brake_request": 0.0129819937927122,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.317,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.013,
+                "gear": "DRIVE",
+                "steering": -0.0276,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.014,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.002 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 7,
+            "brake_feedback_release": {
+              "relative_s": -0.2007899999999978,
+              "frame": 3390,
+              "time_s": 113.613045,
+              "distance_m": 405.611,
+              "speed_mps": 1.276,
+              "accel_mps2": -0.5659815311290246,
+              "sdk_interval_s": 0.033569999999997435,
+              "controller": {
+                "target": 1.334249637054574,
+                "reference": 1.334249637054574,
+                "p": 0.10484934669823316,
+                "i": -0.34068729766892303,
+                "d": 0.025167555994456404,
+                "integral_state": -0.8517182441723076,
+                "trim": -0.07053468504657676,
+                "a_cmd": -0.21067039497623347,
+                "inverse_net": -0.2174050800228102,
+                "throttle_request": 0.0,
+                "brake_request": 0.008052040000844822,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.334,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0272,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.004 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.03333299999999895,
+              "frame": 3397,
+              "time_s": 113.847168,
+              "distance_m": 405.901,
+              "speed_mps": 1.209,
+              "accel_mps2": -0.24000240002400805,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4400691930899945,
+                "reference": 1.4400691930899945,
+                "p": 0.41592454756198993,
+                "i": -0.3263797818282112,
+                "d": 0.02534370883946756,
+                "integral_state": -0.8159494545705279,
+                "trim": -0.05271973446928025,
+                "a_cmd": 0.11488847457324629,
+                "inverse_net": 0.12261874010396606,
+                "throttle_request": 0.012659240538193367,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.44,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0233,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.010 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.10020500000000254,
+              "frame": 3399,
+              "time_s": 113.91404,
+              "distance_m": 405.981,
+              "speed_mps": 1.189,
+              "accel_mps2": -0.2700027000270057,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4850536471351252,
+                "reference": 1.4850536471351252,
+                "p": 0.5328965648432253,
+                "i": -0.31889506787571675,
+                "d": 0.029140192680631043,
+                "integral_state": -0.7972376696892918,
+                "trim": -0.04436794693067032,
+                "a_cmd": 0.24314168964813962,
+                "inverse_net": 0.25822374271746934,
+                "throttle_request": 0.013388299692029405,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.485,
+              "command": {
+                "throttle": 0.0134,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0235,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.009 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.3361359999999962,
+                "frame": 3406,
+                "time_s": 114.149971,
+                "distance_m": 406.258,
+                "speed_mps": 1.233,
+                "accel_mps2": 1.7692215425218527,
+                "sdk_interval_s": 0.0333479999999895,
+                "controller": {
+                  "target": 1.4047646850859536,
+                  "reference": 1.4047646850859536,
+                  "p": 0.3091764331547164,
+                  "i": -0.2900933650449487,
+                  "d": -0.07743968207202033,
+                  "integral_state": -0.7252334126123717,
+                  "trim": -0.02837079232518295,
+                  "a_cmd": -0.058356613962252654,
+                  "inverse_net": -0.025077406287435593,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.0009287928254605775,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.405,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0209,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.006 margin=+0.77m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.3361359999999962,
+                "frame": 3406,
+                "time_s": 114.149971,
+                "distance_m": 406.258,
+                "speed_mps": 1.233,
+                "accel_mps2": 1.7692215425218527,
+                "sdk_interval_s": 0.0333479999999895,
+                "controller": {
+                  "target": 1.4047646850859536,
+                  "reference": 1.4047646850859536,
+                  "p": 0.3091764331547164,
+                  "i": -0.2900933650449487,
+                  "d": -0.07743968207202033,
+                  "integral_state": -0.7252334126123717,
+                  "trim": -0.02837079232518295,
+                  "a_cmd": -0.058356613962252654,
+                  "inverse_net": -0.025077406287435593,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.0009287928254605775,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.405,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0209,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.006 margin=+0.77m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.12434999999999982
+              },
+              "0.06": {
+                "relative_s": 0.36946500000000526,
+                "frame": 3407,
+                "time_s": 114.1833,
+                "distance_m": 406.301,
+                "speed_mps": 1.327,
+                "accel_mps2": 2.820366647663427,
+                "sdk_interval_s": 0.033329000000009046,
+                "controller": {
+                  "target": 1.3706913652197315,
+                  "reference": 1.3706913652197315,
+                  "p": 0.07864445739551669,
+                  "i": -0.2895108892403852,
+                  "d": -0.11528097440624138,
+                  "integral_state": -0.7237772231009629,
+                  "trim": -0.04437593376785921,
+                  "a_cmd": -0.3261474062511099,
+                  "inverse_net": -0.30417334001896906,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.011265679259961817,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.371,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0113,
+                  "gear": "DRIVE",
+                  "steering": -0.0211,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.006 margin=+0.77m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.43612699999999904,
+              "frame": 3409,
+              "time_s": 114.249962,
+              "distance_m": 406.401,
+              "speed_mps": 1.585,
+              "accel_mps2": 4.290042900429141,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.317577724753233,
+                "reference": 1.317577724753233,
+                "p": -0.48136009544418057,
+                "i": -0.2945256323840307,
+                "d": -0.14285123702888872,
+                "integral_state": -0.7363140809600767,
+                "trim": -0.1026870775430324,
+                "a_cmd": -0.9187369648570999,
+                "inverse_net": -0.9421740424001323,
+                "throttle_request": 0.0,
+                "brake_request": 0.0348953349037086,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.318,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0349,
+                "gear": "DRIVE",
+                "steering": -0.0149,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.023,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.005 margin=+0.77m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3408,
+              "time_s": 114.216629,
+              "distance_m": 406.349,
+              "speed_mps": 1.442,
+              "accel_mps2": 3.450448558313115,
+              "sdk_interval_s": 0.033328999999994835,
+              "controller": {
+                "target": 1.3332997342160262,
+                "reference": 1.3332997342160262,
+                "p": -0.19566047841115272,
+                "i": -0.2909600377037106,
+                "d": -0.13717030004236147,
+                "integral_state": -0.7274000942592764,
+                "trim": -0.06904607462594488,
+                "a_cmd": -0.6237908161572248,
+                "inverse_net": -0.6207368907831696,
+                "throttle_request": 0.0,
+                "brake_request": 0.022990255214191468,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.333,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.023,
+                "gear": "DRIVE",
+                "steering": -0.0199,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.011,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.006 margin=+0.77m",
+              "altitude_m": -0.043
+            }
+          },
+          {
+            "start": {
+              "frame": 3434,
+              "time_s": 115.087883,
+              "distance_m": 407.593,
+              "speed_mps": 1.195,
+              "accel_mps2": -0.2400600150037156,
+              "sdk_interval_s": 0.033325000000004934,
+              "controller": {
+                "target": 1.4121546546992088,
+                "reference": 1.4121546546992088,
+                "p": 0.39087837845857565,
+                "i": -0.3016098351861971,
+                "d": 0.022667287591404867,
+                "integral_state": -0.7540245879654928,
+                "trim": -0.11814264614934998,
+                "a_cmd": 0.1119358308637834,
+                "inverse_net": 0.05354318471443344,
+                "throttle_request": 0.012287866584486202,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.412,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0093,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.007 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3427,
+              "time_s": 114.853745,
+              "distance_m": 407.305,
+              "speed_mps": 1.291,
+              "accel_mps2": -0.47264563393581444,
+              "sdk_interval_s": 0.03385200000001021,
+              "controller": {
+                "target": 1.3226305834650436,
+                "reference": 1.3226305834650436,
+                "p": 0.05693505023707859,
+                "i": -0.3149847182193027,
+                "d": 0.020573738727783772,
+                "integral_state": -0.7874617955482567,
+                "trim": -0.1423744409436395,
+                "a_cmd": -0.23747592925444036,
+                "inverse_net": -0.3153003701980799,
+                "throttle_request": 0.0,
+                "brake_request": 0.011677791488817773,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.323,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0117,
+                "gear": "DRIVE",
+                "steering": -0.0013,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.014,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.004 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 6,
+            "brake_feedback_release": {
+              "relative_s": -0.16748300000000427,
+              "frame": 3429,
+              "time_s": 114.9204,
+              "distance_m": 407.389,
+              "speed_mps": 1.243,
+              "accel_mps2": -0.8700870087006973,
+              "sdk_interval_s": 0.03333000000000652,
+              "controller": {
+                "target": 1.3410630944133375,
+                "reference": 1.3410630944133375,
+                "p": 0.1765135699440073,
+                "i": -0.31288612421929385,
+                "d": 0.034839778120013376,
+                "integral_state": -0.7822153105482346,
+                "trim": -0.13528830749441076,
+                "a_cmd": -0.10153277615527317,
+                "inverse_net": -0.17467108364968392,
+                "throttle_request": 0.0,
+                "brake_request": 0.006469299394432738,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.341,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0039,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.005 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.03379099999999369,
+              "frame": 3435,
+              "time_s": 115.121674,
+              "distance_m": 407.633,
+              "speed_mps": 1.184,
+              "accel_mps2": -0.3255304666923789,
+              "sdk_interval_s": 0.03379099999999369,
+              "controller": {
+                "target": 1.4310543402412534,
+                "reference": 1.4310543402412534,
+                "p": 0.4446978124342563,
+                "i": -0.2982705499017609,
+                "d": 0.026545250695792128,
+                "integral_state": -0.7456763747544022,
+                "trim": -0.11409980862350112,
+                "a_cmd": 0.17297251322828755,
+                "inverse_net": 0.11807270460478643,
+                "throttle_request": 0.012634799487122508,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.431,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0103,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.007 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.10046399999998812,
+              "frame": 3437,
+              "time_s": 115.188347,
+              "distance_m": 407.711,
+              "speed_mps": 1.167,
+              "accel_mps2": -0.24000240002400805,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4730942367239268,
+                "reference": 1.4730942367239268,
+                "p": 0.5509696261030682,
+                "i": -0.2905059486532198,
+                "d": 0.026906271803156166,
+                "integral_state": -0.7262648716330495,
+                "trim": -0.10511311483590799,
+                "a_cmd": 0.2873699492530046,
+                "inverse_net": 0.2406068344170966,
+                "throttle_request": 0.013293585131274713,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.473,
+              "command": {
+                "throttle": 0.0133,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0119,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.008 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.33641099999999824,
+                "frame": 3444,
+                "time_s": 115.424294,
+                "distance_m": 407.981,
+                "speed_mps": 1.176,
+                "accel_mps2": 0.9821428571426514,
+                "sdk_interval_s": 0.03360000000000696,
+                "controller": {
+                  "target": 1.4223004443157155,
+                  "reference": 1.4223004443157155,
+                  "p": 0.44334079976828794,
+                  "i": -0.2579090915370414,
+                  "d": -0.05422713922148435,
+                  "integral_state": -0.6447727288426034,
+                  "trim": -0.07827794259747835,
+                  "a_cmd": 0.13120456900976218,
+                  "inverse_net": 0.11172662641228383,
+                  "throttle_request": 0.012600680787162817,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.422,
+                "command": {
+                  "throttle": 0.0126,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0132,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.008 margin=+0.78m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.3700639999999993,
+                "frame": 3445,
+                "time_s": 115.457947,
+                "distance_m": 408.023,
+                "speed_mps": 1.244,
+                "accel_mps2": 2.0206222327875065,
+                "sdk_interval_s": 0.03365300000000104,
+                "controller": {
+                  "target": 1.3955702790237592,
+                  "reference": 1.3955702790237592,
+                  "p": 0.27282650224276656,
+                  "i": -0.2558687736970467,
+                  "d": -0.08444729916377743,
+                  "integral_state": -0.6396719342426167,
+                  "trim": -0.08782512120260953,
+                  "a_cmd": -0.06748957061805756,
+                  "inverse_net": -0.09311469182066709,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.0034486922896543367,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.396,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.014,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.008 margin=+0.78m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.12379999999999983
+              },
+              "0.06": {
+                "relative_s": 0.3700639999999993,
+                "frame": 3445,
+                "time_s": 115.457947,
+                "distance_m": 408.023,
+                "speed_mps": 1.244,
+                "accel_mps2": 2.0206222327875065,
+                "sdk_interval_s": 0.03365300000000104,
+                "controller": {
+                  "target": 1.3955702790237592,
+                  "reference": 1.3955702790237592,
+                  "p": 0.27282650224276656,
+                  "i": -0.2558687736970467,
+                  "d": -0.08444729916377743,
+                  "integral_state": -0.6396719342426167,
+                  "trim": -0.08782512120260953,
+                  "a_cmd": -0.06748957061805756,
+                  "inverse_net": -0.09311469182066709,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.0034486922896543367,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.396,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.014,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.008 margin=+0.78m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.40381699999998943,
+              "frame": 3446,
+              "time_s": 115.4917,
+              "distance_m": 408.07,
+              "speed_mps": 1.418,
+              "accel_mps2": 5.155097324683752,
+              "sdk_interval_s": 0.03375299999999015,
+              "controller": {
+                "target": 1.3552164648648408,
+                "reference": 1.3552164648648408,
+                "p": -0.1130103632432864,
+                "i": -0.25671642676161327,
+                "d": -0.19051978860455143,
+                "integral_state": -0.6417910669040331,
+                "trim": -0.11535625441961966,
+                "a_cmd": -0.5602465786094512,
+                "inverse_net": -0.6047028330290708,
+                "throttle_request": 0.0,
+                "brake_request": 0.022396401223298917,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.355,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": -0.0112,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.007 margin=+0.78m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3445,
+              "time_s": 115.457947,
+              "distance_m": 408.023,
+              "speed_mps": 1.244,
+              "accel_mps2": 2.0206222327875065,
+              "sdk_interval_s": 0.03365300000000104,
+              "controller": {
+                "target": 1.3955702790237592,
+                "reference": 1.3955702790237592,
+                "p": 0.27282650224276656,
+                "i": -0.2558687736970467,
+                "d": -0.08444729916377743,
+                "integral_state": -0.6396719342426167,
+                "trim": -0.08782512120260953,
+                "a_cmd": -0.06748957061805756,
+                "inverse_net": -0.09311469182066709,
+                "throttle_request": 0.0,
+                "brake_request": 0.0034486922896543367,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.396,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.014,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.008 margin=+0.78m",
+              "altitude_m": -0.042
+            }
+          },
+          {
+            "start": {
+              "frame": 3473,
+              "time_s": 116.398315,
+              "distance_m": 409.357,
+              "speed_mps": 1.171,
+              "accel_mps2": -0.2251174831865963,
+              "sdk_interval_s": 0.035536999999990826,
+              "controller": {
+                "target": 1.4185994211525497,
+                "reference": 1.4185994211525497,
+                "p": 0.44567895807458935,
+                "i": -0.26509289501679995,
+                "d": 0.02140640917705576,
+                "integral_state": -0.6627322375419998,
+                "trim": -0.1617257710867564,
+                "a_cmd": 0.20199247223484518,
+                "inverse_net": 0.09881670114808877,
+                "throttle_request": 0.012531272586817683,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.419,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0076,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.005 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3466,
+              "time_s": 116.161888,
+              "distance_m": 409.073,
+              "speed_mps": 1.268,
+              "accel_mps2": -0.7496701451360541,
+              "sdk_interval_s": 0.03334800000000371,
+              "controller": {
+                "target": 1.3261156582260487,
+                "reference": 1.3261156582260487,
+                "p": 0.10460818480688765,
+                "i": -0.2813269718237662,
+                "d": 0.02959394979571641,
+                "integral_state": -0.7033174295594155,
+                "trim": -0.19274004750578747,
+                "a_cmd": -0.14712483722116212,
+                "inverse_net": -0.2764648847269496,
+                "throttle_request": 0.0,
+                "brake_request": 0.010239440175072207,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.326,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0102,
+                "gear": "DRIVE",
+                "steering": -0.0086,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.013,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.008 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 6,
+            "brake_feedback_release": {
+              "relative_s": -0.1696010000000001,
+              "frame": 3468,
+              "time_s": 116.228714,
+              "distance_m": 409.155,
+              "speed_mps": 1.223,
+              "accel_mps2": -0.6901725431359733,
+              "sdk_interval_s": 0.03332499999999072,
+              "controller": {
+                "target": 1.3452465301459884,
+                "reference": 1.3452465301459884,
+                "p": 0.22004375426277895,
+                "i": -0.27850494350214683,
+                "d": 0.029939673137680676,
+                "integral_state": -0.696262358755367,
+                "trim": -0.18348399118290734,
+                "a_cmd": -0.028521516101687207,
+                "inverse_net": -0.15085550728459454,
+                "throttle_request": 0.0,
+                "brake_request": 0.005587241010540539,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.345,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0102,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.007 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.03333299999999895,
+              "frame": 3474,
+              "time_s": 116.431648,
+              "distance_m": 409.396,
+              "speed_mps": 1.16,
+              "accel_mps2": -0.33000330003301437,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4376094338752974,
+                "reference": 1.4376094338752974,
+                "p": 0.49969698097553544,
+                "i": -0.2613914729130539,
+                "d": 0.027009281543289337,
+                "integral_state": -0.6534786822826348,
+                "trim": -0.15691108041697857,
+                "a_cmd": 0.2653147896057709,
+                "inverse_net": 0.1664037091887923,
+                "throttle_request": 0.012894643597789206,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.438,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0083,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.005 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.100166999999999,
+              "frame": 3476,
+              "time_s": 116.498482,
+              "distance_m": 409.473,
+              "speed_mps": 1.143,
+              "accel_mps2": -0.27006751687929187,
+              "sdk_interval_s": 0.03332499999999072,
+              "controller": {
+                "target": 1.4802347205215372,
+                "reference": 1.4802347205215372,
+                "p": 0.6070224969387669,
+                "i": -0.2527975669516626,
+                "d": 0.028315365184436992,
+                "integral_state": -0.6319939173791566,
+                "trim": -0.14637227922829,
+                "a_cmd": 0.38254029517154126,
+                "inverse_net": 0.29331801594325124,
+                "throttle_request": 0.01357697858034006,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.48,
+              "command": {
+                "throttle": 0.0136,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0065,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.004 margin=+0.78m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.334099000000009,
+                "frame": 3483,
+                "time_s": 116.732414,
+                "distance_m": 409.735,
+                "speed_mps": 1.163,
+                "accel_mps2": 1.3444876008362334,
+                "sdk_interval_s": 0.033470000000008326,
+                "controller": {
+                  "target": 1.4195599900256606,
+                  "reference": 1.4195599900256606,
+                  "p": 0.461807982046189,
+                  "i": -0.21861351170430107,
+                  "d": -0.06424088355731261,
+                  "integral_state": -0.5465337792607526,
+                  "trim": -0.11662898895092531,
+                  "a_cmd": 0.17895358678457532,
+                  "inverse_net": 0.12047459783365001,
+                  "throttle_request": 0.012647712891578764,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.42,
+                "command": {
+                  "throttle": 0.0126,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0088,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.002 margin=+0.78m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.334099000000009,
+                "frame": 3483,
+                "time_s": 116.732414,
+                "distance_m": 409.735,
+                "speed_mps": 1.163,
+                "accel_mps2": 1.3444876008362334,
+                "sdk_interval_s": 0.033470000000008326,
+                "controller": {
+                  "target": 1.4195599900256606,
+                  "reference": 1.4195599900256606,
+                  "p": 0.461807982046189,
+                  "i": -0.21861351170430107,
+                  "d": -0.06424088355731261,
+                  "integral_state": -0.5465337792607526,
+                  "trim": -0.11662898895092531,
+                  "a_cmd": 0.17895358678457532,
+                  "inverse_net": 0.12047459783365001,
+                  "throttle_request": 0.012647712891578764,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.42,
+                "command": {
+                  "throttle": 0.0126,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0088,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.002 margin=+0.78m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.12784999999999982
+              },
+              "0.06": {
+                "relative_s": 0.36742399999999975,
+                "frame": 3484,
+                "time_s": 116.765739,
+                "distance_m": 409.777,
+                "speed_mps": 1.241,
+                "accel_mps2": 2.3405851462872254,
+                "sdk_interval_s": 0.03332499999999072,
+                "controller": {
+                  "target": 1.3917832452144234,
+                  "reference": 1.3917832452144234,
+                  "p": 0.27140984138596197,
+                  "i": -0.21660357104559336,
+                  "d": -0.09522287604915228,
+                  "integral_state": -0.5415089276139834,
+                  "trim": -0.12754984142592235,
+                  "a_cmd": -0.040416605708783665,
+                  "inverse_net": -0.10591644713470601,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.003922831375359482,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.392,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": -0.0063,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=+0.001 margin=+0.78m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.40163499999999885,
+              "frame": 3485,
+              "time_s": 116.79995,
+              "distance_m": 409.823,
+              "speed_mps": 1.433,
+              "accel_mps2": 5.612229984508052,
+              "sdk_interval_s": 0.0342109999999991,
+              "controller": {
+                "target": 1.3527717596235607,
+                "reference": 1.3527717596235607,
+                "p": -0.1444108326775909,
+                "i": -0.21770144637820069,
+                "d": -0.2025764978435609,
+                "integral_state": -0.5442536159455017,
+                "trim": -0.15809880028046075,
+                "a_cmd": -0.5646887768993525,
+                "inverse_net": -0.6511375771798132,
+                "throttle_request": 0.0,
+                "brake_request": 0.024116206562215307,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.353,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": -0.0073,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.001 margin=+0.78m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3484,
+              "time_s": 116.765739,
+              "distance_m": 409.777,
+              "speed_mps": 1.241,
+              "accel_mps2": 2.3405851462872254,
+              "sdk_interval_s": 0.03332499999999072,
+              "controller": {
+                "target": 1.3917832452144234,
+                "reference": 1.3917832452144234,
+                "p": 0.27140984138596197,
+                "i": -0.21660357104559336,
+                "d": -0.09522287604915228,
+                "integral_state": -0.5415089276139834,
+                "trim": -0.12754984142592235,
+                "a_cmd": -0.040416605708783665,
+                "inverse_net": -0.10591644713470601,
+                "throttle_request": 0.0,
+                "brake_request": 0.003922831375359482,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.392,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": -0.0063,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=+0.001 margin=+0.78m",
+              "altitude_m": -0.042
+            }
+          },
+          {
+            "start": {
+              "frame": 3510,
+              "time_s": 117.639404,
+              "distance_m": 411.02,
+              "speed_mps": 1.14,
+              "accel_mps2": -0.5100051000510204,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.3818807659518453,
+                "reference": 1.3818807659518453,
+                "p": 0.43538537871332167,
+                "i": -0.22803087371670203,
+                "d": 0.027455010857922568,
+                "integral_state": -0.570077184291755,
+                "trim": -0.18950740450915263,
+                "a_cmd": 0.2348095158545422,
+                "inverse_net": 0.10230211134538955,
+                "throttle_request": 0.012550011351319298,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.382,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3573,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.020 margin=+0.73m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3504,
+              "time_s": 117.439377,
+              "distance_m": 410.783,
+              "speed_mps": 1.259,
+              "accel_mps2": -0.6231638921036532,
+              "sdk_interval_s": 0.03369899999999859,
+              "controller": {
+                "target": 1.3186906277990655,
+                "reference": 1.3186906277990655,
+                "p": 0.10744313003831817,
+                "i": -0.2417197529113099,
+                "d": 0.01615227911355301,
+                "integral_state": -0.6042993822782747,
+                "trim": -0.22511934389812432,
+                "a_cmd": -0.11812434375943874,
+                "inverse_net": -0.2802936876575631,
+                "throttle_request": 0.0,
+                "brake_request": 0.010381247691020855,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.319,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0104,
+                "gear": "DRIVE",
+                "steering": 0.3221,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.013,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.000 margin=+0.77m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 5,
+            "brake_feedback_release": {
+              "relative_s": -0.1333620000000053,
+              "frame": 3506,
+              "time_s": 117.506042,
+              "distance_m": 410.865,
+              "speed_mps": 1.204,
+              "accel_mps2": -0.7500300012003387,
+              "sdk_interval_s": 0.03333199999998726,
+              "controller": {
+                "target": 1.3351554468723625,
+                "reference": 1.3351554468723625,
+                "p": 0.23607980437025264,
+                "i": -0.23867417694536194,
+                "d": 0.03049904961393591,
+                "integral_state": -0.5966854423634048,
+                "trim": -0.21326670302036277,
+                "a_cmd": 0.027904677038826604,
+                "inverse_net": -0.12516202598153617,
+                "throttle_request": 0.0,
+                "brake_request": 0.004635630591908747,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.335,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3421,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.000 margin=+0.76m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.033596000000002846,
+              "frame": 3511,
+              "time_s": 117.673,
+              "distance_m": 411.058,
+              "speed_mps": 1.127,
+              "accel_mps2": -0.3869508274794261,
+              "sdk_interval_s": 0.033596000000002846,
+              "controller": {
+                "target": 1.3968212252738361,
+                "reference": 1.3968212252738361,
+                "p": 0.485678205492905,
+                "i": -0.2244049081629818,
+                "d": 0.024949808895691487,
+                "integral_state": -0.5610122704074545,
+                "trim": -0.18325470863520146,
+                "a_cmd": 0.2862231062256147,
+                "inverse_net": 0.15931839759041325,
+                "throttle_request": 0.012856550524679641,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.397,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3591,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.033 margin=+0.72m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.1006009999999975,
+              "frame": 3513,
+              "time_s": 117.740005,
+              "distance_m": 411.132,
+              "speed_mps": 1.099,
+              "accel_mps2": -0.48001920076800997,
+              "sdk_interval_s": 0.03333200000000147,
+              "controller": {
+                "target": 1.4302496504667939,
+                "reference": 1.4302496504667939,
+                "p": 0.596249370840229,
+                "i": -0.21597725272360974,
+                "d": 0.030103060446066053,
+                "integral_state": -0.5399431318090243,
+                "trim": -0.169766077764492,
+                "a_cmd": 0.41037517856268535,
+                "inverse_net": 0.29555910079819336,
+                "throttle_request": 0.013589027423646202,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.43,
+              "command": {
+                "throttle": 0.0136,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3573,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.057 margin=+0.71m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.33395400000000564,
+                "frame": 3520,
+                "time_s": 117.973358,
+                "distance_m": 411.378,
+                "speed_mps": 1.086,
+                "accel_mps2": 0.9598080383920433,
+                "sdk_interval_s": 0.033340000000009695,
+                "controller": {
+                  "target": 1.5028131327717338,
+                  "reference": 1.5028131327717338,
+                  "p": 0.7502636389891207,
+                  "i": -0.17551463891216418,
+                  "d": -0.05953764704938291,
+                  "integral_state": -0.4387865972804104,
+                  "trim": -0.12178133495135547,
+                  "a_cmd": 0.5152113530275737,
+                  "inverse_net": 0.44773001807621826,
+                  "throttle_request": 0.014407150634818379,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.503,
+                "command": {
+                  "throttle": 0.0144,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.3537,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.015,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.137 margin=+0.66m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.3672870000000046,
+                "frame": 3521,
+                "time_s": 118.006691,
+                "distance_m": 411.416,
+                "speed_mps": 1.154,
+                "accel_mps2": 2.0400204002040616,
+                "sdk_interval_s": 0.03333299999999895,
+                "controller": {
+                  "target": 1.4703985374222948,
+                  "reference": 1.4703985374222948,
+                  "p": 0.5695173673601307,
+                  "i": -0.17129603393300538,
+                  "d": -0.09037403955489338,
+                  "integral_state": -0.4282400848325134,
+                  "trim": -0.12775075284884801,
+                  "a_cmd": 0.3078472938722319,
+                  "inverse_net": 0.23779654102338393,
+                  "throttle_request": 0.01327847602700744,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.47,
+                "command": {
+                  "throttle": 0.0133,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.3538,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.014,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.150 margin=+0.66m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.3143
+              },
+              "0.06": {
+                "relative_s": 0.3672870000000046,
+                "frame": 3521,
+                "time_s": 118.006691,
+                "distance_m": 411.416,
+                "speed_mps": 1.154,
+                "accel_mps2": 2.0400204002040616,
+                "sdk_interval_s": 0.03333299999999895,
+                "controller": {
+                  "target": 1.4703985374222948,
+                  "reference": 1.4703985374222948,
+                  "p": 0.5695173673601307,
+                  "i": -0.17129603393300538,
+                  "d": -0.09037403955489338,
+                  "integral_state": -0.4282400848325134,
+                  "trim": -0.12775075284884801,
+                  "a_cmd": 0.3078472938722319,
+                  "inverse_net": 0.23779654102338393,
+                  "throttle_request": 0.01327847602700744,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.47,
+                "command": {
+                  "throttle": 0.0133,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.3538,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.014,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.150 margin=+0.66m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.4011689999999959,
+              "frame": 3522,
+              "time_s": 118.040573,
+              "distance_m": 411.459,
+              "speed_mps": 1.335,
+              "accel_mps2": 5.342069535447922,
+              "sdk_interval_s": 0.03388199999999131,
+              "controller": {
+                "target": 1.4377054717649378,
+                "reference": 1.4377054717649378,
+                "p": 0.1848698491768881,
+                "i": -0.1699040872152699,
+                "d": -0.18920937281513353,
+                "integral_state": -0.4247602180381747,
+                "trim": -0.1525318967722903,
+                "a_cmd": -0.17424361085351533,
+                "inverse_net": -0.2600255076258056,
+                "throttle_request": 0.0,
+                "brake_request": 0.00963057435651132,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.438,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3581,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.164 margin=+0.65m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3521,
+              "time_s": 118.006691,
+              "distance_m": 411.416,
+              "speed_mps": 1.154,
+              "accel_mps2": 2.0400204002040616,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4703985374222948,
+                "reference": 1.4703985374222948,
+                "p": 0.5695173673601307,
+                "i": -0.17129603393300538,
+                "d": -0.09037403955489338,
+                "integral_state": -0.4282400848325134,
+                "trim": -0.12775075284884801,
+                "a_cmd": 0.3078472938722319,
+                "inverse_net": 0.23779654102338393,
+                "throttle_request": 0.01327847602700744,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.47,
+              "command": {
+                "throttle": 0.0133,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3538,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.014,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.150 margin=+0.66m",
+              "altitude_m": -0.042
+            }
+          },
+          {
+            "start": {
+              "frame": 3548,
+              "time_s": 118.912895,
+              "distance_m": 412.762,
+              "speed_mps": 1.172,
+              "accel_mps2": -0.33000330003301437,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.3790214939514367,
+                "reference": 1.3790214939514367,
+                "p": 0.3726386891125862,
+                "i": -0.17449390301823212,
+                "d": 0.022272543535833134,
+                "integral_state": -0.4362347575455803,
+                "trim": -0.1964739143363612,
+                "a_cmd": 0.2204173296301872,
+                "inverse_net": 0.08254341529382603,
+                "throttle_request": 0.012443781802654978,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.379,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.2668,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.096 margin=+0.58m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3532,
+              "time_s": 118.376213,
+              "distance_m": 412.078,
+              "speed_mps": 1.485,
+              "accel_mps2": -1.8004501125278605,
+              "sdk_interval_s": 0.033325000000004934,
+              "controller": {
+                "target": 1.4680562935188273,
+                "reference": 1.4680562935188273,
+                "p": -0.030498671666111088,
+                "i": -0.20405519756565665,
+                "d": 0.08628836216475726,
+                "integral_state": -0.5101379939141416,
+                "trim": -0.29820280412844097,
+                "a_cmd": -0.14826550706701047,
+                "inverse_net": -0.37221831119545146,
+                "throttle_request": 0.0,
+                "brake_request": 0.013785863377609313,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.468,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0138,
+                "gear": "DRIVE",
+                "steering": 0.3683,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.292 margin=+0.55m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 15,
+            "brake_feedback_release": {
+              "relative_s": -0.46919499999999914,
+              "frame": 3534,
+              "time_s": 118.4437,
+              "distance_m": 412.172,
+              "speed_mps": 1.352,
+              "accel_mps2": -1.560530580396744,
+              "sdk_interval_s": 0.03332200000001251,
+              "controller": {
+                "target": 1.5273000579427114,
+                "reference": 1.5273000579427114,
+                "p": 0.31554010429688034,
+                "i": -0.2004526573273501,
+                "d": 0.07442050195067251,
+                "integral_state": -0.5011316433183752,
+                "trim": -0.26620107214125655,
+                "a_cmd": 0.18950794892020276,
+                "inverse_net": -0.009093123221053767,
+                "throttle_request": 0.0,
+                "brake_request": 0.0003367823415205099,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.527,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3506,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.266 margin=+0.55m",
+              "altitude_m": -0.041
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.03333299999999895,
+              "frame": 3549,
+              "time_s": 118.946228,
+              "distance_m": 412.8,
+              "speed_mps": 1.162,
+              "accel_mps2": -0.30000300003001007,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.3938016583329935,
+                "reference": 1.3938016583329935,
+                "p": 0.4172429849993885,
+                "i": -0.17140324514734673,
+                "d": 0.022302370967111528,
+                "integral_state": -0.4285081128683668,
+                "trim": -0.19147114982892496,
+                "a_cmd": 0.2681421108191533,
+                "inverse_net": 0.1347709609902283,
+                "throttle_request": 0.012724575059087249,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.394,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.2642,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.085 margin=+0.58m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.10028899999998941,
+              "frame": 3551,
+              "time_s": 119.013184,
+              "distance_m": 412.879,
+              "speed_mps": 1.138,
+              "accel_mps2": -0.3271570056212383,
+              "sdk_interval_s": 0.03362299999999152,
+              "controller": {
+                "target": 1.4287161029334368,
+                "reference": 1.4287161029334368,
+                "p": 0.5232889852801864,
+                "i": -0.1640046608541203,
+                "d": 0.025930544807881557,
+                "integral_state": -0.4100116521353007,
+                "trim": -0.17963074548266897,
+                "a_cmd": 0.38521486923394765,
+                "inverse_net": 0.2624841237512787,
+                "throttle_request": 0.013411204966404725,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.429,
+              "command": {
+                "throttle": 0.0134,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.2548,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.062 margin=+0.58m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.33496099999999274,
+                "frame": 3558,
+                "time_s": 119.247856,
+                "distance_m": 413.148,
+                "speed_mps": 1.141,
+                "accel_mps2": 1.0202550637657912,
+                "sdk_interval_s": 0.033325000000004934,
+                "controller": {
+                  "target": 1.485381603811388,
+                  "reference": 1.485381603811388,
+                  "p": 0.6198868868604985,
+                  "i": -0.12777392604759125,
+                  "d": -0.06185442840939667,
+                  "integral_state": -0.3194348151189781,
+                  "trim": -0.13803907776942312,
+                  "a_cmd": 0.43025853240351064,
+                  "inverse_net": 0.34926945463408754,
+                  "throttle_request": 0.013877792766849934,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.485,
+                "command": {
+                  "throttle": 0.0139,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.233,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.015,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.032 margin=+0.60m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.3684999999999974,
+                "frame": 3559,
+                "time_s": 119.281395,
+                "distance_m": 413.189,
+                "speed_mps": 1.251,
+                "accel_mps2": 3.2797638570018375,
+                "sdk_interval_s": 0.03353900000000465,
+                "controller": {
+                  "target": 1.4526128358651376,
+                  "reference": 1.4526128358651376,
+                  "p": 0.36290310455724784,
+                  "i": -0.12506916888675854,
+                  "d": -0.12770395773239862,
+                  "integral_state": -0.3126729222168963,
+                  "trim": -0.15023427583428742,
+                  "a_cmd": 0.11012997793809068,
+                  "inverse_net": 0.022445702103803256,
+                  "throttle_request": 0.012120675817762383,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.453,
+                "command": {
+                  "throttle": 0.0121,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.2278,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.014,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.030 margin=+0.60m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.30945
+              },
+              "0.06": {
+                "relative_s": 0.3684999999999974,
+                "frame": 3559,
+                "time_s": 119.281395,
+                "distance_m": 413.189,
+                "speed_mps": 1.251,
+                "accel_mps2": 3.2797638570018375,
+                "sdk_interval_s": 0.03353900000000465,
+                "controller": {
+                  "target": 1.4526128358651376,
+                  "reference": 1.4526128358651376,
+                  "p": 0.36290310455724784,
+                  "i": -0.12506916888675854,
+                  "d": -0.12770395773239862,
+                  "integral_state": -0.3126729222168963,
+                  "trim": -0.15023427583428742,
+                  "a_cmd": 0.11012997793809068,
+                  "inverse_net": 0.022445702103803256,
+                  "throttle_request": 0.012120675817762383,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.453,
+                "command": {
+                  "throttle": 0.0121,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.2278,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.014,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.030 margin=+0.60m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.4351659999999953,
+              "frame": 3561,
+              "time_s": 119.348061,
+              "distance_m": 413.288,
+              "speed_mps": 1.574,
+              "accel_mps2": 5.100051000510171,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.3825164145088085,
+                "reference": 1.3825164145088085,
+                "p": -0.3446704538841449,
+                "i": -0.12741659089930893,
+                "d": -0.18621974570874683,
+                "integral_state": -0.3185414772482723,
+                "trim": -0.21192217499902297,
+                "a_cmd": -0.6583067904922006,
+                "inverse_net": -0.7915289654912236,
+                "throttle_request": 0.0,
+                "brake_request": 0.02931588761078606,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.383,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0293,
+                "gear": "DRIVE",
+                "steering": 0.221,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.014,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.027 margin=+0.61m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3560,
+              "time_s": 119.314728,
+              "distance_m": 413.236,
+              "speed_mps": 1.404,
+              "accel_mps2": 4.590045900459151,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4194251739657904,
+                "reference": 1.4194251739657904,
+                "p": 0.027765313138422832,
+                "i": -0.12486350195723786,
+                "d": -0.16757057141513193,
+                "integral_state": -0.31215875489309464,
+                "trim": -0.17556264750341133,
+                "a_cmd": -0.264668760233947,
+                "inverse_net": -0.3700314077373583,
+                "throttle_request": 0.0,
+                "brake_request": 0.013704866953235494,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.419,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0137,
+                "gear": "DRIVE",
+                "steering": 0.2254,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.029 margin=+0.61m",
+              "altitude_m": -0.043
+            }
+          },
+          {
+            "start": {
+              "frame": 3588,
+              "time_s": 120.250648,
+              "distance_m": 414.584,
+              "speed_mps": 1.21,
+              "accel_mps2": -0.35935675141492684,
+              "sdk_interval_s": 0.03339300000000378,
+              "controller": {
+                "target": 1.4079827864064505,
+                "reference": 1.4079827864064505,
+                "p": 0.35636901553161093,
+                "i": -0.14143516994884828,
+                "d": 0.02578766020232652,
+                "integral_state": -0.35358792487212065,
+                "trim": -0.2186614094754128,
+                "a_cmd": 0.24072150578508916,
+                "inverse_net": 0.08256009630967637,
+                "throttle_request": 0.012443871485535895,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.408,
+              "command": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.1356,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.003,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.006 margin=+0.67m",
+              "altitude_m": -0.042
+            },
+            "last_brake_command": {
+              "frame": 3580,
+              "time_s": 119.983284,
+              "distance_m": 414.25,
+              "speed_mps": 1.298,
+              "accel_mps2": -0.2636667252593113,
+              "sdk_interval_s": 0.03413399999999456,
+              "controller": {
+                "target": 1.3159077729263173,
+                "reference": 1.3159077729263173,
+                "p": 0.03223399126737112,
+                "i": -0.15343933834738077,
+                "d": -0.019044289303069055,
+                "integral_state": -0.38359834586845193,
+                "trim": -0.2457198293476195,
+                "a_cmd": -0.14024963638307872,
+                "inverse_net": -0.3210694657306982,
+                "throttle_request": 0.0,
+                "brake_request": 0.011891461693729564,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.316,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0119,
+                "gear": "DRIVE",
+                "steering": 0.1582,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.011,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.006 margin=+0.66m",
+              "altitude_m": -0.042
+            },
+            "below_threshold_command_frames": 7,
+            "brake_feedback_release": {
+              "relative_s": -0.20070599999999672,
+              "frame": 3582,
+              "time_s": 120.049942,
+              "distance_m": 414.336,
+              "speed_mps": 1.272,
+              "accel_mps2": -0.4800048000480161,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.3286970473089879,
+                "reference": 1.3286970473089879,
+                "p": 0.1020546851561781,
+                "i": -0.1522524216491819,
+                "d": 0.021930242726969452,
+                "integral_state": -0.3806310541229547,
+                "trim": -0.2408070756736611,
+                "a_cmd": -0.028267493766034345,
+                "inverse_net": -0.20547456943969544,
+                "throttle_request": 0.0,
+                "brake_request": 0.007610169238507238,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.329,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.1521,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.006 margin=+0.66m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_005": {
+              "relative_s": 0.03334100000000717,
+              "frame": 3589,
+              "time_s": 120.283989,
+              "distance_m": 414.624,
+              "speed_mps": 1.201,
+              "accel_mps2": -0.2699379142796545,
+              "sdk_interval_s": 0.03334100000000717,
+              "controller": {
+                "target": 1.426544652811131,
+                "reference": 1.426544652811131,
+                "p": 0.40598037506003565,
+                "i": -0.13842721624109725,
+                "d": 0.024799975769779964,
+                "integral_state": -0.3460680406027431,
+                "trim": -0.21372609329207107,
+                "a_cmd": 0.29235313458871837,
+                "inverse_net": 0.1386770412966473,
+                "throttle_request": 0.01274557549084219,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.427,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.1316,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.006 margin=+0.67m",
+              "altitude_m": -0.042
+            },
+            "throttle_feedback_at_0_012": {
+              "relative_s": 0.10000700000000506,
+              "frame": 3591,
+              "time_s": 120.350655,
+              "distance_m": 414.704,
+              "speed_mps": 1.181,
+              "accel_mps2": -0.36000360003601206,
+              "sdk_interval_s": 0.03333299999999895,
+              "controller": {
+                "target": 1.4688744052904739,
+                "reference": 1.4688744052904739,
+                "p": 0.5181739295228529,
+                "i": -0.1312037759350929,
+                "d": 0.030587138867966695,
+                "integral_state": -0.3280094398377322,
+                "trim": -0.20247297792898633,
+                "a_cmd": 0.4175572924557267,
+                "inverse_net": 0.27413431452674036,
+                "throttle_request": 0.0134738404006814,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.469,
+              "command": {
+                "throttle": 0.0135,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.1273,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.006 margin=+0.68m",
+              "altitude_m": -0.042
+            },
+            "first_frame_speed_rise": {
+              "0.02": {
+                "relative_s": 0.33387000000000455,
+                "frame": 3598,
+                "time_s": 120.584518,
+                "distance_m": 414.975,
+                "speed_mps": 1.196,
+                "accel_mps2": 1.0797840431910486,
+                "sdk_interval_s": 0.033340000000009695,
+                "controller": {
+                  "target": 1.42627334332042,
+                  "reference": 1.42627334332042,
+                  "p": 0.4144920179767561,
+                  "i": -0.10032477534438165,
+                  "d": -0.05766048492824911,
+                  "integral_state": -0.2508119383609541,
+                  "trim": -0.16856487100844875,
+                  "a_cmd": 0.25650675770412534,
+                  "inverse_net": 0.14774188669567662,
+                  "throttle_request": 0.012794311218793961,
+                  "brake_request": 0.0,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.426,
+                "command": {
+                  "throttle": 0.0128,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.1123,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.005 margin=+0.69m",
+                "altitude_m": -0.042
+              },
+              "0.04": {
+                "relative_s": 0.36719600000000696,
+                "frame": 3599,
+                "time_s": 120.617844,
+                "distance_m": 415.019,
+                "speed_mps": 1.271,
+                "accel_mps2": 2.2504951089237992,
+                "sdk_interval_s": 0.03332600000000241,
+                "controller": {
+                  "target": 1.398406781004071,
+                  "reference": 1.398406781004071,
+                  "p": 0.229332205807328,
+                  "i": -0.09862639199088485,
+                  "d": -0.09260027814589944,
+                  "integral_state": -0.24656597997721214,
+                  "trim": -0.17817508835199314,
+                  "a_cmd": 0.038105535670543686,
+                  "inverse_net": -0.07651955268144946,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.00283405750672035,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.398,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.1098,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.004 margin=+0.69m",
+                "altitude_m": -0.042,
+                "static_straight_fit_mps2": 0.12244999999999984
+              },
+              "0.06": {
+                "relative_s": 0.36719600000000696,
+                "frame": 3599,
+                "time_s": 120.617844,
+                "distance_m": 415.019,
+                "speed_mps": 1.271,
+                "accel_mps2": 2.2504951089237992,
+                "sdk_interval_s": 0.03332600000000241,
+                "controller": {
+                  "target": 1.398406781004071,
+                  "reference": 1.398406781004071,
+                  "p": 0.229332205807328,
+                  "i": -0.09862639199088485,
+                  "d": -0.09260027814589944,
+                  "integral_state": -0.24656597997721214,
+                  "trim": -0.17817508835199314,
+                  "a_cmd": 0.038105535670543686,
+                  "inverse_net": -0.07651955268144946,
+                  "throttle_request": 0.0,
+                  "brake_request": 0.00283405750672035,
+                  "mode": "closed_loop"
+                },
+                "display_target_mps": 1.398,
+                "command": {
+                  "throttle": 0.0,
+                  "brake": 0.0,
+                  "gear": "DRIVE",
+                  "steering": 0.1098,
+                  "sdk_send_enter_ns": null
+                },
+                "feedback": {
+                  "throttle": 0.013,
+                  "brake": 0.0,
+                  "gear": "DRIVE"
+                },
+                "task_note": "kappa=-0.004 margin=+0.69m",
+                "altitude_m": -0.042
+              }
+            },
+            "max_positive_a": {
+              "relative_s": 0.40052800000000843,
+              "frame": 3600,
+              "time_s": 120.651176,
+              "distance_m": 415.066,
+              "speed_mps": 1.456,
+              "accel_mps2": 5.5502220088801115,
+              "sdk_interval_s": 0.03333200000000147,
+              "controller": {
+                "target": 1.3585457553127138,
+                "reference": 1.3585457553127138,
+                "p": -0.17541764043711505,
+                "i": -0.09992572994445156,
+                "d": -0.2023830184429503,
+                "integral_state": -0.2498143248611289,
+                "trim": -0.2066136709453022,
+                "a_cmd": -0.4777263888245169,
+                "inverse_net": -0.6115400597698191,
+                "throttle_request": 0.0,
+                "brake_request": 0.02264963184332663,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.359,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": 0.1083,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.004 margin=+0.69m",
+              "altitude_m": -0.043
+            },
+            "command_before_peak": {
+              "frame": 3599,
+              "time_s": 120.617844,
+              "distance_m": 415.019,
+              "speed_mps": 1.271,
+              "accel_mps2": 2.2504951089237992,
+              "sdk_interval_s": 0.03332600000000241,
+              "controller": {
+                "target": 1.398406781004071,
+                "reference": 1.398406781004071,
+                "p": 0.229332205807328,
+                "i": -0.09862639199088485,
+                "d": -0.09260027814589944,
+                "integral_state": -0.24656597997721214,
+                "trim": -0.17817508835199314,
+                "a_cmd": 0.038105535670543686,
+                "inverse_net": -0.07651955268144946,
+                "throttle_request": 0.0,
+                "brake_request": 0.00283405750672035,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 1.398,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.1098,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.004 margin=+0.69m",
+              "altitude_m": -0.042
+            }
+          }
+        ]
+      }
+    ],
+    "16": [
+      {
+        "run": "194512_shangxiapotingche_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "shangxiapotingche",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.8,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 95.0,
+          "settlement_wait_s": 12.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 210.0,
+        "score_source": "Player.log＋summary.json",
+        "score_sha256": "ba0688a6b8a40146de70494a3a58699de0460558d268aa38c9926e6b92546d58",
+        "frames_sha256": "30d8554edf1d72ce6ed8e846969b459b3022eb14e94ae19073b63ba6e87050ad",
+        "trace_sha256": null,
+        "raw_sdk_precision": false,
+        "positive_deltas": null,
+        "max_abs_a_recompute_error_mps2": null,
+        "over_5_recomputed": null,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": null,
+        "hold": {
+          "entry": {
+            "frame": 1023,
+            "time_s": 34.212,
+            "distance_m": 79.818,
+            "speed_mps": 0.687,
+            "accel_mps2": -1.74,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0138,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.013,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "进入驻车保持 err=+0.28m v=0.69",
+            "altitude_m": 7.06
+          },
+          "first_hold_command": {
+            "frame": 1024,
+            "time_s": 34.245,
+            "distance_m": 79.839,
+            "speed_mps": 0.611,
+            "accel_mps2": -2.28,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.014,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.26m",
+            "altitude_m": 7.064
+          },
+          "strongest_accel_before": {
+            "frame": 1011,
+            "time_s": 33.81,
+            "distance_m": 79.412,
+            "speed_mps": 1.31,
+            "accel_mps2": 0.15,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 1.072,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "",
+            "altitude_m": 6.986
+          },
+          "strongest_decel_after": {
+            "frame": 1030,
+            "time_s": 34.446,
+            "distance_m": 79.911,
+            "speed_mps": 0.079,
+            "accel_mps2": -4.289,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.19m",
+            "altitude_m": 7.077
+          },
+          "peak_speed_before": {
+            "frame": 964,
+            "time_s": 32.237,
+            "distance_m": 76.316,
+            "speed_mps": 2.792,
+            "accel_mps2": -0.21,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 2.593,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "",
+            "altitude_m": 6.423
+          },
+          "first_park_command": {
+            "frame": 1030,
+            "time_s": 34.446,
+            "distance_m": 79.911,
+            "speed_mps": 0.079,
+            "accel_mps2": -4.289,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.19m",
+            "altitude_m": 7.077
+          },
+          "first_park_feedback": {
+            "frame": 1031,
+            "time_s": 34.479,
+            "distance_m": 79.91,
+            "speed_mps": -0.043,
+            "accel_mps2": -3.623,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": 0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 1.0,
+              "gear": "PARKING"
+            },
+            "task_note": "驻车保持 0.1s err=+0.19m",
+            "altitude_m": 7.077
+          },
+          "final_feedback": {
+            "frame": 1168,
+            "time_s": 39.06,
+            "distance_m": 79.896,
+            "speed_mps": -0.003,
+            "accel_mps2": 0.0,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": 0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 1.0,
+              "gear": "PARKING"
+            },
+            "task_note": "驻车保持 4.6s err=+0.20m",
+            "altitude_m": 7.074
+          },
+          "max_horizontal_drift_m": 0.013999999999995794
+        }
+      },
+      {
+        "run": "204628_shangxiapotingche_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "shangxiapotingche",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.8,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 95.0,
+          "settlement_wait_s": 18.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 200.0,
+        "score_source": "Player.log＋summary.json",
+        "score_sha256": "217e8114c7e3e38ed4db81980974c1feb0d657fd68c87fff6e7104dcf425bd21",
+        "frames_sha256": "e03a6931e0f51b62724e09aad114bdc27fb10db4caccda6138fa728717b5206c",
+        "trace_sha256": "a3a048214cfe5a164e65aef8b6d36d06d1afdceb8218cb214cc219ae4ddf311b",
+        "raw_sdk_precision": true,
+        "positive_deltas": 1122,
+        "max_abs_a_recompute_error_mps2": 0.0,
+        "over_5_recomputed": 3,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": {
+          "replayed_steps": 981,
+          "source_identity": {
+            "aic/longitudinal.py": "line endings only",
+            "aic/pid.py": "line endings only",
+            "aic/params.py": "exact"
+          },
+          "max_abs_error": {
+            "throttle": 0.0,
+            "brake": 0.0,
+            "a_cmd": 0.0
+          },
+          "max_integral_error": 0.0
+        },
+        "hold": {
+          "entry": {
+            "frame": 980,
+            "time_s": 32.7772369,
+            "distance_m": 79.821,
+            "speed_mps": 1.24,
+            "accel_mps2": -2.430469080532635,
+            "sdk_interval_s": 0.033326899999998716,
+            "controller": {
+              "target": 0.6420280367709758,
+              "reference": 0.6555680741962873,
+              "p": -1.051977466446683,
+              "i": -0.14896930328046978,
+              "d": 0.02791407241597906,
+              "integral_state": -0.37242325820117445,
+              "trim": 0.3407435332819212,
+              "a_cmd": -1.1730326973111738,
+              "inverse_net": -0.7702891640292525,
+              "throttle_request": 0.0,
+              "brake_request": 0.028529228297379722,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0285,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.031,
+              "gear": "DRIVE"
+            },
+            "task_note": "进入驻车保持 err=+0.28m v=1.24",
+            "altitude_m": 7.06
+          },
+          "first_hold_command": {
+            "frame": 981,
+            "time_s": 32.81146,
+            "distance_m": 79.858,
+            "speed_mps": 1.151,
+            "accel_mps2": -2.600582647393256,
+            "sdk_interval_s": 0.034223099999998396,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.029,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.24m",
+            "altitude_m": 7.067
+          },
+          "strongest_accel_before": {
+            "frame": 975,
+            "time_s": 32.6054573,
+            "distance_m": 79.59,
+            "speed_mps": 1.342,
+            "accel_mps2": 5.144629512330888,
+            "sdk_interval_s": 0.03362729999999914,
+            "controller": {
+              "target": 0.909945053286177,
+              "reference": 0.909945053286177,
+              "p": -0.7776989040848815,
+              "i": -0.10788614460913107,
+              "d": -0.19227718433867982,
+              "integral_state": -0.26971536152282766,
+              "trim": 0.423729766489099,
+              "a_cmd": -1.0778622330326924,
+              "inverse_net": -0.5870324665435934,
+              "throttle_request": 0.0,
+              "brake_request": 0.021741943205318276,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 0.91,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.02,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "",
+            "altitude_m": 7.017
+          },
+          "strongest_decel_after": {
+            "frame": 988,
+            "time_s": 33.0457344,
+            "distance_m": 80.0,
+            "speed_mps": 0.159,
+            "accel_mps2": -6.179802246327914,
+            "sdk_interval_s": 0.033334400000001096,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE",
+              "steering": -1.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.10m",
+            "altitude_m": 7.096
+          },
+          "peak_speed_before": {
+            "frame": 921,
+            "time_s": 30.8004055,
+            "distance_m": 76.18,
+            "speed_mps": 2.793,
+            "accel_mps2": -0.9209498260592789,
+            "sdk_interval_s": 0.03366090000000099,
+            "controller": {
+              "target": 2.6393180937507283,
+              "reference": 2.6393180937507283,
+              "p": -0.27662743124868927,
+              "i": 0.0032649882901052522,
+              "d": 0.00013329389047870408,
+              "integral_state": 0.00816247072526313,
+              "trim": 0.1629092117009691,
+              "a_cmd": -0.2732291490681053,
+              "inverse_net": 0.029330062632863807,
+              "throttle_request": 0.012157688508778838,
+              "brake_request": 0.0,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 2.639,
+            "command": {
+              "throttle": 0.009,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": -0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.006,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "",
+            "altitude_m": 6.398
+          },
+          "first_park_command": {
+            "frame": 989,
+            "time_s": 33.0790672,
+            "distance_m": 80.0,
+            "speed_mps": 0.001,
+            "accel_mps2": -4.740075841213941,
+            "sdk_interval_s": 0.03333279999999661,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": 0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.08,
+              "gear": "DRIVE"
+            },
+            "task_note": "驻车保持 0.0s err=+0.10m",
+            "altitude_m": 7.096
+          },
+          "first_park_feedback": {
+            "frame": 990,
+            "time_s": 33.1124,
+            "distance_m": 80.0,
+            "speed_mps": -0.048,
+            "accel_mps2": -1.4700235203761622,
+            "sdk_interval_s": 0.033332800000003715,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": 0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 1.0,
+              "gear": "PARKING"
+            },
+            "task_note": "驻车保持 0.1s err=+0.10m",
+            "altitude_m": 7.096
+          },
+          "final_feedback": {
+            "frame": 1122,
+            "time_s": 37.5286,
+            "distance_m": 79.997,
+            "speed_mps": -0.003,
+            "accel_mps2": 0.0,
+            "sdk_interval_s": 0.03333399999999642,
+            "controller": {},
+            "display_target_mps": 0.0,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "PARKING",
+              "steering": 0.0,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 1.0,
+              "gear": "PARKING"
+            },
+            "task_note": "驻车保持 4.5s err=+0.10m",
+            "altitude_m": 7.092
+          },
+          "max_horizontal_drift_m": 0.01300000000000523
+        }
+      }
+    ],
+    "06": [
+      {
+        "run": "193333_uxingwan_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "uxingwan",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.8,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 0.0,
+          "settlement_wait_s": 25.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 100.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "98b5b10c8700a2ff56aef5bc064401a173896ad500e291c2b88399dc7f4f430e",
+        "frames_sha256": "468aa198bd6a8ac1c4004fbc15eb4d9d161c3888c993baee5cef1d1b2323473b",
+        "trace_sha256": null,
+        "raw_sdk_precision": false,
+        "positive_deltas": null,
+        "max_abs_a_recompute_error_mps2": null,
+        "over_5_recomputed": null,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": null,
+        "bend": {
+          "strongest_accel": {
+            "frame": 594,
+            "time_s": 19.886,
+            "distance_m": 65.685,
+            "speed_mps": 2.447,
+            "accel_mps2": 4.749,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 2.514,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": 0.3688,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.014,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "kappa=-0.285 margin=+0.40m",
+            "altitude_m": -0.042
+          },
+          "adjacent_frames": [
+            {
+              "frame": 591,
+              "time_s": 19.785,
+              "distance_m": 65.46,
+              "speed_mps": 2.061,
+              "accel_mps2": 0.93,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.816,
+              "command": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.6197,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.227 margin=+0.47m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 592,
+              "time_s": 19.819,
+              "distance_m": 65.53,
+              "speed_mps": 2.131,
+              "accel_mps2": 2.101,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.709,
+              "command": {
+                "throttle": 0.0164,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.5363,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.245 margin=+0.45m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 593,
+              "time_s": 19.852,
+              "distance_m": 65.605,
+              "speed_mps": 2.287,
+              "accel_mps2": 4.68,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.609,
+              "command": {
+                "throttle": 0.0135,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.453,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.016,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.264 margin=+0.43m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 594,
+              "time_s": 19.886,
+              "distance_m": 65.685,
+              "speed_mps": 2.447,
+              "accel_mps2": 4.749,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.514,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3688,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.014,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.285 margin=+0.40m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 595,
+              "time_s": 19.919,
+              "distance_m": 65.77,
+              "speed_mps": 2.591,
+              "accel_mps2": 4.321,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.425,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.018,
+                "gear": "DRIVE",
+                "steering": 0.2855,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.306 margin=+0.38m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 596,
+              "time_s": 19.952,
+              "distance_m": 65.858,
+              "speed_mps": 2.63,
+              "accel_mps2": 1.17,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.344,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0214,
+                "gear": "DRIVE",
+                "steering": 0.2021,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.018,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.327 margin=+0.36m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 597,
+              "time_s": 19.986,
+              "distance_m": 66.1,
+              "speed_mps": 2.63,
+              "accel_mps2": 0.0,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.465,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0185,
+                "gear": "DRIVE",
+                "steering": 0.1171,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.021,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.296 margin=+0.36m",
+              "altitude_m": -0.039
+            }
+          ],
+          "throttle_active_frames": 14,
+          "brake_active_frames": 11,
+          "target_speed_range_mps": [
+            2.305,
+            3.135
+          ],
+          "actual_speed_range_mps": [
+            2.03,
+            2.986
+          ]
+        }
+      },
+      {
+        "run": "193457_uxingwan_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "uxingwan",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.8,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 0.0,
+          "settlement_wait_s": 25.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 110.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "e69ae15aa8c7296f1581f97693a089dece98e78479769435c5c52151d09f82d7",
+        "frames_sha256": "19dac3171a09575f3b134c48508d85d6db82849611a0c4e35cf6e9fa2ec6826e",
+        "trace_sha256": null,
+        "raw_sdk_precision": false,
+        "positive_deltas": null,
+        "max_abs_a_recompute_error_mps2": null,
+        "over_5_recomputed": null,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": null,
+        "bend": {
+          "strongest_accel": {
+            "frame": 593,
+            "time_s": 19.883,
+            "distance_m": 65.724,
+            "speed_mps": 2.676,
+            "accel_mps2": 5.055,
+            "sdk_interval_s": null,
+            "controller": {},
+            "display_target_mps": 2.472,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.02,
+              "gear": "DRIVE",
+              "steering": 0.2968,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "kappa=-0.295 margin=+0.39m",
+            "altitude_m": -0.042
+          },
+          "adjacent_frames": [
+            {
+              "frame": 590,
+              "time_s": 19.783,
+              "distance_m": 65.477,
+              "speed_mps": 2.266,
+              "accel_mps2": 3.361,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.79,
+              "command": {
+                "throttle": 0.0141,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.5478,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.231 margin=+0.46m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 591,
+              "time_s": 19.816,
+              "distance_m": 65.554,
+              "speed_mps": 2.375,
+              "accel_mps2": 3.242,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.676,
+              "command": {
+                "throttle": 0.0135,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.4637,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.014,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.251 margin=+0.44m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 592,
+              "time_s": 19.85,
+              "distance_m": 65.636,
+              "speed_mps": 2.507,
+              "accel_mps2": 3.961,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.57,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3804,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.014,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.272 margin=+0.42m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 593,
+              "time_s": 19.883,
+              "distance_m": 65.724,
+              "speed_mps": 2.676,
+              "accel_mps2": 5.055,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.472,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": 0.2968,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.295 margin=+0.39m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 594,
+              "time_s": 19.917,
+              "distance_m": 65.818,
+              "speed_mps": 2.704,
+              "accel_mps2": 0.828,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.38,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0246,
+                "gear": "DRIVE",
+                "steering": 0.2123,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.318 margin=+0.37m",
+              "altitude_m": -0.043
+            },
+            {
+              "frame": 595,
+              "time_s": 19.952,
+              "distance_m": 66.058,
+              "speed_mps": 2.699,
+              "accel_mps2": -0.142,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.406,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0275,
+                "gear": "DRIVE",
+                "steering": 0.1246,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.025,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.311 margin=+0.36m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 596,
+              "time_s": 19.985,
+              "distance_m": 66.147,
+              "speed_mps": 2.686,
+              "accel_mps2": -0.39,
+              "sdk_interval_s": null,
+              "controller": {},
+              "display_target_mps": 2.536,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0201,
+                "gear": "DRIVE",
+                "steering": 0.0412,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.027,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.280 margin=+0.37m",
+              "altitude_m": -0.042
+            }
+          ],
+          "throttle_active_frames": 14,
+          "brake_active_frames": 15,
+          "target_speed_range_mps": [
+            2.307,
+            3.115
+          ],
+          "actual_speed_range_mps": [
+            2.128,
+            3.005
+          ]
+        }
+      },
+      {
+        "run": "203924_uxingwan_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "uxingwan",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.8,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 0.0,
+          "settlement_wait_s": 22.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 100.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "6df6c9ffab6f762b601e4bea38c46b6fc48f80cb2ec6731ebc2428bc1d193182",
+        "frames_sha256": "e1e100c1646e20209eef558668b5b7ac19b47c8621b7c4d8bf15a1640351a876",
+        "trace_sha256": "b18d187687bf2fd3b0cd841bd3411cc6a0cf29767d27cec176f439db2a152579",
+        "raw_sdk_precision": true,
+        "positive_deltas": 1200,
+        "max_abs_a_recompute_error_mps2": 0.0,
+        "over_5_recomputed": 6,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": {
+          "replayed_steps": 1201,
+          "source_identity": {
+            "aic/longitudinal.py": "line endings only",
+            "aic/pid.py": "line endings only",
+            "aic/params.py": "exact"
+          },
+          "max_abs_error": {
+            "throttle": 0.0,
+            "brake": 0.0,
+            "a_cmd": 0.0
+          },
+          "max_integral_error": 0.0
+        },
+        "bend": {
+          "strongest_accel": {
+            "frame": 595,
+            "time_s": 19.90016,
+            "distance_m": 65.762,
+            "speed_mps": 2.665,
+            "accel_mps2": 5.430543054305527,
+            "sdk_interval_s": 0.033329999999999416,
+            "controller": {
+              "target": 2.4325715904977057,
+              "reference": 2.5221052253146414,
+              "p": -0.2572105944336455,
+              "i": -0.11181609276091337,
+              "d": -0.2079162916291658,
+              "integral_state": -0.2795402319022834,
+              "trim": -0.1981857970416196,
+              "a_cmd": -0.5769429788237247,
+              "inverse_net": -0.6418787758653444,
+              "throttle_request": 0.0,
+              "brake_request": 0.023773287995012753,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 2.433,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.02,
+              "gear": "DRIVE",
+              "steering": 0.2922,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "kappa=-0.304 margin=+0.38m",
+            "altitude_m": -0.042
+          },
+          "adjacent_frames": [
+            {
+              "frame": 592,
+              "time_s": 19.800169,
+              "distance_m": 65.519,
+              "speed_mps": 2.176,
+              "accel_mps2": 3.829973130344822,
+              "sdk_interval_s": 0.03342059999999947,
+              "controller": {
+                "target": 2.7250324227516005,
+                "reference": 2.6444984842305135,
+                "p": 0.843297271614924,
+                "i": -0.11512617579398388,
+                "d": -0.06989919391034466,
+                "integral_state": -0.2878154394849597,
+                "trim": -0.10891173230623707,
+                "a_cmd": 0.6582719019105954,
+                "inverse_net": 0.6581601696043583,
+                "throttle_request": 0.015538495535507303,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.725,
+              "command": {
+                "throttle": 0.0155,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.5422,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.017,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.242 margin=+0.45m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 593,
+              "time_s": 19.8334942,
+              "distance_m": 65.595,
+              "speed_mps": 2.319,
+              "accel_mps2": 4.291047015471747,
+              "sdk_interval_s": 0.033325200000000166,
+              "controller": {
+                "target": 2.62210392531464,
+                "reference": 2.62210392531464,
+                "p": 0.5455870655663523,
+                "i": -0.11108577622122569,
+                "d": -0.14889143253382336,
+                "integral_state": -0.2777144405530642,
+                "trim": -0.12751993397595826,
+                "a_cmd": 0.28560985681130324,
+                "inverse_net": 0.27403992283534495,
+                "throttle_request": 0.013473332918469597,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.622,
+              "command": {
+                "throttle": 0.0135,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.4589,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.016,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.262 margin=+0.43m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 594,
+              "time_s": 19.86683,
+              "distance_m": 65.676,
+              "speed_mps": 2.484,
+              "accel_mps2": 4.949633727104241,
+              "sdk_interval_s": 0.03333579999999969,
+              "controller": {
+                "target": 2.5244705128083678,
+                "reference": 2.5721002253146406,
+                "p": 0.15858040556635303,
+                "i": -0.10991101962480819,
+                "d": -0.19348901181312722,
+                "integral_state": -0.27477754906202045,
+                "trim": -0.15782348076992536,
+                "a_cmd": -0.14481962587158237,
+                "inverse_net": -0.17844310664150773,
+                "throttle_request": 0.0,
+                "brake_request": 0.006609003949685471,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.524,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3755,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.282 margin=+0.40m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 595,
+              "time_s": 19.90016,
+              "distance_m": 65.762,
+              "speed_mps": 2.665,
+              "accel_mps2": 5.430543054305527,
+              "sdk_interval_s": 0.033329999999999416,
+              "controller": {
+                "target": 2.4325715904977057,
+                "reference": 2.5221052253146414,
+                "p": -0.2572105944336455,
+                "i": -0.11181609276091337,
+                "d": -0.2079162916291658,
+                "integral_state": -0.2795402319022834,
+                "trim": -0.1981857970416196,
+                "a_cmd": -0.5769429788237247,
+                "inverse_net": -0.6418787758653444,
+                "throttle_request": 0.0,
+                "brake_request": 0.023773287995012753,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.433,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": 0.2922,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.304 margin=+0.38m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 596,
+              "time_s": 19.9334946,
+              "distance_m": 65.857,
+              "speed_mps": 2.697,
+              "accel_mps2": 0.9599635213861916,
+              "sdk_interval_s": 0.03333459999999988,
+              "controller": {
+                "target": 2.3450872819462667,
+                "reference": 2.4721033253146416,
+                "p": -0.40481401443364523,
+                "i": -0.11481482903769998,
+                "d": -0.07379890564158575,
+                "integral_state": -0.28703707259424993,
+                "trim": -0.22766712378676754,
+                "a_cmd": -0.593427749112931,
+                "inverse_net": -0.6862448728996985,
+                "throttle_request": 0.0,
+                "brake_request": 0.025416476774062908,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.345,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0254,
+                "gear": "DRIVE",
+                "steering": 0.2089,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.327 margin=+0.36m",
+              "altitude_m": -0.04
+            },
+            {
+              "frame": 597,
+              "time_s": 19.9691963,
+              "distance_m": 66.101,
+              "speed_mps": 2.699,
+              "accel_mps2": 0.05601974135684702,
+              "sdk_interval_s": 0.035701700000000613,
+              "controller": {
+                "target": 2.4661792028206313,
+                "reference": 2.4661792028206313,
+                "p": -0.41907743492286337,
+                "i": -0.11813966833956349,
+                "d": -0.006658609388917014,
+                "integral_state": -0.2953491708489087,
+                "trim": -0.24848837153826775,
+                "a_cmd": -0.5438757126513439,
+                "inverse_net": -0.6574140841896117,
+                "throttle_request": 0.0,
+                "brake_request": 0.024348669784800433,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.466,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0243,
+                "gear": "DRIVE",
+                "steering": 0.1196,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.025,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.296 margin=+0.36m",
+              "altitude_m": -0.039
+            },
+            {
+              "frame": 598,
+              "time_s": 20.0030785,
+              "distance_m": 66.19,
+              "speed_mps": 2.693,
+              "accel_mps2": -0.17708413267142187,
+              "sdk_interval_s": 0.03388220000000075,
+              "controller": {
+                "target": 2.608773905321242,
+                "reference": 2.5170025028206324,
+                "p": -0.31679549492286174,
+                "i": -0.12052494129913585,
+                "d": 0.05031252398014265,
+                "integral_state": -0.3013123532478396,
+                "trim": -0.26025845427074973,
+                "a_cmd": -0.38700791224185493,
+                "inverse_net": -0.5126163665126047,
+                "throttle_request": 0.0,
+                "brake_request": 0.01898579135231869,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.609,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.019,
+                "gear": "DRIVE",
+                "steering": 0.0349,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.025,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.264 margin=+0.37m",
+              "altitude_m": -0.037
+            }
+          ],
+          "throttle_active_frames": 14,
+          "brake_active_frames": 11,
+          "target_speed_range_mps": [
+            2.3030605760699845,
+            3.143077774521683
+          ],
+          "actual_speed_range_mps": [
+            2.003,
+            2.999
+          ]
+        }
+      },
+      {
+        "run": "204056_uxingwan_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "uxingwan",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.6,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 0.0,
+          "settlement_wait_s": 22.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 110.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "fd479ccaf968ad86cd282b5d28e7183347585212ad125118af22bb60b5bd0bde",
+        "frames_sha256": "337f56e7c0f3a8990b8322127345018dcba06e13da6a3ac71e83580667fc5171",
+        "trace_sha256": "14ebaddb3e8b8ff11c5c8de8ec7b17f578e1a3914b5e743751a56c38e3ae22cf",
+        "raw_sdk_precision": true,
+        "positive_deltas": 1238,
+        "max_abs_a_recompute_error_mps2": 0.0,
+        "over_5_recomputed": 4,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": {
+          "replayed_steps": 1239,
+          "source_identity": {
+            "aic/longitudinal.py": "line endings only",
+            "aic/pid.py": "line endings only",
+            "aic/params.py": "exact"
+          },
+          "max_abs_error": {
+            "throttle": 0.0,
+            "brake": 0.0,
+            "a_cmd": 0.0
+          },
+          "max_integral_error": 0.0
+        },
+        "bend": {
+          "strongest_accel": {
+            "frame": 611,
+            "time_s": 20.4424763,
+            "distance_m": 65.553,
+            "speed_mps": 2.45,
+            "accel_mps2": 4.921038339089728,
+            "sdk_interval_s": 0.03332629999999881,
+            "controller": {
+              "target": 2.5240639719375597,
+              "reference": 2.503116111260223,
+              "p": 0.09560900026840136,
+              "i": -0.1253911069699421,
+              "d": -0.10263115017269184,
+              "integral_state": -0.3134777674248552,
+              "trim": -0.2419127371216876,
+              "a_cmd": -0.13241325687423258,
+              "inverse_net": -0.25182599399592015,
+              "throttle_request": 0.0,
+              "brake_request": 0.009326888666515562,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 2.524,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0,
+              "gear": "DRIVE",
+              "steering": 0.3555,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.012,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "kappa=-0.251 margin=+0.44m",
+            "altitude_m": -0.042
+          },
+          "adjacent_frames": [
+            {
+              "frame": 608,
+              "time_s": 20.3420639,
+              "distance_m": 65.325,
+              "speed_mps": 2.079,
+              "accel_mps2": 1.2066808917666607,
+              "sdk_interval_s": 0.033977499999998884,
+              "controller": {
+                "target": 2.47722793554655,
+                "reference": 2.3524975112602236,
+                "p": 0.49229552026840206,
+                "i": -0.1312019604560666,
+                "d": 0.008799573247000175,
+                "integral_state": -0.3280049011401665,
+                "trim": -0.19073818170860404,
+                "a_cmd": 0.3698931330593357,
+                "inverse_net": 0.28310495135073166,
+                "throttle_request": 0.013522069630917913,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.477,
+              "command": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.6066,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.006,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.192 margin=+0.50m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 609,
+              "time_s": 20.375391,
+              "distance_m": 65.399,
+              "speed_mps": 2.189,
+              "accel_mps2": 3.3006172154191753,
+              "sdk_interval_s": 0.03332710000000105,
+              "controller": {
+                "target": 2.6126712754867087,
+                "reference": 2.402488161260225,
+                "p": 0.38427869026840517,
+                "i": -0.12835598393641226,
+                "d": -0.05401851646257526,
+                "integral_state": -0.32088995984103064,
+                "trim": -0.1997458031058342,
+                "a_cmd": 0.2019041898694176,
+                "inverse_net": 0.1116083867635834,
+                "throttle_request": 0.012600045090126792,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.613,
+              "command": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.5233,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.009,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.211 margin=+0.48m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 610,
+              "time_s": 20.40915,
+              "distance_m": 65.473,
+              "speed_mps": 2.286,
+              "accel_mps2": 2.873307858645112,
+              "sdk_interval_s": 0.03375899999999987,
+              "controller": {
+                "target": 2.6352028016745694,
+                "reference": 2.453126661260225,
+                "p": 0.30082799026840484,
+                "i": -0.1260991723534187,
+                "d": -0.041199235759353366,
+                "integral_state": -0.31524793088354675,
+                "trim": -0.21481587233281835,
+                "a_cmd": 0.1335295821556328,
+                "inverse_net": 0.03301370982281446,
+                "throttle_request": 0.012177493063563518,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.635,
+              "command": {
+                "throttle": 0.0122,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.4389,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.230 margin=+0.46m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 611,
+              "time_s": 20.4424763,
+              "distance_m": 65.553,
+              "speed_mps": 2.45,
+              "accel_mps2": 4.921038339089728,
+              "sdk_interval_s": 0.03332629999999881,
+              "controller": {
+                "target": 2.5240639719375597,
+                "reference": 2.503116111260223,
+                "p": 0.09560900026840136,
+                "i": -0.1253911069699421,
+                "d": -0.10263115017269184,
+                "integral_state": -0.3134777674248552,
+                "trim": -0.2419127371216876,
+                "a_cmd": -0.13241325687423258,
+                "inverse_net": -0.25182599399592015,
+                "throttle_request": 0.0,
+                "brake_request": 0.009326888666515562,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.524,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3555,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.251 margin=+0.44m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 612,
+              "time_s": 20.4759121,
+              "distance_m": 65.637,
+              "speed_mps": 2.567,
+              "accel_mps2": 3.4992433260158835,
+              "sdk_interval_s": 0.03343579999999946,
+              "controller": {
+                "target": 2.422384282337487,
+                "reference": 2.452962411260224,
+                "p": -0.2052676597315972,
+                "i": -0.12691628217377623,
+                "d": -0.1499772997804765,
+                "integral_state": -0.31729070543444055,
+                "trim": -0.27329053542201837,
+                "a_cmd": -0.48216124168584995,
+                "inverse_net": -0.6271017771078683,
+                "throttle_request": 0.0,
+                "brake_request": 0.02322599174473586,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.422,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE",
+                "steering": 0.272,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.273 margin=+0.42m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 613,
+              "time_s": 20.5092411,
+              "distance_m": 65.722,
+              "speed_mps": 2.603,
+              "accel_mps2": 1.080140418254311,
+              "sdk_interval_s": 0.03332900000000194,
+              "controller": {
+                "target": 2.332044297021257,
+                "reference": 2.402968911260221,
+                "p": -0.3600559597316025,
+                "i": -0.12958301663641963,
+                "d": -0.07740421254762933,
+                "integral_state": -0.32395754159104906,
+                "trim": -0.29797133138750276,
+                "a_cmd": -0.5670431889156514,
+                "inverse_net": -0.7348645203031542,
+                "throttle_request": 0.0,
+                "brake_request": 0.027217204455672377,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.332,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0272,
+                "gear": "DRIVE",
+                "steering": 0.1886,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.02,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.294 margin=+0.40m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 614,
+              "time_s": 20.5425739,
+              "distance_m": 65.808,
+              "speed_mps": 2.603,
+              "accel_mps2": 0.0,
+              "sdk_interval_s": 0.03333280000000016,
+              "controller": {
+                "target": 2.2523412455163103,
+                "reference": 2.352969711260221,
+                "p": -0.45005451973160293,
+                "i": -0.13291670047982176,
+                "d": -0.045,
+                "integral_state": -0.3322917511995544,
+                "trim": -0.31517933654386954,
+                "a_cmd": -0.6279712202114247,
+                "inverse_net": -0.8130005567552943,
+                "throttle_request": 0.0,
+                "brake_request": 0.030111131731677565,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.252,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0301,
+                "gear": "DRIVE",
+                "steering": 0.1053,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.027,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.315 margin=+0.38m",
+              "altitude_m": -0.042
+            }
+          ],
+          "throttle_active_frames": 12,
+          "brake_active_frames": 18,
+          "target_speed_range_mps": [
+            2.163114875329434,
+            2.9652731335142275
+          ],
+          "actual_speed_range_mps": [
+            2.038,
+            2.799
+          ]
+        }
+      },
+      {
+        "run": "204342_uxingwan_r1",
+        "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "source_hashes": {
+          "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+          "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+          "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+          "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+          "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+          "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+          "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+          "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+          "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+          "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+          "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+          "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+          "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+          "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+          "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+          "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+          "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+          "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+          "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+          "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+          "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+          "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+          "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+          "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+          "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+          "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+          "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+          "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+          "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+          "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+          "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+          "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+          "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+          "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+          "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+        },
+        "settings": {
+          "task_key": "uxingwan",
+          "parameters": {
+            "v_cruise": 4.0,
+            "a_lim": 1.5,
+            "a_dec": 1.2,
+            "v_end": 1.2,
+            "gap_target": 5.15,
+            "gap_min": 5.0,
+            "a_lat_max": 1.6,
+            "k_k": 0.6,
+            "smooth_window": 2.0,
+            "k_steer": 9.0,
+            "turn_lookahead": 14.0,
+            "lane_half": 0.7849999999999999,
+            "stop_tol": 0.1,
+            "hold_sec": 5.0,
+            "speed_ratio": 0.95
+          },
+          "requested_timeout_s": 0.0,
+          "settlement_wait_s": 22.0,
+          "continuous_recovery": null,
+          "signal25_diagnostics": false,
+          "signal25_phase_capture": false,
+          "result_audit": true
+        },
+        "launch": {
+          "mode": "pulse",
+          "plain_throttle": 0.013
+        },
+        "score": 100.0,
+        "score_source": "ui_confirmation.json＋result.jpg",
+        "score_sha256": "b3728ba290f5c648555453f4b1c835478ed5cad2cc388c59ec56e729f502bc87",
+        "frames_sha256": "61874d7348a7413e4e0bf7b9f8948a684dfa510fd338be79dce4efed7336902d",
+        "trace_sha256": "4a195219ee0b6caf35510a2b281badba72246559a864001f133840c0c6f4c734",
+        "raw_sdk_precision": true,
+        "positive_deltas": 1238,
+        "max_abs_a_recompute_error_mps2": 0.0,
+        "over_5_recomputed": 6,
+        "sdk_send_times_archived": false,
+        "existing_controller_replay": {
+          "replayed_steps": 1239,
+          "source_identity": {
+            "aic/longitudinal.py": "line endings only",
+            "aic/pid.py": "line endings only",
+            "aic/params.py": "exact"
+          },
+          "max_abs_error": {
+            "throttle": 0.0,
+            "brake": 0.0,
+            "a_cmd": 0.0
+          },
+          "max_integral_error": 0.0
+        },
+        "bend": {
+          "strongest_accel": {
+            "frame": 612,
+            "time_s": 20.4768124,
+            "distance_m": 65.692,
+            "speed_mps": 2.371,
+            "accel_mps2": 5.93206444785597,
+            "sdk_interval_s": 0.033546499999999924,
+            "controller": {
+              "target": 2.3625624109616092,
+              "reference": 2.4193814881675513,
+              "p": 0.0870866787015923,
+              "i": -0.12939561767607555,
+              "d": -0.22296193343567908,
+              "integral_state": -0.32348904419018887,
+              "trim": -0.2217014248298119,
+              "a_cmd": -0.26527087241016234,
+              "inverse_net": -0.3684222972399742,
+              "throttle_request": 0.0,
+              "brake_request": 0.013645270268147193,
+              "mode": "closed_loop"
+            },
+            "display_target_mps": 2.363,
+            "command": {
+              "throttle": 0.0,
+              "brake": 0.0136,
+              "gear": "DRIVE",
+              "steering": 0.3111,
+              "sdk_send_enter_ns": null
+            },
+            "feedback": {
+              "throttle": 0.013,
+              "brake": 0.0,
+              "gear": "DRIVE"
+            },
+            "task_note": "kappa=-0.287 margin=+0.40m",
+            "altitude_m": -0.042
+          },
+          "adjacent_frames": [
+            {
+              "frame": 609,
+              "time_s": 20.3762455,
+              "distance_m": 65.476,
+              "speed_mps": 1.982,
+              "accel_mps2": 1.1999220050696808,
+              "sdk_interval_s": 0.03333549999999974,
+              "controller": {
+                "target": 2.631471690891477,
+                "reference": 2.4702334381675515,
+                "p": 0.8788201887015927,
+                "i": -0.14001937203816253,
+                "d": 0.009002339847909574,
+                "integral_state": -0.3500484300954063,
+                "trim": -0.17539865955541392,
+                "a_cmd": 0.7478031565113398,
+                "inverse_net": 0.6715044969559258,
+                "throttle_request": 0.015610239230945839,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.631,
+              "command": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.5625,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.012,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.231 margin=+0.46m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 610,
+              "time_s": 20.4095783,
+              "distance_m": 65.545,
+              "speed_mps": 2.073,
+              "accel_mps2": 2.730043680698877,
+              "sdk_interval_s": 0.03333280000000016,
+              "controller": {
+                "target": 2.534841481351787,
+                "reference": 2.5202326381675517,
+                "p": 0.8050187487015932,
+                "i": -0.13405636560555798,
+                "d": -0.0369013104209663,
+                "integral_state": -0.3351409140138949,
+                "trim": -0.17821313308186948,
+                "a_cmd": 0.6340610726750688,
+                "inverse_net": 0.5594979395931994,
+                "throttle_request": 0.015008053438673116,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.535,
+              "command": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.4791,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.249 margin=+0.44m",
+              "altitude_m": -0.041
+            },
+            {
+              "frame": 611,
+              "time_s": 20.4432659,
+              "distance_m": 65.616,
+              "speed_mps": 2.172,
+              "accel_mps2": 2.9387667865920726,
+              "sdk_interval_s": 0.03368760000000037,
+              "controller": {
+                "target": 2.446700335608252,
+                "reference": 2.469701238167551,
+                "p": 0.5358622287015918,
+                "i": -0.13004482951320065,
+                "d": -0.13316300359776218,
+                "integral_state": -0.3251120737830016,
+                "trim": -0.19072752315361907,
+                "a_cmd": 0.27265439559062904,
+                "inverse_net": 0.19052687243701,
+                "throttle_request": 0.013024338023854894,
+                "brake_request": 0.0,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.447,
+              "command": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE",
+                "steering": 0.3949,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.015,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.267 margin=+0.42m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 612,
+              "time_s": 20.4768124,
+              "distance_m": 65.692,
+              "speed_mps": 2.371,
+              "accel_mps2": 5.93206444785597,
+              "sdk_interval_s": 0.033546499999999924,
+              "controller": {
+                "target": 2.3625624109616092,
+                "reference": 2.4193814881675513,
+                "p": 0.0870866787015923,
+                "i": -0.12939561767607555,
+                "d": -0.22296193343567908,
+                "integral_state": -0.32348904419018887,
+                "trim": -0.2217014248298119,
+                "a_cmd": -0.26527087241016234,
+                "inverse_net": -0.3684222972399742,
+                "throttle_request": 0.0,
+                "brake_request": 0.013645270268147193,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.363,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0136,
+                "gear": "DRIVE",
+                "steering": 0.3111,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.013,
+                "brake": 0.0,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.287 margin=+0.40m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 613,
+              "time_s": 20.5101337,
+              "distance_m": 65.774,
+              "speed_mps": 2.515,
+              "accel_mps2": 4.321560083189935,
+              "sdk_interval_s": 0.033321300000000775,
+              "controller": {
+                "target": 2.283099447813669,
+                "reference": 2.36939953816755,
+                "p": -0.26208083129841003,
+                "i": -0.13133625634361865,
+                "d": -0.17464680249569803,
+                "integral_state": -0.3283406408590466,
+                "trim": -0.2579672891324646,
+                "a_cmd": -0.5680638901377266,
+                "inverse_net": -0.7002811792701912,
+                "throttle_request": 0.0,
+                "brake_request": 0.025936339972970044,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.283,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0259,
+                "gear": "DRIVE",
+                "steering": 0.2277,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.014,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.307 margin=+0.38m",
+              "altitude_m": -0.042
+            },
+            {
+              "frame": 614,
+              "time_s": 20.5434666,
+              "distance_m": 65.859,
+              "speed_mps": 2.558,
+              "accel_mps2": 1.29001677021809,
+              "sdk_interval_s": 0.03333289999999778,
+              "controller": {
+                "target": 2.209020853725137,
+                "reference": 2.3194001881675534,
+                "p": -0.4294796612984035,
+                "i": -0.13451754581075034,
+                "d": -0.08370050310654269,
+                "integral_state": -0.3362938645268758,
+                "trim": -0.28659151098578883,
+                "a_cmd": -0.6476977102156964,
+                "inverse_net": -0.8063892212014853,
+                "throttle_request": 0.0,
+                "brake_request": 0.02986626745190686,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.209,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0299,
+                "gear": "DRIVE",
+                "steering": 0.1444,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.026,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.328 margin=+0.36m",
+              "altitude_m": -0.04
+            },
+            {
+              "frame": 615,
+              "time_s": 20.5771065,
+              "distance_m": 66.096,
+              "speed_mps": 2.559,
+              "accel_mps2": 0.029726604419166303,
+              "sdk_interval_s": 0.03363990000000072,
+              "controller": {
+                "target": 2.318856456750995,
+                "reference": 2.318856456750995,
+                "p": -0.4322583778482092,
+                "i": -0.1377489077229673,
+                "d": -0.0013766967944839534,
+                "integral_state": -0.3443722693074182,
+                "trim": -0.3055612756808929,
+                "a_cmd": -0.5713839823656605,
+                "inverse_net": -0.7489952580465533,
+                "throttle_request": 0.0,
+                "brake_request": 0.02774056511283531,
+                "mode": "closed_loop"
+              },
+              "display_target_mps": 2.319,
+              "command": {
+                "throttle": 0.0,
+                "brake": 0.0277,
+                "gear": "DRIVE",
+                "steering": 0.0603,
+                "sdk_send_enter_ns": null
+              },
+              "feedback": {
+                "throttle": 0.0,
+                "brake": 0.03,
+                "gear": "DRIVE"
+              },
+              "task_note": "kappa=-0.298 margin=+0.37m",
+              "altitude_m": -0.039
+            }
+          ],
+          "throttle_active_frames": 14,
+          "brake_active_frames": 18,
+          "target_speed_range_mps": [
+            2.1427352798348966,
+            2.9636692669253573
+          ],
+          "actual_speed_range_mps": [
+            1.932,
+            2.907
+          ]
+        }
+      }
+    ]
+  }
+}
