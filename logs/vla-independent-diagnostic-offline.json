@@ -1,0 +1,69 @@
+{
+  "scope": "仅离线核对现有命令和SDK事件证据，不运行仿真或桌面。",
+  "selected_diagnostic": "现有按已确认公开身份隔离的runner，在固定P挡人工窗口跨100秒附近的自然同名SDK时钟回退，实测前后同名不上第二条文本。",
+  "why_new": {
+    "historical_real_reset": "20261205_162748_081432_vla_TextNavParking",
+    "historical_event": {
+      "previous_s": 99.93425,
+      "new_s": 0.0,
+      "capture_wall_s": 100.093,
+      "previous_scene_name": "文本导航与规范停车",
+      "new_scene_name": "文本导航与规范停车",
+      "submission_already_attempted": true,
+      "front_after_reset": "front_after_reset.png"
+    },
+    "historical_runner_matched_commit": "992e04a826291cd450125373cdb32ce348d0e6a3",
+    "recent_true_text_runs": [
+      {
+        "run": "20261205_165059_368437_vla_TextNavParking_02",
+        "last_sdk_time_s": 19.8722,
+        "clock_regressions": 0,
+        "text_writes": 1
+      },
+      {
+        "run": "20261205_173024_583815_vla_TextNavParking_02",
+        "last_sdk_time_s": 19.8879128,
+        "clock_regressions": 0,
+        "text_writes": 1
+      },
+      {
+        "run": "20261205_175445_053188_vla_TextNavParking_02",
+        "last_sdk_time_s": 19.92996,
+        "clock_regressions": 0,
+        "text_writes": 1
+      }
+    ],
+    "lifecycle_gap": "历史真回零发生在按公开子场景隔离之前。现有隔离下的真机文本都未跨100秒；跨名和结束后迟到仍仅由离线测试证明。"
+  },
+  "existing_command": {
+    "shell": "PowerShell",
+    "argv": [
+      "tools/run_vla.py",
+      "--scene",
+      "vla_TextNavParking",
+      "--structured-phrases",
+      "--secs",
+      "106",
+      "--max-images",
+      "32"
+    ],
+    "ready_command": "$vlaTextPython = Join-Path $env:LOCALAPPDATA 'AIC2026/vla-ocr/Scripts/python.exe'; & $vlaTextPython -B tools/run_vla.py --scene vla_TextNavParking --structured-phrases --secs 106 --max-images 32",
+    "offline_verified_entry_sha256": "db718bd3bd4dc400a8d34e9acf898de0356657a79afeb570efe42aac41736f95",
+    "installed_scene_executable_exists": true,
+    "existing_isolated_ocr_python_exists": true,
+    "dry_cli_validation": "以模拟runner验证真实参数，不调用SDK或加载OCR。"
+  },
+  "validation_window": {
+    "wall_capture_limit_s": 106,
+    "startup_and_gentle_shutdown_are_separate": true,
+    "controls": "驻车零油门、转向固定。未启用任何靠近、前灯、主动重试或跳关。",
+    "capture_conditions": "先核对明确的单一已发布子场景身份、原图与实际识别；已确认两张合格原图才允许SDK写入一次。",
+    "evaluated_success": "有一次合格SDK写入且出现可核实同名时钟回退；前后归档仍只有一次SDK写入。SDK自然结束和本地截止、写入与平台回执分别记。",
+    "indeterminate_case": "若未回退、任务身份有歧义、未识别完整指令，或在进入SDK前终止，只报告缺失条件。回退出现也不能推出平台保存或新增分数。"
+  },
+  "skipped_branches": {
+    "zone_light": "已有180705同位姿关/开/关的支持性证据，当前固定日照下没有可读性增益。",
+    "parking_or_zone_drive": "近拍缓起已触发速度/加速度门槛且未确认车贴，没有队员独立新路径。",
+    "text_02_20s": "175445已对照裁框并冻结已知误读，重复同窗口不能检验100秒生命周期。"
+  }
+}

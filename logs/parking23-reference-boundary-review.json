@@ -1,0 +1,134 @@
+{
+  "task": "23 异形车道泊车",
+  "scope": "读取既存公开SDK归档，仅复核静态终姿、参考点及边界语义，无求弧、无控制、无仿真。",
+  "inputs_sha256": {
+    "logs/parking_slot_probe/20261205_171030_888459_yixingchedaoboche/geometry.json": "dad0899277611772696341a50196ef092321a94ba81c847d83051e168ea6a6a1",
+    "logs/parking_slot_probe/20261205_171030_888459_yixingchedaoboche/summary.json": "648550e1b62a1d51b5442ece1942bf1fa5a9fe9a56c69dbaec3ca7ec5e0a7fc8",
+    "logs/runs/141536_yixingchedaoboche_r1/parking_geometry.json": "1dff658fde6b6d21971ff4f7d9bfa1f437e6f6cee3d36624ed7622ae55220918",
+    "logs/runs/141536_yixingchedaoboche_r1/summary.json": "f37a177c924331795c56513b5b657b7448a5477e729f9b603c1b5f06914a9bf6",
+    "logs/parking-reserves-afc04bd.json": "ad8aa243e8af594a742e16be5cb2df32b32a076a5a221a8e712a4377fa68e77a",
+    "logs/sdk-archive-gates-review.json": "5d40e888b274f3c61017bc907bb3497ffbb2fd531afefcb432250387fd28d842"
+  },
+  "new_public_geometry": {
+    "fresh_run": "20261205_171030_888459_yixingchedaoboche",
+    "old_run": "141536_yixingchedaoboche_r1",
+    "one_stationary_slot_id": -1,
+    "same_slot_corners_as_old_trajectory": true,
+    "slot_xyz_equal_published_checkpoint": [
+      -8.48,
+      -2.04,
+      0.0
+    ],
+    "road": {
+      "id": "11",
+      "driving_type": "MOTOR_VEHICLE_ALLOWED",
+      "predecessor_ids": [
+        "12"
+      ],
+      "successor_ids": [
+        "10"
+      ],
+      "traffic_sign_type": "NO_SIGN"
+    },
+    "lane": {
+      "id": "24",
+      "left_lane_id": "23",
+      "right_lane_id": "-1",
+      "width": 3.5
+    },
+    "west_border_type": "SIDE_LINE",
+    "west_border_exactly_matches_previous_full_polyline": true,
+    "border_model_public_fields": [
+      "type",
+      "path_points"
+    ],
+    "slot_polygon_area_m2": 13.749999999999996,
+    "slot_polygon_area_west_of_published_side_line_m2": 0.45162933203836,
+    "slot_polygon_fraction_west_of_side_line": 0.03284576960278982,
+    "slot_outline_intersections_with_side_line_xy": [
+      [
+        -10.941196356724966,
+        -0.7825231900943268
+      ],
+      [
+        -10.947010449969719,
+        -2.4185847689588575
+      ]
+    ],
+    "clipped_area_by_side_line_strip": [
+      {
+        "line_segment_xy": [
+          [
+            -10.94,
+            -1.02
+          ],
+          [
+            -10.96,
+            2.95
+          ]
+        ],
+        "slot_area_west_in_y_strip_m2": 0.011152857216892187
+      },
+      {
+        "line_segment_xy": [
+          [
+            -10.96,
+            -5.01
+          ],
+          [
+            -10.94,
+            -1.02
+          ]
+        ],
+        "slot_area_west_in_y_strip_m2": 0.4404764748214678
+      }
+    ]
+  },
+  "reference_point_check": {
+    "raw_route_end_xy": [
+      -8.98,
+      -1.88
+    ],
+    "route_end_distance_to_slot_center_m": 0.5249761899362675,
+    "raw_route_terminal_tangent": {
+      "heading_deg": -94.52882423693255,
+      "error_to_slot_deg": 73.19882423693255
+    },
+    "current_build_path_appends_checkpoint": true,
+    "appended_checkpoint_terminal_tangent": {
+      "heading_deg": -17.74467162505695,
+      "error_to_slot_deg": 3.5853283749430527
+    },
+    "reference_pose_body_center_model": [
+      -8.48,
+      -2.04,
+      -0.3722787294503905
+    ],
+    "same_pose_rear_reference": [
+      -9.830676307871743,
+      -1.5125784310876575,
+      -0.3722787294503905
+    ],
+    "same_vehicle_corners_max_delta_m": 0.0,
+    "pose_gnss_public_fields": [
+      "pos_x",
+      "pos_y",
+      "pos_z",
+      "vel_x",
+      "vel_y",
+      "vel_z",
+      "ori_x",
+      "ori_y",
+      "ori_z"
+    ],
+    "qualification": "当前build_path会补0.525m检查点，末切向已经接近车位长轴。参考变换只换同一物理车身的表示；不把SDK PoseGnss的物理安装点视为SDK额外标定。"
+  },
+  "prior_constraints": {
+    "existing_default_expanded_terminal_upper_m": -0.006108888576713532,
+    "existing_zero_width_polyline_witness_m": 0.022215140566016763,
+    "actual_historical_side_overlap_frames": 246,
+    "existing_terminal_candidates_source": "logs/sdk-archive-gates-review.json and logs/parking-reserves-afc04bd.json",
+    "kept": "原车身尺寸、完整扫掠、既有0.15m标线和邻车保护均不调整。"
+  },
+  "decision": "公开车位区域实际跨同一条SDK SIDE_LINE，且该车道右侧无公开相邻车道ID。SDK线类型、路线末位切向和参考点变换不能说明线外允许穿越、线宽或路缘物理性质。保留现有安全保护，不继续同类扫弧。等待官方确认侧线适用范围或队员提供独立、有连续合法通路的候选。"
+}
