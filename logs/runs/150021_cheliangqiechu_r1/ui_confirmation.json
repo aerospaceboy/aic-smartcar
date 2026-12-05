@@ -1,0 +1,9 @@
+{
+  "run": "150021_cheliangqiechu_r1",
+  "scene": "cheliangqiechu",
+  "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+  "ui_sha256": "830c6fff860dd49b13ab079a7e674f31e4752a9c48bd37070094faa096a5ac86",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

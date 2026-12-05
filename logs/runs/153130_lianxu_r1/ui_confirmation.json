@@ -1,0 +1,9 @@
+{
+  "run": "153130_lianxu_r1",
+  "scene": "lianxu",
+  "revision": "cef260e0b52b72613be762679f4f052324715a0a",
+  "ui_sha256": "239d2a92641b9405781ba86baf98929da3ac1b8d02072c7d4288c4d2ced79165",
+  "score": 620,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

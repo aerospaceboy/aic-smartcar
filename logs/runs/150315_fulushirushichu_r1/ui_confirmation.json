@@ -1,0 +1,9 @@
+{
+  "run": "150315_fulushirushichu_r1",
+  "scene": "fulushirushichu",
+  "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+  "ui_sha256": "8750bddd9262af14c89b7b17d0611fb5aaeccfd8ae6b20e67936e0d2bd005871",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

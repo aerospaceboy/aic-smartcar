@@ -1,9 +1,8 @@
 {
-  "updated": "2026-12-05T14:55:47",
-  "official_total": 1560.0,
+  "updated": "2026-12-05T15:50:44",
+  "official_total": 2880.0,
   "counts": {
-    "OFFICIAL_PASS": 11,
-    "UI_PENDING": 10,
+    "OFFICIAL_PASS": 21,
     "REAL_FAILED": 1,
     "REAL_PARTIAL": 5
   },
@@ -60,8 +59,8 @@
       "scene": "uxingwan",
       "name": "U型弯",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 100,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "145655_uxingwan_r1"
     },
@@ -70,8 +69,8 @@
       "scene": "lianxuzhuanwan",
       "name": "连续转弯",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 100,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "145805_lianxuzhuanwan_r1"
     },
@@ -99,8 +98,8 @@
       "scene": "zadaoxingshi",
       "name": "匝道行驶",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 110,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "150129_zadaoxingshi_r1"
     },
@@ -119,8 +118,8 @@
       "scene": "fulushirushichu",
       "name": "辅路驶入驶出",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 110,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "150315_fulushirushichu_r1"
     },
@@ -129,8 +128,8 @@
       "scene": "huandaoshirushichu",
       "name": "环岛驶入驶出",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 80,
+      "status": "OFFICIAL_PASS",
       "evidence": "151417_huandaoshirushichu_r1"
     },
     {
@@ -186,8 +185,8 @@
       "scene": "wubaohuzuozhuan",
       "name": "无保护左转",
       "max": 210,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 200,
+      "status": "OFFICIAL_PASS",
       "verification": "140012未到达；记录180个车辆轮廓样本；无分数",
       "evidence": "150917_wubaohuzuozhuan_r1"
     },
@@ -206,8 +205,8 @@
       "scene": "chunzhichedaoboche",
       "name": "垂直车道泊车",
       "max": 210,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 200,
+      "status": "OFFICIAL_PASS",
       "verification": "真实入位 0.015m / 0.05°；全车入位且停稳4.345s，未达5s；中线重叠",
       "evidence": "152344_chunzhichedaoboche_r1"
     },
@@ -216,8 +215,8 @@
       "scene": "pingxingchedaoboche",
       "name": "平行车道泊车",
       "max": 210,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 200,
+      "status": "OFFICIAL_PASS",
       "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分",
       "evidence": "152949_pingxingchedaoboche_r1"
     },
@@ -254,8 +253,8 @@
       "scene": "chelianghuiru",
       "name": "车辆汇入",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 110,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "145932_chelianghuiru_r1"
     },
@@ -264,8 +263,8 @@
       "scene": "cheliangqiechu",
       "name": "车辆切出",
       "max": 110,
-      "official": null,
-      "status": "UI_PENDING",
+      "official": 110,
+      "status": "OFFICIAL_PASS",
       "verification": "历史遥测，场景专用完整验收未确认",
       "evidence": "150021_cheliangqiechu_r1"
     }
@@ -688,6 +687,105 @@
       "score": 110,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认这七项"
+    },
+    "145655_uxingwan_r1": {
+      "run": "145655_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "cdeaff44d0cd2d37df599803630fd59b5d19e278",
+      "ui_sha256": "c6500322dc653f89f7902833e35f9c2711eca00bbf531811b6e8252485558978",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "145805_lianxuzhuanwan_r1": {
+      "run": "145805_lianxuzhuanwan_r1",
+      "scene": "lianxuzhuanwan",
+      "revision": "1f0bce4f5ca790d11afe7f5222dc0b4d99582367",
+      "ui_sha256": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "145932_chelianghuiru_r1": {
+      "run": "145932_chelianghuiru_r1",
+      "scene": "chelianghuiru",
+      "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "ui_sha256": "989ce88df8399f3ed866cd32d5ca7385321838bfceba2e3e92db0c1d0b84f273",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "150021_cheliangqiechu_r1": {
+      "run": "150021_cheliangqiechu_r1",
+      "scene": "cheliangqiechu",
+      "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "ui_sha256": "830c6fff860dd49b13ab079a7e674f31e4752a9c48bd37070094faa096a5ac86",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "150129_zadaoxingshi_r1": {
+      "run": "150129_zadaoxingshi_r1",
+      "scene": "zadaoxingshi",
+      "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "ui_sha256": "61368d4e81c41ce5ad787bd5b560d4fa990ba45c95d8417163dd13da0000daf4",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "150315_fulushirushichu_r1": {
+      "run": "150315_fulushirushichu_r1",
+      "scene": "fulushirushichu",
+      "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "ui_sha256": "8750bddd9262af14c89b7b17d0611fb5aaeccfd8ae6b20e67936e0d2bd005871",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "150917_wubaohuzuozhuan_r1": {
+      "run": "150917_wubaohuzuozhuan_r1",
+      "scene": "wubaohuzuozhuan",
+      "revision": "349ed5beaeb650a6483efc6251da6189ccf5315b",
+      "ui_sha256": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "151417_huandaoshirushichu_r1": {
+      "run": "151417_huandaoshirushichu_r1",
+      "scene": "huandaoshirushichu",
+      "revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+      "ui_sha256": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9",
+      "score": 80,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "152344_chunzhichedaoboche_r1": {
+      "run": "152344_chunzhichedaoboche_r1",
+      "scene": "chunzhichedaoboche",
+      "revision": "6a74a5f94bec0d5a31ff59a8ea9b18d750380bc2",
+      "ui_sha256": "5f6821de09229fff1ea4afeb05c8820b71ad95d962342524fb2563d9d1cb47f1",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "152949_pingxingchedaoboche_r1": {
+      "run": "152949_pingxingchedaoboche_r1",
+      "scene": "pingxingchedaoboche",
+      "revision": "c63615383738a2c8478eaf575496452182c84ed0",
+      "ui_sha256": "64bd09bc8ceb2095212084221b106e7937654d8534f8bfa34e073ed56ab3eb51",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "153130_lianxu_r1": {
+      "run": "153130_lianxu_r1",
+      "scene": "lianxu",
+      "revision": "cef260e0b52b72613be762679f4f052324715a0a",
+      "ui_sha256": "239d2a92641b9405781ba86baf98929da3ac1b8d02072c7d4288c4d2ced79165",
+      "score": 620,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认第二、三、四批"
     }
   },
   "sprint_vla": [
@@ -777,5 +875,6 @@
       "note": "6次SDK检查点切换，末段确认P后第1段17.69m处净空0.163m，不足0.180，未完成"
     }
   },
-  "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json"
+  "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
+  "continuous_training_total": 620.0
 }

@@ -1,0 +1,9 @@
+{
+  "run": "145805_lianxuzhuanwan_r1",
+  "scene": "lianxuzhuanwan",
+  "revision": "1f0bce4f5ca790d11afe7f5222dc0b4d99582367",
+  "ui_sha256": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0",
+  "score": 100,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

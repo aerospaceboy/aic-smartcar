@@ -1,0 +1,9 @@
+{
+  "run": "151417_huandaoshirushichu_r1",
+  "scene": "huandaoshirushichu",
+  "revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+  "ui_sha256": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9",
+  "score": 80,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

@@ -1,0 +1,310 @@
+{
+  "source": "Recorded public SDK static geometry and current stationary frame in same run",
+  "run": "153759_lianxu2_r1",
+  "sdk_final_element": {
+    "name": "平行车道泊车",
+    "start_xyz": [
+      1530.7,
+      0.0,
+      0.0
+    ],
+    "end_xyz": [
+      1585.0,
+      -3.8,
+      0.0
+    ]
+  },
+  "decision": "Do not run the standalone 22 parking candidate on L2",
+  "limits": {
+    "full_footprint_side_line_reserve_m": 0.15,
+    "full_footprint_sweep_reserve_m": 0.18006045377651508,
+    "arc_min_radius_m": 4.0
+  },
+  "recorded_stop": {
+    "t_s": 387.574,
+    "pose": [
+      1568.99,
+      0.318,
+      -0.14482742133048945
+    ],
+    "speed_mps": 0.003,
+    "gear_feedback": "PARKING",
+    "brake_feedback": 1.0,
+    "throttle_feedback": 0.0,
+    "goal_distance_m": 16.531,
+    "closest_obstacle_m": 6.055
+  },
+  "recorded_stop_marking_bind_failure": "Same-direction chain lacks outer line while the vehicle overlaps the upstream road",
+  "active_road_geometry": {
+    "road": "15",
+    "lane": "35",
+    "centerline_y_m": 0.46,
+    "side_line_y_m": -4.94,
+    "middle_line_y_m": 6.01
+  },
+  "live_geometry": {
+    "center_xy_yaw": [
+      1568.99,
+      0.318,
+      -0.14482742133048945
+    ],
+    "body_length_m": 4.814,
+    "body_width_m": 2.18,
+    "slot_corners": [
+      [
+        1587.75,
+        -2.55
+      ],
+      [
+        1587.75,
+        -5.05
+      ],
+      [
+        1582.25,
+        -5.05
+      ],
+      [
+        1582.25,
+        -2.55
+      ]
+    ],
+    "obstacle_corners": [
+      [
+        [
+          1593.0,
+          -2.8949999999999996
+        ],
+        [
+          1593.0,
+          -4.705
+        ],
+        [
+          1589.0,
+          -4.705
+        ],
+        [
+          1589.0,
+          -2.8949999999999996
+        ]
+      ],
+      [
+        [
+          1581.0,
+          -2.8949999999999996
+        ],
+        [
+          1581.0,
+          -4.705
+        ],
+        [
+          1577.0,
+          -4.705
+        ],
+        [
+          1577.0,
+          -2.8949999999999996
+        ]
+      ]
+    ]
+  },
+  "unshifted_slot_center_side_clearance_m": 0.05,
+  "shifted_final_center_side_clearance_m": 0.184,
+  "standalone_22_adjustment_intermediate_obstacle_gap_m": -0.257,
+  "shorter_terminal_adjustment_sweep": [
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 0.25,
+      "line_reject_count": 2,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 0.5,
+      "line_reject_count": 4,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 0.75,
+      "line_reject_count": 4,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 1.0,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 1.15,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 1.3,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.0,
+      "terminal_forward_adjustment_m": 1.4,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 0.25,
+      "line_reject_count": 5,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 0.5,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 0.75,
+      "line_reject_count": 5,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 1.0,
+      "line_reject_count": 7,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 1.15,
+      "line_reject_count": 6,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 1.3,
+      "line_reject_count": 7,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 4.5,
+      "terminal_forward_adjustment_m": 1.4,
+      "line_reject_count": 8,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 0.25,
+      "line_reject_count": 7,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 0.5,
+      "line_reject_count": 7,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 0.75,
+      "line_reject_count": 8,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 1.0,
+      "line_reject_count": 8,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 1.15,
+      "line_reject_count": 7,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 1.3,
+      "line_reject_count": 8,
+      "sweep_reject_count": 0,
+      "accepted": false
+    },
+    {
+      "stage_past_slot_m": 5.0,
+      "terminal_forward_adjustment_m": 1.4,
+      "line_reject_count": 9,
+      "sweep_reject_count": 0,
+      "accepted": false
+    }
+  ],
+  "best_minimum_side_clearance_among_rejected_arcs": {
+    "stage_past_slot_m": 5.0,
+    "terminal_forward_adjustment_m": 1.4,
+    "worst_side_line_margin_m": 0.1425874751550218,
+    "arc_index": 3,
+    "axle_pose": [
+      1582.9879627076366,
+      -3.630616451032113,
+      0.0844012302515944
+    ]
+  },
+  "scope": "Offline replay of sampled paths, no score claim. Rejected tuning values are not installed or used in a simulated drive.",
+  "bounded_arc_sensitivity": {
+    "counts": {
+      "trials": 350,
+      "line_rejected": 3520,
+      "length_rejected": 19
+    },
+    "best_line_safe_obstacle_rejections": [],
+    "passes": [],
+    "stage_past_m": [
+      4.5,
+      5,
+      5.5,
+      5.75,
+      6
+    ],
+    "lateral_deviation_m": [
+      -0.15,
+      -0.1,
+      0,
+      0.1,
+      0.15
+    ],
+    "forward_adjustment_m": [
+      0,
+      0.8,
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4
+    ],
+    "arc_families": [
+      "R/R with existing 3.5 m lead",
+      "D/R"
+    ]
+  }
+}

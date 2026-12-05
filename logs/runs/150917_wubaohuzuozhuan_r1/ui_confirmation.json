@@ -1,0 +1,9 @@
+{
+  "run": "150917_wubaohuzuozhuan_r1",
+  "scene": "wubaohuzuozhuan",
+  "revision": "349ed5beaeb650a6483efc6251da6189ccf5315b",
+  "ui_sha256": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8",
+  "score": 200,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

@@ -4,29 +4,29 @@
 03,follow,车辆跟随,110,110,OFFICIAL_PASS,17.884,80.0,0,4,-1.05,145240_follow_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 04,emergencystop,车辆紧急停止,110,110,OFFICIAL_PASS,22.5,70.0,0,5,-4.07,145326_emergencystop_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 05,rightangleturn,直角转弯,110,110,OFFICIAL_PASS,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-06,uxingwan,U型弯,110,,UI_PENDING,40.1,141.873,0,6,-2.94,145655 UI100，已保存截图
-07,lianxuzhuanwan,连续转弯,110,,UI_PENDING,56.998,152.605,0,19,-3.81,145805 UI100，已保存截图
+06,uxingwan,U型弯,110,100,OFFICIAL_PASS,40.1,141.873,0,6,-2.94,145655_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+07,lianxuzhuanwan,连续转弯,110,100,OFFICIAL_PASS,56.998,152.605,0,19,-3.81,145805_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_PASS,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-10,zadaoxingshi,匝道行驶,110,,UI_PENDING,77.331,286.967,0,0,-1.5,150129 UI110，已保存截图
+10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_PASS,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 11,cheliangbiandao,车辆变道,110,100,OFFICIAL_PASS,11.942,49.99,0,8,-1.25,145012_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-12,fulushirushichu,辅路驶入驶出,110,,UI_PENDING,109.662,444.923,0,0,-1.5,150315 UI110，已保存截图
-13,huandaoshirushichu,环岛驶入驶出,110,,UI_PENDING,137.337,443.743,279,11,-5.55,151417 UI80，SIDE 279帧
+12,fulushirushichu,辅路驶入驶出,110,110,OFFICIAL_PASS,109.662,444.923,0,0,-1.5,150315_fulushirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+13,huandaoshirushichu,环岛驶入驶出,110,80,OFFICIAL_PASS,137.337,443.743,279,11,-5.55,151417_huandaoshirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
 16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,41.062,80.0,0,1,-5.57,134945日志重新确认200分
 17,dingzilukoutongxing,丁字路口通行,210,180,OFFICIAL_PASS,18.089,53.871,60,15,-5.42,145152_dingzilukoutongxing_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_PASS,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-19,wubaohuzuozhuan,无保护左转,210,,UI_PENDING,48.534,85.296,0,7,-3.6,150917 UI200；最近终点4.10m
+19,wubaohuzuozhuan,无保护左转,210,200,OFFICIAL_PASS,48.534,85.296,0,7,-3.6,150917_wubaohuzuozhuan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_PASS,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-21,chunzhichedaoboche,垂直车道泊车,210,,UI_PENDING,61.13,34.261,0,53,-13.2,152344 UI200；整车入位、标线零重叠、4.179秒平台结束
-22,pingxingchedaoboche,平行车道泊车,210,,UI_PENDING,72.681,33.306,0,84,-10.85,152949 UI200；D/D/R/R/D整车入位边距0.010m；最小障碍净距0.182m；零标线重叠，未判稳定
+21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_PASS,61.13,34.261,0,53,-13.2,152344_chunzhichedaoboche_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_PASS,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分
 24,xiepoboche,斜坡泊车,210,,REAL_PARTIAL,110.026,40.535,672,70,-6.54,143329复证进入R；0.021油门仅移动0.052m后停滞；无得分
 25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路
-26,chelianghuiru,车辆汇入,110,,UI_PENDING,20.692,30.996,149,0,-1.92,145932 UI110，已保存截图
-27,cheliangqiechu,车辆切出,110,,UI_PENDING,38.855,99.787,0,0,-1.05,150021 UI110，已保存截图
-L1,lianxu,连续道路 L1,,,UI_PENDING,359.897,1339.577,386,31,-5.67,153130 UI620；4次切换+末段泊入整场结束；中线386帧，未确认全元素规则通过
+26,chelianghuiru,车辆汇入,110,110,OFFICIAL_PASS,20.692,30.996,149,0,-1.92,145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+27,cheliangqiechu,车辆切出,110,110,OFFICIAL_PASS,38.855,99.787,0,0,-1.05,150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+L1,lianxu,连续道路 L1,,620,OFFICIAL_SCORED,359.897,1339.577,386,31,-5.67,153130_lianxu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 L2,lianxu2,连续道路 L2,,,REAL_PARTIAL,387.574,1546.438,1063,133,-10.2,153759 6次SDK检查点切换，末段确认P后第1段17.69m处净空0.163m，不足0.180，未完成
 L3,lianxu3,连续道路 L3,,,REAL_PARTIAL,331.886,2563.336,536,125,-17.17,轮次133445记录前2个检查点；第3元素200秒自动重开1次后停；无得分
 L4,lianxu4,连续道路 L4,,,REAL_PARTIAL,227.135,4718.488,0,17,-13.44,135214首检查点后第二元素200秒自动重开1次并停车；无得分

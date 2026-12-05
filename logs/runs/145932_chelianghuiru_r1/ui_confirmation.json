@@ -1,0 +1,9 @@
+{
+  "run": "145932_chelianghuiru_r1",
+  "scene": "chelianghuiru",
+  "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+  "ui_sha256": "989ce88df8399f3ed866cd32d5ca7385321838bfceba2e3e92db0c1d0b84f273",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}

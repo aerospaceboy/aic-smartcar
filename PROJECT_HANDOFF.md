@@ -343,3 +343,5 @@ VLA 145437 真实双帧+单次结构结果上报，145521/145553未提交未经�
 L1 153130 以 `python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 400 --no-record` 收到Code5且UI620。4次明确检查点切换，末项入位0.022m/0°/边距0.160m、保持4.253s，386帧中线重叠。L1训练成绩单列。
 
 L2 153759 首次在末段P挡完整记录实际车位与邻车。`python run_scene.py --scene lianxu2 --task continuous-l2-park-audit --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --no-record`。全程6次检查点切换，无主动重开/跳关。
+
+第二至第四批均已由参赛者检查原图确认，基础第01–27项取最高后2880分，较ba4b021增加2460。连续L1 620分单列。正式赛分、动作审计和稳定性均另计。按 `python tools/training_gallery.py` 更新原图索引，`python tools/audit_training.py` 重建17项审计。

@@ -1,0 +1,9 @@
+{
+  "run": "150129_zadaoxingshi_r1",
+  "scene": "zadaoxingshi",
+  "revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+  "ui_sha256": "61368d4e81c41ce5ad787bd5b560d4fa990ba45c95d8417163dd13da0000daf4",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认第二、三、四批"
+}
