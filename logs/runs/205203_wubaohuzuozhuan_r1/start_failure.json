@@ -1,0 +1,17 @@
+{
+  "run": "205203_wubaohuzuozhuan_r1",
+  "scene": "wubaohuzuozhuan",
+  "driver": "5ec458a",
+  "sdk": "0.4.0",
+  "package": {
+    "version": 6,
+    "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+  },
+  "command_log": "logs\\precision-19-R1-start.log",
+  "command_log_sha256": "ed71bfcf316076d232ac0baa9751d2ccfa7b730b458fd01be7d4b4a4ac5c3175",
+  "received_static": false,
+  "frames": 0,
+  "training_score": null,
+  "reason": "其他训练题到点后串行重新启动19。监听窗未收到静态数据或车辆帧，场景原因未知，未运行或计分。",
+  "close": "graceful window close; released owned pre-SDK Python listener"
+}

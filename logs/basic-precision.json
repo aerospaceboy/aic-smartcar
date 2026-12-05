@@ -1825,6 +1825,11 @@
           "run": "195438_wubaohuzuozhuan_r1",
           "evidence": "logs/runs/195438_wubaohuzuozhuan_r1/start_failure.json",
           "score": null
+        },
+        {
+          "run": "205203_wubaohuzuozhuan_r1",
+          "evidence": "logs/runs/205203_wubaohuzuozhuan_r1/start_failure.json",
+          "score": null
         }
       ],
       "trials": [],
@@ -1834,11 +1839,11 @@
       "longest_consecutive_full": 0,
       "repeat_full_after_first": 0,
       "reproduce_best_training_candidate": null,
-      "analysis": "统一版本启动后持续监听105s，服务未提供静态信息或驾驶帧。无结算。历史150917为200。",
-      "next_experiment": "待其他场景证明服务可用且本题客户端状态有新证据后复试；本轮无可比较A/B。",
+      "analysis": "接续正常完成的17后重试19。SDK仍停留等待接入，静态数据和车辆帧均未收，端口只有监听。温和关窗并释放所属监听器。",
+      "next_experiment": "保留历史200与现有启动记录，待合法客户端场景状态或平台新证据。",
       "generalization": null,
       "affected_scene_regression": null,
-      "blocker": "本轮未完成官方SDK握手，具体原因未知。"
+      "blocker": "19两次真实启动未接入，尚无SDK报文证明具体原因。"
     },
     "13": {
       "scene": "huandaoshirushichu",
