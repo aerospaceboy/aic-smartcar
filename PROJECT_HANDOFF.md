@@ -317,3 +317,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - L5 轮次141024在起步无有效进展后实报P挡。37.022秒只发送一次公开跳关接口请求，37.055秒SDK确认进入第2元素并报告新检查点，主车坐标原地不变。诊断驻车退出，确认跳关规则效果为第1元素0分且无时间附加分。复现命令在本轮 `summary.json` 对照输入所对应的 `TASK_QUEUE.json`，含 `--continuous-recovery-probe skip`。
 - 21 轮次141446用 `--task park-marking-stationary --v-cruise 3.2`，全程未观测到中线或侧线重叠，保守障碍包络在距位约15m开始制动，确认P后仍距13.387m，单次搜弧无解。低速对照保留同一安全阈值，使用 `--v-cruise 2.0`。
 - 23 轮次141536双时钟修正后已确认D挡并执行D段，最小障碍净空0.276m，最终距目标6.035m。前进末段在距换向点约2.45m处停滞，出现246帧SDK侧线重叠；图像显示路缘。尚未进入倒车或取得分数。
+- L5轮次141735用 `python run_scene.py --scene lianxu5 --v-cruise 4.8 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 1900 --tag continuous-l5-48-plain --no-record`。原首元素在185.189秒通过检查点，推进共4/14检查点、可信s2007.246m。第5环形转弯200秒重开，距检查点139.005m，无得分。

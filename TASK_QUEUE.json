@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:18:39",
+  "updated": "2026-12-05T14:28:38",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -460,12 +460,12 @@
         "official_score": null
       },
       "L5": {
-        "evidence": "logs/runs/140309_lianxu5_r1/summary.json",
-        "status": "REAL_FAILED",
-        "checkpoint_transitions": 0,
+        "evidence": "logs/runs/141735_lianxu5_r1/summary.json",
+        "status": "REAL_PARTIAL",
+        "checkpoint_transitions": 4,
         "elements": 14,
         "restarts": 1,
-        "first_block": "首个连续转弯200秒自动重开",
+        "first_block": "第5元素环形转弯200秒自动重开",
         "official_score": null,
         "skip_diagnostic": {
           "evidence": "logs/runs/141024_lianxu5_r1/summary.json",
@@ -486,7 +486,9 @@
             "--continuous-recovery-probe",
             "skip"
           ]
-        }
+        },
+        "first_full_budget_attempt": "logs/runs/140309_lianxu5_r1/summary.json",
+        "trusted_s_m": 2007.246
       }
     }
   },
@@ -535,10 +537,9 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_141445/",
       "latest_completed": [
-        "park21-marking-stationary",
-        "park23-ack-wall"
+        "continuous-l5-48-plain"
       ],
-      "current": "logs/runs/141735_lianxu5_r1/"
+      "current": "park21-stationary-2mps"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -547,22 +548,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "lianxu5",
-        "tag": "continuous-l5-48-plain",
-        "opts": [
-          "--v-cruise",
-          "4.8",
-          "--a-lat",
-          "1.5",
-          "--launch-mode",
-          "plain",
-          "--launch-throttle",
-          "0.0165",
-          "--timeout",
-          "1900"
-        ]
-      },
       {
         "scene": "chunzhichedaoboche",
         "tag": "park21-stationary-2mps",
@@ -576,7 +561,7 @@
         ]
       }
     ],
-    "active_runner": "Windows unified shell session 13122, serial SmartCar ports 5061/5063 during this chat"
+    "active_runner": "Windows unified shell session 55044, serial SmartCar ports 5061/5063 during this chat"
   },
   "historical_runtime_regression": {
     "01": {
