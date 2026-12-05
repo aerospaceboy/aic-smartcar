@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:11:48",
+  "updated": "2026-12-05T14:14:03",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -464,7 +464,27 @@
         "elements": 14,
         "restarts": 1,
         "first_block": "首个连续转弯200秒自动重开",
-        "official_score": null
+        "official_score": null,
+        "skip_diagnostic": {
+          "evidence": "logs/runs/141024_lianxu5_r1/summary.json",
+          "state": "confirmed_parked",
+          "sdk_calls": 1,
+          "requested_t_s": 37.022,
+          "confirmed_t_s": 37.055,
+          "scoreboard_counted": false,
+          "opts": [
+            "--scene",
+            "lianxu5",
+            "--v-cruise",
+            "4.8",
+            "--a-lat",
+            "1.5",
+            "--timeout",
+            "510",
+            "--continuous-recovery-probe",
+            "skip"
+          ]
+        }
       }
     }
   },
@@ -513,10 +533,9 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_140803/",
       "latest_completed": [
-        "park21-lane-launch-b",
-        "park23-calibrated-stop"
+        "continuous-l5-48-recovery"
       ],
-      "current": "continuous-l5-48-recovery"
+      "current": null
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -524,23 +543,8 @@
       "01/02/16回归，08、17/18/19/20/25取证",
       "L4/L5完整长度实跑"
     ],
-    "pending_runs": [
-      {
-        "scene": "lianxu5",
-        "tag": "continuous-l5-48-recovery",
-        "opts": [
-          "--v-cruise",
-          "4.8",
-          "--a-lat",
-          "1.5",
-          "--timeout",
-          "510",
-          "--continuous-recovery-probe",
-          "skip"
-        ]
-      }
-    ],
-    "active_runner": "Windows unified shell session 52471, serial SmartCar ports 5061/5063 during this chat"
+    "pending_runs": [],
+    "active_runner": null
   },
   "historical_runtime_regression": {
     "01": {
