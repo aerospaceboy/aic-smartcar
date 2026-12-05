@@ -5,11 +5,11 @@
 04,emergencystop,车辆紧急停止,110,110,OFFICIAL_SCORED,22.5,70.0,0,5,-4.07,145326_emergencystop_r1 参赛者核对训练UI；急停间距保持待核
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 06,uxingwan,U型弯,110,110.0,OFFICIAL_SCORED,40.139,141.873,0,6,-3.01,193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-07,lianxuzhuanwan,连续转弯,110,100,OFFICIAL_SCORED,56.998,152.605,0,19,-3.81,145805_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+07,lianxuzhuanwan,连续转弯,110,100.0,OFFICIAL_SCORED,54.36,152.605,0,12,-3.51,194159_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-11,cheliangbiandao,车辆变道,110,100,OFFICIAL_SCORED,11.942,49.99,0,8,-1.25,145012_cheliangbiandao_r1 参赛者核对训练UI；起终车道关联待核
+11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 12,fulushirushichu,辅路驶入驶出,110,110,OFFICIAL_SCORED,109.662,444.923,0,0,-1.5,150315_fulushirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 13,huandaoshirushichu,环岛驶入驶出,110,80,OFFICIAL_SCORED,137.337,443.743,279,11,-5.55,151417_huandaoshirushichu_r1 参赛者核对训练UI；SIDE重叠279帧
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回

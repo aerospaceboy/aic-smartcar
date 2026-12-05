@@ -1,0 +1,9 @@
+{
+  "run": "193852_lianxuzhuanwan_r1",
+  "scene": "lianxuzhuanwan",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "ui_sha256": "114a30fc4707afed00a526df16efb09d9a2629e39b800eead010a2f810383ad5",
+  "score": 100.0,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对，两轮均为 100 分"
+}

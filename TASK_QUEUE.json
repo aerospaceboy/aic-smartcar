@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T19:39:33+08:00",
+  "updated": "2026-12-05T19:45:25+08:00",
   "official_total": 3110.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -72,10 +72,10 @@
       "scene": "lianxuzhuanwan",
       "name": "连续转弯",
       "max": 110,
-      "official": 100,
+      "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "145805_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "145805_lianxuzhuanwan_r1"
+      "verification": "194159_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "194159_lianxuzhuanwan_r1"
     },
     {
       "id": "08",
@@ -111,10 +111,10 @@
       "scene": "cheliangbiandao",
       "name": "车辆变道",
       "max": 110,
-      "official": 100,
+      "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "145012_cheliangbiandao_r1 参赛者核对训练UI；起终车道关联待核",
-      "evidence": "145012_cheliangbiandao_r1"
+      "verification": "194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "194409_cheliangbiandao_r1"
     },
     {
       "id": "12",
@@ -1018,6 +1018,51 @@
       "score": 100.0,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对，均为 100 分"
+    },
+    "193852_lianxuzhuanwan_r1": {
+      "run": "193852_lianxuzhuanwan_r1",
+      "scene": "lianxuzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "114a30fc4707afed00a526df16efb09d9a2629e39b800eead010a2f810383ad5",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，两轮均为 100 分"
+    },
+    "194026_lianxuzhuanwan_r1": {
+      "run": "194026_lianxuzhuanwan_r1",
+      "scene": "lianxuzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "c824039d3ccfdbcb726799ac7a8f084e0d4ec9619c2b48b98a20e1471cd1428f",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，两轮均为 100 分"
+    },
+    "194159_lianxuzhuanwan_r1": {
+      "run": "194159_lianxuzhuanwan_r1",
+      "scene": "lianxuzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "f3afba4911c5f09486c311336d2df0e7551425efcb076f4daa4e04a163f1d238",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，三轮均为 100 分"
+    },
+    "194324_cheliangbiandao_r1": {
+      "run": "194324_cheliangbiandao_r1",
+      "scene": "cheliangbiandao",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "36ad84d6d614746d65a4068981000af043c1acb3b0b89497b6dc48d80e0e9cda",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，三轮均为 100 分"
+    },
+    "194409_cheliangbiandao_r1": {
+      "run": "194409_cheliangbiandao_r1",
+      "scene": "cheliangbiandao",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "e2d44aed03d3be9c9c285a8b22f615aef6cd44cba6dd789bbcadfb4aaeab69ff",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，三轮均为 100 分"
     }
   },
   "sprint_vla": [

@@ -1,0 +1,9 @@
+{
+  "run": "194159_lianxuzhuanwan_r1",
+  "scene": "lianxuzhuanwan",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "ui_sha256": "f3afba4911c5f09486c311336d2df0e7551425efcb076f4daa4e04a163f1d238",
+  "score": 100.0,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对，三轮均为 100 分"
+}

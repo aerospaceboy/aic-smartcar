@@ -43,5 +43,63 @@
     "generalization": "18组独立构造U形几何和规定车速/横向偏移，平移及旋转后最大输出差3.60e-13。限开环几何不变性；未检验真实动力学泛化。见logs/precision-06-generalization.json。",
     "regression": "只用场景级既有CLI参数。公共控制源码未变。",
     "blocker": "同配置三次复测出现100分，未稳定。完整计分口径和可重复减弱起步冲击的队员方案待验证。"
+  },
+  "07": {
+    "analysis": "弯速参数1.8/1.65/2.0的到点用时56.965/59.260/54.360s，超限帧16/18/12，均未触碰硬线，界面均100。2.0用时改善，未获额外训练分。",
+    "next_experiment": "保留A基线，转11。",
+    "trials": [
+      {
+        "run": "193852_lianxuzhuanwan_r1",
+        "label": "A",
+        "command_log": "logs/precision-07-A.log",
+        "purpose": "按历史驾驶参数复测统一候选，核对加速度与整车标线。",
+        "ui_observations": [
+          "结束画面有多条加速度超限提示，无逐项分值。"
+        ]
+      },
+      {
+        "run": "194026_lianxuzhuanwan_r1",
+        "label": "B-curve",
+        "command_log": "logs/precision-07-B-curve.log",
+        "purpose": "降低现有弯速参数至1.65，检查低速再加速、标线、用时。",
+        "ui_observations": [
+          "加速度超限提示"
+        ]
+      },
+      {
+        "run": "194159_lianxuzhuanwan_r1",
+        "label": "C-curve",
+        "command_log": "logs/precision-07-C-curve.log",
+        "purpose": "弯速参数单独从1.8调至2.0以减轻低速反复接合。",
+        "ui_observations": [
+          "加速度超限提示"
+        ]
+      }
+    ],
+    "blocker": "持续存在纵向加速度警告。没有新的队员控制方案，暂不调整公共控制律。",
+    "regression": "仅命令行参数对照，公共模块无改动。"
+  },
+  "11": {
+    "analysis": "A/B均确认100，最大参考线横偏均0.098m，有效到点。超限7→5帧，B中四帧在起步0.774–0.876s，一帧位于1.579s。降巡航不足以解决起步接合冲击。",
+    "next_experiment": "不替换已得分配置。进入16。",
+    "trials": [
+      {
+        "run": "194324_cheliangbiandao_r1",
+        "label": "A",
+        "command_log": "logs/precision-11-A.log",
+        "purpose": "统一候选按既有驾驶参数完成变道；验证检查点、侧向位移和完整车身。",
+        "ui_observations": [
+          "加速度超限提示"
+        ]
+      },
+      {
+        "run": "194409_cheliangbiandao_r1",
+        "label": "B-speed",
+        "purpose": "单独将巡航速度请求由默认5.0限为3.2m/s，验证切入相邻车道和加速度。",
+        "command_log": "logs/precision-11-B-speed.log"
+      }
+    ],
+    "blocker": "无官方细项时刻；目标车道冲突保护未形成完整场景安全验收。",
+    "regression": "仅限当前场景调用参数。"
   }
 }

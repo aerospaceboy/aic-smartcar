@@ -354,6 +354,8 @@
       "current_best_verified_trial": "193027_uxingwan_r1",
       "current_best_score": 110.0,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 2,
+      "repeat_full_after_first": 1,
       "analysis": "六轮到点。相同脉冲配置110/110/100/110；连续起步两轮100。两种连续起步本地峰值降到12.06/12.57但超限帧增加到9/10。得分较低，保留A。100分画面提示加速度超限，归档不含裁判逐帧计算。",
       "next_experiment": "已有起步对照无分数收益，暂转07。",
       "generalization": "18组独立构造U形几何和规定车速/横向偏移，平移及旋转后最大输出差3.60e-13。限开环几何不变性；未检验真实动力学泛化。见logs/precision-06-generalization.json。",
@@ -381,15 +383,189 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
-      "trials": [],
-      "current_best_verified_trial": null,
-      "current_best_score": null,
+      "trials": [
+        {
+          "run": "193852_lianxuzhuanwan_r1",
+          "label": "A",
+          "command_log": "logs/precision-07-A.log",
+          "purpose": "按历史驾驶参数复测统一候选，核对加速度与整车标线。",
+          "ui_observations": [
+            "结束画面有多条加速度超限提示，无逐项分值。"
+          ],
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "lianxuzhuanwan",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 0.0,
+            "settlement_wait_s": 10.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 100.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "114a30fc4707afed00a526df16efb09d9a2629e39b800eead010a2f810383ad5",
+          "points_below_maximum": 10.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 56.965,
+          "closest_goal_m": 1.73,
+          "accel_peak_mps2": 13.77,
+          "accel_min_mps2": -3.36,
+          "accel_over_5_frames": 16,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": null,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        },
+        {
+          "run": "194026_lianxuzhuanwan_r1",
+          "label": "B-curve",
+          "command_log": "logs/precision-07-B-curve.log",
+          "purpose": "降低现有弯速参数至1.65，检查低速再加速、标线、用时。",
+          "ui_observations": [
+            "加速度超限提示"
+          ],
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "lianxuzhuanwan",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.65,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 0.0,
+            "settlement_wait_s": 8.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 100.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "c824039d3ccfdbcb726799ac7a8f084e0d4ec9619c2b48b98a20e1471cd1428f",
+          "points_below_maximum": 10.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 59.26,
+          "closest_goal_m": 1.77,
+          "accel_peak_mps2": 18.18,
+          "accel_min_mps2": -3.57,
+          "accel_over_5_frames": 18,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": null,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        },
+        {
+          "run": "194159_lianxuzhuanwan_r1",
+          "label": "C-curve",
+          "command_log": "logs/precision-07-C-curve.log",
+          "purpose": "弯速参数单独从1.8调至2.0以减轻低速反复接合。",
+          "ui_observations": [
+            "加速度超限提示"
+          ],
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "lianxuzhuanwan",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 2.0,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 0.0,
+            "settlement_wait_s": 8.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 100.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "f3afba4911c5f09486c311336d2df0e7551425efcb076f4daa4e04a163f1d238",
+          "points_below_maximum": 10.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 54.36,
+          "closest_goal_m": 1.76,
+          "accel_peak_mps2": 14.56,
+          "accel_min_mps2": -3.51,
+          "accel_over_5_frames": 12,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": null,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        }
+      ],
+      "current_best_verified_trial": "193852_lianxuzhuanwan_r1",
+      "current_best_score": 100.0,
       "current_consecutive_full": 0,
-      "analysis": null,
-      "next_experiment": null,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
+      "analysis": "弯速参数1.8/1.65/2.0的到点用时56.965/59.260/54.360s，超限帧16/18/12，均未触碰硬线，界面均100。2.0用时改善，未获额外训练分。",
+      "next_experiment": "保留A基线，转11。",
       "generalization": null,
-      "affected_scene_regression": null,
-      "blocker": null
+      "affected_scene_regression": "仅命令行参数对照，公共模块无改动。",
+      "blocker": "持续存在纵向加速度警告。没有新的队员控制方案，暂不调整公共控制律。"
     },
     "11": {
       "scene": "cheliangbiandao",
@@ -412,15 +588,129 @@
         ]
       },
       "scored_unified_runs_before_sprint": [],
-      "trials": [],
-      "current_best_verified_trial": null,
-      "current_best_score": null,
+      "trials": [
+        {
+          "run": "194324_cheliangbiandao_r1",
+          "label": "A",
+          "command_log": "logs/precision-11-A.log",
+          "purpose": "统一候选按既有驾驶参数完成变道；验证检查点、侧向位移和完整车身。",
+          "ui_observations": [
+            "加速度超限提示"
+          ],
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "cheliangbiandao",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 60.0,
+            "settlement_wait_s": 10.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 100.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "36ad84d6d614746d65a4068981000af043c1acb3b0b89497b6dc48d80e0e9cda",
+          "points_below_maximum": 10.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 11.944,
+          "closest_goal_m": 1.06,
+          "accel_peak_mps2": 14.53,
+          "accel_min_mps2": -1.24,
+          "accel_over_5_frames": 7,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": false,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        },
+        {
+          "run": "194409_cheliangbiandao_r1",
+          "label": "B-speed",
+          "purpose": "单独将巡航速度请求由默认5.0限为3.2m/s，验证切入相邻车道和加速度。",
+          "command_log": "logs/precision-11-B-speed.log",
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "cheliangbiandao",
+            "parameters": {
+              "v_cruise": 3.2,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 60.0,
+            "settlement_wait_s": 10.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 100.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "e2d44aed03d3be9c9c285a8b22f615aef6cd44cba6dd789bbcadfb4aaeab69ff",
+          "points_below_maximum": 10.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 16.496,
+          "closest_goal_m": 1.2,
+          "accel_peak_mps2": 14.7,
+          "accel_min_mps2": -1.56,
+          "accel_over_5_frames": 5,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": false,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        }
+      ],
+      "current_best_verified_trial": "194324_cheliangbiandao_r1",
+      "current_best_score": 100.0,
       "current_consecutive_full": 0,
-      "analysis": null,
-      "next_experiment": null,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
+      "analysis": "A/B均确认100，最大参考线横偏均0.098m，有效到点。超限7→5帧，B中四帧在起步0.774–0.876s，一帧位于1.579s。降巡航不足以解决起步接合冲击。",
+      "next_experiment": "不替换已得分配置。进入16。",
       "generalization": null,
-      "affected_scene_regression": null,
-      "blocker": null
+      "affected_scene_regression": "仅限当前场景调用参数。",
+      "blocker": "无官方细项时刻；目标车道冲突保护未形成完整场景安全验收。"
     },
     "16": {
       "scene": "shangxiapotingche",
@@ -439,12 +729,17 @@
         ]
       },
       "scored_unified_runs_before_sprint": [
-        "181719_shangxiapotingche_r1"
+        {
+          "run": "181719_shangxiapotingche_r1",
+          "score": 200.0
+        }
       ],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -476,6 +771,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -507,6 +804,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -538,6 +837,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -565,12 +866,17 @@
         ]
       },
       "scored_unified_runs_before_sprint": [
-        "181836_chunzhichedaoboche_r1"
+        {
+          "run": "181836_chunzhichedaoboche_r1",
+          "score": 200.0
+        }
       ],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -598,12 +904,17 @@
         ]
       },
       "scored_unified_runs_before_sprint": [
-        "182156_xiepoboche_r1"
+        {
+          "run": "182156_xiepoboche_r1",
+          "score": 200.0
+        }
       ],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -631,12 +942,17 @@
         ]
       },
       "scored_unified_runs_before_sprint": [
-        "182008_pingxingchedaoboche_r1"
+        {
+          "run": "182008_pingxingchedaoboche_r1",
+          "score": 200.0
+        }
       ],
       "trials": [],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -654,6 +970,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -671,6 +989,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -688,6 +1008,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -705,6 +1027,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
@@ -722,6 +1046,8 @@
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
+      "longest_consecutive_full": 0,
+      "repeat_full_after_first": 0,
       "analysis": null,
       "next_experiment": null,
       "generalization": null,
