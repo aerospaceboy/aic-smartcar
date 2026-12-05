@@ -1,0 +1,25 @@
+{
+  "run": "152514_pingxingchedaoboche_r1",
+  "frames": 3290,
+  "body_m": [
+    4.814,
+    2.18
+  ],
+  "lines": {
+    "MIDDLE_LINE": {
+      "segments": 251,
+      "overlap_frames": 0,
+      "sampled_min_lower_bound_m": 3.1425387570846244,
+      "nearest_sim_t": 51.869,
+      "interpolated_min_lower_bound_m": 3.107498229829522
+    },
+    "SIDE_LINE": {
+      "segments": 247,
+      "overlap_frames": 0,
+      "sampled_min_lower_bound_m": 2.5567784538575653,
+      "nearest_sim_t": 109.838,
+      "interpolated_min_lower_bound_m": 2.5456604198688155
+    }
+  },
+  "method": "SAT lower bounds against all SDK segments, using recorded GNSS body centers. Between-sample bound assumes linear position and unwrapped yaw, plus 0.01 m rounding reserve. Marking widths and true inter-frame poses are unknown."
+}

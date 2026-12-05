@@ -45,6 +45,7 @@ class ParallelRoad(ParkingMarkingAudit):
 
 class ParallelAdjustment(CheckedLeadParking):
     max_early_m = 13.0
+    join_reverse_arcs = True
 
     def checked_adjustment(self, pose, footprint, accepted):
         slot = self.slot

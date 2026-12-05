@@ -4,8 +4,8 @@
   "counts": {
     "OFFICIAL_PASS": 11,
     "HISTORICAL_TELEMETRY": 6,
-    "REAL_FAILED": 4,
-    "FAILED": 1,
+    "REAL_FAILED": 2,
+    "UI_PENDING": 3,
     "REAL_PARTIAL": 5
   },
   "tasks": [
@@ -127,7 +127,8 @@
       "name": "环岛驶入驶出",
       "max": 110,
       "official": null,
-      "status": "FAILED"
+      "status": "UI_PENDING",
+      "evidence": "151417_huandaoshirushichu_r1"
     },
     {
       "id": "14",
@@ -181,8 +182,9 @@
       "name": "无保护左转",
       "max": 210,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "140012未到达；记录180个车辆轮廓样本；无分数"
+      "status": "UI_PENDING",
+      "verification": "140012未到达；记录180个车辆轮廓样本；无分数",
+      "evidence": "150917_wubaohuzuozhuan_r1"
     },
     {
       "id": "20",
@@ -200,8 +202,9 @@
       "name": "垂直车道泊车",
       "max": 210,
       "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "真实入位 0.015m / 0.05°；全车入位且停稳4.345s，未达5s；中线重叠"
+      "status": "UI_PENDING",
+      "verification": "真实入位 0.015m / 0.05°；全车入位且停稳4.345s，未达5s；中线重叠",
+      "evidence": "152344_chunzhichedaoboche_r1"
     },
     {
       "id": "22",
@@ -210,7 +213,8 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分"
+      "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分",
+      "evidence": "152514_pingxingchedaoboche_r1"
     },
     {
       "id": "23",
@@ -236,8 +240,9 @@
       "name": "绿灯禁行",
       "max": 210,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "140212未到达；记录红灯停止线重叠；未确认红灯停稳或出口净空；无分数"
+      "status": "REAL_PARTIAL",
+      "verification": "140212未到达；记录红灯停止线重叠；未确认红灯停稳或出口净空；无分数",
+      "evidence": "152202_lvdengjinxing_r1"
     },
     {
       "id": "26",
@@ -705,5 +710,32 @@
     "145437两帧一致后3.141秒单次写入B栋一单元指令；无导航；无400；日志0；未完成/保存未确认",
     "145521前移0.388m后加速度保护并P档确认；无可核对编号；未上报；日志0",
     "145553实图读出R02禁止三轮车；编号未确证；零上报仍HTTP400×4；日志0"
-  ]
+  ],
+  "sprint_trials": {
+    "151417": {
+      "evidence": "logs/runs/151417_huandaoshirushichu_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI80，SIDE 279帧"
+    },
+    "150917": {
+      "evidence": "logs/runs/150917_wubaohuzuozhuan_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI200；最近终点4.10m"
+    },
+    "152344": {
+      "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI200；整车入位、标线零重叠、4.179秒平台结束"
+    },
+    "152514": {
+      "evidence": "logs/runs/152514_pingxingchedaoboche_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "五段通过前三段；零标线重叠；同R挡衔接停滞"
+    },
+    "152202": {
+      "evidence": "logs/runs/152202_lvdengjinxing_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "车头1.596m保持46.66秒；信号仅绑定出向道路"
+    }
+  }
 }

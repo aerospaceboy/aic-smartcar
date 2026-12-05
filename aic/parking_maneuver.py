@@ -430,6 +430,17 @@ class ParkingManeuver:
             self.index, self.settle = 1, 0.0
             segment = self.plan[1]
             end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
+        if (getattr(self, "join_reverse_arcs", False) and self.index + 1 < len(self.plan)
+                and segment.gear == self.plan[self.index+1].gear == "R"
+                and end_pos <= .10 and abs(end_yaw) <= math.radians(2)
+                and -.35 <= st.v <= .04 and clearance >= .45):
+            self.acceptance["joined_reverse_arcs"] = {
+                "t_s": st.sim_t, "speed_mps": st.v, "joint_error_m": end_pos,
+                "observed_clearance_m": clearance}
+            self.index += 1
+            self.settle = 0.0
+            segment = self.plan[self.index]
+            end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         control, at_end = self._track(st, segment, rear)
         if self.tracking_deviation_guard and self.failure:
             self.note = self.failure
