@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:29:55",
+  "updated": "2026-12-05T12:36:05",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -298,11 +298,11 @@
     },
     "continuous": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/120523_lianxu_r1/summary.json",
-      "progress_m": 1008.173,
-      "elements_completed": 3,
+      "evidence": "logs/runs/122849_lianxu_r1/summary.json",
+      "progress_m": 1339.577,
+      "elements_completed": 4,
       "elements_expected": 5,
-      "next": "用原弯速约束和4.8m/s巡航复测第4元素时间预算",
+      "next": "末段驻车保持/评分待核验；L2–L5全程及交通规则未验收",
       "entries_L2_L5": {
         "2": [
           {
@@ -349,7 +349,47 @@
         ]
       },
       "deadline_reset": "logs/runs/122233_lianxu_r1/summary.json",
-      "last_trusted_before_reset_m": 1144.772
+      "last_trusted_before_reset_m": 1144.772,
+      "final_parking": {
+        "position_error_m": 0.047,
+        "heading_error_deg": 0.01,
+        "footprint_margin_m": 0.158,
+        "min_obstacle_clearance_m": 0.932,
+        "hold_s": 4.046,
+        "complete": false,
+        "plan": "pre-align",
+        "pre_align": [
+          -430.07,
+          505.21,
+          -1.571
+        ],
+        "tracking_axle_offset_m": 1.45,
+        "segments": [
+          {
+            "gear": "D",
+            "radius_m": 32.0,
+            "length_m": 14.967
+          },
+          {
+            "gear": "R",
+            "radius_m": 6.943,
+            "length_m": 6.865
+          },
+          {
+            "gear": "R",
+            "radius_m": null,
+            "length_m": 3.95
+          }
+        ],
+        "attempts": [
+          {
+            "s": 1328.77,
+            "t": 323.84,
+            "distance_m": 9.974,
+            "reason": "pre-align"
+          }
+        ]
+      }
     },
     "vla": {
       "status": "REAL_PARTIAL",
@@ -382,5 +422,10 @@
       "final_speed_mps": -0.003,
       "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"
     }
+  },
+  "latest_local_verification": {
+    "unit_tests": 92,
+    "baseline_official_total": 420.0,
+    "branch": "aerospaceboy"
   }
 }

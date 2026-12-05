@@ -46,3 +46,4 @@
 {"ts": "2026-12-05T12:24:13", "work": "parking_safety_retest", "scene_id": "23", "evidence": "logs/runs/121944_yixingchedaoboche_r1/summary.json", "conclusion": "提前检查后正净空0.097m停车，现有候选未找到可执行入库轨迹"}
 {"ts": "2026-12-05T12:24:13", "work": "parking_safety_retest", "scene_id": "24", "evidence": "logs/runs/122036_xiepoboche_r1/summary.json", "conclusion": "舵角和坡道补偿实跑，前进段仍停滞。补偿回退，保留复核日志"}
 {"ts": "2026-12-05T12:29:55", "work": "l1_element_deadline", "trusted_s_m": 1144.772, "pose_jump_m": 533.142, "evidence": "logs/runs/122233_lianxu_r1/summary.json"}
+{"ts": "2026-12-05T12:36:05", "work": "l1_element_budget_validated", "status": "REAL_PARTIAL", "distance_m": 1339.577, "element4_seconds": 190.946, "element5_hold_s": 4.046, "official_score": null, "evidence": "logs/runs/122849_lianxu_r1/summary.json"}
