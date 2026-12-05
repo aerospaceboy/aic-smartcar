@@ -30,5 +30,20 @@
     "arrived": true,
     "seconds": 130.858,
     "accel_over_5": 7
+  },
+  {
+    "run": "200348_huandaoshirushichu_r1",
+    "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "csv_sha256": "2d292668a0db973d4ecfa68e09c07f8596ce96c09e2c0b7d4c2dc9aa832b8635",
+    "moving_frames": 3269,
+    "moving_frames_abs_steer_ge_0_98": 160,
+    "steer_reversals_across_both_0_8_thresholds": 2,
+    "median_seconds_between_reversals": 43.904,
+    "p95_abs_lateral_error_m": 0.228,
+    "max_abs_lateral_error_m": 1.169,
+    "full_footprint_overlap": {},
+    "arrived": true,
+    "seconds": 122.138,
+    "accel_over_5": 3
   }
 ]
