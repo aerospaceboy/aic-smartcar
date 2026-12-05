@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import math
 import os
 import re
@@ -63,23 +64,42 @@ def launch_scene(scene_key: str) -> subprocess.Popen:
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def _graceful_close(proc: subprocess.Popen | None, wait_natural: float = 8.0) -> bool:
+class SDKEndEvidence(logging.Handler):
+    """Observe the SDK's public scene-end and disconnect log messages."""
+
+    events = {"场景结束": "platform_end", "连接中断，退出场景": "transport_disconnect"}
+
+    def __init__(self):
+        super().__init__(level=logging.INFO)
+        self.reason = None
+
+    def emit(self, record):
+        self.reason = self.events.get(record.getMessage(), self.reason)
+
+
+def _graceful_close(proc: subprocess.Popen | None, wait_natural: float = 8.0,
+                    evidence: dict | None = None) -> bool:
     """等场景自行退出；不退出则发 WM_CLOSE（等价用户点关闭，非强杀），确保 Unity flush 日志。
 
     实测：Unity 只在进程正常退出时把 Player.log 落盘，强杀会丢掉「结束场景请求/总分」行。
     """
+    trace = evidence if evidence is not None else {}
     if proc is None:
+        trace["process_exit"] = "external_client"
         return True
     try:
-        proc.wait(timeout=wait_natural)
+        trace["process_returncode"] = proc.wait(timeout=wait_natural)
+        trace["process_exit"] = "natural"
         return True
     except subprocess.TimeoutExpired:
         pass
     subprocess.run(["taskkill", "/PID", str(proc.pid)], capture_output=True)   # 温和关闭
     try:
-        proc.wait(timeout=15)
+        trace["process_returncode"] = proc.wait(timeout=15)
+        trace["process_exit"] = "gentle_window_close"
         return True
     except subprocess.TimeoutExpired:
+        trace["process_exit"] = "forced_process_cleanup"
         subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"], capture_output=True)
         return False
 
@@ -146,6 +166,13 @@ class SceneSession:
         marks = {0.0: "01_start", 0.25: "02_q1", 0.5: "03_mid", 0.75: "04_q3", 0.95: "05_final"}
         end_reason, arrived, done = "未知", False, False
 
+        sdk_logger = logging.getLogger("metacar.sceneapi")
+        end_evidence = SDKEndEvidence()
+        logger_level = sdk_logger.level
+        sdk_logger.setLevel(logging.INFO)
+        sdk_logger.addHandler(end_evidence)
+        local_break = None
+        finish = {}
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
@@ -201,28 +228,46 @@ class SceneSession:
                           f"thr={vc.throttle:.3f} brk={vc.brake:.3f} {out_t.note}", flush=True)
                 if out_t.failure:
                     end_reason = f"候选任务未完成：{out_t.failure}"
+                    local_break = "task_failure"
                     break
                 if out_t.done:
-                    end_reason = "通过本地任务完成判据"
                     done = True
-                    break
+                    if task_key != "park" and not hasattr(task, "maneuver"):
+                        end_reason = "通过本地任务完成判据"
+                        local_break = "local_acceptance"
+                        break
                 if st.sim_t > timeout or now - t0 > 2 * timeout + 25:
                     end_reason = f"脚本时限 {timeout:.0f}s 到达，任务未验证"
+                    local_break = "session_timeout"
                     break
         except Exception as exc:  # noqa: BLE001
             end_reason = f"异常退出 {type(exc).__name__}: {exc}"
+            local_break = "exception"
         else:
-            if not done and end_reason == "未知":
-                end_reason = "SDK 数据流结束"
+            if end_reason == "未知":
+                end_reason = {
+                    "platform_end": "SDK 平台结束事件",
+                    "transport_disconnect": "SDK 连接中断",
+                }.get(end_evidence.reason, "SDK 数据流结束，原因未确认")
                 if not manages_completion and rows:
                     arrived = arrived or (rows[-1]["remain"] <= 2.5 and rows[-1]["prog"] >= 0.93)
         finally:
+            sdk_logger.removeHandler(end_evidence)
+            sdk_logger.setLevel(logger_level)
+            finish = {
+                "sdk_event": end_evidence.reason,
+                "local_break": local_break,
+                "stream_end_wall_s": round(time.time() - t0, 3),
+                "process_running_at_stream_end": proc.poll() is None if proc is not None else None,
+            }
             api._model_socket.close()
             api._streaming_socket.close()
 
         # 场景在 socket 关闭后会发起「结束场景请求」，并只在进程退出时 flush Player.log，
         # 因此必须等它自行退出再解析得分（不要提前 terminate，否则结算行会丢）。
-        scene_exited = _graceful_close(proc)
+        finish["score_visible_before_process_cleanup"], _ = parse_score(started, before_log)
+        scene_exited = _graceful_close(proc, evidence=finish)
+        finish["process_cleanup_wall_s"] = round(time.time() - t0, 3)
         score, score_src = None, "未找到结算记录"
         for _ in range(6):
             score, score_src = parse_score(started, before_log)
@@ -249,6 +294,9 @@ class SceneSession:
             "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
             "launch": {"mode": P.LAUNCH_STRATEGY, "plain_throttle": P.PLAIN_LAUNCH_THR},
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
+            "code_revision": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                                            text=True, check=False).stdout.strip() or None,
+            "settlement": finish,
             "route_length_m": round(route_length, 3),
             "acceptance": acceptance,
             "progress_end_m": round(rows[-1]["s"], 3) if rows else 0.0,
@@ -276,12 +324,6 @@ class SceneSession:
         if PLAYER_LOG.exists():
             shutil.copy2(PLAYER_LOG, out / "Player.log")
         plot(out / "control_report.png", rows, task.title)
-        if proc is not None:
-            time.sleep(0.3)
-            try:
-                proc.terminate()
-            except Exception:  # noqa: BLE001
-                pass
         print(f"[{self.scene_key} r{rnd}] 结束：{end_reason} | 官方得分 {score} | 用时 {summary['task_time_s']}s "
               f"| vmax {vmax:.2f} m/s | a∈[{amin:.2f},{amax:.2f}] | 超限帧 {summary['a_over_5']} "
               f"| 参考线偏差帧 {summary['lane_cross_frames']} | min_gap {summary['min_gap_m']}", flush=True)

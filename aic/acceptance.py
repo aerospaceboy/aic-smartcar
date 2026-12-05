@@ -50,15 +50,21 @@ class RoadObservations:
         self.stops = {}
         for road in static.roads:
             for lane in road.lanes:
-                for border in (lane.left_border, lane.right_border):
+                for side, border in (("left", lane.left_border), ("right", lane.right_border)):
                     kind = border.type.name
                     if kind in HARD_LINES:
                         for segment in _lines(border.path_points):
-                            by_segment[segment] = kind
+                            entry = by_segment.setdefault(segment, (kind, []))
+                            entry[1].append({
+                                "road": getattr(road, "id", None), "lane": getattr(lane, "id", None),
+                                "side": side, "type": kind,
+                            })
             if self.signal_checks and len(road.stop_line) >= 2:
                 self.stops[road.id] = _lines(road.stop_line)
         self.lines = np.array(list(by_segment), dtype=float).reshape((-1, 4))
-        self.kinds = list(by_segment.values())
+        self.kinds = [kind for kind, _ in by_segment.values()]
+        self.sources = [sources for _, sources in by_segment.values()]
+        self.first_line_hits = {}
         self.counts = Counter()
         self.signal_observations = Counter()
         self.frames = 0
@@ -84,7 +90,16 @@ class RoadObservations:
             near = ((np.minimum(x0, x1) <= st.x + bounds) & (np.maximum(x0, x1) >= st.x - bounds)
                     & (np.minimum(y0, y1) <= st.y + bounds) & (np.maximum(y0, y1) >= st.y - bounds))
             self.geometry_near_frames += bool(near.any())
-            overlap = {self.kinds[i] for i in np.flatnonzero(near) if intersects(self.lines[i])}
+            for i in np.flatnonzero(near):
+                if not intersects(self.lines[i]):
+                    continue
+                kind = self.kinds[i]
+                overlap.add(kind)
+                if kind not in self.first_line_hits:
+                    self.first_line_hits[kind] = {
+                        "sim_t": getattr(st, "sim_t", None), "vehicle_xy": [st.x, st.y],
+                        "line_segment_xy": self.lines[i].tolist(), "published_lane_borders": self.sources[i],
+                    }
             self.counts.update(overlap)
         if self.signal_checks:
             for group in msg.traffic_light_groups:
@@ -99,6 +114,7 @@ class RoadObservations:
             "frames_with_nearby_lane_geometry": self.geometry_near_frames,
             "footprint_frames": self.frames,
             "full_footprint_line_overlap_frames": dict(self.counts),
+            "first_line_overlap": self.first_line_hits,
         }
         if self.required:
             result.update(required_traffic_evidence=self.required, traffic_rules_verified=False)
