@@ -634,3 +634,61 @@ class MarkingPastParkingManeuver(MarkingStationaryParkingManeuver):
         if passed is None or not self.stop_past_m - 0.45 <= passed <= 6.0:
             return "停稳位姿未到达经核验的超位窗口，保持停车并跳过搜弧"
         return None
+
+
+class CheckedLeadParking(MarkingPastParkingManeuver):
+    """Independent trial for an early safety stop on a straight approach.
+
+    The stop is honored. From acknowledged P, require a complete plan
+    including a swept, lane-contained forward leg to the usual staging site.
+    """
+
+    max_early_m = 10.0
+
+    def _planning_site_error(self, pose, target, distance):
+        reason = super()._planning_site_error(pose, target, distance)
+        passed = self.stationary["actual_past_slot_at_stop_m"]
+        if passed is not None and -self.max_early_m <= passed < self.stop_past_m - .45:
+            self.stationary["checked_lead_m"] = self.stop_past_m - passed
+            return None
+        return reason
+
+    def _choose_plan(self, center, obstacles, footprint):
+        lead = self.stationary.get("checked_lead_m", 0.0)
+        if not lead:
+            return super()._choose_plan(center, obstacles, footprint)
+        x, y, yaw = center
+        ux, uy = math.cos(yaw), math.sin(yaw)
+        stage = (x + lead * ux, y + lead * uy, yaw)
+        prefix = self.planner._straight_path(_axle_pose(center, self.axle_offset),
+                                             _axle_pose(stage, self.axle_offset))
+        body = AxleFootprint(footprint, self.axle_offset)
+        if not prefix or self.marking is None or not obstacles:
+            self.plan_reason = "缺少可核对的直段、标线或邻车几何"
+            return False
+        for _, _, ref in iter_poses(prefix, step=.06):
+            pose = (ref[0]+self.axle_offset*ux, ref[1]+self.axle_offset*uy, yaw)
+            _, lateral, theta = self.past_route.project(*pose[:2])
+            if (abs(lateral) > .15 or abs(wrap(theta-yaw)) > math.radians(1)
+                    or not self.marking.pose_safe(body.corners(*ref), body, pose,
+                                                   on_approach=True, margin=self.marking.plan_margin)):
+                self.plan_reason = "预对齐直段偏离已核验车道"
+                return False
+        # Keep the early-stop contact reserve on the whole additional leg.
+        if not GeometricPlanner(min_clearance=1.25+.06).path_collision_free(
+                prefix, obstacles, body, step=.06)[0]:
+            self.plan_reason = "整车直段障碍净空不足"
+            return False
+        self.stationary.update(original_center=center, staged_center=stage)
+        if not super()._choose_plan(stage, obstacles, footprint):
+            return False
+        if lead + sum(s.arc_len for s in self.plan) > 33:
+            self.plan = None
+            self.plan_reason = "含预对齐直段的总长超限"
+            return False
+        first, = prefix
+        self.plan[:0] = prefix
+        self._sample_plan()
+        self.acceptance["segments"].insert(0, dict(gear="D", radius_m=None, length_m=lead,
+            curvature_per_m=0.0, start_pose=first.start_pose, end_pose=first.end_pose))
+        return True

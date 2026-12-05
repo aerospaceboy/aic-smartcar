@@ -574,6 +574,12 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         return MarkingStationaryParkTask(path, goal, sp, static=static)
     if key == "park-marking-past":
         return MarkingPastParkTask(path, goal, sp, static=static)
+    if key == "park-marking-lead":
+        from .parking_maneuver import CheckedLeadParking
+
+        trial = MarkingPastParkTask(path, goal, sp, static=static)
+        trial.maneuver = CheckedLeadParking()
+        return trial
     if key == "park-parallel-adjust":
         from .parking_parallel import ParallelPastTask
 

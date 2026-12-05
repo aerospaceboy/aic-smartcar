@@ -5,7 +5,7 @@ not road edges. Hard boundaries and the original parking slot remain intact.
 """
 import math
 
-from .parking_maneuver import MarkingPastParkingManeuver, _axle_pose
+from .parking_maneuver import CheckedLeadParking, _axle_pose
 from .parking_marking import ParkingMarkingAudit, _line_points, _oriented_border
 from .parking_plan import wrap
 from .tasks import MarkingPastParkTask
@@ -43,7 +43,9 @@ class ParallelRoad(ParkingMarkingAudit):
                              approach_scope="same-direction carriageway, hard boundaries retained")
 
 
-class ParallelAdjustment(MarkingPastParkingManeuver):
+class ParallelAdjustment(CheckedLeadParking):
+    max_early_m = 13.0
+
     def checked_adjustment(self, pose, footprint, accepted):
         slot = self.slot
         yaw = slot.psi if abs(wrap(slot.psi - pose[2])) < math.pi/2 else wrap(slot.psi + math.pi)
@@ -56,7 +58,7 @@ class ParallelAdjustment(MarkingPastParkingManeuver):
         final = _axle_pose((slot.x - side*uy*offset, slot.y + side*ux*offset, yaw),
                            self.axle_offset)
         entry = (final[0]-ux*1.85, final[1]-uy*1.85, yaw)
-        ahead = (pose[0]+4*math.cos(pose[2]), pose[1]+4*math.sin(pose[2]), pose[2])
+        ahead = (pose[0]+3.5*math.cos(pose[2]), pose[1]+3.5*math.sin(pose[2]), pose[2])
         lead = self.planner._straight_path(pose, ahead)
         adjust = self.planner._straight_path(entry, final)
         if not lead or not adjust:

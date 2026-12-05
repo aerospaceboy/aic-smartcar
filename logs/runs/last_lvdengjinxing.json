@@ -1,22 +1,22 @@
 [
   {
     "scene": "lvdengjinxing",
-    "task": "02 车辆停止",
+    "task": "25 绿灯禁行保守停车等待候选",
     "round": 1,
-    "tag": "official-evidence-25",
+    "tag": "sprint-trial",
     "launch": {
       "mode": "pulse",
       "plain_throttle": 0.013
     },
-    "end_reason": "SDK 平台结束事件",
+    "end_reason": "脚本时限 75s 到达，任务未验证",
     "official_score": null,
     "score_source": "未找到结算记录",
-    "code_revision": "54d13159980922bb56526463a5d4ab8f05ae120e",
+    "code_revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
     "code_file_sha256": {
-      "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+      "run_scene.py": "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c",
       "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
       "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
-      "aic/continuous.py": "bf022960d0b866a7909b89e2c80717dab3848b0b9782e5063d84a1d623937d18",
+      "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
       "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
       "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
       "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
@@ -24,90 +24,120 @@
       "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
       "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
       "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
-      "aic/overtake_task.py": "42917ad3a89af7777d86bc2b66ee6976229fbeeeb99408102af420a7a5143f0b",
+      "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+      "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
       "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
       "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
-      "aic/parking_maneuver.py": "789fd45015807ce2f89eb4b5cd70d6aaa4f86a1033a37c85e951891f423dbd84",
-      "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+      "aic/parking_maneuver.py": "33a37080f87cf9b0605289f6d98f95a3b593fbc37eb597de7409315ba64cf7eb",
+      "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+      "aic/parking_parallel.py": "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510",
       "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
       "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
       "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
       "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
-      "aic/scene.py": "da6240f041c7dbe101f8eb1032df445d9b2cf1b874000be82fcfce9e48131b2b",
-      "aic/tasks.py": "999443f650b4f1bdcbb199d57f040dcee722821615c6587456535ffa573d7c9e",
+      "aic/scene.py": "e32bc20373d9d9ada22349805f65fdd0764d630dd3e891ae6c855bc288583359",
+      "aic/signal_wait_25.py": "45494dfdaf47fba1db75350d067a744df59cdec4d3c38e5cc50c032d7c43db67",
+      "aic/tasks.py": "707f25ff2fdda7ef513b63f4479e54d769565c0e7c069c23ad96f3abe0d5f4c9",
       "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
-      "aic/vla_observe.py": "9474ffb2e8eadcde8bcb009effd3cb09b53f8b868111dddd177b64d922643c72"
+      "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+      "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
     },
     "settlement": {
-      "sdk_event": "platform_end",
-      "local_break": null,
-      "stream_end_wall_s": 31.072,
+      "sdk_event": null,
+      "local_break": "session_timeout",
+      "stream_end_wall_s": 75.108,
       "process_running_at_stream_end": true,
       "score_visible_before_process_cleanup": null,
-      "natural_exit_wait_s": 8.0,
+      "natural_exit_wait_s": 10.0,
       "process_returncode": 0,
       "process_exit": "gentle_window_close",
-      "process_cleanup_wall_s": 39.612,
+      "process_cleanup_wall_s": 92.382,
       "finish_request_http_statuses": []
     },
     "route_length_m": 74.19,
     "acceptance": {
-      "positional_arrival": false,
+      "complete": false,
+      "traffic_rules_verified": false,
+      "required_traffic_evidence": "signal_specific_stop",
+      "signal_wait_25": {
+        "stop_line_candidates": [
+          {
+            "stop_s_m": 19.27,
+            "road_id": "0"
+          }
+        ],
+        "target_stop_line_s_m": 19.27,
+        "approach_road_id": "0",
+        "receiving_lane": {
+          "road_id": "1",
+          "lane_id": "2"
+        },
+        "matched_phase_frames": {},
+        "exit_observation_frames": {
+          "observed_downstream_occupancy": 1762
+        },
+        "first_near_line": {
+          "t_s": 16.12765,
+          "matched_phase": "UNVERIFIED",
+          "front_to_line_m": 9.963,
+          "speed_mps": 1.608
+        },
+        "first_green_blocked": null,
+        "first_observed_downstream_object": {
+          "t_s": 16.12765,
+          "matched_phase": "UNVERIFIED",
+          "front_to_line_m": 9.963,
+          "speed_mps": 1.608,
+          "object": {
+            "id": -1,
+            "type": "STATIC",
+            "lane_s_m": 0.22,
+            "road_id": "1",
+            "lane_id": "2"
+          }
+        },
+        "first_stop_by_phase": {
+          "UNVERIFIED": {
+            "t_s": 21.010191,
+            "matched_phase": "UNVERIFIED",
+            "front_to_line_m": 1.599,
+            "speed_mps": 0.002
+          }
+        },
+        "longest_0_to_3m_stop_s_by_phase": {
+          "UNVERIFIED": 54.515
+        },
+        "first_observed_front_beyond_line": null,
+        "exit_clearance_verified": false
+      },
       "full_footprint_lane_geometry_available": true,
-      "frames_with_nearby_lane_geometry": 701,
-      "footprint_frames": 927,
+      "frames_with_nearby_lane_geometry": 2244,
+      "footprint_frames": 2244,
       "full_footprint_line_overlap_frames": {},
       "first_line_overlap": {},
-      "required_traffic_evidence": "signal_specific_stop",
-      "traffic_rules_verified": false,
-      "straight_signal_stop_line_overlaps": {
-        "RED": 36
-      },
-      "straight_signal_approach_observations": {
-        "matched_phase_frames": {
-          "RED": 18
-        },
-        "ambiguous_match_frames": 0,
-        "front_crossings_by_unchanged_phase": {},
-        "red_stationary_0_to_3m_frames": 0,
-        "longest_red_stationary_0_to_3m_s": 0.0,
-        "first_red_stationary_0_to_3m_observation": null
-      },
-      "exit_blockage_associated": false,
-      "nearby_traffic_observations": {
-        "ego_radius_m": 15.0,
-        "observed_samples_by_type": {},
-        "footprint_samples_by_type": {},
-        "footprint_overlap_frames_by_type": {},
-        "closest_by_type": {},
-        "first_overlap_by_type": {}
-      },
       "requires_scenario_evidence": true
     },
-    "progress_end_m": 67.892,
-    "min_dist_to_goal_m": 6.3,
+    "progress_end_m": 15.264,
+    "min_dist_to_goal_m": 58.92,
     "arrived": false,
-    "task_time_s": 30.986,
-    "frames": 927,
-    "max_speed_mps": 4.065,
-    "max_speed_kmh": 14.63,
-    "a_max": 2.04,
-    "a_min": -0.96,
+    "task_time_s": 75.024,
+    "frames": 2244,
+    "max_speed_mps": 2.82,
+    "max_speed_kmh": 10.15,
+    "a_max": 2.93,
+    "a_min": -4.35,
     "a_over_5": 0,
     "lane_cross_frames": 0,
-    "max_abs_e_m": 0.019,
+    "max_abs_e_m": 0.0,
     "min_gap_m": null,
-    "final_speed_mps": 3.702,
+    "final_speed_mps": 0.0,
     "scene_exited": true,
-    "scene_log_bytes": 16097,
+    "scene_log_bytes": 16075,
     "artifacts": {
-      "dir": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1",
-      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1\\frames.csv",
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\151034_lvdengjinxing_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\151034_lvdengjinxing_r1\\frames.csv",
       "snapshots": {
-        "01_start": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1\\01_start_00pct.jpg",
-        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1\\02_q1_25pct.jpg",
-        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1\\03_mid_50pct.jpg",
-        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1\\04_q3_75pct.jpg"
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\151034_lvdengjinxing_r1\\01_start_00pct.jpg"
       }
     }
   }

@@ -1,0 +1,195 @@
+{
+  "scene": "pingxingchedaoboche",
+  "task": "平行泊车同向多段调整候选",
+  "round": 1,
+  "tag": "sprint-controlled",
+  "launch": {
+    "mode": "plain",
+    "plain_throttle": 0.0165
+  },
+  "end_reason": "候选任务未完成：停稳位姿未到达经核验的超位窗口，保持停车并跳过搜弧",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "code_revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+  "code_file_sha256": {
+    "run_scene.py": "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c",
+    "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+    "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+    "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+    "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+    "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+    "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+    "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+    "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+    "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+    "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+    "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+    "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+    "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+    "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+    "aic/parking_maneuver.py": "33a37080f87cf9b0605289f6d98f95a3b593fbc37eb597de7409315ba64cf7eb",
+    "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+    "aic/parking_parallel.py": "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510",
+    "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+    "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+    "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+    "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+    "aic/scene.py": "e32bc20373d9d9ada22349805f65fdd0764d630dd3e891ae6c855bc288583359",
+    "aic/signal_wait_25.py": "45494dfdaf47fba1db75350d067a744df59cdec4d3c38e5cc50c032d7c43db67",
+    "aic/tasks.py": "707f25ff2fdda7ef513b63f4479e54d769565c0e7c069c23ad96f3abe0d5f4c9",
+    "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+    "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+    "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+  },
+  "settlement": {
+    "sdk_event": null,
+    "local_break": "task_failure",
+    "stream_end_wall_s": 26.851,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "natural_exit_wait_s": 10.0,
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close",
+    "process_cleanup_wall_s": 37.545,
+    "finish_request_http_statuses": []
+  },
+  "route_length_m": 33.306,
+  "acceptance": {
+    "marking_audit": {
+      "source": "SDK current directed lane chain",
+      "road_lane_ids": [
+        [
+          "14",
+          "31"
+        ],
+        [
+          "13",
+          "28"
+        ],
+        [
+          "12",
+          "25"
+        ],
+        [
+          "11",
+          "22"
+        ]
+      ],
+      "middle_segments": 23,
+      "solid_segments": 0,
+      "path_checks": 0,
+      "line_safe_paths": 0,
+      "approach_scope": "same-direction carriageway, hard boundaries retained",
+      "parking_side_segments": 12,
+      "parking_side_sources": [
+        [
+          "11",
+          "24"
+        ],
+        [
+          "12",
+          "27"
+        ],
+        [
+          "13",
+          "30"
+        ]
+      ]
+    },
+    "stationary_search": {
+      "brake_start_s": 25.964,
+      "brake_start_speed_mps": 1.143,
+      "brake_start_goal_distance_m": 13.117,
+      "brake_lead_estimate_m": 1.394,
+      "brake_frames_commanded": 13,
+      "staging_lead_estimate_m": 0.4,
+      "staging_target_past_slot_m": 4.5,
+      "predicted_past_slot_at_stop_m": -12.014,
+      "slot_lane_s_m": 35.11,
+      "search_attempts": 0,
+      "sweep_checks": 0,
+      "last_feedback": {
+        "t_s": 26.768,
+        "pose": [
+          -5.543,
+          9.225,
+          -1.5693477035157413
+        ],
+        "speed_mps": 0.005,
+        "gear_feedback": "PARKING",
+        "brake_feedback": 1.0,
+        "throttle_feedback": 0.0,
+        "goal_distance_m": 12.787,
+        "closest_obstacle_m": 2.469
+      },
+      "first_brake_feedback": {
+        "t_s": 25.999,
+        "pose": [
+          -5.544,
+          9.532,
+          -1.5693477035157413
+        ],
+        "speed_mps": 1.262,
+        "gear_feedback": "DRIVE",
+        "brake_feedback": 0.1,
+        "throttle_feedback": 0.0,
+        "goal_distance_m": 13.077,
+        "closest_obstacle_m": 2.611
+      },
+      "park_confirmed": {
+        "t_s": 26.768,
+        "pose": [
+          -5.543,
+          9.225,
+          -1.5693477035157413
+        ],
+        "speed_mps": 0.005,
+        "gear_feedback": "PARKING",
+        "brake_feedback": 1.0,
+        "throttle_feedback": 0.0,
+        "goal_distance_m": 12.787,
+        "closest_obstacle_m": 2.469
+      },
+      "actual_past_slot_at_stop_m": -12.065,
+      "outcome": "停稳位姿未到达经核验的超位窗口，保持停车并跳过搜弧"
+    },
+    "position_error_m": 12.787,
+    "heading_error_deg": 0.08,
+    "footprint_margin_m": -11.724,
+    "min_obstacle_clearance_m": 2.469,
+    "hold_s": 0.0,
+    "complete": false,
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 58,
+    "footprint_frames": 801,
+    "full_footprint_line_overlap_frames": {},
+    "first_line_overlap": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 20.559,
+  "min_dist_to_goal_m": 12.79,
+  "arrived": false,
+  "task_time_s": 26.768,
+  "frames": 801,
+  "max_speed_mps": 2.137,
+  "max_speed_kmh": 7.69,
+  "a_max": 8.78,
+  "a_min": -5.48,
+  "a_over_5": 30,
+  "lane_cross_frames": 704,
+  "max_abs_e_m": 3.149,
+  "min_gap_m": null,
+  "final_speed_mps": 0.005,
+  "scene_exited": true,
+  "scene_log_bytes": 16268,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1\\03_mid_50pct.jpg"
+    },
+    "sdk_geometry": "F:\\aic智能驾驶\\logs\\runs\\151322_pingxingchedaoboche_r1\\parking_geometry.json"
+  }
+}
