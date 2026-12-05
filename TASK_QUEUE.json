@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:27:23+08:00",
+  "updated": "2026-12-05T21:32:26+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1877,7 +1877,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "08 后续同配置复测",
+    "next": "25 补齐公开近线观测",
     "runs": [
       {
         "id": "25",
@@ -1970,6 +1970,26 @@
         "displayed_ui_score": 100,
         "result_sha256": "a27998a90a39188353cefdfcb24bcd43ef10de0c678f0cc944f887b1e6228adf",
         "analysis": "99.203s到点，原图显示100，七帧本地超限，待确认。"
+      },
+      {
+        "id": "08",
+        "run": "212647_huanxingzhuanwan_r1",
+        "driver": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "status": "platform_complete_positive_ui_awaiting_confirmation",
+        "training_score": null,
+        "displayed_ui_score": 110,
+        "result_sha256": "1f83616064a16f511b995a92d08bcb96d069eb68741eba0ac54318ff7a437446",
+        "analysis": "99秒内到点 99.195s，整车标线0。结算图110待确认。"
+      },
+      {
+        "id": "08",
+        "run": "212904_huanxingzhuanwan_r1",
+        "driver": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "status": "platform_complete_positive_ui_awaiting_confirmation",
+        "training_score": null,
+        "displayed_ui_score": 100,
+        "result_sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058",
+        "analysis": "99秒内到点 99.203s，整车标线0。结算图100待确认。"
       }
     ],
     "vla_pending": {
@@ -1994,7 +2014,38 @@
         "value_shown": 100,
         "result": "logs/runs/212430_huanxingzhuanwan_r1/result.jpg",
         "status": "participant_confirmation_pending"
+      },
+      "08_212647": {
+        "scene": "08",
+        "value_shown": 110,
+        "result": "logs/runs/212647_huanxingzhuanwan_r1/result.jpg",
+        "status": "participant_confirmation_pending"
+      },
+      "08_212904": {
+        "scene": "08",
+        "value_shown": 100,
+        "result": "logs/runs/212904_huanxingzhuanwan_r1/result.jpg",
+        "status": "participant_confirmation_pending"
       }
+    },
+    "08_repeated_completion": {
+      "completed": 5,
+      "platform_score_confirmed": 0,
+      "raw_ui_sequence": [
+        100,
+        110,
+        100,
+        110,
+        100
+      ],
+      "consecutive_ui_full_max": 1,
+      "duration_s": [
+        99.186,
+        99.217
+      ],
+      "hard_line_overlap_frames": 0,
+      "training_candidate_code": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "generalization": "logs/ring08-generalization-offline.json"
     }
   }
 }

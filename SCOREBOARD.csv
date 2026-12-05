@@ -6,7 +6,7 @@
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 06,uxingwan,U型弯,110,110.0,OFFICIAL_SCORED,40.139,141.873,0,6,-3.01,193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 07,lianxuzhuanwan,连续转弯,110,100.0,OFFICIAL_SCORED,54.36,152.605,0,12,-3.51,194159_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-08,huanxingzhuanwan,环形转弯,110,,REAL_COMPLETE,99.217,452.856,0,5,-1.77,211929，4m曲率窗口，SDK正常到点99.217s，整车标线0；原图100待参赛者确认，Player.log无总分
+08,huanxingzhuanwan,环形转弯,110,,REAL_COMPLETE,99.217,452.856,0,5,-1.77,5/5真实到点，99.186–99.217s全车标线0。原图依次100/110/100/110/100，均待人工确认，未判稳定满分。
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
