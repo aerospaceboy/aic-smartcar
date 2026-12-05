@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:25:04+08:00",
+  "updated": "2026-12-05T21:27:23+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1877,7 +1877,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "08 满分画面后的同配置复测",
+    "next": "08 后续同配置复测",
     "runs": [
       {
         "id": "25",
@@ -1960,6 +1960,16 @@
         "displayed_ui_score": 110,
         "result_sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26",
         "analysis": "同配置99.186s平台结束，侧线无交叠。UI 110待确认，SDK本地差分仍有6帧超限。"
+      },
+      {
+        "id": "08",
+        "run": "212430_huanxingzhuanwan_r1",
+        "driver": "5ec458a",
+        "status": "platform_complete_positive_ui_awaiting_confirmation",
+        "training_score": null,
+        "displayed_ui_score": 100,
+        "result_sha256": "a27998a90a39188353cefdfcb24bcd43ef10de0c678f0cc944f887b1e6228adf",
+        "analysis": "99.203s到点，原图显示100，七帧本地超限，待确认。"
       }
     ],
     "vla_pending": {
@@ -1977,6 +1987,12 @@
         "scene": "08",
         "value_shown": 110,
         "result": "logs/runs/212201_huanxingzhuanwan_r1/result.jpg",
+        "status": "participant_confirmation_pending"
+      },
+      "08_212430": {
+        "scene": "08",
+        "value_shown": 100,
+        "result": "logs/runs/212430_huanxingzhuanwan_r1/result.jpg",
         "status": "participant_confirmation_pending"
       }
     }
