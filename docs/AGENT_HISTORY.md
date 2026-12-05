@@ -161,3 +161,5 @@ VLA 145437 真实双帧+单次结构结果上报，145521/145553未提交未经�
 21的151230与22的151322在许可车道内提前制动确认P。将SDK真姿态和各自旧邻车图离线交叉复算，详见 logs/early_stage_replay.json。独立参数 --task park-marking-lead / park-parallel-adjust 要求整段引导都在同向道路内，额外直行净空不少于1.31m且全程上限33m，运动保护不变。
 
 21 152344 三段执行、全车入位、UI200。命令 `python run_scene.py --scene chunzhichedaoboche --task park-marking-lead --v-cruise 1.1 --launch-mode plain --launch-throttle 0.0165 --timeout 110 --no-record`。完整地图复算见同轮 line_review.json。22 152514 在R/R同挡交界复现P/R来回切换。25信号归因见 logs/signal25-phase-evidence.json。
+
+超车 --task overtake-safety-review --v-cruise 6 真实轮次152732、152833零观测碰撞，均未完成超越回道。复算已计入换道中的纵向相对运动。

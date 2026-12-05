@@ -12,8 +12,8 @@
 11,cheliangbiandao,车辆变道,110,100,OFFICIAL_PASS,11.942,49.99,0,8,-1.25,145012_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 12,fulushirushichu,辅路驶入驶出,110,,HISTORICAL_TELEMETRY,109.989,444.923,0,0,-2.1,历史遥测，场景专用完整验收未确认
 13,huandaoshirushichu,环岛驶入驶出,110,,UI_PENDING,137.337,443.743,279,11,-5.55,151417 UI80，SIDE 279帧
-14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,45.027,80.0,0,162,-7.89,本轮132201整套动作需127.35m而仅余55.48m；未变道；保留历史超越及77.49m停车证据
-15,fuzalukuangchaoche,复杂路况超车,210,,REAL_FAILED,60.007,148.0,0,212,-8.19,133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成
+14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
+15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
 16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,41.062,80.0,0,1,-5.57,134945日志重新确认200分
 17,dingzilukoutongxing,丁字路口通行,210,180,OFFICIAL_PASS,18.089,53.871,60,15,-5.42,145152_dingzilukoutongxing_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_PASS,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定

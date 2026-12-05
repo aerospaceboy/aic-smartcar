@@ -4,9 +4,9 @@
   "counts": {
     "OFFICIAL_PASS": 11,
     "HISTORICAL_TELEMETRY": 6,
-    "REAL_FAILED": 2,
+    "REAL_FAILED": 1,
     "UI_PENDING": 3,
-    "REAL_PARTIAL": 5
+    "REAL_PARTIAL": 6
   },
   "tasks": [
     {
@@ -137,7 +137,8 @@
       "max": 110,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "V3真实超越未回道；防护复跑在s77.49停车，未继续外推"
+      "verification": "V3真实超越未回道；防护复跑在s77.49停车，未继续外推",
+      "evidence": "152732_zuocechedaochaoche_r1"
     },
     {
       "id": "15",
@@ -145,8 +146,9 @@
       "name": "复杂路况超车",
       "max": 210,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成"
+      "status": "REAL_PARTIAL",
+      "verification": "133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成",
+      "evidence": "152833_fuzalukuangchaoche_r1"
     },
     {
       "id": "16",
@@ -736,6 +738,16 @@
       "evidence": "logs/runs/152202_lvdengjinxing_r1/summary.json",
       "state": "REAL_PARTIAL",
       "note": "车头1.596m保持46.66秒；信号仅绑定出向道路"
+    },
+    "152732": {
+      "evidence": "logs/runs/152732_zuocechedaochaoche_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回"
+    },
+    "152833": {
+      "evidence": "logs/runs/152833_fuzalukuangchaoche_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回"
     }
   }
 }
