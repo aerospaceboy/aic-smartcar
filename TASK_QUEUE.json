@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T18:25:16",
+  "updated": "2026-12-05T19:00:26+08:00",
   "official_total": 3100.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -174,7 +174,8 @@
       "official": 200,
       "status": "OFFICIAL_SCORED",
       "verification": "161137_dingzilukoutongxing_r1 参赛者核对训练UI；SIDE重叠19帧",
-      "evidence": "161137_dingzilukoutongxing_r1"
+      "evidence": "161137_dingzilukoutongxing_r1",
+      "extension_review": "5ec458a 184617 到点并收到SDK正常结束；无结算图/总分，侧线重叠13帧。"
     },
     {
       "id": "18",
@@ -184,7 +185,8 @@
       "official": 210.0,
       "status": "OFFICIAL_SCORED",
       "verification": "144729_shizilukoutongxing_r1 参赛者核对训练UI；绿灯停止线重叠；未完整核验路口",
-      "evidence": "144729_shizilukoutongxing_r1"
+      "evidence": "144729_shizilukoutongxing_r1",
+      "extension_review": "5ec458a 候选目录184429在SDK握手前出现HTTP 400；本次无成绩。"
     },
     {
       "id": "19",
@@ -233,7 +235,8 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "141536确认D挡并执行前进；路缘附近换向前停滞；无得分"
+      "verification": "141536确认D挡并执行前进；路缘附近换向前停滞；无得分",
+      "extension_review": "141536几何离线反例：车位中心偏移0.195m，整车距公开侧线0.0222m，仍低于本地规划余量。"
     },
     {
       "id": "24",
@@ -253,7 +256,8 @@
       "official": null,
       "status": "REAL_PARTIAL",
       "verification": "152202 车头1.596m保持46.66秒；信号仅绑定出向道路",
-      "evidence": "152202_lvdengjinxing_r1"
+      "evidence": "152202_lvdengjinxing_r1",
+      "extension_review": "与L5对照：1850个近线样本无进向灯直接匹配，出向同相不能确定通行权。"
     },
     {
       "id": "26",
@@ -578,29 +582,35 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 172,
+    "base": "afc04bd",
     "branch": "aerospaceboy",
-    "base": "992e04a",
-    "baseline_basic_training": 3100,
-    "baseline_continuous_training": 620,
-    "basic_training_delta": 0,
-    "continuous_training_delta": 960,
+    "unit_tests": 176,
     "training_only": true,
-    "unified_regression_subtotal": 1020,
-    "source": "logs/unified-training-93115bd.json",
-    "test_evidence": "logs/sprint-992e04a-tests.log",
-    "driving_source_review": "logs/continuous-sprint-score-source.json",
-    "common_candidate": "5ec458a",
-    "confirmed_training_aggregate": 4680,
-    "confirmed_training_delta": 960
+    "basic_training_delta": 0,
+    "continuous_training_delta": 0,
+    "vla_confirmed_positive_delta": 0,
+    "historical_training_total": 4680,
+    "historical_scored_scenes_verified": 25,
+    "uniform_candidate": "5ec458a",
+    "uniform_confirmed_scenes": 6,
+    "uniform_training_score": 1020,
+    "uniform_end_without_score": [
+      "184617_dingzilukoutongxing_r1"
+    ],
+    "startup_failure_without_source_snapshot": [
+      "184429_shizilukoutongxing_r1"
+    ],
+    "new_stable_acceptances": 0,
+    "source": "logs/unified-training-5ec458a-roster25.json",
+    "test_evidence": "logs/offline-afc04bd-tests.log"
   },
   "checkpoint": {
     "branch": "aerospaceboy",
     "worktree": "F:\\aic智能驾驶",
-    "base": "992e04a",
+    "base": "afc04bd",
     "latest": "git log -1 --oneline",
-    "evidence_index": "logs/training_ui.html",
-    "paused_work": "本轮已归档。下一轮从本地aerospaceboy HEAD恢复。当前有效分、待队员审查的核心行为和真实证据见PROJECT_HANDOFF第21节及HUMAN_ACTIONS。",
+    "evidence_index": "logs/unified-training-5ec458a-roster25.json",
+    "paused_work": "用户选择离线核验。仿真已退出；参赛队暂无可验证的新核心实现。见PROJECT_HANDOFF第22节。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1073,7 +1083,7 @@
       "note": "双换向五段至目标；净距0.34m、标线零重叠，但端部出界0.008m，未停稳且无有效得分图"
     }
   },
-  "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
+  "previous_checkpoint_reference": "git show afc04bd:TASK_QUEUE.json",
   "continuous_training_total": 1580.0,
   "sprint_992e04a": {
     "baseline_tag": "training-baseline-992e04a",
@@ -1484,5 +1494,30 @@
       "time_s": 37.606,
       "final_speed_mps": -0.003
     }
+  },
+  "sprint_afc04bd": {
+    "team_core_available": false,
+    "mode": "offline_only_by_participant",
+    "historical_source_sets_verified": 25,
+    "source_file_references": 694,
+    "unique_source_byte_streams": 79,
+    "historical_source_index": "logs/historical-sources-afc04bd.json",
+    "supplement": "logs/historical-source-supplement.json",
+    "l2_complete_archive": "logs/training-source-165245-complete.zip",
+    "environment": "logs/environment-afc04bd.json",
+    "provenance": "logs/file-provenance-afc04bd.json",
+    "continuous_review": "logs/continuous-dispatch-replay-review.json",
+    "vla_camera_review": "logs/vla-camera-input-audit.json",
+    "vla_lifecycle": "logs/vla-task-causality-and-interface-audit.json",
+    "parking_reviews": [
+      "logs/parking-reserves-afc04bd.json",
+      "logs/parking-tracking-afc04bd.json"
+    ],
+    "originals_archive": "logs/score-originals-afc04bd-extension.zip",
+    "historical_original_cli": "logs/historical-launch-recovery.json",
+    "offline_cli_verification": "logs/historical-cli-offline-check.json",
+    "historical_argv_verified": 25,
+    "isolated_cli_parses": 25,
+    "team_signal_binding_review": "627ebd4"
   }
 }

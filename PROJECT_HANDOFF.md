@@ -405,3 +405,15 @@ L2 165245 的30个启动文件中，29个 aic 模块已逐字节恢复并对照�
 L2 180746、153759的整车停在16→15道路接缝，道路16缺已发布外侧边线。以L2实际车道另做4.5m超位姿态静态复算，22原适配器的32条轨迹均未通过硬标线；见 logs/l2-parallel-adapter-three-run-replay.json。
 
 最终统一训练候选5ec458a全部六轮收到SDK平台结束事件并温和关闭。01/16日志110/200；参赛者确认02/21/22/24新图分别110/200/200/200。六场独立合计1020分。35个运行源码和逐场参数核验通过；启动环境、仅用于归档的目录重定向见 logs/sprint-final-5ec458a-launch.json。三轮泊车末姿边距0.131/0.010/0.075m，局部记录保持4.053/4.283/3.725s。全量172项测试通过。历史逐场累计4680，最终统一候选只确认上述六场小计。
+
+## 22. afc04bd 后的验证检查点
+
+分支 `aerospaceboy`。冻结标签 `training-evidence-afc04bd`、`training-unified-5ec458a`。本节检查点使用 `training-offline-afc04bd-review`，后续更新用 `git log -1 --oneline` 核对。
+
+25场历史训练原证已复核。逐场累计4680，统一5ec458a六场得分1020，本轮新增确认分和稳定验收均为0。17运行184617到点后SDK主动结束、温和退出，缺训练总分和结束图。第一次SIDE_LINE车身重叠在道路9车道18，与历史161137发生在相同线段，两轮首次重叠位置相隔约0.023m。18运行184429在握手前显示HTTP 400。参赛者选择继续离线，17和18的缺证均保留。
+
+复现入口为 `logs/unified-training-5ec458a-roster25.json`。25个历史轮次的运行源码由 `logs/historical-sources-afc04bd.zip` 和 `logs/historical-source-supplement.zip` 共同保存。按主清单每轮的路径→SHA映射从两份ZIP取同名成员。共694条文件引用、79个不同字节流，全部与原运行摘要一致。L2另有路径完整的 `logs/training-source-165245-complete.zip`。环境清单覆盖当前安装的37个训练包、两套解释器和三份OCR权重。历史运行的场景二进制版本无法用今天的安装包倒推。官方日志、UI原件、回执、原始遥测与启动记录另封存在 `logs/score-originals-afc04bd-extension.zip`。
+
+离线检查使用 aic2026 环境，在项目根目录运行 `python tools/recover_l2_training_source.py --verify`、`python tools/review_unified_training_roster.py --output logs/unified-training-5ec458a-roster25.json` 和 `python -m pytest tests -q`。176项测试通过。连续道路回放及动作输入格式见 `tools/review_continuous_dispatch.py --help`；VLA输入/错误因果见 `logs/vla-task-causality-and-interface-audit.json`。23/L2约束和三次成功泊车的实际跟踪误差分别见 `logs/parking-reserves-afc04bd.json`、`logs/parking-tracking-afc04bd.json`。参赛者暂无独立调度、导航巡检和进向灯关联实现。
+
+25个历史轮次的原始启动参数已按标签、运行目录和实际用时对应到原stdout，见 `logs/historical-launch-recovery.json`。在独立临时目录以原始源码验证时，25/25可编译、显示CLI帮助并解析各自真实参数。复核命令为 `python tools/validate_training_archives.py --output logs/historical-cli-offline-check.json`；程序在解析处退出。原始进程的未记录环境变量和历史场景包字节仍有缺口。

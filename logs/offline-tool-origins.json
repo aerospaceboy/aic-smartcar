@@ -1,0 +1,85 @@
+{
+  "source_revision": "e48d66401a3f2d22b3f86aa0b3f96f6c9035daad",
+  "base": "afc04bd",
+  "files": {
+    "logs/sprint-extension-5ec458a-launch.py": {
+      "git_blob_sha256": "e0216796a59baaa65e899671a6c6e26dc803e74771ad730341e83fdd15913447",
+      "role": "archived training launch wrapper",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tests/test_review_continuous_dispatch.py": {
+      "git_blob_sha256": "cfe8a55fc87bf2f2a1740d2ce2c6673e1623858964440782bd065be929c1edb3",
+      "role": "offline validation test",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/freeze_training_evidence.py": {
+      "git_blob_sha256": "640bd2989d01faf86f25508c493c3faaec6c015b17247e368049074147821f3b",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/freeze_training_sources.py": {
+      "git_blob_sha256": "7a39169f2b1727fad12c03b4ca26d9b2903887e058b85b6063fcf47eb6fa3df1",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/recover_l2_training_source.py": {
+      "git_blob_sha256": "1c1ebe2582ee743aa2b19917d869a7216da820cbb73e7451e193dfaa43b63069",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_continuous_dispatch.py": {
+      "git_blob_sha256": "f7d7fe54a13f649470ef8051eab012802d297652d84dd3141e7b8339c6477009",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_file_provenance.py": {
+      "git_blob_sha256": "a4a3fd678798dfbb2cf4ad5ef1b309937ae3db895aa64acf6c3a0767e3e29a6a",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_parking_reserves.py": {
+      "git_blob_sha256": "a4f6a072766c509a2d55d690c4dc65e6bc8cd0381c5e7cf44b21d560652a2b01",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_parking_tracking.py": {
+      "git_blob_sha256": "c4e07a237fd71d38ce127006b976546e693c2b078585be2e9f468c056a2c8ded",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_unified_training_roster.py": {
+      "git_blob_sha256": "5f51c60b561c2ceaee5365e7fed4792a896c99950cffe0708e91a45950b8fb4d",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/review_vla_camera_inputs.py": {
+      "git_blob_sha256": "6e5260d581d715b0ea1ba026f5b8ed7b0fcdc8ade9019554803316e0d7862ec5",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/snapshot_training_environment.py": {
+      "git_blob_sha256": "b23438af0ab5f0e060fb6ccd417244aed98641fac88bd8f65864db7ef9c9b186",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    },
+    "tools/validate_training_archives.py": {
+      "git_blob_sha256": "623a10bf8dfd252ca400d4b7d1a8ef2493dafa12750fca1de5da03a8c3524fee",
+      "role": "offline validation tool",
+      "contribution": "Codex / project agents",
+      "student_independent_core_claim": false
+    }
+  },
+  "scope": "Tracked Python code changes during this sprint, including the archived launch wrapper."
+}
