@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:04:07",
+  "updated": "2026-12-05T14:08:49",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -454,6 +454,15 @@
         "restarts": 1,
         "first_block": "连续转弯200秒自动重开",
         "official_score": null
+      },
+      "L5": {
+        "evidence": "logs/runs/140309_lianxu5_r1/summary.json",
+        "status": "REAL_FAILED",
+        "checkpoint_transitions": 0,
+        "elements": 14,
+        "restarts": 1,
+        "first_block": "首个连续转弯200秒自动重开",
+        "official_score": null
       }
     }
   },
@@ -500,15 +509,11 @@
       "VLA三类真图"
     ],
     "running_at_checkpoint": {
-      "batch_evidence": "logs/workflow_20261205_134123/",
+      "batch_evidence": "logs/workflow_20261205_140803/",
       "latest_completed": [
-        "official-evidence-17",
-        "official-evidence-18",
-        "official-evidence-19",
-        "official-evidence-20",
-        "official-evidence-25"
+        "continuous-l5-evidence"
       ],
-      "current": "logs/runs/140309_lianxu5_r1/"
+      "current": "park21-lane-launch-b"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -518,19 +523,45 @@
     ],
     "pending_runs": [
       {
+        "scene": "chunzhichedaoboche",
+        "tag": "park21-lane-launch-b",
+        "opts": [
+          "--task",
+          "park-marking-audit",
+          "--v-cruise",
+          "3.2",
+          "--timeout",
+          "80"
+        ]
+      },
+      {
+        "scene": "yixingchedaoboche",
+        "tag": "park23-calibrated-stop",
+        "opts": [
+          "--task",
+          "park-stationary-audit",
+          "--v-cruise",
+          "3",
+          "--timeout",
+          "85"
+        ]
+      },
+      {
         "scene": "lianxu5",
-        "tag": "continuous-l5-evidence",
+        "tag": "continuous-l5-48-recovery",
         "opts": [
           "--v-cruise",
-          "4.5",
+          "4.8",
           "--a-lat",
           "1.5",
           "--timeout",
-          "1900"
+          "510",
+          "--continuous-recovery-probe",
+          "skip"
         ]
       }
     ],
-    "active_runner": "Windows unified shell session 36940, serial SmartCar ports 5061/5063 during this chat"
+    "active_runner": "Windows unified shell session 52471, serial SmartCar ports 5061/5063 during this chat"
   },
   "historical_runtime_regression": {
     "01": {

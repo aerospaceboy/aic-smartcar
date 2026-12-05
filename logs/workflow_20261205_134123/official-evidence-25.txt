@@ -1,0 +1,54 @@
+﻿[lvdengjinxing r1] 监听 127.0.0.1:5061/5063，等待场景接入…
+[lvdengjinxing r1] 02 车辆停止 | 路线 70 点/74.19 m | 终点 (-5.53,-34.92) | 时限 60s | 障碍物 8 条道路
+F:\aic智能驾驶\aic\scene.py:414: UserWarning: Glyph 36710 (\N{CJK UNIFIED IDEOGRAPH-8F66}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+F:\aic智能驾驶\aic\scene.py:414: UserWarning: Glyph 36742 (\N{CJK UNIFIED IDEOGRAPH-8F86}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+F:\aic智能驾驶\aic\scene.py:414: UserWarning: Glyph 20572 (\N{CJK UNIFIED IDEOGRAPH-505C}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+F:\aic智能驾驶\aic\scene.py:414: UserWarning: Glyph 27490 (\N{CJK UNIFIED IDEOGRAPH-6B62}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+F:\aic智能驾驶\aic\scene.py:415: UserWarning: Glyph 36710 (\N{CJK UNIFIED IDEOGRAPH-8F66}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+F:\aic智能驾驶\aic\scene.py:415: UserWarning: Glyph 36742 (\N{CJK UNIFIED IDEOGRAPH-8F86}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+F:\aic智能驾驶\aic\scene.py:415: UserWarning: Glyph 20572 (\N{CJK UNIFIED IDEOGRAPH-505C}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+F:\aic智能驾驶\aic\scene.py:415: UserWarning: Glyph 27490 (\N{CJK UNIFIED IDEOGRAPH-6B62}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+[lvdengjinxing r1] 结束：SDK 平台结束事件 | 官方得分 None | 用时 30.986s | vmax 4.07 m/s | a∈[-0.96,2.04] | 超限帧 0 | 参考线偏差帧 0 | min_gap None
+
+========== 汇总 ==========
+R1: 得分=None 到达=False 用时=30.986s vmax=4.065m/s a∈[-0.96,2.04] 超限=0 参考线偏差帧=0 min_gap=None 结束=SDK 平台结束事件
+
+| 编号 | 场景 | 基础满分 | 理论满分 | 当前最高分 | 平均分 | 连续满分次数 | 运行次数 | 状态 | 主要失分原因 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| 01 | 车辆直行 | 100 | 110 | 110.0 | 110.0 | 7 | 7 | 已满分 | 无 |
+| 02 | 车辆停止 | 100 | 110 | 110.0 | 110.0 | 0 | 13 | 已满分 | 加速度超限 6 帧 |
+| 03 | 车辆跟随 | 100 | 110 | - | - | - | 2 | 历史遥测待核验 | 加速度超限 5 帧 |
+| 04 | 车辆紧急停止 | 100 | 110 | - | - | - | 6 | 历史遥测待核验 | 加速度超限 6 帧 |
+| 05 | 直角转弯 | 100 | 110 | - | - | - | 6 | 历史遥测待核验 | 加速度超限 5 帧 |
+| 06 | U 型弯 | 100 | 110 | - | - | - | 2 | 历史遥测待核验 | 加速度超限 7 帧 |
+| 07 | 连续转弯 | 100 | 110 | - | - | - | 4 | 历史遥测待核验 | 加速度超限 16 帧 |
+| 08 | 环形转弯 | 100 | 110 | - | - | - | 7 | 真实未完成 | 未证实到达；加速度超限 31 帧；参考线偏差超阈 116 帧 |
+| 09 | 限速行驶 | 100 | 110 | - | - | - | 1 | 历史遥测待核验 | 无 |
+| 10 | 匝道行驶 | 100 | 110 | - | - | - | 3 | 历史遥测待核验 | 无 |
+| 11 | 车辆变道 | 100 | 110 | - | - | - | 1 | 历史遥测待核验 | 加速度超限 5 帧 |
+| 12 | 辅路驶入、驶出 | 100 | 110 | - | - | - | 3 | 历史遥测待核验 | 无 |
+| 13 | 环岛驶入、驶出 | 100 | 110 | - | - | - | 3 | 历史遥测待核验 | 加速度超限 19 帧；压线 73 帧 |
+| 14 | 左侧车道超车 | 100 | 110 | - | - | - | 7 | 真实未完成 | 场景专用完成条件待验证；加速度超限 162 帧 |
+| 15 | 复杂路况超车 | 200 | 210 | - | - | - | 6 | 真实未完成 | 场景专用完成条件待验证；加速度超限 212 帧 |
+| 16 | 上下坡驻车 | 200 | 210 | 200.0 | 200.0 | 0 | 4 | 可完成 | 加速度超限 1 帧 |
+| 17 | 丁字路口通行 | 200 | 210 | - | - | - | 5 | 历史遥测待核验 | 加速度超限 23 帧；压线 21 帧 |
+| 18 | 十字路口通行 | 200 | 210 | - | - | - | 2 | 历史遥测待核验 | 无 |
+| 19 | 无保护左转 | 200 | 210 | - | - | - | 1 | 历史遥测待核验 | 加速度超限 4 帧 |
+| 20 | 有行人右转 | 200 | 210 | - | - | - | 1 | 历史遥测待核验 | 无 |
+| 21 | 垂直车道泊车 | 200 | 210 | - | - | - | 14 | 真实未完成 | 场景专用完成条件待验证 |
+| 22 | 平行车道泊车 | 200 | 210 | - | - | - | 5 | 真实部分完成 | 场景专用完成条件待验证；加速度超限 22 帧；车身线框重叠 MIDDLE_LINE 153帧, SIDE_LINE 57帧 |
+| 23 | 异形车道泊车 | 200 | 210 | - | - | - | 5 | 真实未完成 | 场景专用完成条件待验证；加速度超限 4 帧 |
+| 24 | 斜坡泊车 | 200 | 210 | - | - | - | 6 | 真实未完成 | 场景专用完成条件待验证；加速度超限 63 帧；车身线框重叠 MIDDLE_LINE 663帧 |
+| 25 | 绿灯禁行 | 200 | 210 | - | - | - | 1 | 历史遥测待核验 | 无 |
+| 26 | 车辆汇入 | 100 | 110 | - | - | - | 1 | 历史遥测待核验 | 无 |
+| 27 | 车辆切出 | 100 | 110 | - | - | - | 1 | 历史遥测待核验 | 无 |
+
+**当前已实现总分：420.0**

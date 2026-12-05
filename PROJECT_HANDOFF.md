@@ -311,3 +311,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - L4轮次135214按4,718.488m完整路线预算启动，第一检查点确认；第二元素连续转弯在200秒回退，最后可信s909.705m，距检查点140.311m，位姿跳回659.391m后停车。复现 `python run_scene.py --scene lianxu4 --v-cruise 4.5 --a-lat 1.5 --timeout 1250 --tag continuous-l4-evidence --no-record`。
 - 08 轮次135629用 `python run_scene.py --scene huanxingzhuanwan --v-cruise 5.1 --a-lat 1.8 --smooth 2.0 --turn-lookahead 8 --timeout 100 --tag ring-lookahead-8 --no-record`，100秒沿原路线推进392.909m，剩59.947m，平均约3.930m/s，峰5.087m/s。完整路线需要4.529m/s平均，未取得分数。
 - 17/18/19/20/25用既有入口逐项真实取证，运行编号135834、135917、140012、140117、140212。17/18/20有位置到达证据，19/25未到达。18实测有绿灯停止线接触帧，25实测有红灯停止线接触帧且未见0–3m红灯停稳，全组无官方新增分。
+- L5轮次140309按7,226.977m完整预算启动。第一元素在200秒自动重开，最后可信s756.056m，距检查点55.449m，无官方分。复现用 `python run_scene.py --scene lianxu5 --v-cruise 4.5 --a-lat 1.5 --timeout 1900 --tag continuous-l5-evidence --no-record`。

@@ -1,0 +1,2 @@
+﻿VLA 等待场景接入，证据目录 F:\aic智能驾驶\logs\vla\20261205_135127_253651_vla_ZoneComplianceCheck
+VLA vla_ZoneComplianceCheck：图像 54，OCR 0，上报帧 0，日志得分 0.0，采样时段结束
