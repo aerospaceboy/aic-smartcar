@@ -1,0 +1,31 @@
+{
+  "source_run": "171218_lianxu5_r1",
+  "binding": {
+    "s_m": 239.0002,
+    "xy": [
+      1980.0000009550154,
+      -6.06
+    ],
+    "road_id": "96",
+    "receiving_road_lane": [
+      "97",
+      "220"
+    ]
+  },
+  "lane_chain": [
+    [
+      "73",
+      "160"
+    ],
+    [
+      "96",
+      "218"
+    ]
+  ],
+  "samples": 467,
+  "sample_interval_max_m": 0.5,
+  "marking_stopping_envelope_rejections": [],
+  "archived_park_to_stop_center_m": 232.954,
+  "optimistic_minimum_approach_s_at_2_8_mps": 83.198,
+  "scope": "Offline nominal poses sampled from public geometry. No dynamic traffic, trackability, signal phase, or official completion claim."
+}

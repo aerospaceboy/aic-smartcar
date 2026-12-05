@@ -178,7 +178,7 @@ class SceneSession:
             raise ValueError(f"连续泊车候选 {self.task_key} 仅用于 {expected_scene}")
         if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
             raise ValueError("停止线诊断仅用于场景25的停车等待候选")
-        recovery = None
+        recovery = junction_survey = None
         if self.continuous_recovery == "terminal-skip":
             if (self.scene_key, self.task_key) != ("lianxu2", L2_PARK_AUDIT_KEY):
                 raise ValueError("末段跳关取证只用于 L2 驻车搜弧候选")
@@ -189,6 +189,12 @@ class SceneSession:
             from .l3_recovery import L3GuardedRecovery
 
             recovery = L3GuardedRecovery()
+        elif self.continuous_recovery == "l5-junction-survey":
+            if self.scene_key != "lianxu5" or self.task_key not in ("", self.scene_key):
+                raise ValueError("第6路口驻车取证仅用于L5原始连续道路任务")
+            from .l5_junction_survey import L5GuardedJunctionSurvey
+
+            recovery = junction_survey = L5GuardedJunctionSurvey()
         elif self.continuous_recovery == "skip-retry-route":
             if self.scene_key not in {"lianxu3", "lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
                 raise ValueError("跳关后路线核验仅用于 L3–L5 原始连续道路任务")
@@ -240,6 +246,8 @@ class SceneSession:
         if frame_state or hasattr(task, "maneuver"):
             geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
+        if junction_survey is not None:
+            junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
         signal_diag = None
         if self.signal25_diagnostics:
             from .signal_diagnostics_25 import Signal25Diagnostics
@@ -311,6 +319,8 @@ class SceneSession:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
                 api.set_vehicle_control(vc)
+                if junction_survey is not None:
+                    junction_survey.observe_camera(msg, frames)
                 if recovery is not None:
                     recovery.record_control_sent()
                     if (result_audit and not recovery_request_archived and
@@ -418,6 +428,8 @@ class SceneSession:
         if recovery is not None:
             recovery.record_stream_end(finish.get("sdk_event"))
             acceptance["continuous_recovery_probe"] = recovery.evidence
+        if junction_survey is not None and junction_survey.signal is not None:
+            acceptance["signal_wait_25"] = junction_survey.signal.acceptance["signal_wait_25"]
         if signal_diag is not None:
             acceptance["signal25_diagnostics"] = signal_diag.evidence
         if overtake:
@@ -457,6 +469,8 @@ class SceneSession:
         }
         if geometry_path is not None:
             summary["artifacts"]["sdk_geometry"] = str(geometry_path)
+        if junction_survey is not None and junction_survey.capture is not None:
+            summary["artifacts"]["l5_junction_diagnostics"] = str(junction_survey.capture.directory)
         if signal_diag is not None:
             summary["artifacts"]["signal25_diagnostics"] = str(signal_diag.directory)
         if rows:
