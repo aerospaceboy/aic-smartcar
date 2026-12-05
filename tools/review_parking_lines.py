@@ -16,13 +16,18 @@ def review(folder):
     with (folder / "frames.csv").open(encoding="utf-8-sig") as f:
         poses = np.array([[float(r[k]) for k in ("x", "y", "yaw_deg", "sim_t")] for r in csv.DictReader(f)])
     assert len(poses) == s["frames"] and np.isfinite(poses).all()
+    return line_clearances(geometry, poses, length, width, folder.name)
+
+
+def line_clearances(geometry, poses, length, width, label):
+    """Evaluate centre poses with SDK yaw and body half-extents in metres."""
     xy, yaw = poses[:, :2], np.unwrap(-np.deg2rad(poses[:, 2]))
     forward = np.column_stack([np.cos(yaw), np.sin(yaw)])
     side = np.column_stack([-np.sin(yaw), np.cos(yaw)])
     # Bound corner displacement to the closer endpoint for linear pose interpolation.
     displacement = (np.linalg.norm(np.diff(xy, axis=0), axis=1)
                     + np.hypot(length, width)*np.abs(np.diff(yaw))) / 2
-    result = dict(run=folder.name, frames=len(xy), body_m=[length*2, width*2], lines={},
+    result = dict(run=label, frames=len(xy), body_m=[length*2, width*2], lines={},
                   method="SAT lower bounds against all SDK segments, using recorded GNSS body centers. "
                          "Between-sample bound assumes linear position and unwrapped yaw, plus 0.01 m "
                          "rounding reserve. Marking widths and true inter-frame poses are unknown.")

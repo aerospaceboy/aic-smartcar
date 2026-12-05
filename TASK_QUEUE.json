@@ -1188,6 +1188,15 @@
         "training_score": 200.0,
         "score_source": "Player.log",
         "source_candidate": "93115bd"
+      },
+      "l1_slot_relative_offline": {
+        "data": "logs/l1-parking-slot-relative-comparison.json",
+        "real_runs": [
+          "153130_lianxu_r1",
+          "173114_chunzhichedaoboche_r1"
+        ],
+        "online_execution": false,
+        "score_delta": 0
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
