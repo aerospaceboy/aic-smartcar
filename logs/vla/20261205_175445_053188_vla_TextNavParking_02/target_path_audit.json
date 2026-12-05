@@ -1,0 +1,179 @@
+{
+  "scene": "vla_TextNavParking_02",
+  "observation_only": true,
+  "route_point_count": 0,
+  "road_count": 0,
+  "published_parking_slot_ids_unmatched": [
+    -1
+  ],
+  "published_parking_slot_limit": "内部 SDK 观测 ID 与印刷编号、当前空闲状态均未经图像配对。",
+  "observations": [
+    {
+      "source_ocr": {
+        "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭G栋二单元门口",
+        "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+      },
+      "target": {
+        "kind": "building_entrance",
+        "location": "锦汇华庭G栋二单元门口",
+        "unit": "二单元",
+        "door": "门口",
+        "entrance_pose_verified": false,
+        "matched_building": {
+          "id": "19354",
+          "position": [
+            776.01,
+            71.87,
+            9.71
+          ],
+          "orientation_deg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "size_m": [
+            49.4,
+            18.23,
+            21.0
+          ],
+          "display_name": "锦汇华庭G栋"
+        },
+        "matching_building_ids": [
+          "19354"
+        ],
+        "reason": "建筑名匹配只定位楼栋，单元/入口落点与车辆停靠范围需单独确认"
+      },
+      "local_visual_evidence": {
+        "image": "008_001.68s.png",
+        "camera": "0",
+        "sim_t": 1.684196,
+        "near_field_pixel_xyxy": [
+          224,
+          286,
+          416,
+          413
+        ],
+        "pavement_fraction": 0.9968,
+        "largest_non_pavement_fraction": 0.0026,
+        "pavement_appearance_only": true,
+        "board_pixel_xywh": [
+          204,
+          107,
+          220,
+          96
+        ],
+        "through_corridor_verified": false,
+        "physical_width_verified": false,
+        "note": "仅记录相机中央低处可见铺装外观；楼群间缝、远侧遮挡和目标门前均未验证可通行。"
+      },
+      "straight_to_building_center_risk": {
+        "ego_xy_m": [
+          637.0,
+          -2.998
+        ],
+        "building_center_xy_m": [
+          776.01,
+          71.87
+        ],
+        "length_m": 157.89,
+        "findings": [
+          {
+            "id": "19352",
+            "name": "锦汇华庭E栋",
+            "is_target": false,
+            "sdk_orientation_deg": [
+              90.0,
+              0.0,
+              0.0
+            ],
+            "sdk_size_m": [
+              49.4,
+              18.23,
+              21.0
+            ],
+            "intersections_distance_from_ego_m": {
+              "size_length_width__yaw_z": [
+                69.57,
+                100.75
+              ],
+              "size_length_height__yaw_z": [
+                69.57,
+                103.67
+              ],
+              "size_length_width__yaw_z_plus_90": [
+                87.27,
+                107.98
+              ],
+              "size_length_height__yaw_z_plus_90": [
+                85.7,
+                109.55
+              ]
+            }
+          },
+          {
+            "id": "17738",
+            "name": "锦汇华庭F栋",
+            "is_target": false,
+            "sdk_orientation_deg": [
+              90.0,
+              0.0,
+              0.0
+            ],
+            "sdk_size_m": [
+              49.4,
+              18.23,
+              21.0
+            ],
+            "intersections_distance_from_ego_m": {
+              "size_length_width__yaw_z_plus_90": [
+                105.8,
+                109.86
+              ],
+              "size_length_height__yaw_z_plus_90": [
+                105.8,
+                111.43
+              ]
+            }
+          },
+          {
+            "id": "19354",
+            "name": "锦汇华庭G栋",
+            "is_target": true,
+            "sdk_orientation_deg": [
+              90.0,
+              0.0,
+              0.0
+            ],
+            "sdk_size_m": [
+              49.4,
+              18.23,
+              21.0
+            ],
+            "intersections_distance_from_ego_m": {
+              "size_length_width__yaw_z": [
+                138.67,
+                157.89
+              ],
+              "size_length_height__yaw_z": [
+                135.75,
+                157.89
+              ],
+              "size_length_width__yaw_z_plus_90": [
+                147.54,
+                157.89
+              ],
+              "size_length_height__yaw_z_plus_90": [
+                145.96,
+                157.89
+              ]
+            }
+          }
+        ],
+        "assumption": "SDK 报告的三维姿态和尺寸不能唯一确定地面包络。长度×宽度和长度×高度、两个平面朝向为风险假设。",
+        "safety_limit": "该线终点为建筑体中心，仅检查示意风险。矩形未相交不代表途中可通行。"
+      }
+    }
+  ]
+}

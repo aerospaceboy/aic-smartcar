@@ -1,0 +1,400 @@
+[
+  {
+    "image": "004_000.83s.png",
+    "camera": "0",
+    "sim_t": 0.8256522,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，途中最高车速须小于\n等于30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            404.0,
+            114.0
+          ],
+          [
+            404.0,
+            128.0
+          ],
+          [
+            224.0,
+            129.0
+          ]
+        ],
+        "text": "最退在100秒内抵达锦汇",
+        "confidence": 0.9899512082338333
+      },
+      {
+        "box": [
+          [
+            232.0,
+            133.0
+          ],
+          [
+            396.0,
+            133.0
+          ],
+          [
+            396.0,
+            147.0
+          ],
+          [
+            232.0,
+            147.0
+          ]
+        ],
+        "text": "华庭G栋二单元门口停",
+        "confidence": 0.9857065796852111
+      },
+      {
+        "box": [
+          [
+            223.0,
+            151.0
+          ],
+          [
+            406.0,
+            151.0
+          ],
+          [
+            406.0,
+            166.0
+          ],
+          [
+            223.0,
+            166.0
+          ]
+        ],
+        "text": "车，途中最高车速须小于",
+        "confidence": 0.9800811193206094
+      },
+      {
+        "box": [
+          [
+            265.0,
+            169.0
+          ],
+          [
+            363.0,
+            169.0
+          ],
+          [
+            363.0,
+            184.0
+          ],
+          [
+            265.0,
+            184.0
+          ]
+        ],
+        "text": "等于30km/h",
+        "confidence": 0.9933571368455887
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.99,
+          "line_height_px": 14.0,
+          "contrast": 88.0,
+          "edge_variance": 2774.09,
+          "reasons": []
+        },
+        {
+          "confidence": 0.986,
+          "line_height_px": 14.0,
+          "contrast": 89.0,
+          "edge_variance": 3093.89,
+          "reasons": []
+        },
+        {
+          "confidence": 0.98,
+          "line_height_px": 15.0,
+          "contrast": 92.0,
+          "edge_variance": 3465.54,
+          "reasons": []
+        },
+        {
+          "confidence": 0.993,
+          "line_height_px": 15.0,
+          "contrast": 103.0,
+          "edge_variance": 3783.49,
+          "reasons": []
+        }
+      ],
+      "preprocessing": {
+        "method": "native_board_crop",
+        "source_crop_xyxy_px": [
+          198,
+          101,
+          430,
+          214
+        ]
+      }
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，途中最高车速须小于\n等于30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭G栋二单元门口",
+        "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "005_000.83s.png",
+    "camera": "1",
+    "sim_t": 0.8256522,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": [],
+      "preprocessing": {
+        "method": "raw_diagnostic_without_unique_board",
+        "source_crop_xyxy_px": null
+      }
+    },
+    "extension": null
+  },
+  {
+    "image": "006_000.83s.png",
+    "camera": "2",
+    "sim_t": 0.8256522,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": [],
+      "preprocessing": {
+        "method": "raw_diagnostic_without_unique_board",
+        "source_crop_xyxy_px": null
+      }
+    },
+    "extension": null
+  },
+  {
+    "image": "007_000.83s.png",
+    "camera": "3",
+    "sim_t": 0.8256522,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": [],
+      "preprocessing": {
+        "method": "raw_diagnostic_without_unique_board",
+        "source_crop_xyxy_px": null
+      }
+    },
+    "extension": null
+  },
+  {
+    "image": "008_001.68s.png",
+    "camera": "0",
+    "sim_t": 1.684196,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车（二）",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            404.0,
+            115.0
+          ],
+          [
+            404.0,
+            129.0
+          ],
+          [
+            224.0,
+            129.0
+          ]
+        ],
+        "text": "最退在100秒内抵达锦汇",
+        "confidence": 0.9535956581433614
+      },
+      {
+        "box": [
+          [
+            233.0,
+            133.0
+          ],
+          [
+            396.0,
+            133.0
+          ],
+          [
+            396.0,
+            147.0
+          ],
+          [
+            233.0,
+            147.0
+          ]
+        ],
+        "text": "华庭G栋二单元门口停",
+        "confidence": 0.9946988344192504
+      },
+      {
+        "box": [
+          [
+            223.0,
+            152.0
+          ],
+          [
+            261.0,
+            152.0
+          ],
+          [
+            261.0,
+            166.0
+          ],
+          [
+            223.0,
+            166.0
+          ]
+        ],
+        "text": "车，",
+        "confidence": 0.8658190965652466
+      },
+      {
+        "box": [
+          [
+            254.0,
+            151.0
+          ],
+          [
+            406.0,
+            151.0
+          ],
+          [
+            406.0,
+            165.0
+          ],
+          [
+            254.0,
+            165.0
+          ]
+        ],
+        "text": "途中最高车速须小于",
+        "confidence": 0.989784320195516
+      },
+      {
+        "box": [
+          [
+            265.0,
+            169.0
+          ],
+          [
+            362.0,
+            169.0
+          ],
+          [
+            362.0,
+            183.0
+          ],
+          [
+            265.0,
+            183.0
+          ]
+        ],
+        "text": "等于30km/h",
+        "confidence": 0.9926004260778427
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.954,
+          "line_height_px": 14.0,
+          "contrast": 89.0,
+          "edge_variance": 3282.4,
+          "reasons": []
+        },
+        {
+          "confidence": 0.995,
+          "line_height_px": 14.0,
+          "contrast": 92.0,
+          "edge_variance": 3498.49,
+          "reasons": []
+        },
+        {
+          "confidence": 0.866,
+          "line_height_px": 14.0,
+          "contrast": 85.8,
+          "edge_variance": 2459.47,
+          "reasons": []
+        },
+        {
+          "confidence": 0.99,
+          "line_height_px": 14.0,
+          "contrast": 98.0,
+          "edge_variance": 4465.22,
+          "reasons": []
+        },
+        {
+          "confidence": 0.993,
+          "line_height_px": 14.0,
+          "contrast": 104.0,
+          "edge_variance": 4129.19,
+          "reasons": []
+        }
+      ],
+      "preprocessing": {
+        "method": "native_board_crop",
+        "source_crop_xyxy_px": [
+          198,
+          101,
+          430,
+          209
+        ]
+      }
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭G栋二单元门口",
+        "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  }
+]

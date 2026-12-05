@@ -1230,6 +1230,15 @@
         "sdk_event": "platform_end",
         "training_score": 440,
         "receipt": "logs/runs/174404_lianxu3_r1/ui_confirmation.json"
+      },
+      "20261205_175445_053188_vla_TextNavParking_02": {
+        "scene": "vla_TextNavParking_02",
+        "launch_revision": "4e59a007aede997d9c7150a94993c0e758f306ed",
+        "training_log_score": 0.0,
+        "sdk_writes": 1,
+        "sdk_end": null,
+        "navigation_completed": false,
+        "evidence": "logs/vla/20261205_175445_053188_vla_TextNavParking_02/summary.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",

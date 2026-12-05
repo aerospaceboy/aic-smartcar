@@ -1,0 +1,59 @@
+{
+  "source_run": "141536_yixingchedaoboche_r1",
+  "source_revision": "9b596368a695247e4491d2ca3bf378685b6e2a39",
+  "frames_sha256": "4c8060b43ee040d5d257c97b39edaeab4d9d1c12f778e6b2f881f876ab2ba534",
+  "first_line": {
+    "sim_t": 26.3126316,
+    "vehicle_xy": [
+      -9.216,
+      7.52
+    ],
+    "line_segment_xy": [
+      -10.96,
+      6.05,
+      -10.96,
+      2.95
+    ],
+    "published_lane_borders": [
+      {
+        "road": "11",
+        "lane": "24",
+        "side": "right",
+        "type": "SIDE_LINE"
+      }
+    ]
+  },
+  "recorded_side_overlap_frames": 246,
+  "side_overlap_first_last_s": [
+    26.313,
+    34.507
+  ],
+  "z_at_first_and_last_overlap_m": [
+    -0.036,
+    0.112
+  ],
+  "stationary_speed_definition_mps": 0.05,
+  "final_stationary_interval_s": [
+    37.887,
+    85.026
+  ],
+  "observed_gears": [
+    "DRIVE"
+  ],
+  "brake_feedback_range": [
+    0.0,
+    0.0
+  ],
+  "throttle_feedback_range": [
+    0.017,
+    0.018
+  ],
+  "final_xyzyaw": [
+    -14.484,
+    -1.428,
+    0.113,
+    128.31
+  ],
+  "whole_body_west_of_first_boundary_x_m": 1.177,
+  "scope": "Westward offset refers to the extended x coordinate of the recorded side boundary only. Positive drive feedback and elevation change are observed. Wheel loads, contact force, curb height and limiter intervention cannot be distinguished from this archive."
+}

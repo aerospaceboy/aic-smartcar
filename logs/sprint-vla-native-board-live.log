@@ -1,0 +1,3 @@
+VLA 等待场景接入，证据目录 F:\aic智能驾驶\logs\vla\20261205_175445_053188_vla_TextNavParking_02
+VLA vla_TextNavParking_02：图像 28，OCR 5，上报帧 1，日志得分 0.0，采样时段结束
+{"image": "008_001.68s.png", "public_sub_scene": "文本导航与规范停车（二）", "extension": {"TextInfo": {"OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h", "TimeText": "在100秒内", "LocationText": "锦汇华庭G栋二单元门口", "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"}, "FunctionZoneResult": null, "ParkingResult": null}, "written_to_sdk_socket": true}
