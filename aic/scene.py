@@ -179,6 +179,9 @@ class SceneSession:
                     "e": round(st.e, 3), "remain": round(st.d_goal, 3), "prog": round(prog, 4),
                     "thr": round(vc.throttle, 4), "brk": round(vc.brake, 4), "steer": round(vc.steering, 4),
                     "gear": vc.gear.name, "v_target": round(out_t.v_target, 3),
+                    "gear_feedback": msg.main_vehicle.gear.name,
+                    "throttle_feedback": round(msg.main_vehicle.throttle, 4),
+                    "brake_feedback": round(msg.main_vehicle.brake, 4),
                     "gap": "" if out_t.gap is None else round(out_t.gap, 3),
                     "v_limit": "" if out_t.speed_limit is None else round(out_t.speed_limit, 3),
                     "note": out_t.note, "element": msg.scene_status.sub_scene_name,
@@ -242,6 +245,7 @@ class SceneSession:
         acceptance["requires_scenario_evidence"] = manages_completion or task_key in REQUIRED
         summary = {
             "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
+            "launch": {"mode": P.LAUNCH_STRATEGY, "plain_throttle": P.PLAIN_LAUNCH_THR},
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
             "route_length_m": round(route_length, 3),
             "acceptance": acceptance,

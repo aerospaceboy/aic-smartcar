@@ -37,3 +37,8 @@
 {"ts": "2026-12-05T12:16:13", "work": "safety_followup", "evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json"}
 {"ts": "2026-12-05T12:16:13", "work": "safety_followup", "evidence": "logs/runs/121141_zuocechedaochaoche_r1/summary.json"}
 {"ts": "2026-12-05T12:16:13", "work": "safety_followup", "evidence": "logs/runs/121227_fuzalukuangchaoche_r1/summary.json"}
+{"ts": "2026-12-05T12:19:57", "work": "continuous_entry", "level": 2, "tag": "continuous-entry-2", "progress_m": 0.045, "max_speed_mps": 0.092, "elements_expected": 7, "evidence": "logs/runs/121408_lianxu2_r1/summary.json"}
+{"ts": "2026-12-05T12:19:57", "work": "continuous_entry", "level": 2, "tag": "continuous-2-plain-launch", "progress_m": 111.15, "max_speed_mps": 4.68, "elements_expected": 7, "evidence": "logs/runs/121731_lianxu2_r1/summary.json"}
+{"ts": "2026-12-05T12:19:57", "work": "continuous_entry", "level": 3, "tag": "continuous-entry-3", "progress_m": 18.613, "max_speed_mps": 4.569, "elements_expected": 8, "evidence": "logs/runs/121455_lianxu3_r1/summary.json"}
+{"ts": "2026-12-05T12:19:57", "work": "continuous_entry", "level": 4, "tag": "continuous-entry-4", "progress_m": 31.33, "max_speed_mps": 4.573, "elements_expected": 12, "evidence": "logs/runs/121541_lianxu4_r1/summary.json"}
+{"ts": "2026-12-05T12:19:57", "work": "continuous_entry", "level": 5, "tag": "continuous-entry-5", "progress_m": 22.542, "max_speed_mps": 3.91, "elements_expected": 14, "evidence": "logs/runs/121627_lianxu5_r1/summary.json"}

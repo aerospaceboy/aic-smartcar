@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-from aic import report
+from aic import params, report
 from aic.params import SceneParams
 from aic.scene import ROOT, RUNS, SceneSession
 
@@ -38,11 +38,16 @@ def main() -> int:
     ap.add_argument("--k-steer", type=float, default=9.0)
     ap.add_argument("--turn-lookahead", type=float, default=14.0)
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
+    ap.add_argument("--launch-mode", choices=("pulse", "plain"), help="单次运行的起步策略")
+    ap.add_argument("--launch-throttle", type=float, help="plain 起步油门已标定候选值")
     a = ap.parse_args()
 
     if a.board:
         print(report.render_markdown())
         return 0
+
+    if a.launch_throttle is not None and (a.launch_mode != "plain" or not 0 < a.launch_throttle <= 0.025):
+        ap.error("--launch-throttle 仅用于 plain 起步，范围 (0,0.025]")
 
     # 清理上一轮残留的仿真进程（每轮单独拉起，避免端口/凭据冲突）
     subprocess.run(["taskkill", "/IM", "SmartCar.exe", "/F"], capture_output=True)
@@ -50,14 +55,22 @@ def main() -> int:
     sp = SceneParams(v_cruise=a.v_cruise, a_lat_max=a.a_lat, k_k=a.k_k,
                      smooth_window=a.smooth, k_steer=a.k_steer, turn_lookahead=a.turn_lookahead)
     results = []
-    for i in range(a.rounds):
-        sess = SceneSession(scene_key=a.scene, task_key=a.task, sp=sp,
-                            auto_launch=not a.no_launch, timeout=a.timeout, tag=a.tag)
-        res = sess.run(rnd=i + 1)
-        if not a.no_record:
-            report.record(res)
-        results.append(res)
-        time.sleep(1.0)
+    launch_defaults = params.LAUNCH_STRATEGY, params.PLAIN_LAUNCH_THR
+    try:
+        if a.launch_mode:
+            params.LAUNCH_STRATEGY = a.launch_mode
+        if a.launch_throttle is not None:
+            params.PLAIN_LAUNCH_THR = a.launch_throttle
+        for i in range(a.rounds):
+            sess = SceneSession(scene_key=a.scene, task_key=a.task, sp=sp,
+                                auto_launch=not a.no_launch, timeout=a.timeout, tag=a.tag)
+            res = sess.run(rnd=i + 1)
+            if not a.no_record:
+                report.record(res)
+            results.append(res)
+            time.sleep(1.0)
+    finally:
+        params.LAUNCH_STRATEGY, params.PLAIN_LAUNCH_THR = launch_defaults
 
     print("\n========== 汇总 ==========")
     for r in results:

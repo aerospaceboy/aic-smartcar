@@ -1,0 +1,55 @@
+{
+  "scene": "lianxu2",
+  "task": "连续道路",
+  "round": 1,
+  "tag": "continuous-entry-2",
+  "end_reason": "脚本时限 20s 到达，任务未验证",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 1546.438,
+  "acceptance": {
+    "status": "incomplete",
+    "route_length_m": 1546.438,
+    "route_sections": 1,
+    "verified_lane_bridges": 0,
+    "unverified_gaps_m": [],
+    "elements_expected": 7,
+    "elements_completed": 0,
+    "elements_observed": [
+      "连续转弯"
+    ],
+    "time_resets": 0,
+    "first_anomaly": null,
+    "blocked": null,
+    "traffic_rules_verified": false,
+    "parking_elements": {},
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 599,
+    "footprint_frames": 599,
+    "full_footprint_line_overlap_frames": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 0.045,
+  "min_dist_to_goal_m": 467.84,
+  "arrived": false,
+  "task_time_s": 20.025,
+  "frames": 599,
+  "max_speed_mps": 0.092,
+  "max_speed_kmh": 0.33,
+  "a_max": 1.2,
+  "a_min": -0.45,
+  "a_over_5": 0,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.421,
+  "min_gap_m": null,
+  "final_speed_mps": 0.003,
+  "scene_exited": true,
+  "scene_log_bytes": 16140,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\121408_lianxu2_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\121408_lianxu2_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\121408_lianxu2_r1\\01_start_00pct.jpg"
+    }
+  }
+}

@@ -2427,5 +2427,214 @@
     ],
     "status": "",
     "loss_reason": "场景专用完成条件待验证"
+  },
+  "lianxu2": {
+    "runs": [
+      {
+        "ts": "2026-12-05T12:19:57",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-entry-2",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 1546.438,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 7,
+          "elements_completed": 0,
+          "elements_observed": [
+            "连续转弯"
+          ],
+          "time_resets": 0,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {},
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 599,
+          "footprint_frames": 599,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 20.025,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 0.33,
+        "end_reason": "脚本时限 20s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121408_lianxu2_r1"
+      },
+      {
+        "ts": "2026-12-05T12:19:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-2-plain-launch",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 1546.438,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 7,
+          "elements_completed": 0,
+          "elements_observed": [
+            "连续转弯"
+          ],
+          "time_resets": 0,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {},
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 838,
+          "footprint_frames": 838,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 28.005,
+        "arrived": false,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.85,
+        "end_reason": "脚本时限 28s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121731_lianxu2_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "场景专用完成条件待验证；加速度超限 6 帧"
+  },
+  "lianxu3": {
+    "runs": [
+      {
+        "ts": "2026-12-05T12:19:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-entry-3",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 2563.336,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 8,
+          "elements_completed": 0,
+          "elements_observed": [
+            "车辆直行"
+          ],
+          "time_resets": 0,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {},
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 599,
+          "footprint_frames": 599,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 20.007,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.45,
+        "end_reason": "脚本时限 20s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121455_lianxu3_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "场景专用完成条件待验证"
+  },
+  "lianxu4": {
+    "runs": [
+      {
+        "ts": "2026-12-05T12:19:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-entry-4",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 4718.488,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 12,
+          "elements_completed": 0,
+          "elements_observed": [
+            "车辆直行"
+          ],
+          "time_resets": 0,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {},
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 599,
+          "footprint_frames": 599,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 20.009,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.46,
+        "end_reason": "脚本时限 20s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121541_lianxu4_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "场景专用完成条件待验证"
+  },
+  "lianxu5": {
+    "runs": [
+      {
+        "ts": "2026-12-05T12:19:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-entry-5",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 7226.977,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 14,
+          "elements_completed": 0,
+          "elements_observed": [
+            "连续转弯"
+          ],
+          "time_resets": 0,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {},
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 597,
+          "footprint_frames": 597,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 20.016,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.08,
+        "end_reason": "脚本时限 20s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121627_lianxu5_r1"
+      }
+    ],
+    "status": "",
+    "loss_reason": "场景专用完成条件待验证"
   }
 }
