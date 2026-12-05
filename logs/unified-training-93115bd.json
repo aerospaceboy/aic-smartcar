@@ -1,0 +1,145 @@
+{
+  "candidate_commit": "93115bd52d2413413c470b7fa121c355a31cf994",
+  "common_source_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129",
+  "scope": "Same actual Python source bytes, per-run settings. Separate runs; no formal score.",
+  "runs": [
+    {
+      "run": "170729_straight_r1",
+      "scene": "straight",
+      "launch_head": "77304b1a945f82246d7777430de78e4cf8fef834",
+      "sdk_event": "platform_end",
+      "seconds": 26.357,
+      "settings": {
+        "task_key": "straight",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 65.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "pulse",
+        "plain_throttle": 0.013
+      },
+      "local_arrival": true,
+      "parking_complete": null,
+      "body_margin_m": null,
+      "min_obstacle_m": null,
+      "hold_s": null,
+      "line_frames": {},
+      "score": 110.0,
+      "evidence": "Player.log",
+      "result_image_sha256": null
+    },
+    {
+      "run": "170824_stop_r1",
+      "scene": "stop",
+      "launch_head": "77304b1a945f82246d7777430de78e4cf8fef834",
+      "sdk_event": "platform_end",
+      "seconds": 19.492,
+      "settings": {
+        "task_key": "stop",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 65.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "pulse",
+        "plain_throttle": 0.013
+      },
+      "local_arrival": true,
+      "parking_complete": null,
+      "body_margin_m": null,
+      "min_obstacle_m": null,
+      "hold_s": null,
+      "line_frames": {},
+      "score": null,
+      "evidence": null,
+      "result_image_sha256": "236e463986e5b3db7281b7710e8324c3a793f3e7e72f628f4481981df1292063"
+    },
+    {
+      "run": "170913_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "launch_head": "77304b1a945f82246d7777430de78e4cf8fef834",
+      "sdk_event": "platform_end",
+      "seconds": 43.069,
+      "settings": {
+        "task_key": "shangxiapotingche",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 95.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "pulse",
+        "plain_throttle": 0.013
+      },
+      "local_arrival": true,
+      "parking_complete": null,
+      "body_margin_m": null,
+      "min_obstacle_m": null,
+      "hold_s": null,
+      "line_frames": {},
+      "score": 200.0,
+      "evidence": "Player.log",
+      "result_image_sha256": "bb24d4175ba51422879e653005c32a1cf255caac958364554923161892687e14"
+    }
+  ]
+}

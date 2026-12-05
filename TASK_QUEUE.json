@@ -1020,6 +1020,11 @@
         "ui_update_available": true
       }
     },
-    "client_update_evidence": "logs/continuous-training-update-ui.json"
+    "client_update_evidence": "logs/continuous-training-update-ui.json",
+    "unified_candidate": {
+      "commit": "93115bd52d2413413c470b7fa121c355a31cf994",
+      "audit": "logs/unified-training-93115bd.json",
+      "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129"
+    }
   }
 }
