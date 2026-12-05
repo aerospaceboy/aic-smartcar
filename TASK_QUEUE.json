@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T11:54:07",
+  "updated": "2026-12-05T12:00:58",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -192,7 +192,7 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "第二轮到预对齐位置误差0.04m，航向残差15.05°，未入位"
+      "verification": "真实入位 0.015m / 0.05°；全车入位且停稳4.345s，未达5s；中线重叠"
     },
     {
       "id": "22",
@@ -200,7 +200,8 @@
       "name": "平行车道泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED"
+      "status": "FAILED",
+      "verification": "目标前11.08m停止，此轮未找到安全泊车轨迹"
     },
     {
       "id": "23",
@@ -208,7 +209,8 @@
       "name": "异形车道泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED"
+      "status": "FAILED",
+      "verification": "目标前6.13m，既有路线接近时检测到车辆轮廓重叠，未入位"
     },
     {
       "id": "24",
@@ -216,7 +218,8 @@
       "name": "斜坡泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED"
+      "status": "FAILED",
+      "verification": "近点0.07m但姿态未就位；斜坡 D 档末段停滞，未换入后续R段"
     },
     {
       "id": "25",
@@ -275,8 +278,8 @@
     },
     "parking": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/114754_chunzhichedaoboche_r1/summary.json",
-      "next": "用实测后轴代理与段间重规划复测"
+      "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json",
+      "next": "核验制动到P切换、提前规划22/23、斜坡补偿24"
     },
     "overtake": {
       "status": "REAL_PARTIAL",

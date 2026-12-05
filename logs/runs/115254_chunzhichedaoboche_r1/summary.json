@@ -1,0 +1,76 @@
+{
+  "scene": "chunzhichedaoboche",
+  "task": "泊车任务",
+  "round": 1,
+  "tag": "park-axle-21",
+  "end_reason": "SDK 数据流结束",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 34.261,
+  "acceptance": {
+    "position_error_m": 0.041,
+    "heading_error_deg": 0.02,
+    "footprint_margin_m": 0.158,
+    "min_obstacle_clearance_m": 0.995,
+    "hold_s": 4.047,
+    "complete": false,
+    "plan": "pre-align",
+    "pre_align": [
+      -3.85,
+      -0.12,
+      -0.0
+    ],
+    "tracking_axle_offset_m": 1.45,
+    "segments": [
+      {
+        "gear": "D",
+        "radius_m": 32.0,
+        "length_m": 13.766
+      },
+      {
+        "gear": "R",
+        "radius_m": 8.419,
+        "length_m": 9.519
+      },
+      {
+        "gear": "R",
+        "radius_m": null,
+        "length_m": 3.95
+      }
+    ],
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 1862,
+    "footprint_frames": 1919,
+    "full_footprint_line_overlap_frames": {
+      "MIDDLE_LINE": 835
+    },
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 34.255,
+  "min_dist_to_goal_m": 0.04,
+  "arrived": false,
+  "task_time_s": 64.116,
+  "frames": 1919,
+  "max_speed_mps": 2.364,
+  "max_speed_kmh": 8.51,
+  "a_max": 7.56,
+  "a_min": -5.4,
+  "a_over_5": 22,
+  "lane_cross_frames": 787,
+  "max_abs_e_m": 10.145,
+  "min_gap_m": null,
+  "final_speed_mps": 0.0,
+  "scene_exited": true,
+  "scene_log_bytes": 16262,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\04_q3_75pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1\\05_final_95pct.jpg"
+    }
+  }
+}

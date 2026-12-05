@@ -64,7 +64,9 @@ class ParkingManeuver:
     axle_offset = 1.45  # local effective offset estimated from four R steering captures
     hold_sec = 5.0
 
-    def __init__(self):
+    def __init__(self, slope_assist=False):
+        self.slope_assist = slope_assist
+        self.slope_trim = 0.0
         self.planner = GeometricPlanner(min_clearance=0.12)
         self.slot = None
         self.plan = None
@@ -100,7 +102,8 @@ class ParkingManeuver:
         direct = [self.planner.plan_two_arc(pose, _axle_pose((slot.x, slot.y, yaw), self.axle_offset), self.min_radius)
                   for yaw in (target[2], wrap(target[2] + math.pi))]
         pre_path = self.planner.plan_two_arc(pose, pre, self.min_radius)
-        separate = self.planner.plan_two_arc(pre, target, self.min_radius)
+        separate = (self._parallel_plan(pre) if self.planner.slot_kind(slot, center[2]) == "parallel"
+                    else self.planner.plan_two_arc(pre, target, self.min_radius))
         parallel = self._parallel_plan(pose)
         candidates = [("pre-align", pre_path + separate if pre_path and separate else None),
                       ("parallel", parallel), ("direct", direct[0]), ("direct", direct[1])]
@@ -180,7 +183,7 @@ class ParkingManeuver:
                                hold_s=round(self.hold, 3), complete=False)
         return position <= 0.20 and heading <= math.radians(5) and margin >= 0.0 and clearance >= 0.05
 
-    def _track(self, st, segment, pose):
+    def _track(self, st, segment, pose, dt):
         # Project to this segment only. Using global route projection during a
         # reverse arc can select another section at the same coordinates.
         progress, ref = min(self.samples[self.index], key=lambda point: math.dist(pose[:2], point[1][:2]))
@@ -203,10 +206,16 @@ class ParkingManeuver:
             return VehicleControl(gear=gear, brake=0.10, steering=steering), True
         near_slot = math.dist(pose[:2], self.endpoint[:2]) < 2.8
         cap = min(0.53 if near_slot else 0.86, max(0.25, math.sqrt(1.2 * max(0.0, remaining - 0.10))))
+        if self.slope_assist:
+            # Bounded compensation for the observed stall while approaching
+            # the slope cusp. Release it on motion recovery or at a stop target.
+            error = cap - direction * st.v
+            self.slope_trim = (max(0.0, min(0.004, self.slope_trim + 0.004 * error * dt))
+                               if remaining > 0.75 else 0.0)
         if speed > cap + 0.12:
             return VehicleControl(gear=gear, brake=0.045, steering=steering), False
         throttle = max(0.0, params.THR_DEAD + (1.25 * (cap - speed) + 0.04) / params.K_THR)
-        return VehicleControl(gear=gear, throttle=min(0.019, throttle), steering=steering), False
+        return VehicleControl(gear=gear, throttle=min(0.019, throttle) + self.slope_trim, steering=steering), False
 
     def step(self, msg, st, dt, goal):
         pose = (st.x, st.y, st.yaw)
@@ -214,28 +223,57 @@ class ParkingManeuver:
             self.slot = observed_slot(msg, goal)
         if self.slot is None:
             self.note = "parking slot not published"
+            if st.d_goal < 4:
+                self.failure = self.note
+                return VehicleControl(gear=GearMode.DRIVE, brake=0.10), False
             return None, False
         footprint = VehicleFootprint(msg.main_vehicle.length or params.VEH_LEN,
                                      msg.main_vehicle.width or params.VEH_W)
         obstacles = obstacle_shapes(msg, pose)
         clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
         inside = self._measure(st, footprint, pose, clearance)
+        if inside and self.plan and abs(st.v) > 0.045:
+            self.hold = 0.0
+            gear = GearMode.REVERSE if self.plan[self.index].gear == "R" else GearMode.DRIVE
+            self.note = "park settling on service brake"
+            return VehicleControl(gear=gear, brake=0.10), False
         if inside and abs(st.v) <= 0.045:
             self.hold = self.hold + dt if abs(st.a) <= 0.12 else 0.0
             done = self.hold >= self.hold_sec
             self.acceptance.update(hold_s=round(self.hold, 3), complete=done)
             self.note = f"park hold {self.hold:.2f}s"
+            # Hold the last moving gear with the service brake while settling
+            # at zero, then engage parking. Measure the entire continuous stop.
+            if self.plan and self.hold < 0.80:
+                gear = GearMode.REVERSE if self.plan[self.index].gear == "R" else GearMode.DRIVE
+                if msg.main_vehicle.gear == gear:
+                    return VehicleControl(gear=gear, brake=0.10), False
             return VehicleControl(gear=GearMode.PARKING), done
         self.hold = 0.0
-        if self.plan is None and math.hypot(st.x - self.slot.x, st.y - self.slot.y) < 10.0:
-            if st.sim_t >= self.next_attempt:
+        if self.plan is None:
+            distance = self.acceptance["position_error_m"]
+            parallel = self.planner.slot_kind(self.slot, st.yaw) == "parallel"
+            start_distance = 16.0 if parallel else 10.0
+            # Start geometric assessment before the obstructing vehicle
+            # seen on the parallel approach, while keeping the vertical
+            # alignment staging point used by the measured candidate.
+            if (distance < start_distance or clearance < 1.25) and st.sim_t >= self.next_attempt:
                 self._choose_plan(pose, obstacles, footprint)
                 self.next_attempt = st.sim_t + 0.4
-        if self.plan is None:
-            if self.acceptance["position_error_m"] < 3.0 or clearance < 0.11:
+                attempts = self.acceptance.setdefault("attempts", [])
+                attempts.append({"s": round(st.s, 2), "t": round(st.sim_t, 2),
+                                 "distance_m": distance, "reason": self.note})
+                if len(attempts) > 12:
+                    self.acceptance["attempts"] = attempts[-12:]
+            # The approach speed controller remains responsible for the
+            # route, but it cannot drive through an occupied footprint.
+            clearance_stop = 0.26 + abs(st.v) * 0.13 + st.v**2 / 4.0
+            if self.plan is None and (distance < 3.0 or clearance < clearance_stop):
+                self.note = f"approach clearance={clearance:.2f}m; {self.note}"
                 self.failure = f"no safe parking trajectory: {self.note}"
                 return VehicleControl(gear=GearMode.DRIVE, brake=0.10), False
-            return None, False
+            if self.plan is None:
+                return None, False
 
         segment = self.plan[self.index]
         gear = GearMode.REVERSE if segment.gear == "R" else GearMode.DRIVE
@@ -246,7 +284,7 @@ class ParkingManeuver:
             return VehicleControl(gear=gear, brake=0.12), False
         self.blocked = 0.0
         rear = _axle_pose(pose, self.axle_offset)
-        control, at_end = self._track(st, segment, rear)
+        control, at_end = self._track(st, segment, rear, dt)
         end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
@@ -255,6 +293,7 @@ class ParkingManeuver:
             self.settle += dt
             if self.settle >= 0.18:
                 self.settle = 0.0
+                self.slope_trim = 0.0
                 if self.index + 1 < len(self.plan) and end_pos <= 0.30 and abs(end_yaw) <= math.radians(7):
                     self.index += 1
                 elif not self._correct(rear, obstacles, footprint):

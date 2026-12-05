@@ -329,12 +329,13 @@ class ParkTask(TurnTask):
     title = "泊车任务"
     v_cruise_hint = 3.0
     manages_completion = True
+    slope_assist = False
 
     def __init__(self, path, goal, sp):
         super().__init__(path, goal, sp)
         from .parking_maneuver import ParkingManeuver
 
-        self.maneuver = ParkingManeuver()
+        self.maneuver = ParkingManeuver(slope_assist=self.slope_assist)
 
     @property
     def acceptance(self):
@@ -353,6 +354,10 @@ class ParkTask(TurnTask):
         vc = self._drive(st, dt, v_target)
         vc.steering = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
         return TaskOutput(vc, v_target=v_target, note=f"park approach {self.maneuver.note}")
+
+
+class SlopeParkTask(ParkTask):
+    slope_assist = True
 
 
 class SpeedLimitTask(TaskBase):
@@ -404,7 +409,7 @@ REGISTRY: dict[str, type[TaskBase]] = {
     "chunzhichedaoboche": ParkTask,    # 21 垂直泊车
     "pingxingchedaoboche": ParkTask,   # 22 平行泊车
     "yixingchedaoboche": ParkTask,     # 23 异形泊车
-    "xiepoboche": ParkTask,            # 24 斜坡泊车
+    "xiepoboche": SlopeParkTask,       # 24 斜坡泊车
 }
 
 

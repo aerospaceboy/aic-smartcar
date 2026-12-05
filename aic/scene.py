@@ -154,8 +154,7 @@ class SceneSession:
                 prev = (st.v, st.sim_t)
                 out_t: TaskOutput = task.step(msg, st, dt)
                 vc = out_t.vc
-                if road_observer is not None:
-                    road_observer.observe(msg, st)
+                boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 prog = 0.0 if route_length <= 0 else st.s / route_length
 
                 for mark, name in list(marks.items()):
@@ -174,7 +173,8 @@ class SceneSession:
 
                 rows.append({
                     "sim_t": round(st.sim_t, 3), "wall_s": round(now - t0, 3),
-                    "x": round(st.x, 3), "y": round(st.y, 3), "yaw_deg": round(st.ori_z_deg, 2),
+                    "x": round(st.x, 3), "y": round(st.y, 3), "z": round(msg.pose_gnss.pos_z, 3),
+                    "yaw_deg": round(st.ori_z_deg, 2),
                     "v": round(st.v, 4), "a": round(st.a, 3), "s": round(st.s, 3),
                     "e": round(st.e, 3), "remain": round(st.d_goal, 3), "prog": round(prog, 4),
                     "thr": round(vc.throttle, 4), "brk": round(vc.brake, 4), "steer": round(vc.steering, 4),
@@ -182,6 +182,7 @@ class SceneSession:
                     "gap": "" if out_t.gap is None else round(out_t.gap, 3),
                     "v_limit": "" if out_t.speed_limit is None else round(out_t.speed_limit, 3),
                     "note": out_t.note, "element": msg.scene_status.sub_scene_name,
+                    "boundary_overlap": ",".join(boundary_overlap),
                 })
 
                 if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":

@@ -22,3 +22,8 @@
 {"ts": "2026-12-05T11:54:07", "scene_id": "14", "evidence": "logs/runs/114941_zuocechedaochaoche_r1/summary.json", "conclusion": "第二轮未超越；合法轨迹显示前车约3m/s，但输入速度发布为0"}
 {"ts": "2026-12-05T11:54:07", "scene_id": "15", "evidence": "logs/runs/115052_fuzalukuangchaoche_r1/summary.json", "conclusion": "首轮未超越；原道与左道两辆车共用一个SDK ID"}
 {"ts": "2026-12-05T11:54:07", "work": "reverse_gear_feedback", "evidence": "logs/calib_reverse/gear_feedback/summary.json", "gear_feedback_latency_s": 0.033}
+{"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115254_chunzhichedaoboche_r1/summary.json"}
+{"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115423_pingxingchedaoboche_r1/summary.json"}
+{"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115536_yixingchedaoboche_r1/summary.json"}
+{"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115636_xiepoboche_r1/summary.json"}
+{"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json"}

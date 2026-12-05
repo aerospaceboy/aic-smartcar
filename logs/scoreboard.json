@@ -1406,10 +1406,126 @@
         "max_kmh": 8.5,
         "end_reason": "候选任务未完成：segment endpoint pose outside tracking tolerance",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\114754_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:00:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-axle-21",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "position_error_m": 0.041,
+          "heading_error_deg": 0.02,
+          "footprint_margin_m": 0.158,
+          "min_obstacle_clearance_m": 0.995,
+          "hold_s": 4.047,
+          "complete": false,
+          "plan": "pre-align",
+          "pre_align": [
+            -3.85,
+            -0.12,
+            -0.0
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 32.0,
+              "length_m": 13.766
+            },
+            {
+              "gear": "R",
+              "radius_m": 8.419,
+              "length_m": 9.519
+            },
+            {
+              "gear": "R",
+              "radius_m": null,
+              "length_m": 3.95
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1862,
+          "footprint_frames": 1919,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 835
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 64.116,
+        "arrived": false,
+        "a_over_5": 22,
+        "lane": 787,
+        "min_gap": null,
+        "max_kmh": 8.51,
+        "end_reason": "SDK 数据流结束",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\115254_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:00:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-fast-21",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "position_error_m": 0.015,
+          "heading_error_deg": 0.05,
+          "footprint_margin_m": 0.155,
+          "min_obstacle_clearance_m": 0.996,
+          "hold_s": 4.345,
+          "complete": false,
+          "plan": "pre-align",
+          "pre_align": [
+            -3.85,
+            -0.12,
+            -0.0
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 32.0,
+              "length_m": 13.723
+            },
+            {
+              "gear": "R",
+              "radius_m": 8.395,
+              "length_m": 9.502
+            },
+            {
+              "gear": "R",
+              "radius_m": null,
+              "length_m": 3.95
+            }
+          ],
+          "attempts": [
+            {
+              "s": 23.19,
+              "t": 21.39,
+              "distance_m": 9.957,
+              "reason": ""
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1637,
+          "footprint_frames": 1694,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 645
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 56.633,
+        "arrived": false,
+        "a_over_5": 21,
+        "lane": 780,
+        "min_gap": null,
+        "max_kmh": 16.37,
+        "end_reason": "SDK 数据流结束",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\115820_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 20 帧；压线 610 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 21 帧；压线 780 帧"
   },
   "pingxingchedaoboche": {
     "runs": [
@@ -1436,10 +1552,38 @@
         "max_kmh": 11.07,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\095925_pingxingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:00:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-axle-22",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 11.082,
+          "heading_error_deg": 6.45,
+          "footprint_margin_m": -10.805,
+          "min_obstacle_clearance_m": -0.006,
+          "hold_s": 0.0,
+          "complete": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1217,
+          "footprint_frames": 1217,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 40.663,
+        "arrived": false,
+        "a_over_5": 2,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 10.97,
+        "end_reason": "候选任务未完成：no safe parking trajectory: ",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\115423_pingxingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 507 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 2 帧"
   },
   "xiepoboche": {
     "runs": [
@@ -1466,10 +1610,59 @@
         "max_kmh": 16.45,
         "end_reason": "任务状态机完成（驻车保持结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\010043_xiepoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:00:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-axle-24",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 1.442,
+          "heading_error_deg": 36.92,
+          "footprint_margin_m": -1.943,
+          "min_obstacle_clearance_m": 0.128,
+          "hold_s": 0.0,
+          "complete": false,
+          "plan": "direct",
+          "pre_align": [
+            -7.24,
+            -6.59,
+            -1.571
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 17.58,
+              "length_m": 13.266
+            },
+            {
+              "gear": "R",
+              "radius_m": 4.084,
+              "length_m": 3.049
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1945,
+          "footprint_frames": 1945,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 649
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 65.0,
+        "arrived": false,
+        "a_over_5": 64,
+        "lane": 826,
+        "min_gap": null,
+        "max_kmh": 10.97,
+        "end_reason": "脚本时限 65s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\115636_xiepoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 6 帧；压线 210 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 64 帧；压线 826 帧"
   },
   "yixingchedaoboche": {
     "runs": [
@@ -1484,10 +1677,38 @@
         "max_kmh": 16.39,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\005013_yixingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:00:58",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-axle-23",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 6.134,
+          "heading_error_deg": 73.42,
+          "footprint_margin_m": -7.079,
+          "min_obstacle_clearance_m": -0.234,
+          "hold_s": 0.0,
+          "complete": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 834,
+          "footprint_frames": 834,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 27.86,
+        "arrived": false,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 10.9,
+        "end_reason": "候选任务未完成：no safe parking trajectory: 第 1 段 s=0.00 m 处与障碍物 1 净距 -0.18 m < 0.12 m",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\115536_yixingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 2 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 6 帧"
   },
   "lianxu": {
     "runs": [

@@ -67,7 +67,7 @@ class RoadObservations:
     def observe(self, msg, st):
         car = msg.main_vehicle
         if car.length <= 0 or car.width <= 0:
-            return
+            return ()
         self.frames += 1
         c, s = math.cos(st.yaw), math.sin(st.yaw)
 
@@ -77,18 +77,21 @@ class RoadObservations:
             local = (c*x + s*y, -s*x + c*y, c*u + s*v, -s*u + c*v)
             return _segment_hits_box(local, car.length / 2, car.width / 2)
 
+        overlap = set()
         if len(self.lines):
             bounds = max(car.length, car.width)
             x0, y0, x1, y1 = self.lines.T
             near = ((np.minimum(x0, x1) <= st.x + bounds) & (np.maximum(x0, x1) >= st.x - bounds)
                     & (np.minimum(y0, y1) <= st.y + bounds) & (np.maximum(y0, y1) >= st.y - bounds))
             self.geometry_near_frames += bool(near.any())
-            self.counts.update({self.kinds[i] for i in np.flatnonzero(near) if intersects(self.lines[i])})
+            overlap = {self.kinds[i] for i in np.flatnonzero(near) if intersects(self.lines[i])}
+            self.counts.update(overlap)
         if self.signal_checks:
             for group in msg.traffic_light_groups:
                 for light in group.traffic_lights:
                     if any(intersects(line) for line in self.stops.get(light.road_id, ())):
                         self.signal_observations[light.straight_state.name] += 1
+        return tuple(sorted(overlap))
 
     def evidence(self):
         result = {
