@@ -75,6 +75,8 @@ class ParkingManeuver:
         self.gear_wait_started = None
         self.slope_boost_s = 0.0
         self.slope_cusp = None
+        self.slope_reverse_idle = 0.0
+        self.slope_reverse_probe = None
         self.planner = GeometricPlanner(min_clearance=0.12)
         self.slot = None
         self.plan = None
@@ -257,6 +259,39 @@ class ParkingManeuver:
         gear = GearMode.REVERSE if msg.main_vehicle.gear == GearMode.REVERSE else GearMode.DRIVE
         return VehicleControl(gear=gear, brake=0.10), False
 
+    def _slope_reverse_torque(self, msg, st, dt, control, clearance, remaining):
+        """Bound a single reverse traction check after a measured stall."""
+        car = msg.main_vehicle
+        probe = self.slope_reverse_probe
+        if probe is not None and "outcome" in probe:
+            return control
+        traction_window = (car.gear == GearMode.REVERSE and car.brake <= 0.002 and control.brake == 0
+                           and clearance >= 0.80 and remaining > 0.80 and abs(st.a) < 4.0)
+        if probe is None:
+            if traction_window and abs(st.v) < 0.04:
+                self.slope_reverse_idle += min(dt, 0.1)
+            else:
+                self.slope_reverse_idle = 0.0
+            if self.slope_reverse_idle < 1.1:
+                return control
+            probe = {"start_s": st.sim_t, "start_xy": [st.x, st.y], "start_clearance_m": clearance,
+                     "measured_throttle_before": car.throttle, "pulse_s": 0.0}
+            self.slope_reverse_probe = self.acceptance["slope_reverse_torque_check"] = probe
+
+        probe.update(last_s=st.sim_t, last_xy=[st.x, st.y], last_speed_mps=st.v,
+                     actual_throttle_at_last_frame=car.throttle)
+        if traction_window and abs(st.v) < 0.24 and probe["pulse_s"] < 1.0:
+            probe["pulse_s"] += min(dt, 0.1)
+            control.throttle = max(control.throttle, 0.021)
+            self.note += " | bounded reverse torque test"
+            return control
+        movement = math.dist(probe["start_xy"], probe["last_xy"])
+        probe.update(outcome="pulse_completed" if traction_window else "guard_released_pulse",
+                     displacement_m=round(movement, 3))
+        if clearance < 0.80 or abs(st.a) >= 4.0 or abs(st.v) >= 0.24:
+            return VehicleControl(gear=GearMode.REVERSE, brake=0.06, steering=control.steering)
+        return control
+
     def _track(self, st, segment, pose):
         # Project to this segment only. Using global route projection during a
         # reverse arc can select another section at the same coordinates.
@@ -421,6 +456,8 @@ class ParkingManeuver:
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
                      f"clearance={clearance:.2f}m")
+        if self.slope_trial and gear == GearMode.REVERSE and not at_end:
+            control = self._slope_reverse_torque(msg, st, dt, control, clearance, end_pos)
         if (self.slope_trial and gear == GearMode.DRIVE and not at_end and 0.8 < end_pos < 2.4
                 and abs(st.v) < 0.16 and clearance > 0.60 and control.brake == 0
                 and abs(st.a) < 4.0 and self.slope_boost_s < 2.0):
@@ -579,9 +616,7 @@ class StationaryParkingManeuver(ParkingManeuver):
 class MarkingStationaryParkingManeuver(StationaryParkingManeuver):
     # Training-run 140804 found a checked arc near this distance after the
     # vehicle had approached along the published lane centerline.
-    # In run 142752 the actual standstill was 0.195 m farther from the slot
-    # than the longitudinal brake estimate, without touching either lane border.
-    stop_target_m = 8.4
+    stop_target_m = 8.6
     tracking_deviation_guard = True
 
     def _staging_distance(self, pose, target, distance, staging_lead):
