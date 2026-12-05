@@ -35,6 +35,7 @@ from aic.vla_observe import BoardApproach, ObservationPulse, PlainLaunchObservat
 from aic.vla_submit import TextSubmission, assess_ocr_frame
 from tools import run_vla
 from tools.run_vla import LocalOCR, TextReportSession, extract_instruction, native_board_crop_bounds, published_geometry
+from tools.vla_stationary_light import StationaryLightProbe
 
 
 class _CameraFrame:
@@ -126,6 +127,60 @@ def test_feedback_observer_waits_for_drive_and_never_repeats_the_pulse() -> None
     assert [c.throttle for c in commands if c.throttle] == [0.016]
     assert pulse.evidence()["first_feedback"]["sim_t"] == 0.3
     assert pulse.reason is not None
+
+
+def test_stationary_light_probe_waits_for_actual_feedback_and_pairs_all_cameras() -> None:
+    probe = StationaryLightProbe()
+    car = SimpleNamespace(gear=GearMode.PARKING, speed=0., headlights_on=False)
+    pose = SimpleNamespace(pos_x=0., pos_y=0., pos_z=0., ori_x=0., ori_y=0., ori_z=0.)
+    message = SimpleNamespace(main_vehicle=car, pose_gnss=pose)
+    images = {str(i): f"c{i}.png" for i in range(4)}
+
+    def step(wall, light):
+        car.headlights_on = light
+        result = probe.step(message, wall, wall)
+        assert (result.gear, result.throttle, result.steering) == (GearMode.PARKING, 0., 0.)
+        return result.headlights_on
+
+    assert not step(0., False)
+    assert not step(.5, False) and probe.capture_phase is None
+    for wall in (.8, 1.6):
+        assert not step(wall, False) and probe.capture_phase == "off_before"
+        probe.record_camera_set(images, wall, wall)
+    assert step(3.5, False) and probe.capture_phase is None
+    assert step(3.6, True) and probe.capture_phase is None
+    for wall in (3.9, 4.7):
+        assert step(wall, True) and probe.capture_phase == "on"
+        probe.record_camera_set({"0": "incomplete.png"}, wall, wall)
+        probe.record_camera_set(images, wall, wall)
+    assert not step(6.5, True) and probe.capture_phase is None
+    assert not step(6.6, False) and probe.capture_phase is None
+    for wall in (6.9, 7.7):
+        assert not step(wall, False) and probe.capture_phase == "off_after"
+        probe.record_camera_set(images, wall, wall)
+    assert not step(9.6, False)
+    evidence = probe.evidence()
+    assert evidence["confirmed_paired_comparison"]
+    assert all(len(row["paired_camera_sets"]) == 2 for row in evidence["phases"].values())
+
+
+def test_stationary_light_probe_fails_closed_without_feedback_or_on_pose_drift() -> None:
+    probe = StationaryLightProbe()
+    car = SimpleNamespace(gear=GearMode.PARKING, speed=0.)
+    pose = SimpleNamespace(pos_x=0., pos_y=0., pos_z=0., ori_x=0., ori_y=0., ori_z=0.)
+    message = SimpleNamespace(main_vehicle=car, pose_gnss=pose)
+    result = probe.step(message, 0., 0.)
+    assert result.gear is GearMode.PARKING and not result.headlights_on
+    assert probe.reason and not probe.evidence()["confirmed_paired_comparison"]
+
+    probe = StationaryLightProbe()
+    car.headlights_on = False
+    probe.step(message, 0., 0.)
+    probe.step(message, .5, .5)
+    pose.pos_x = .03
+    result = probe.step(message, 1., 1.)
+    assert result.gear is GearMode.PARKING and not result.headlights_on
+    assert probe.reason and probe.capture_phase is None
 
 
 def test_plain_observer_reuses_one_bounded_ramp_and_cuts_at_measured_speed() -> None:

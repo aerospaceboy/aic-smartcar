@@ -25,6 +25,7 @@ from aic.scene import (PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_
 from aic.vla import parse_instruction, save_debug, to_vla_output, yellow_board_candidates
 from aic.vla_observe import BoardApproach
 from aic.vla_submit import TextSubmission, assess_ocr_frame
+from tools.vla_stationary_light import StationaryLightProbe
 
 TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
 VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
@@ -187,6 +188,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     navigation_inputs = None
     parking_slots: dict[tuple, dict] = {}
     approach = None
+    light_probe = StationaryLightProbe() if getattr(args, "stationary_light_probe", False) else None
+    last_light_phase = None
     standstill_started = None
     ocr_views: deque[tuple[dict, np.ndarray]] = deque()
     pending: Future | None = None
@@ -294,6 +297,12 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if approach is not None and previous_name is not None and sub_scene_name != previous_name:
                         approach.stop("SDK 子场景改变，结束取景前移")
                         standstill_started = None
+                if light_probe is not None:
+                    if clock_regressed or (previous_name is not None and sub_scene_name != previous_name):
+                        light_probe.stop("SDK 子场景或时钟改变，结束照度对照")
+                    if time.monotonic() >= deadline:
+                        light_probe.stop("达到驻车照度采样预算")
+                    control = light_probe.step(message, wall_elapsed, sim_t)
                 submission = reports.current
                 summary["last_public_name"] = sub_scene_name
                 summary["capture_wall_s"] = round(wall_elapsed, 3)
@@ -310,6 +319,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 else:
                     submission.send(api, control, sim_t, report_now - capture_started,
                                     allow_extension=report_now < deadline)
+                if light_probe is not None and light_probe.reason is not None:
+                    summary["reason"] = light_probe.reason
+                    break
                 ocr_open = (ocr is not None and submission is not None and not submission.attempted
                             and submission.selected is None and report_now < deadline)
 
@@ -339,6 +351,18 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                                               "clock_epoch": clock["regressions"]}
                         if len(parking_slots) >= MAX_NAV_GEOMETRY:
                             break
+                light_images = {}
+                if light_probe is not None:
+                    phase = light_probe.capture_phase
+                    if phase != last_light_phase:
+                        sampled_at.clear()
+                        last_light_phase = phase
+                    complete_views = [frame for frame in frames if frame.frame is not None
+                                      and min(frame.frame.shape[:2]) >= 64]
+                    camera_ids = {str(frame.id) for frame in complete_views}
+                    space_for_pair = capture_counts[None] + len(camera_ids) <= args.max_images
+                    frames = complete_views if (phase is not None and len(complete_views) == 4
+                                                and camera_ids == light_probe.expected_cameras and space_for_pair) else []
                 for frame in frames:
                     image = frame.frame
                     if image is None or min(image.shape[:2]) < 64:
@@ -367,11 +391,17 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                                               "shape": list(image.shape),
                                               "ego_pose": published_pose(message.pose_gnss),
                                               "approach_phase": approach.phase if approach else None})
+                    if light_probe is not None:
+                        summary["images"][-1].update(light_phase=light_probe.capture_phase,
+                                                    headlights_feedback=message.main_vehicle.headlights_on)
+                        light_images[camera] = name
                     if ocr_open and sim_t >= 0.4:
                         source = {"image": name, "camera": camera, "sim_t": sim_t,
                                   "clock_epoch": clock["regressions"], "report_epoch": reports.epoch,
                                   "public_sub_scene": sub_scene_name}
                         ocr_views.append((source, image.copy()))
+                if light_probe is not None:
+                    light_probe.record_camera_set(light_images, sim_t, wall_elapsed)
                 if ocr_open and ocr_views and pending is None:
                     pending_frame, image = ocr_views.popleft()
                     pending = worker.submit(ocr.recognize_with_quality, image)
@@ -434,6 +464,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             if approach is not None:
                 key = "parking_approach" if args.approach_parking else "board_approach"
                 summary[key] = approach.evidence()
+            if light_probe is not None:
+                light_probe.stop(summary["reason"])
+                summary["stationary_light_probe"] = light_probe.evidence()
             if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
                 log_path = out / "Player.log"
                 shutil.copy2(PLAYER_LOG, log_path)
@@ -453,6 +486,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
           f"上报帧 {summary['transport_sent']}，日志得分 {summary['official_score']}，{summary['reason']}", flush=True)
     if summary["outputs"]:
         print(json.dumps(summary["outputs"][0], ensure_ascii=False), flush=True)
+    if light_probe is not None:
+        return int(not summary["stationary_light_probe"]["confirmed_paired_comparison"])
     return int(not (summary["images"] if ocr is None else summary["transport_sent"]))
 
 
@@ -479,6 +514,8 @@ def main() -> int:
     pulse_profiles.add_argument("--plain-approach", action="store_true",
                                 help="在原有外侧保护内采样一次现有plain小油门起步，并补采两侧相机")
     parser.add_argument("--settle-after-survey", action="store_true", help="SDK 确认驻车且停稳后主动关闭本地取景，保留结算来源")
+    parser.add_argument("--stationary-light-probe", action="store_true",
+                        help="功能区只取景，以驻车状态配对四路相机的前灯关开关画面")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
         parser.error("--secs 和 --max-images 必须为正数")
@@ -494,6 +531,10 @@ def main() -> int:
         parser.error("--approach-parking 必须在 0 到 4 m 之间")
     if args.approach_parking and (args.scene != "vla_IllegalParkingDetection" or not args.capture_only or args.image):
         parser.error("--approach-parking 仅支持停车区 --capture-only 训练观察")
+    if args.stationary_light_probe and (args.scene != "vla_ZoneComplianceCheck" or not args.capture_only
+                                       or args.image or args.approach_board or args.approach_parking
+                                       or not 10 <= args.secs <= 12 or args.max_images < 24):
+        parser.error("--stationary-light-probe 仅支持功能区驻车取景，限时10至12秒且至少24张图像")
     if (args.gentle_approach or args.feedback_approach or args.plain_approach or args.settle_after_survey) and not (
             args.approach_board or args.approach_parking):
         parser.error("脉冲候选和停稳结束选项仅支持两种取景前移模式")
