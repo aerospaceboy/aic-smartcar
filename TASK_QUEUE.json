@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T19:47:13+08:00",
+  "updated": "2026-12-05T19:52:41+08:00",
   "official_total": 3120.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1634,6 +1634,38 @@
       "score": 210.0,
       "source": "Player.log 解析（第 1 条结算记录）",
       "log_sha256": "ba0688a6b8a40146de70494a3a58699de0460558d268aa38c9926e6b92546d58"
+    },
+    "194623_shangxiapotingche_r1": {
+      "run": "194623_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "deba993b067dfb039a3750d8430b2a3039eb55bb4856b58e22cd4025b6b57883"
+    },
+    "194727_shangxiapotingche_r1": {
+      "run": "194727_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "c65654a6e874bcc238dfc56992da11436dad425192a9a25726ed663fec4d3ea7"
+    },
+    "194955_shangxiapotingche_r1": {
+      "run": "194955_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "552ddcdd871d2ebd6e1dee9215a6eea2f2bcf3dba1ddbbb97202ba3f69cb4554"
+    },
+    "195107_shangxiapotingche_r1": {
+      "run": "195107_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "18d7cfa96cda8ead2b654180a797718c7524cc0234ed041945c98a2e7ed090aa"
     }
   }
 }

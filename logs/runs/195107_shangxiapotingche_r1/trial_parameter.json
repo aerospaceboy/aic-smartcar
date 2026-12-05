@@ -1,0 +1,10 @@
+{
+  "parameter": "StopTask.a_stop",
+  "units": "m/s^2",
+  "default": 0.9,
+  "value": 0.65,
+  "driver_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "probe_sha256": "32a1f9ca8a82c869c9151c9f835096fc8b927fc3a76b007e664f84970da4bbfc",
+  "original_wrapper_sha256": "fab43c8ea54e39b5d153e1a48bda3b9baef1e8aec7d3ce7632319dfc5d1bcebb",
+  "scene": "shangxiapotingche"
+}

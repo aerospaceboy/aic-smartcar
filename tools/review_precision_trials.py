@@ -24,9 +24,11 @@ def evaluate(run, scene, maximum):
         raise ValueError(f"Scene mismatch in {run}")
     score, source, proof = archived_score(folder, summary, maximum)
     acceptance = summary["acceptance"]
+    override = folder / "trial_parameter.json"
     return {"run": run, "source_revision": summary["code_revision"],
             "runtime_source_hash": canonical(summary["code_file_sha256"]),
             "parameters": summary["run_settings"], "launch": summary["launch"],
+            "process_local_training_parameter": json.loads(override.read_bytes()) if override.exists() else None,
             "score": score, "confirmed_score_evidence": source, "score_file_sha256": proof or None,
             "points_below_maximum": maximum - score if score is not None else None,
             "scorer_itemization": None, "sdk_end": summary["settlement"]["sdk_event"],
@@ -55,7 +57,8 @@ def report():
         last_settings = None
         for experiment in case.get("trials", []):
             data = evaluate(experiment["run"], row["scene"], maximum)
-            settings = canonical([data["runtime_source_hash"], data["parameters"], data["launch"]])
+            settings = canonical([data["runtime_source_hash"], data["parameters"], data["launch"],
+                                  data["process_local_training_parameter"]])
             if settings != last_settings:
                 streak = 0
             streak = streak + 1 if data["score"] == maximum else 0
