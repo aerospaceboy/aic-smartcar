@@ -1,0 +1,36 @@
+{
+  "run": "165245_lianxu2_r1",
+  "run_summary": "logs/runs/165245_lianxu2_r1/summary.json",
+  "run_summary_sha256": "658b496a4cb58a4afdf8a6d74ac98b22f213c74d2b50b4584a0bb474284e2e5d",
+  "launch_head": "992e04a826291cd450125373cdb32ce348d0e6a3",
+  "partial_archive": "logs/training-source-165245.zip",
+  "partial_archive_sha256": "ccd4346058757dc9879a964100b7c75a5298b806b938b4f07c2d46b932d3c80e",
+  "recovered_entrypoint": {
+    "path": "run_scene.py",
+    "git_base_blob": "e3fd91becf47078d920af2c48372daa05d86ea76",
+    "patch": "logs/training-source-165245-entrypoint.patch",
+    "patch_sha256": "921a0f1d75654c4337606a4d97330ae33709cb41a6a210f7d4e79c1a419a305a",
+    "patch_recorded_at_utc": "2026-12-05T08:52:13.036Z",
+    "patch_source": "This project's earlier continuous-road agent tool input, before the recorded 16:52:45 local launch",
+    "replay": "Apply the three recorded replacements to the Git base and serialize as UTF-8 with Windows CRLF line endings.",
+    "bytes": 6172,
+    "sha256": "3700d7940b3e44bd6af75c181691695347645ede7f0c6cbd73878995ded5536e"
+  },
+  "complete_archive": "logs/training-source-165245-complete.zip",
+  "complete_archive_sha256": "31ccce1a885a8867ecaf0b7309987696a8dc9109795e4bbd53347693c0118f92",
+  "verification": {
+    "exact_files": 30,
+    "expected_files": 30,
+    "syntax_compiled_files": 30,
+    "byte_identical_independent_rebuild": true,
+    "command": "python tools/recover_l2_training_source.py --verify",
+    "scope": "Exact source bytes fingerprinted at launch in the recorded SDK run summary."
+  },
+  "search": {
+    "available_git_blobs_hashed_raw": 4201,
+    "available_git_blobs_checked_with_line_ending_and_bom_variants": 4176,
+    "available_unreachable_blobs_included": 2,
+    "inspected_project_temporary_directories": ["aic-final-5ec458a-d6ace01d", "aic-handoff-eeec0a776d", ".tmpl2PDA6"],
+    "tool_record_scope": "Project-specific run_scene.py edit inputs on 2026-12-05 before and shortly after the L2 launch. The later L3–L5 entry change was outside the replay."
+  }
+}

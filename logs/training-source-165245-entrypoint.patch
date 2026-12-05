@@ -1,0 +1,18 @@
+*** Begin Patch
+*** Update File: run_scene.py
+@@
+-from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES
++from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L2_PARK_AUDIT_KEY
+@@
+-    ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip"),
+-                    help="连续道路训练诊断，停稳后验证一次公开SDK请求，保持停车退出")
++    ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip"),
++                    help="连续道路训练诊断，停稳后验证公开SDK请求；terminal-skip 用于 L2 末项")
+@@
+     if a.continuous_recovery_probe:
+-        if a.scene not in CONTINUOUS_KEYS or a.task not in ("", a.scene) or a.rounds != 1:
++        if a.continuous_recovery_probe == "terminal-skip":
++            if (a.scene, a.task, a.rounds) != ("lianxu2", L2_PARK_AUDIT_KEY, 1):
++                ap.error("末段跳关取证只用于 L2 驻车搜弧候选且只运行一轮")
++        elif a.scene not in CONTINUOUS_KEYS or a.task not in ("", a.scene) or a.rounds != 1:
+*** End Patch
