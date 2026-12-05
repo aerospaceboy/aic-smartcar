@@ -27,6 +27,7 @@
 26,chelianghuiru,车辆汇入,110,,HISTORICAL_TELEMETRY,24.298,30.996,0,0,-1.8,历史遥测，场景专用完整验收未确认
 27,cheliangqiechu,车辆切出,110,,HISTORICAL_TELEMETRY,40.847,99.787,0,0,-1.7,历史遥测，场景专用完整验收未确认
 L1,lianxu,连续道路 L1,,,REAL_PARTIAL,359.563,1339.577,362,25,-5.16,轮次131007确认前四检查点；末项全车入位保持4.320秒后平台结束；未取得得分
+L2,lianxu2,连续道路 L2,,,REAL_PARTIAL,402.979,1546.438,1311,173,-12.51,轮次132311已观测6个检查点且未重开；最后平行泊车因净空不足停止；无得分
 V1,vla_TextNavParking,文本导航与规范停车,,0,REAL_PARTIAL,24,,,,,轮次131728真图OCR并写入333帧；驻车探针主动截止；Player.log 0
 V2,vla_IllegalParkingDetection,停车区违规检测,,0,REAL_PARTIAL,,,,,,轮次130641采集20张真图；编号未确认且未上报违规；Player.log 0
 V3,vla_ZoneComplianceCheck,功能区合规审查,,0,REAL_PARTIAL,24,,,,,轮次131646真实近拍54张；规则仍有错字且未上报违规；Player.log 0

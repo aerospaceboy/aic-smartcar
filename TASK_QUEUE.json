@@ -417,6 +417,16 @@
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
       "status": "SAFETY_GATE_VERIFIED"
+    },
+    "continuous_length_trials": {
+      "L2": {
+        "evidence": "logs/runs/132311_lianxu2_r1/summary.json",
+        "status": "REAL_PARTIAL",
+        "checkpoint_transitions": 6,
+        "elements": 7,
+        "restarts": 0,
+        "official_score": null
+      }
     }
   },
   "runtime_regression": {
@@ -440,7 +450,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 100,
+    "unit_tests": 113,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
   }
