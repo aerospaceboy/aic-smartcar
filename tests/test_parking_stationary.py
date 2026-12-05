@@ -5,7 +5,9 @@ from metacar import GearMode, ObstacleType
 
 from aic.geometry import RoutePath
 from aic.params import SceneParams
-from aic.parking_maneuver import MarkingStationaryParkingManeuver, ParkingManeuver, StationaryParkingManeuver
+from aic.parking_maneuver import (
+    MarkingPastParkingManeuver, MarkingStationaryParkingManeuver, ParkingManeuver, StationaryParkingManeuver,
+)
 from aic.parking_plan import PathSegment
 from aic.tasks import MarkingStationaryParkTask, ParkTask, StationaryAuditParkTask, build_task
 
@@ -127,3 +129,15 @@ def test_new_marking_candidate_brakes_if_vehicle_leaves_checked_arc():
     command, _ = maneuver._track(_state(1, 0, 0.5), line, (0.0, 0.45, 0.0))
     assert command.throttle == 0 and command.brake > 0
     assert maneuver.acceptance["tracking_deviation_stop"]["position_error_m"] == 0.45
+
+
+def test_past_stage_uses_forward_lane_progress_and_refuses_premature_parked_search():
+    maneuver = MarkingPastParkingManeuver()
+    maneuver.past_route = RoutePath([(20, 0), (0, 0), (-15, 0)])
+    slot = Data(x=0.0, y=6.0)
+    assert not maneuver._stage_trigger((4.0, 0.0, math.pi), slot, 7.2, 0.4)[0]
+    reached, evidence = maneuver._stage_trigger((-4.2, 0.0, math.pi), slot, 7.2, 0.4)
+    assert reached and evidence["predicted_past_slot_at_stop_m"] == 4.6
+    maneuver.stationary = {}
+    assert maneuver._planning_site_error((-3.9, 0.0, math.pi), slot, 7.2)
+    assert maneuver._planning_site_error((-4.2, 0.0, math.pi), slot, 7.2) is None

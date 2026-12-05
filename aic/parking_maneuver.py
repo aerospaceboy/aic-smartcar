@@ -493,6 +493,13 @@ class StationaryParkingManeuver(ParkingManeuver):
     def _staging_distance(self, pose, target, distance, staging_lead):
         return max(0.0, distance - staging_lead)
 
+    def _stage_trigger(self, pose, target, distance, staging_lead):
+        staging_distance = self._staging_distance(pose, target, distance, staging_lead)
+        return staging_distance <= self.stop_target_m, {"predicted_goal_distance_at_stop_m": round(staging_distance, 3)}
+
+    def _planning_site_error(self, pose, target, distance):
+        return None
+
     def step(self, msg, st, dt, goal):
         if self.failure:
             control = self._brake(msg.main_vehicle.gear) if abs(st.v) >= 0.06 else VehicleControl(gear=GearMode.PARKING)
@@ -516,16 +523,16 @@ class StationaryParkingManeuver(ParkingManeuver):
         self.slot = observed_slot(msg, goal) or self.slot
         target = self.slot or goal
         distance = math.hypot(st.x - target.x, st.y - target.y) if target is not None else st.d_goal
-        staging_distance = self._staging_distance(pose, target, distance, staging_lead)
         if self.stationary is None:
-            if staging_distance > self.stop_target_m and clearance > 1.25 + lead:
+            stage_now, staging_evidence = self._stage_trigger(pose, target, distance, staging_lead)
+            if not stage_now and clearance > 1.25 + lead:
                 return None, False
             self.stationary = {
                 "brake_start_s": round(st.sim_t, 3), "brake_start_speed_mps": round(speed, 3),
                 "brake_start_goal_distance_m": round(distance, 3),
                 "brake_lead_estimate_m": round(lead, 3), "brake_frames_commanded": 0,
                 "staging_lead_estimate_m": round(staging_lead, 3),
-                "predicted_goal_distance_at_stop_m": round(staging_distance, 3),
+                **staging_evidence,
                 "search_attempts": 0, "sweep_checks": 0,
             }
             self.acceptance["stationary_search"] = self.stationary
@@ -562,6 +569,9 @@ class StationaryParkingManeuver(ParkingManeuver):
             return self._park_after_failure("安全停车后仍未收到SDK车位")
         if clearance < 0.26:
             return self._park_after_failure(f"停车后完整车身净空 {clearance:.3f}m < 0.26m，跳过搜弧")
+        site_error = self._planning_site_error(pose, self.slot, distance)
+        if site_error is not None:
+            return self._park_after_failure(site_error)
 
         evidence["search_attempts"] = 1
         started = time.monotonic()
@@ -589,3 +599,34 @@ class MarkingStationaryParkingManeuver(StationaryParkingManeuver):
         projected = math.hypot(target.x - (x + staging_lead * math.cos(yaw)),
                                target.y - (y + staging_lead * math.sin(yaw)))
         return min(distance, projected)
+
+
+class MarkingPastParkingManeuver(MarkingStationaryParkingManeuver):
+    """Stage past the projected slot on a verified directed lane."""
+
+    stop_past_m = 4.5
+
+    def __init__(self):
+        super().__init__()
+        self.past_route = None
+
+    def _stage_trigger(self, pose, target, distance, staging_lead):
+        if self.past_route is None or target is None:
+            return False, {"past_staging_unavailable": True}
+        x, y, yaw = pose
+        goal_s = self.past_route.project(target.x, target.y)[0]
+        stop_s = self.past_route.project(x + staging_lead * math.cos(yaw),
+                                        y + staging_lead * math.sin(yaw))[0]
+        predicted_past = stop_s - goal_s
+        return predicted_past >= self.stop_past_m, {
+            "staging_target_past_slot_m": self.stop_past_m,
+            "predicted_past_slot_at_stop_m": round(predicted_past, 3), "slot_lane_s_m": round(goal_s, 3),
+        }
+
+    def _planning_site_error(self, pose, target, distance):
+        _, evidence = self._stage_trigger(pose, target, distance, 0.0)
+        passed = evidence.get("predicted_past_slot_at_stop_m")
+        self.stationary["actual_past_slot_at_stop_m"] = passed
+        if passed is None or not self.stop_past_m - 0.45 <= passed <= 6.0:
+            return "停稳位姿未到达经核验的超位窗口，保持停车并跳过搜弧"
+        return None

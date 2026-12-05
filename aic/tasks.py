@@ -365,10 +365,12 @@ class MarkingAuditParkTask(AuditedParkTask):
     """Explicit vertical-parking trial using a published lane-center approach."""
 
     title = "垂直泊车标线核查候选"
+    scene_names = ("垂直车道泊车", "垂直泊车")
 
-    def __init__(self, path, goal, sp, *, static=None):
+    def __init__(self, path, goal, sp, *, static=None, active_element=None):
         super().__init__(path, goal, sp)
         self.static = static
+        self.active_element = active_element
         self.marking_failure = None
         self.lane_tools = None
         self.lane_goal_s = None
@@ -382,19 +384,39 @@ class MarkingAuditParkTask(AuditedParkTask):
         control = VehicleControl(gear=gear, brake=0.12)
         return TaskOutput(control, note=reason, failure=reason if abs(st.v) < 0.06 else "")
 
-    def step(self, msg, st, dt):
+    def _bind_marking(self, pose, body):
         from .parking_marking import ParkingMarkingAudit
+
+        return ParkingMarkingAudit.bind(self.static, pose, self.goal, body)
+
+    def _configure_marking(self, marking):
+        pass
+
+    def _scene_matches(self, msg):
+        if self.static is None or self.goal is None:
+            return False
+        if self.active_element is None:
+            return len(self.static.sub_scenes) == 1 and self.static.sub_scenes[0].name in self.scene_names
+        status = msg.scene_status
+        expected = self.active_element.end_point
+        actual = status.end_point
+        return (self.active_element in self.static.sub_scenes and status.sub_scene_name == self.active_element.name and
+                self.active_element.name in self.scene_names and expected is not None and actual is not None and
+                math.hypot(expected.x - actual.x, expected.y - actual.y) <= 1.0 and
+                math.hypot(expected.x - self.goal.x, expected.y - self.goal.y) <= 1.0)
+
+    def step(self, msg, st, dt):
         from .parking_plan import VehicleFootprint
         from .path_tools import PathTools
 
         if self.maneuver.marking is None and self.marking_failure is None:
-            names = [s.name for s in self.static.sub_scenes] if self.static is not None else []
-            if names not in (["垂直车道泊车"], ["垂直泊车"]) or self.goal is None:
-                self.marking_failure = "标线候选仅接受带公开终点的独立垂直泊车场景"
+            if not self._scene_matches(msg):
+                self.marking_failure = "标线候选未核验当前泊车元素及SDK公开终点"
             else:
                 body = VehicleFootprint(msg.main_vehicle.length or P.VEH_LEN, msg.main_vehicle.width or P.VEH_W)
                 try:
-                    marking = ParkingMarkingAudit.bind(self.static, (st.x, st.y, st.yaw), self.goal, body)
+                    marking = self._bind_marking((st.x, st.y, st.yaw), body)
+                    self._configure_marking(marking)
                 except ValueError as exc:
                     self.marking_failure = str(exc)
                 else:
@@ -442,6 +464,28 @@ class MarkingStationaryParkTask(MarkingAuditParkTask):
         from .parking_maneuver import MarkingStationaryParkingManeuver
 
         self.maneuver = MarkingStationaryParkingManeuver()
+
+
+class MarkingPastParkTask(MarkingAuditParkTask):
+    """Train one marked parking approach using a lane-relative stop."""
+
+    title = "垂直泊车车道超位驻车候选"
+
+    def __init__(self, path, goal, sp, *, static=None, active_element=None, stop_past_m=None):
+        super().__init__(path, goal, sp, static=static, active_element=active_element)
+        from .parking_maneuver import MarkingPastParkingManeuver
+
+        self.maneuver = MarkingPastParkingManeuver()
+        if active_element is not None and stop_past_m is None:
+            self.marking_failure = "连续泊车元素需独立核验车道超位目标"
+        if stop_past_m is not None:
+            if not 0.0 < stop_past_m < 6.0:
+                raise ValueError("泊车超位目标必须位于已有限定预对齐范围内")
+            self.maneuver.stop_past_m = stop_past_m
+
+    def _configure_marking(self, marking):
+        marking.include_same_direction_side_edges(self.goal)
+        self.maneuver.past_route = marking.path
 
 
 class StationaryAuditParkTask(AuditedParkTask):
@@ -528,6 +572,8 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         return MarkingAuditParkTask(path, goal, sp, static=static)
     if key == "park-marking-stationary":
         return MarkingStationaryParkTask(path, goal, sp, static=static)
+    if key == "park-marking-past":
+        return MarkingPastParkTask(path, goal, sp, static=static)
     if key == "park-stationary-audit":
         return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:

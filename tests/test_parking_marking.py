@@ -8,7 +8,7 @@ from aic.params import SceneParams
 from aic.parking_marking import ParkingMarkingAudit
 from aic.parking_maneuver import AxleFootprint
 from aic.parking_plan import PathSegment, VehicleFootprint
-from aic.tasks import MarkingAuditParkTask, ParkTask, build_task
+from aic.tasks import MarkingAuditParkTask, MarkingPastParkTask, ParkTask, build_task
 
 
 def _lane(name, x, y0, y1, middle):
@@ -67,3 +67,30 @@ def test_marking_candidate_is_explicit_and_default_park_task_is_untouched():
     assert type(build_task("chunzhichedaoboche", path, goal, SceneParams(), static=scene)) is ParkTask
     explicit = build_task("park-marking-audit", path, goal, SceneParams(), static=scene)
     assert isinstance(explicit, MarkingAuditParkTask)
+
+
+def test_explicit_past_trial_uses_near_same_direction_side_edge_only():
+    scene, start, goal, body = _fixture()
+    edge_lane = _lane("same-direction-side", -6, 15, -20, -4)
+    edge_lane.right_border.type.name = "SIDE_LINE"
+    scene.roads[1].lanes.append(edge_lane)
+    opposing = _lane("opposing-side", -12, -20, 15, -10)
+    opposing.right_border.type.name = "SIDE_LINE"
+    scene.roads[1].lanes.append(opposing)
+    audit = ParkingMarkingAudit.bind(scene, start, goal, body)
+    audit.include_same_direction_side_edges(goal)
+    assert audit.evidence["parking_side_sources"] == [("parking", "same-direction-side")]
+    pose = -7.0, 0.0, 0.0
+    assert not audit.pose_safe(body.corners(*pose), body, pose, on_approach=False, margin=0.15)
+
+
+def test_past_candidate_requires_independent_calibration_for_continuous_element():
+    static, start, goal, _ = _fixture()
+    element = Data(name="垂直车道泊车", end_point=goal)
+    static.sub_scenes = [Data(name="车辆直行"), element]
+    path = RoutePath([(-2, 30), (-2, -15)])
+    no_calibration = MarkingPastParkTask(path, goal, SceneParams(), static=static, active_element=element)
+    assert no_calibration.marking_failure
+    selected = MarkingPastParkTask(path, goal, SceneParams(), static=static, active_element=element, stop_past_m=4.0)
+    assert selected._scene_matches(Data(scene_status=Data(sub_scene_name=element.name, end_point=goal)))
+    assert not selected._scene_matches(Data(scene_status=Data(sub_scene_name="车辆直行", end_point=goal)))

@@ -68,7 +68,9 @@ class ParkingMarkingAudit:
 
     def __init__(self, path, chain):
         self.path = path
+        self._chain = tuple(chain)
         self.left, self.right, self.middle, self.solid = [], [], [], []
+        self.side_edges = []
         for item in chain:
             for border, dest in ((item.lane.left_border, self.left), (item.lane.right_border, self.right)):
                 sections = list(_oriented_border(border, item.path))
@@ -83,6 +85,34 @@ class ParkingMarkingAudit:
             "middle_segments": len(self.middle), "solid_segments": len(self.solid),
             "path_checks": 0, "line_safe_paths": 0,
         }
+
+    def include_same_direction_side_edges(self, goal):
+        """Retain nearby published roadside markings from the assigned roads."""
+        edges = set()
+        sources = set()
+        for item in self._chain:
+            start, end = item.path.pts[0], item.path.pts[-1]
+            direction = math.atan2(end[1] - start[1], end[0] - start[0])
+            for lane in item.road.lanes:
+                points = _line_points(lane.path_points)
+                if len(points) < 2:
+                    continue
+                a, b = points[0], points[-1]
+                heading = math.atan2(b[1] - a[1], b[0] - a[0])
+                if abs(wrap(heading - direction)) > math.radians(25):
+                    continue
+                for border in (lane.left_border, lane.right_border):
+                    if border.type.name != "SIDE_LINE":
+                        continue
+                    vertices = _line_points(border.path_points)
+                    for a, b in zip(vertices, vertices[1:]):
+                        if min(math.dist(a, (goal.x, goal.y)), math.dist(b, (goal.x, goal.y))) <= 20.0:
+                            edges.add(tuple(sorted((a, b))))
+                            sources.add((item.road.id, lane.id))
+        if not edges:
+            raise ValueError("车位附近缺少可核验的同向道路边线")
+        self.side_edges = sorted(edges)
+        self.evidence.update(parking_side_segments=len(edges), parking_side_sources=sorted(sources))
 
     @classmethod
     def bind(cls, static, pose, goal, footprint):
@@ -154,7 +184,11 @@ class ParkingMarkingAudit:
                 clearance = _signed_clearance(corner, border)
                 if clearance is None or clearance < margin:
                     return False
-        for a, b in self.solid:
+        bounds = math.hypot(footprint.length / 2 + margin, footprint.width / 2 + margin)
+        for a, b in (*self.solid, *self.side_edges):
+            if (min(a[0], b[0]) > center[0] + bounds or max(a[0], b[0]) < center[0] - bounds or
+                    min(a[1], b[1]) > center[1] + bounds or max(a[1], b[1]) < center[1] - bounds):
+                continue
             local_a, local_b = to_local(center, (a, b))
             if _segment_hits_box((*local_a, *local_b), footprint.length / 2 + margin,
                                  footprint.width / 2 + margin):
