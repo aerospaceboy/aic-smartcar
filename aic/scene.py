@@ -126,6 +126,7 @@ class SceneSession:
     auto_launch: bool = True
     timeout: float = 0.0
     tag: str = ""
+    settlement_wait: float = 8.0
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
@@ -283,7 +284,8 @@ class SceneSession:
         # 场景在 socket 关闭后会发起「结束场景请求」，并只在进程退出时 flush Player.log，
         # 因此必须等它自行退出再解析得分（不要提前 terminate，否则结算行会丢）。
         finish["score_visible_before_process_cleanup"], _ = parse_score(started, before_log)
-        scene_exited = _graceful_close(proc, evidence=finish)
+        finish["natural_exit_wait_s"] = self.settlement_wait
+        scene_exited = _graceful_close(proc, wait_natural=self.settlement_wait, evidence=finish)
         finish["process_cleanup_wall_s"] = round(time.time() - t0, 3)
         score, score_src = None, "未找到结算记录"
         for _ in range(6):

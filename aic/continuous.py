@@ -75,6 +75,8 @@ class _ElementEvidence:
     resets: int = 0
     deadline_s: float | None = None
     timeout_observed: bool = False
+    failure: str | None = None
+    pose_frames: int = 0
     line_frames: Counter = field(default_factory=Counter)
     line_coverage_frames: int = 0
 
@@ -87,6 +89,8 @@ class _ElementEvidence:
             outcome = "checkpoint_proximity_observed"
         elif self.timeout_observed:
             outcome = "timeout_reset_observed"
+        elif self.failure is not None:
+            outcome = "candidate_stopped"
         elif self.enter is not None:
             outcome = "incomplete"
         else:
@@ -110,6 +114,8 @@ class _ElementEvidence:
             "clock_resets_in_element": self.resets,
             "first_clock_reset": self.first_reset,
             "timeout_observed": self.timeout_observed,
+            "candidate_failure": self.failure,
+            "pose_frames": self.pose_frames,
             "hard_line_evidence": "observed" if self.line_coverage_frames else "unavailable",
             "frames_with_nearby_lane_geometry": self.line_coverage_frames,
             "hard_line_overlap_frames": dict(self.line_frames) if self.line_coverage_frames else None,
@@ -319,12 +325,15 @@ class ContinuousTask(TaskBase):
     def _record_advance(self, name: str, reset: bool) -> None:
         old = self.element_records[self.element_index]
         checkpoint_observed = self.element_index in self.elements_completed
+        outcome = "sdk_advanced_without_local_completion_evidence"
+        if checkpoint_observed:
+            outcome = ("sdk_advanced_after_parking_hold" if self.element_index in self.parking_tasks
+                       else "sdk_advanced_after_checkpoint_proximity")
         old.exit = {
             "elapsed_s": round(self.elapsed, 3),
             "next_sdk_name": name,
             "next_clock_reset": reset,
-            "outcome": "sdk_advanced_after_local_completion" if checkpoint_observed else
-                       "sdk_advanced_without_local_completion_evidence",
+            "outcome": outcome,
         }
         self.element_index += 1
         self.off_route_for = self.no_progress_for = 0.0
@@ -364,6 +373,7 @@ class ContinuousTask(TaskBase):
         if record.enter is None:
             record.enter = pose
         record.last = pose
+        record.pose_frames += 1
         if (self.blocked is None and pose["checkpoint_distance_m"] is not None and
                 (record.nearest is None or pose["checkpoint_distance_m"] < record.nearest["checkpoint_distance_m"])):
             record.nearest = pose
@@ -437,6 +447,8 @@ class ContinuousTask(TaskBase):
     def _blocked_output(self, st: VehicleState) -> TaskOutput:
         if self.blocked_at is None:
             self.blocked_at = st.sim_t
+        if self.observed_index is not None:
+            self.element_records[self.observed_index].failure = self.blocked
         if abs(st.v) < 0.06:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=self.blocked,
                               failure=self.blocked)
@@ -487,6 +499,8 @@ class ContinuousTask(TaskBase):
                 goal = active_goal or self.elements[self.element_index].end_point
                 self.parking_tasks[self.element_index] = ParkTask(self.path, goal, replace(self.sp, v_cruise=3.2))
             parking = self.parking_tasks[self.element_index].step(msg, st, dt)
+            if parking.failure:
+                self.element_records[self.element_index].failure = parking.failure
             if parking.done:
                 self.elements_completed.add(self.element_index)
                 self.done = len(self.elements_completed) == len(self.elements) and not approach_gap

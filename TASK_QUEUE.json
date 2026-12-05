@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:36:05",
+  "updated": "2026-12-05T13:12:43",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -401,6 +401,11 @@
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
       "next": "由赛方提供仿真场景"
+    },
+    "parking_settlement": {
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/runs/130836_chunzhichedaoboche_r1/diagnosis.json",
+      "next": "L1捕捉SDK结束；21延长等待与客户端只读取证"
     }
   },
   "runtime_regression": {

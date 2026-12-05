@@ -103,7 +103,7 @@ def test_ordered_advance_separates_checkpoint_boundary_and_score_evidence():
     a, b = task.acceptance["element_evidence"]
     assert a["sdk_checkpoint_xy"] == [4, 0]
     assert a["closest_checkpoint_pose"]["checkpoint_distance_m"] == 1.0
-    assert a["outcome"] == "sdk_advanced_after_local_completion"
+    assert a["outcome"] == "sdk_advanced_after_checkpoint_proximity"
     assert a["clock_resets_in_element"] == 0 and a["exit"]["next_clock_reset"]
     assert a["hard_line_overlap_frames"] == {"SOLID_LINE": 1} and a["official_element_score"] is None
     assert b["hard_line_evidence"] == "unavailable" and b["hard_line_overlap_frames"] is None
@@ -140,3 +140,4 @@ def test_prolonged_stall_and_persistent_route_error_end_the_training_attempt():
         assert expect in out.failure
         assert out.vc.gear.name == "PARKING"
         assert task.acceptance["elements_completed"] == 0
+        assert expect in task.acceptance["element_evidence"][0]["candidate_failure"]

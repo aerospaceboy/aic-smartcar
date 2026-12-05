@@ -1,0 +1,155 @@
+{
+  "scene": "chunzhichedaoboche",
+  "task": "泊车任务",
+  "round": 1,
+  "tag": "sdk-finish-evidence-21",
+  "launch": {
+    "mode": "pulse",
+    "plain_throttle": 0.013
+  },
+  "end_reason": "SDK 平台结束事件",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "code_revision": "25c204c4f89f5a1ec4ff6cd63fc6e92501698012",
+  "settlement": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 55.676,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close",
+    "process_cleanup_wall_s": 64.229
+  },
+  "route_length_m": 34.261,
+  "acceptance": {
+    "position_error_m": 0.056,
+    "heading_error_deg": 0.12,
+    "footprint_margin_m": 0.149,
+    "min_obstacle_clearance_m": 0.996,
+    "hold_s": 3.981,
+    "complete": false,
+    "plan": "pre-align",
+    "pre_align": [
+      -3.85,
+      -0.12,
+      -0.0
+    ],
+    "tracking_axle_offset_m": 1.45,
+    "segments": [
+      {
+        "gear": "D",
+        "radius_m": 32.0,
+        "length_m": 13.781,
+        "curvature_per_m": 0.03125,
+        "start_pose": [
+          -0.7340069456498964,
+          8.374922339845227,
+          -1.56044652433057
+        ],
+        "end_pose": [
+          2.3260482528658244,
+          -4.953274620094177,
+          -1.12978331254494
+        ]
+      },
+      {
+        "gear": "R",
+        "radius_m": 8.433,
+        "length_m": 9.527,
+        "curvature_per_m": -0.11858300476647482,
+        "start_pose": [
+          2.3260482528658244,
+          -4.953274620094177,
+          -1.12978331254494
+        ],
+        "end_pose": [
+          -5.3,
+          -0.12,
+          0.0
+        ]
+      },
+      {
+        "gear": "R",
+        "radius_m": null,
+        "length_m": 3.95,
+        "curvature_per_m": 0.0,
+        "start_pose": [
+          -5.3,
+          -0.12,
+          0.0
+        ],
+        "end_pose": [
+          -9.25,
+          -0.12,
+          0.0
+        ]
+      }
+    ],
+    "attempts": [
+      {
+        "s": 23.14,
+        "t": 19.83,
+        "distance_m": 9.989,
+        "reason": "pre-align"
+      }
+    ],
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 1605,
+    "footprint_frames": 1663,
+    "full_footprint_line_overlap_frames": {
+      "MIDDLE_LINE": 651
+    },
+    "first_line_overlap": {
+      "MIDDLE_LINE": {
+        "sim_t": 15.4083929,
+        "vehicle_xy": [
+          -1.307,
+          21.65
+        ],
+        "line_segment_xy": [
+          0.01,
+          16.91,
+          0.01,
+          20.89
+        ],
+        "published_lane_borders": [
+          {
+            "road": "4",
+            "lane": "9",
+            "side": "left",
+            "type": "MIDDLE_LINE"
+          }
+        ]
+      }
+    },
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 34.249,
+  "min_dist_to_goal_m": 0.06,
+  "arrived": false,
+  "task_time_s": 55.573,
+  "frames": 1663,
+  "max_speed_mps": 4.545,
+  "max_speed_kmh": 16.36,
+  "a_max": 5.61,
+  "a_min": -5.37,
+  "a_over_5": 22,
+  "lane_cross_frames": 800,
+  "max_abs_e_m": 10.272,
+  "min_gap_m": null,
+  "final_speed_mps": 0.0,
+  "scene_exited": true,
+  "scene_log_bytes": 16233,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\04_q3_75pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1\\05_final_95pct.jpg"
+    }
+  }
+}

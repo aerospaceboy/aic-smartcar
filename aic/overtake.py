@@ -67,6 +67,12 @@ def lane_change_offset(progress: float, total_offset: float) -> float:
     return total_offset * t * t * t * (10.0 + t * (-15.0 + 6.0 * t))
 
 
+def lane_change_duration(speed_mps: float) -> float:
+    """Return the existing lane-change duration for a measured entry speed."""
+    speed = max(speed_mps, 0.5)
+    return max(MIN_CHANGE_SEC, max(CHANGE_LEN_MIN, CHANGE_LEN_PER_MPS * speed) / speed)
+
+
 @dataclass
 class LaneGraph:
     """车道拓扑：lane_id -> {center_points, left_id, right_id, road_id, width}。"""
@@ -338,8 +344,7 @@ class OvertakeMachine:
         self._from = self.offset
         self._to = float(target)
         if dur is None:
-            speed = max(v, 0.5)                     # 防止 v≈0 时除零；静止起步按 0.5 m/s 计
-            dur = max(MIN_CHANGE_SEC, max(CHANGE_LEN_MIN, CHANGE_LEN_PER_MPS * speed) / speed)
+            dur = lane_change_duration(v)
         self._dur = max(float(dur), 1e-3)
         self._t_change = 0.0
 

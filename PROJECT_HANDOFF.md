@@ -284,3 +284,8 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 22/23 提前规划和制动对照轮在正净空0.174/0.097m停车。24 补偿实跑到90s仍卡在前进末段，已回退坡道补偿。15 停后准备实验用 --task overtake-retry-15 显式启用。
 - L1 4.5m/s全程对照：第4元素累计78.401–278.424s，s1144.772m后出现约533.142m位姿跳回，集中故障停车，仍为3/5项。原8.328m/s出现在旧档案用时清零和174.59m位姿跳变同一帧，属于平台重置后的速度观测。
 - L1 最佳候选4.8m/s。第4元素190.946s到达检查点，5个元素均接入，前4个检查点有完成证据，最后停车全车入位（0.047m、0.01°、车身边距0.158m），SDK在停稳4.046s时结束。官方分未确认。复现：python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 390 --tag continuous-element-time-budget --no-record。证据：logs/runs/122849_lianxu_r1/summary.json。
+
+
+## 20. 真实结算与全赛项验收
+
+- 21 轮次 130836 收到 SDK 平台结束，无本地 break；3.981s 本地保持，进程等8s后温和退出，前后均无得分。首次重叠 road4/lane9 左侧 MIDDLE_LINE，实图为道路双黄实线。
