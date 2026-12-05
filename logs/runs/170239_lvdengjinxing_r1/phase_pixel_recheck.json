@@ -1,0 +1,185 @@
+{
+  "run": "170239_lvdengjinxing_r1",
+  "candidate_signal_road": "1",
+  "min_sensor_chroma_delta_8bit": 6.0,
+  "cameras": {
+    "0": {
+      "archived_resolutions_hw": {
+        "2x2": 43,
+        "480x640": 13
+      },
+      "aligned_transitions": [
+        {
+          "sim_t": 24.44255,
+          "transition": [
+            2,
+            1
+          ],
+          "pair_frames": [
+            1,
+            1
+          ],
+          "worst_xy_registration_shift_px": 0.011493358119468434,
+          "image_shape": [
+            480,
+            640,
+            3
+          ],
+          "ego_xy_yaw": [
+            -5.59,
+            24.007,
+            -1.5707963267948966
+          ],
+          "camera": {
+            "id": "0",
+            "position": {
+              "x": 1.67,
+              "y": 0.0,
+              "z": 1.91
+            },
+            "orientation": {
+              "ori_x": 0.0,
+              "ori_y": 0.0,
+              "ori_z": 0.0
+            },
+            "fov": 60.0000038,
+            "intrinsic_matrix": [
+              554.2563,
+              0.0,
+              320.0,
+              0.0,
+              415.6922,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_width": 640,
+            "image_height": 480
+          },
+          "sdk_light_base_u_px": 373.13733825222647
+        },
+        {
+          "sim_t": 34.45934,
+          "transition": [
+            1,
+            2
+          ],
+          "pair_frames": [
+            2,
+            2
+          ],
+          "worst_xy_registration_shift_px": 0.011285571185601353,
+          "image_shape": [
+            480,
+            640,
+            3
+          ],
+          "ego_xy_yaw": [
+            -5.59,
+            24.007,
+            -1.5707963267948966
+          ],
+          "camera": {
+            "id": "0",
+            "position": {
+              "x": 1.67,
+              "y": 0.0,
+              "z": 1.91
+            },
+            "orientation": {
+              "ori_x": 0.0,
+              "ori_y": 0.0,
+              "ori_z": 0.0
+            },
+            "fov": 60.0000038,
+            "intrinsic_matrix": [
+              554.2563,
+              0.0,
+              320.0,
+              0.0,
+              415.6922,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_width": 640,
+            "image_height": 480
+          },
+          "sdk_light_base_u_px": 373.13733825222647
+        },
+        {
+          "sim_t": 74.5421448,
+          "transition": [
+            1,
+            2
+          ],
+          "pair_frames": [
+            1,
+            1
+          ],
+          "worst_xy_registration_shift_px": 0.008078799425257705,
+          "image_shape": [
+            480,
+            640,
+            3
+          ],
+          "ego_xy_yaw": [
+            -5.59,
+            24.007,
+            -1.5707963267948966
+          ],
+          "camera": {
+            "id": "0",
+            "position": {
+              "x": 1.67,
+              "y": 0.0,
+              "z": 1.91
+            },
+            "orientation": {
+              "ori_x": 0.0,
+              "ori_y": 0.0,
+              "ori_z": 0.0
+            },
+            "fov": 60.0000038,
+            "intrinsic_matrix": [
+              554.2563,
+              0.0,
+              320.0,
+              0.0,
+              415.6922,
+              240.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "image_width": 640,
+            "image_height": 480
+          },
+          "sdk_light_base_u_px": 373.13733825222647
+        }
+      ],
+      "red": {
+        "peak_xy_px": [
+          12,
+          321
+        ],
+        "repeat_support": 2,
+        "median_chroma_change": 7.0,
+        "pixels_with_repeat_support": 0
+      },
+      "green": {
+        "peak_xy_px": [
+          224,
+          247
+        ],
+        "repeat_support": 1,
+        "median_chroma_change": 0.0,
+        "pixels_with_repeat_support": 0
+      }
+    }
+  },
+  "association_scope": "All-pixel evidence from SDK-paired decoded images. Base-bearing projection uses the published camera mount and signal position; it does not predict the cantilever lamp-head pixel or verify orientation.",
+  "authorizes_release": false
+}

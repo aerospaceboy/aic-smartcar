@@ -105,7 +105,7 @@ def review(run, road_id, lane_id):
             "native_expanded_west_edge_clearance_upper_m": robust_upper,
             "native_terminal_excluded": robust_upper < 0,
             "native_exclusion_method": "Support bound over all orientations and contained centers. A negative value places "
-            "the inflated west edge upstream of even the westernmost boundary x. Angular sampling reserve is included.",
+            "the inflated west edge west of even the westernmost boundary x. Angular sampling reserve is included.",
             "euclidean_terminal_only_witness": witness[1] if witness else None,
             "scope": "Static pose check. No searched path, change of runtime guard, parking hold, or official score."}
 

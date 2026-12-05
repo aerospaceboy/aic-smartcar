@@ -6,7 +6,7 @@ import argparse
 import json
 import math
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -15,7 +15,8 @@ from aic import params
 from aic.geometry import RoutePath
 from aic.parking_maneuver import VehicleFootprint
 from aic.parking_plan import to_local
-from aic.signal_wait_25 import FRONT_STOP_BUFFER_M
+from aic.signal25_phase_capture import CAPTURE_SPAN_S
+from aic.signal_wait_25 import APPROACH_SPEED_CAP_MPS, FRONT_STOP_BUFFER_M
 
 
 PARTICIPANTS = {"CAR", "TRUCK", "BUS", "SPECIAL_VEHICLE", "MOTORCYCLE", "BICYCLE", "RIDER", "PEDESTRIAN", "DYNAMIC"}
@@ -42,12 +43,42 @@ def _observed_shape(obj):
     return VehicleFootprint(length, width).corners(obj["pos_x"], obj["pos_y"], -math.radians(obj["ori_z"]))
 
 
+def _records(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def _image_pairs(capture):
+    frames = {}
+    for image in _records(capture / "images.jsonl"):
+        if (capture / image["file"]).is_file():
+            frames.setdefault(image["camera_id"], {})[image["frame_id"]] = image
+    pairs = []
+    for event in _records(capture / "transitions.jsonl"):
+        if not event["image_burst_requested"]:
+            continue
+        frame_id = event["frame_id"]
+        cameras = {}
+        for camera_id, images in frames.items():
+            nearby = [index for index, image in images.items() if min(image["shape"][:2]) >= 64
+                      and abs(image["sim_t"] - event["sim_t"]) <= CAPTURE_SPAN_S]
+            before = [index for index in nearby if index < frame_id]
+            after = [index for index in nearby if index > frame_id]
+            if before or after or frame_id in images:
+                cameras[camera_id] = {"before": before, "at_transition": frame_id in nearby, "after": after,
+                                      "shape_at_transition": images[frame_id]["shape"] if frame_id in images else None}
+        pairs.append({"sim_t": event["sim_t"], "frame_id": frame_id, "cameras": cameras})
+    return pairs
+
+
 def review(run):
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))["acceptance"]
     status = summary["signal_wait_25"]
     directory = run / "signal25_diagnostics"
     geometry = json.loads((directory / "geometry.json").read_text(encoding="utf-8"))
-    rows = [json.loads(line) for line in (directory / "observations.jsonl").read_text(encoding="utf-8").splitlines()]
+    capture = directory / "phase_capture"
+    dense_rows = _records(capture / "frames.jsonl")
+    sparse_rows = _records(directory / "observations.jsonl")
+    rows = dense_rows or sparse_rows
     if not rows or not status["receiving_lane"]:
         raise ValueError("Archive lacks a uniquely associated receiving lane or SDK timeline")
     roads = {road["id"]: road for road in geometry["roads"]}
@@ -72,6 +103,7 @@ def review(run):
     candidate_phases = Counter()
     candidate_transitions = []
     receipt_occupancy = Counter()
+    exit_sample_times = defaultdict(list)
     occupancy_objects = {}
     crossing_hits = junction_presence = 0
     nearest_crossing = closest_junction_actor = None
@@ -90,7 +122,7 @@ def review(run):
                 candidate_transitions.append({"t_s": t, "state": phase, "remaining_s": light["straight_remaining_time"],
                                               "position": light["position"], "light_id": light["id"]})
 
-        for obstacle in row["obstacles_within_55m"]:
+        for obstacle in row.get("obstacles", row.get("obstacles_within_55m", [])):
             corners = _observed_shape(obstacle)
             if corners is None:
                 continue
@@ -102,6 +134,8 @@ def review(run):
             if exit_gap <= 0.0:
                 group = "collocated_with_light" if same_pole else kind
                 receipt_occupancy[group] += 1
+                if not exit_sample_times[group] or exit_sample_times[group][-1] != t:
+                    exit_sample_times[group].append(t)
                 occupancy_objects.setdefault((group, obstacle["id"]), dict(sample, footprint_clearance_m=exit_gap))
             if kind not in PARTICIPANTS:
                 continue
@@ -117,6 +151,7 @@ def review(run):
 
     return {
         "run": run.name, "samples": len(rows), "sample_time_s": [rows[0]["sim_t"], rows[-1]["sim_t"]],
+        "dense_public_sdk_trace": bool(dense_rows),
         "maximum_sample_interval_s": max((b["sim_t"] - a["sim_t"] for a, b in zip(rows, rows[1:])), default=None),
         "signal": {"approach_road_id": approach["id"], "samples_with_unique_approach_light": inbound_signal,
                    "receiving_road_id": receiving["id"], "samples_with_unique_receiving_light": candidate_signal,
@@ -124,13 +159,21 @@ def review(run):
                    "signal_facing_published": False, "ego_phase_confirmed": False},
         "exit": {"lane_id": lane["id"], "entry_xy": exit, "receiving_length_m": params.VEH_LEN + FRONT_STOP_BUFFER_M,
                  "occupied_object_samples": receipt_occupancy, "first_by_published_object": list(occupancy_objects.values()),
+                 "occupied_snapshot_span_by_class": {
+                     kind: {"frames": len(times), "first_t_s": times[0], "last_t_s": times[-1]}
+                     for kind, times in exit_sample_times.items()},
                  "positive_clearance_verified": False},
-        "crossing": {"entry_xy": entry, "exit_xy": exit, "participant_snapshots_in_junction_box": junction_presence,
+        "crossing": {"entry_xy": entry, "exit_xy": exit,
+                     "route_strip_length_m": math.dist(entry, exit),
+                     "optimistic_full_body_transit_s_at_approach_cap": (math.dist(entry, exit) + params.VEH_LEN)
+                     / APPROACH_SPEED_CAP_MPS,
+                     "participant_snapshots_in_junction_box": junction_presence,
                      "participant_overlap_samples_in_route_corridor": crossing_hits,
                      "participant_motion_samples": moving_actor_observations,
                      "nearest_seen": nearest_crossing, "nearest_seen_while_in_junction_box": closest_junction_actor,
                      "future_clearance_verified": False},
-        "stationary_camera_images": sum(len(row["images"]) for row in rows),
+        "sparse_stationary_camera_images": sum(len(row["images"]) for row in sparse_rows),
+        "phase_transition_cameras": _image_pairs(capture),
         "scope": "Observed samples and known footprints only. No sensor coverage guarantee; no actor-gap or green-release decision.",
     }
 

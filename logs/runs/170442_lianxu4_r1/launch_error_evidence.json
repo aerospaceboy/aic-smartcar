@@ -1,0 +1,16 @@
+{
+  "run": "170442_lianxu4_r1",
+  "scene": "lianxu4",
+  "probe": "skip-retry-route",
+  "phase": "before SDK handshake",
+  "displayed_error": "网络或服务器错误: HTTP/1.1 400 Bad Request",
+  "smartcar_pid": 55048,
+  "runner_pid": 36664,
+  "any_sdk_driving_or_recovery_request_observed": false,
+  "maps_received": false,
+  "score": null,
+  "screenshot": "launch_error.jpg",
+  "screenshot_saved_local": "2026-12-05T17:05:46.630+08:00",
+  "image_sha256": "2076b65f5f256b5632906cbd0366f5cb28b2ad14fb24c56fb5f1a64f52a1c333",
+  "exit": "SmartCar received a targeted gentle taskkill /PID without /F. The runner still blocked in pre-connection accept and was stopped by its confirmed tag and PID."
+}

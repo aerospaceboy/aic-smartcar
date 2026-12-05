@@ -34,7 +34,7 @@
     "native_planning_axis_inflation_m": 0.15,
     "native_expanded_west_edge_clearance_upper_m": -0.006108888576713532,
     "native_terminal_excluded": true,
-    "native_exclusion_method": "Support bound over all orientations and contained centers. A negative value places the inflated west edge upstream of even the westernmost boundary x. Angular sampling reserve is included.",
+    "native_exclusion_method": "Support bound over all orientations and contained centers. A negative value places the inflated west edge west of even the westernmost boundary x. Angular sampling reserve is included.",
     "euclidean_terminal_only_witness": {
       "pose_xy_yaw": [
         -8.149472923888233,
@@ -56,6 +56,7 @@
       0.0,
       63.5208664
     ],
+    "dense_public_sdk_trace": false,
     "maximum_sample_interval_s": 2.0097324000000008,
     "signal": {
       "approach_road_id": "0",
@@ -185,6 +186,8 @@
         -5.62,
         -20.0
       ],
+      "route_strip_length_m": 40.000011249998416,
+      "optimistic_full_body_transit_s_at_approach_cap": 16.005004017856578,
       "participant_snapshots_in_junction_box": 1,
       "participant_overlap_samples_in_route_corridor": 0,
       "participant_motion_samples": 0,
@@ -219,7 +222,8 @@
       },
       "future_clearance_verified": false
     },
-    "stationary_camera_images": 5,
+    "sparse_stationary_camera_images": 5,
+    "phase_transition_cameras": [],
     "scope": "Observed samples and known footprints only. No sensor coverage guarantee; no actor-gap or green-release decision."
   },
   "14_observed_pass": {
@@ -329,5 +333,56 @@
     },
     "optimistic_both_changes_plus_stability_s": 9.297
   },
-  "scope": "Public archived SDK data and local candidate constants. This is evidence for independent team review. No control, clearance threshold, or completion rule is changed."
+  "scope": "Public archived SDK data and local candidate constants. This is evidence for independent team review. No control, clearance threshold, or completion rule is changed.",
+  "25_170239_dense_recheck": {
+    "run": "170239_lvdengjinxing_r1",
+    "sdk_frames": 2235,
+    "geometry_and_obstacle_review": "logs\\runs\\170239_lvdengjinxing_r1\\observability_recheck.json",
+    "phase_pixel_review": "logs\\runs\\170239_lvdengjinxing_r1\\phase_pixel_recheck.json",
+    "exit_occupancy": {
+      "CAR": {
+        "frames": 140,
+        "first_t_s": 0.0,
+        "last_t_s": 4.694113
+      },
+      "collocated_with_light": {
+        "frames": 2235,
+        "first_t_s": 0.0,
+        "last_t_s": 75.01065
+      }
+    },
+    "camera_resolution_counts": {
+      "2x2": 43,
+      "480x640": 13
+    },
+    "paired_full_resolution_transitions": 3,
+    "confirmed_ego_phase": false,
+    "official_score": null
+  },
+  "23_stationary_spawn_probe": {
+    "source": "logs/parking_slot_probe/20261205_171030_888459_yixingchedaoboche",
+    "sdk_frame_count": 121,
+    "capture_duration_sim_s": 4.015,
+    "parking_feedback_stationary_frames": 110,
+    "slots_per_frame": 1,
+    "neighbor_vehicle_shapes_per_frame": 2,
+    "spawn_xyz": [
+      -6.35,
+      30.0,
+      -0.042
+    ],
+    "published_checkpoint_xyz": [
+      -8.48,
+      -2.04,
+      0.0
+    ],
+    "slot_center_equals_checkpoint": true,
+    "same_slot_corners_as_141536": true,
+    "same_road_11_lane_24_side_line_as_141536": true,
+    "published_roads_with_stop_lines": 0,
+    "all_controls_zero_throttle_and_steering": true,
+    "all_commanded_gears": "PARKING",
+    "max_sdk_xy_displacement_m": 0.002,
+    "scope": "Stationary from original spawn; no claim about unavailable parts of the scene or parking completion."
+  }
 }

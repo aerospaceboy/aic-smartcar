@@ -367,3 +367,5 @@ L1 155929 --task continuous-l1-park-slow --v-cruise 4.8 --a-lat 1.5 --timeout 48
 L2 165245 前六项检查点切换，末项泊车拒绝、P挡后在总仿真 t=370.343 s 发一次公开 skip_level；收到 Code5，未另收跳关回执。主窗结束图显示训练 520，递交参赛者核图。源码按轮次 summary 指纹。复跑 python run_scene.py --scene lianxu2 --task continuous-l2-park-audit --continuous-recovery-probe terminal-skip --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --settlement-wait 25 --no-record。
 
 VLA文本02 165059 双帧一致单次写入。新空位距90.44m，沿直线的车身扫掠与建筑相交，未驶入。停车区170143平滑起步位移0.431m，差分加速度7.035m/s²触发保护，无可核验ID，未上报。两轮日志0分，无训练正分。
+
+25 170239 全帧记录证实出口容纳区有实车占用140帧，最长近线停稳60.817s，未确认本车灯相位。23 171030 原地121帧只见与检查点同中心的一个车位，未公布停止线。复算原护栏下全部终姿边界见 logs/sdk-archive-gates-review.json。L4启动170442/170621两次都在SDK接入前出现HTTP 400，原图各在该轮 launch_error.jpg。

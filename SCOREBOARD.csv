@@ -21,16 +21,16 @@
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_SCORED,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据
 21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_SCORED,61.13,34.261,0,53,-13.2,152344_chunzhichedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.179s；160824复现动作
 22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m；992e04a基线离线横移2cm反例见泛化报告
-23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分
+23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分；171030原地可见1泊位/无SDK停止线，未新增入位
 24,xiepoboche,斜坡泊车,210,200,OFFICIAL_SCORED,95.346,40.535,0,174,-8.4,162045_xiepoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.264s；未复现
-25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路
+25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路；170239真实出口CAR占用140帧，灯头对应未证
 26,chelianghuiru,车辆汇入,110,110,OFFICIAL_SCORED,20.692,30.996,149,0,-1.92,145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 27,cheliangqiechu,车辆切出,110,110,OFFICIAL_SCORED,38.855,99.787,0,0,-1.05,150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 L1,lianxu,连续道路 L1,,620,OFFICIAL_SCORED,359.897,1339.577,386,31,-5.67,153130_lianxu_r1 参赛者核对训练UI；4次SDK切换+末段泊入，MIDDLE386帧
 L2,lianxu2,连续道路 L2,,,REAL_PARTIAL,387.574,1546.438,1063,133,-10.2,165245 前6检查点，末项未泊入，单次跳关请求，SDK结束图520待队员确认；153759保留
 L3,lianxu3,连续道路 L3,,,REAL_PARTIAL,331.886,2563.336,536,125,-17.17,轮次133445记录前2个检查点；第3元素200秒自动重开1次后停；无得分
-L4,lianxu4,连续道路 L4,,,REAL_PARTIAL,229.534,4718.488,0,18,-12.18,155119 目标5.3m/s与原曲率保护，第二项199.986s距检查点98.695m后自动重开；1/12
+L4,lianxu4,连续道路 L4,,,REAL_PARTIAL,229.534,4718.488,0,18,-12.18,155119 目标5.3m/s与原曲率保护，第二项199.986s距检查点98.695m后自动重开；1/12；170442/170621客户端握手前HTTP400，没有实际进入场景
 L5,lianxu5,连续道路 L5,,,REAL_PARTIAL,522.5,7226.977,2236,200,-15.21,141735确认4个检查点；第5环形转弯200秒重开；未取得分数
 V1,vla_TextNavParking,文本导航与规范停车,,0,REAL_PARTIAL,,,,,,162748单次提交，同一G栋二单元真图，99.934秒回0，无Code5，日志0，HTTP400×4；无法确认保存；另场景TextNavParking_02 165059单发，日志0，执行未完成
 V2,vla_IllegalParkingDetection,停车区违规检测,,0,REAL_PARTIAL,,,,,,170143 plain取景实际0.431m；7.035m/s²触发保护；无编号/未上报/日志0
-V3,vla_ZoneComplianceCheck,功能区合规审查,,0,REAL_PARTIAL,,,,,,145553实图读出R02禁止三轮车；编号未确证；零上报仍HTTP400×4；日志0
+V3,vla_ZoneComplianceCheck,功能区合规审查,,0,REAL_PARTIAL,,,,,,145553实图读出R02禁止三轮车；编号未确证；零上报仍HTTP400×4；日志0；R01多帧复核无一致完整规则

@@ -986,6 +986,31 @@
         "log_score": 0,
         "confirmed_positive": false,
         "evidence": "logs/vla/20261205_170143_477304_vla_IllegalParkingDetection/summary.json"
+      },
+      "170239_lvdengjinxing_r1": {
+        "scene": "lvdengjinxing",
+        "status": "REAL_PARTIAL",
+        "own_phase_verified": false,
+        "exit_car_overlap_frames": 140,
+        "evidence": "logs/runs/170239_lvdengjinxing_r1/observability_recheck.json"
+      },
+      "20261205_171030_888459_yixingchedaoboche": {
+        "scene": "yixingchedaoboche",
+        "status": "spawn_stationary_survey",
+        "frames": 121,
+        "slot_count": 1,
+        "score": null,
+        "evidence": "logs/parking_slot_probe/20261205_171030_888459_yixingchedaoboche/summary.json"
+      },
+      "L4_before_connect": {
+        "scene": "lianxu4",
+        "runs": [
+          "170442_lianxu4_r1",
+          "170621_lianxu4_r1"
+        ],
+        "status": "launch HTTP400 before SDK handshake",
+        "sdk_requests": 0,
+        "score": null
       }
     }
   }
