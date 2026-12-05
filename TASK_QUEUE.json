@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T13:12:43",
+  "updated": "2026-12-05T13:40:52",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
     "HISTORICAL_TELEMETRY": 16,
-    "REAL_FAILED": 1,
-    "FAILED": 5,
-    "REAL_PARTIAL": 2
+    "REAL_FAILED": 4,
+    "FAILED": 1,
+    "REAL_PARTIAL": 3
   },
   "tasks": [
     {
@@ -138,8 +138,8 @@
       "name": "复杂路况超车",
       "max": 210,
       "official": null,
-      "status": "FAILED",
-      "verification": "实际左道冲突中止；一次停后重试触发当前前车净空约束，未超车"
+      "status": "REAL_FAILED",
+      "verification": "133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成"
     },
     {
       "id": "16",
@@ -200,8 +200,8 @@
       "name": "平行车道泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED",
-      "verification": "提前检查后正净空0.174m停车，现有候选未找到可执行入库轨迹"
+      "status": "REAL_PARTIAL",
+      "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分"
     },
     {
       "id": "23",
@@ -209,8 +209,8 @@
       "name": "异形车道泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED",
-      "verification": "提前检查后正净空0.097m停车，现有候选未找到可执行入库轨迹"
+      "status": "REAL_FAILED",
+      "verification": "133019未找到可执行弧族；同步搜索期间制动反馈延迟且出现负轮廓净空；未取得分数"
     },
     {
       "id": "24",
@@ -218,8 +218,8 @@
       "name": "斜坡泊车",
       "max": 210,
       "official": null,
-      "status": "FAILED",
-      "verification": "舵角和坡道补偿实跑，前进段仍停滞。补偿回退，保留复核日志"
+      "status": "REAL_FAILED",
+      "verification": "133243到达D段换向点约0.03m；D/P往复未进倒车；无得分"
     },
     {
       "id": "25",
@@ -456,5 +456,220 @@
     "unit_tests": 118,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
+  },
+  "checkpoint": {
+    "branch": "aerospaceboy",
+    "base": "91e32da",
+    "worktree": "F:\\aic智能驾驶",
+    "last_completed_milestones": [
+      "21 Code5/35秒结算对照",
+      "L1/P停车Code5确认",
+      "22全车入位",
+      "23负净空保护复核",
+      "24坡道换档失败定位",
+      "14/15全动作窗口",
+      "L2七元素长测",
+      "VLA三类真图"
+    ],
+    "running_at_checkpoint": {
+      "scene": "lianxu3",
+      "tag": "continuous-l3-evidence",
+      "evidence": "logs/runs/133445_lianxu3_r1/"
+    },
+    "pending": [
+      "21标线候选、23静止规划、24坡道换段复测",
+      "VLA字段自然结束及两类近拍",
+      "01/02/16回归，08、17/18/19/20/25取证",
+      "L4/L5完整长度实跑"
+    ],
+    "pending_runs": [
+      {
+        "kind": "vla",
+        "scene": "vla_TextNavParking",
+        "tag": "vla-structured-natural",
+        "opts": [
+          "--structured-phrases",
+          "--secs",
+          "112",
+          "--max-images",
+          "24"
+        ]
+      },
+      {
+        "scene": "chunzhichedaoboche",
+        "tag": "park21-marking-audit",
+        "opts": [
+          "--task",
+          "park-marking-audit",
+          "--v-cruise",
+          "3.2",
+          "--timeout",
+          "75"
+        ]
+      },
+      {
+        "scene": "yixingchedaoboche",
+        "tag": "park23-stationary-audit",
+        "opts": [
+          "--task",
+          "park-stationary-audit",
+          "--v-cruise",
+          "3",
+          "--timeout",
+          "85"
+        ]
+      },
+      {
+        "scene": "xiepoboche",
+        "tag": "park24-slope-cusp-hold",
+        "opts": [
+          "--task",
+          "park-slope-probe",
+          "--v-cruise",
+          "3",
+          "--timeout",
+          "90"
+        ]
+      },
+      {
+        "scene": "straight",
+        "tag": "aic-current-regression-01",
+        "opts": [
+          "--v-cruise",
+          "4",
+          "--timeout",
+          "55"
+        ]
+      },
+      {
+        "scene": "stop",
+        "tag": "aic-current-regression-02",
+        "opts": [
+          "--v-cruise",
+          "4",
+          "--timeout",
+          "55"
+        ]
+      },
+      {
+        "scene": "shangxiapotingche",
+        "tag": "aic-current-regression-16",
+        "opts": [
+          "--v-cruise",
+          "4",
+          "--timeout",
+          "65"
+        ]
+      },
+      {
+        "kind": "vla-capture",
+        "scene": "vla_IllegalParkingDetection",
+        "tag": "vla-parking-scout",
+        "opts": [
+          "--capture-only",
+          "--approach-parking",
+          "4",
+          "--secs",
+          "24",
+          "--max-images",
+          "54"
+        ]
+      },
+      {
+        "kind": "vla-capture",
+        "scene": "vla_ZoneComplianceCheck",
+        "tag": "vla-zone-slow-board",
+        "opts": [
+          "--capture-only",
+          "--approach-board",
+          "4",
+          "--secs",
+          "30",
+          "--max-images",
+          "54"
+        ]
+      },
+      {
+        "scene": "lianxu4",
+        "tag": "continuous-l4-evidence",
+        "opts": [
+          "--v-cruise",
+          "4.5",
+          "--a-lat",
+          "1.5",
+          "--timeout",
+          "1250"
+        ]
+      },
+      {
+        "scene": "huanxingzhuanwan",
+        "tag": "ring-lookahead-8",
+        "opts": [
+          "--v-cruise",
+          "5.1",
+          "--a-lat",
+          "1.8",
+          "--smooth",
+          "2.0",
+          "--turn-lookahead",
+          "8",
+          "--timeout",
+          "100"
+        ]
+      },
+      {
+        "scene": "dingzilukoutongxing",
+        "tag": "official-evidence-17",
+        "opts": [
+          "--timeout",
+          "65"
+        ]
+      },
+      {
+        "scene": "shizilukoutongxing",
+        "tag": "official-evidence-18",
+        "opts": [
+          "--timeout",
+          "70"
+        ]
+      },
+      {
+        "scene": "wubaohuzuozhuan",
+        "tag": "official-evidence-19",
+        "opts": [
+          "--timeout",
+          "85"
+        ]
+      },
+      {
+        "scene": "youxingrenyouzhuan",
+        "tag": "official-evidence-20",
+        "opts": [
+          "--timeout",
+          "85"
+        ]
+      },
+      {
+        "scene": "lvdengjinxing",
+        "tag": "official-evidence-25",
+        "opts": [
+          "--timeout",
+          "75"
+        ]
+      },
+      {
+        "scene": "lianxu5",
+        "tag": "continuous-l5-evidence",
+        "opts": [
+          "--v-cruise",
+          "4.5",
+          "--a-lat",
+          "1.5",
+          "--timeout",
+          "1900"
+        ]
+      }
+    ],
+    "active_runner": "Windows unified shell session 90486, serial SmartCar ports 5061/5063 during this chat"
   }
 }
