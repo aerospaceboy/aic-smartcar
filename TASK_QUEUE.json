@@ -584,7 +584,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 163,
+    "unit_tests": 172,
     "branch": "aerospaceboy",
     "base": "992e04a",
     "baseline_basic_training": 3100,
@@ -593,7 +593,9 @@
     "continuous_training_delta": 960,
     "training_only": true,
     "unified_regression_subtotal": 1020,
-    "source": "logs/unified-training-93115bd.json"
+    "source": "logs/unified-training-93115bd.json",
+    "test_evidence": "logs/sprint-992e04a-tests.log",
+    "driving_source_review": "logs/continuous-sprint-score-source.json"
   },
   "checkpoint": {
     "branch": "aerospaceboy",
@@ -1311,7 +1313,8 @@
         "training_score": null,
         "active_retry_requests": 0,
         "active_skip_requests": 0,
-        "evidence": "logs/runs/180746_lianxu2_r1/summary.json"
+        "evidence": "logs/runs/180746_lianxu2_r1/summary.json",
+        "independent_planner_replay": "logs/l2-parallel-adapter-three-run-replay.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
