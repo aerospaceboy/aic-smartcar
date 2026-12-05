@@ -878,6 +878,11 @@
       "evidence": "logs/runs/155119_lianxu4_r1/summary.json",
       "state": "REAL_PARTIAL",
       "note": "目标5.3m/s与原曲率保护，第二项199.986s距检查点98.695m后自动重开；1/12"
+    },
+    "155929": {
+      "evidence": "logs/runs/155929_lianxu_r1/summary.json",
+      "state": "CANDIDATE_FAILED",
+      "note": "两轮标线候选在泊位前70.6/66.2m因侧方小障物触发驻车，无新检查点。保留153130。"
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
