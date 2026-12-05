@@ -1,0 +1,223 @@
+{
+  "source": "saved MetaCar SDK RGB camera frames",
+  "scene": "vla_ZoneComplianceCheck",
+  "observation_only": true,
+  "frames": [
+    {
+      "image": "053_013.27s.png",
+      "camera": "1",
+      "sim_t": 13.2743864,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "052_013.21s.png",
+      "camera": "0",
+      "sim_t": 13.2074032,
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              255.0,
+              163.0
+            ],
+            [
+              357.0,
+              163.0
+            ],
+            [
+              357.0,
+              176.0
+            ],
+            [
+              255.0,
+              176.0
+            ]
+          ],
+          "text": "RO1不充许蓝画小轿有",
+          "confidence": 0.6430286832831122
+        },
+        {
+          "box": [
+            [
+              270.0,
+              175.0
+            ],
+            [
+              345.0,
+              175.0
+            ],
+            [
+              345.0,
+              186.0
+            ],
+            [
+              270.0,
+              186.0
+            ]
+          ],
+          "text": "R02蒙止三第",
+          "confidence": 0.6889005920716694
+        }
+      ],
+      "board_candidates": [
+        {
+          "xywh_px": [
+            241,
+            160,
+            132,
+            55
+          ],
+          "crop": "052_013.21s_board_0.png",
+          "scale": 4,
+          "crop_ocr": [
+            {
+              "box": [
+                [
+                  118.0,
+                  61.0
+                ],
+                [
+                  290.0,
+                  59.0
+                ],
+                [
+                  291.0,
+                  98.0
+                ],
+                [
+                  118.0,
+                  99.0
+                ]
+              ],
+              "text": "02禁",
+              "confidence": 0.6377056737740835
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "image": "049_012.47s.png",
+      "camera": "1",
+      "sim_t": 12.4717484,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "050_012.47s.png",
+      "camera": "2",
+      "sim_t": 12.4717484,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "051_012.47s.png",
+      "camera": "3",
+      "sim_t": 12.4717484,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "048_012.37s.png",
+      "camera": "0",
+      "sim_t": 12.3695354,
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              255.0,
+              163.0
+            ],
+            [
+              357.0,
+              163.0
+            ],
+            [
+              357.0,
+              176.0
+            ],
+            [
+              255.0,
+              176.0
+            ]
+          ],
+          "text": "RO1不充许蓝画小轿有",
+          "confidence": 0.6772484461014922
+        },
+        {
+          "box": [
+            [
+              270.0,
+              175.0
+            ],
+            [
+              345.0,
+              175.0
+            ],
+            [
+              345.0,
+              186.0
+            ],
+            [
+              270.0,
+              186.0
+            ]
+          ],
+          "text": "R02蒙止三第",
+          "confidence": 0.6889005920716694
+        }
+      ],
+      "board_candidates": [
+        {
+          "xywh_px": [
+            241,
+            160,
+            132,
+            55
+          ],
+          "crop": "048_012.37s_board_0.png",
+          "scale": 4,
+          "crop_ocr": [
+            {
+              "box": [
+                [
+                  118.0,
+                  61.0
+                ],
+                [
+                  290.0,
+                  59.0
+                ],
+                [
+                  291.0,
+                  98.0
+                ],
+                [
+                  118.0,
+                  99.0
+                ]
+              ],
+              "text": "02禁",
+              "confidence": 0.6377056737740835
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "image": "046_011.67s.png",
+      "camera": "2",
+      "sim_t": 11.6666832,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "047_011.67s.png",
+      "camera": "3",
+      "sim_t": 11.6666832,
+      "full_image_ocr": [],
+      "board_candidates": []
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "source": "saved MetaCar SDK RGB camera frames",
+  "scene": "vla_IllegalParkingDetection",
+  "observation_only": true,
+  "frames": [
+    {
+      "image": "004_000.84s.png",
+      "camera": "0",
+      "sim_t": 0.841255367,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "005_000.84s.png",
+      "camera": "1",
+      "sim_t": 0.841255367,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "006_000.84s.png",
+      "camera": "2",
+      "sim_t": 0.841255367,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "007_000.84s.png",
+      "camera": "3",
+      "sim_t": 0.841255367,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "008_001.68s.png",
+      "camera": "0",
+      "sim_t": 1.682088,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "009_001.68s.png",
+      "camera": "1",
+      "sim_t": 1.682088,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "010_001.68s.png",
+      "camera": "2",
+      "sim_t": 1.682088,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "011_001.68s.png",
+      "camera": "3",
+      "sim_t": 1.682088,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "012_002.48s.png",
+      "camera": "0",
+      "sim_t": 2.48338866,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "013_002.48s.png",
+      "camera": "1",
+      "sim_t": 2.48338866,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "014_002.48s.png",
+      "camera": "2",
+      "sim_t": 2.48338866,
+      "full_image_ocr": [],
+      "board_candidates": []
+    },
+    {
+      "image": "015_002.48s.png",
+      "camera": "3",
+      "sim_t": 2.48338866,
+      "full_image_ocr": [],
+      "board_candidates": []
+    }
+  ]
+}

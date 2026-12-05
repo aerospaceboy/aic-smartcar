@@ -393,10 +393,12 @@
     },
     "vla": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/vla/20261205_120451_636181_vla_TextNavParking/summary.json",
+      "evidence": "logs/vla/20261205_131728_793731_vla_TextNavParking/summary.json",
       "official_score": 0,
-      "transport_frames": 203,
-      "next": "公开输入无路网/终点，待赛方补资源或参赛者实现视觉通行路线"
+      "transport_frames": 333,
+      "illegal_parking_evidence": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
+      "zone_compliance_evidence": "logs/vla/20261205_131646_345251_vla_ZoneComplianceCheck/summary.json",
+      "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴"
     },
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
@@ -406,7 +408,8 @@
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/130836_chunzhichedaoboche_r1/diagnosis.json",
       "paired_diagnosis": "logs/runs/131007_lianxu_r1/diagnosis.json",
-      "next": "21延长等待与客户端只读取证；平台停稳口径与得分可见性人工核对"
+      "extended_21_wait_evidence": "logs/runs/131834_chunzhichedaoboche_r1/summary.json",
+      "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹"
     }
   },
   "runtime_regression": {

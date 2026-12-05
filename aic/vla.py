@@ -83,6 +83,21 @@ def _threshold(img) -> np.ndarray:
     )
 
 
+def yellow_board_candidates(image: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Find substantial rectangular yellow patches for camera OCR inspection."""
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, (12, 80, 80), (42, 255, 255))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    candidates = []
+    for contour in contours:
+        x, y, width, height = cv2.boundingRect(contour)
+        area = cv2.contourArea(contour)
+        if width >= 30 and height >= 12 and 1.35 <= width / height <= 5 and area / (width * height) >= 0.68:
+            candidates.append((area, (x, y, width, height)))
+    return [box for _, box in sorted(candidates, reverse=True)[:3]]
+
+
 def _order_corners(pts: np.ndarray) -> np.ndarray:
     """把任意顺序的 4 点排成 tl, tr, br, bl（sum/diff 启发式）。
 

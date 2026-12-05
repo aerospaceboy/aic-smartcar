@@ -20,8 +20,9 @@ import numpy as np
 from metacar import GearMode, ObstacleType, SceneAPI, VehicleControl, VLAExtensionOutput
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aic.scene import PLAYER_LOG, ROOT, SCENES_ROOT, _graceful_close, launch_scene, parse_score
+from aic.scene import PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_close, code_snapshot, launch_scene, parse_score
 from aic.vla import parse_instruction, save_debug, to_vla_output
+from aic.vla_observe import BoardApproach
 
 TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
 VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
@@ -63,7 +64,11 @@ def published_pose(obj) -> dict:
 
 
 def published_geometry(obj) -> dict:
-    return {"id": obj.id, **published_pose(obj), "size_m": [obj.length, obj.width, obj.height]}
+    size = [obj.length, obj.width]
+    height = getattr(obj, "height", None)
+    if height is not None:
+        size.append(height)
+    return {"id": obj.id, **published_pose(obj), "size_m": size}
 
 
 def recognize_file(ocr: LocalOCR, path: Path) -> int:
@@ -84,8 +89,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
         raise FileNotFoundError(f"仿真场景未安装 {exe}")
     out = ROOT / "logs" / "vla" / f"{datetime.now():%Y%m%d_%H%M%S_%f}_{args.scene}"
     out.mkdir(parents=True)
-    summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": True,
+    summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": not args.approach_board,
                "transport_sent": 0, "outputs": [], "images": [], "reason": "", "official_score": None}
+    summary["code"] = code_snapshot("tools/run_vla.py")
     if ocr is not None:
         summary["ocr_engine"] = {
             "rapidocr_onnxruntime": version("rapidocr_onnxruntime"),
@@ -95,6 +101,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     detections_log: list[dict] = []
     navigation_inputs = None
     parking_slots: dict[int, dict] = {}
+    approach = None
     ocr_views: deque[tuple[str, np.ndarray]] = deque()
     pending: Future | None = None
     pending_image = None
@@ -102,7 +109,13 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     api = None
     proc = None
     loop = None
+    player_log_before = PLAYER_LOG.stat() if PLAYER_LOG.exists() else None
     started = time.time()
+    sdk_end = SDKEndEvidence()
+    sdk_logger = logging.getLogger("metacar.sceneapi")
+    previous_level = sdk_logger.level
+    sdk_logger.setLevel(logging.INFO)
+    sdk_logger.addHandler(sdk_end)
 
     def collect() -> None:
         nonlocal current_output, pending
@@ -132,6 +145,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             static = api.get_scene_static_data()
             if static.vla_extension is None:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
+            if args.approach_board:
+                approach = BoardApproach(args.approach_board, static.vla_extension.regions)
             navigation_inputs = {
                 "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
                 "route_point_count": len(static.route),
@@ -142,6 +157,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 "regions": [{**published_geometry(r), "type": r.type.name}
                             for r in static.vla_extension.regions[:MAX_NAV_GEOMETRY]],
                 "ego_initial_pose": None,
+                "cameras": [],
             }
             summary["static"] = {
                 "sub_scenes": [scene.name for scene in static.sub_scenes],
@@ -154,15 +170,30 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             deadline = time.monotonic() + args.secs
             loop = api.main_loop()
             for message, frames in loop:
+                sim_t = float(message.scene_status.used_time)
+                summary.setdefault("published_time_limit_s", float(message.scene_status.time_limit))
+                summary["last_sim_t"] = sim_t
                 if pending is not None and pending.done():
                     collect()
+                if approach is not None:
+                    if time.monotonic() >= deadline:
+                        approach.stop("达到采样时间预算")
+                    control = approach.step(message, frames, sim_t)
                 api.set_vehicle_control(control, vla_extension=current_output)
                 if current_output is not None:
                     summary["transport_sent"] += 1
 
-                sim_t = float(message.scene_status.used_time)
                 if navigation_inputs["ego_initial_pose"] is None:
                     navigation_inputs["ego_initial_pose"] = published_pose(message.pose_gnss)
+                    navigation_inputs["cameras"] = [
+                        {"id": camera.id,
+                         "position": [camera.position.x, camera.position.y, camera.position.z],
+                         "orientation_deg": [camera.orientation.ori_x, camera.orientation.ori_y,
+                                             camera.orientation.ori_z],
+                         "fov_deg": camera.fov, "intrinsic_matrix": camera.intrinsic_matrix,
+                         "image_size_px": [camera.image_width, camera.image_height]}
+                        for camera in message.sensor.ego_rgb_cams[:MAX_NAV_GEOMETRY]
+                    ]
                 if len(parking_slots) < MAX_NAV_GEOMETRY:
                     for obstacle in message.obstacles:
                         if obstacle.type is not ObstacleType.PARKING_SLOT or obstacle.id in parking_slots:
@@ -175,6 +206,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if image is None or min(image.shape[:2]) < 64:
                         continue
                     camera = str(frame.id)
+                    if approach is not None and approach.phase == "approach" and camera != "0":
+                        continue
                     if sim_t - sampled_at.get(camera, -10.0) < 0.8:
                         continue
                     sampled_at[camera] = sim_t
@@ -183,20 +216,23 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     name = f"{len(summary['images']):03d}_{sim_t:06.2f}s.png"
                     save_debug(out / name, image)
                     summary["images"].append({"file": name, "camera": camera, "sim_t": sim_t,
-                                              "shape": list(image.shape)})
+                                              "shape": list(image.shape),
+                                              "ego_pose": published_pose(message.pose_gnss),
+                                              "approach_phase": approach.phase if approach else None})
                     if ocr is not None and current_output is None and sim_t >= 0.4:
                         ocr_views.append((name, image.copy()))
                 if ocr_views and pending is None and current_output is None:
                     pending_image, image = ocr_views.popleft()
                     pending = worker.submit(ocr.recognize, image)
-                if time.monotonic() >= deadline:
+                if time.monotonic() >= deadline and (approach is None or approach.phase == "parked"
+                                                     or time.monotonic() >= deadline + 3.0):
                     summary["reason"] = "采样时段结束"
                     break
             else:
                 summary["reason"] = "SDK 数据流结束"
             if pending is not None:
                 collect()  # Persist late detections without recording an SDK send.
-        except (OSError, RuntimeError, ValueError) as exc:
+        except (AttributeError, OSError, RuntimeError, ValueError) as exc:
             summary["reason"] = f"{type(exc).__name__}: {exc}"
         finally:
             if loop is not None:
@@ -204,9 +240,15 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             if api is not None:
                 api._model_socket.close()
                 api._streaming_socket.close()
-            summary["scene_exited"] = _graceful_close(proc)
-            summary["official_score"], summary["score_source"] = parse_score(started)
+            sdk_logger.removeHandler(sdk_end)
+            sdk_logger.setLevel(previous_level)
+            summary["sdk_end"] = sdk_end.reason
+            summary["process"] = {}
+            summary["scene_exited"] = _graceful_close(proc, evidence=summary["process"])
+            summary["official_score"], summary["score_source"] = parse_score(started, player_log_before)
             summary["ocr_queued_remaining"] = len(ocr_views)
+            if approach is not None:
+                summary["board_approach"] = approach.evidence()
             if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
                 shutil.copy2(PLAYER_LOG, out / "Player.log")
             if navigation_inputs is not None:
@@ -229,11 +271,17 @@ def main() -> int:
     parser.add_argument("--image", type=Path, help="对单张本地图像做离线 OCR，完全不启动仿真器")
     parser.add_argument("--secs", type=float, default=16.0)
     parser.add_argument("--max-images", type=int, default=30)
+    parser.add_argument("--approach-board", type=float, default=0.0, metavar="M",
+                        help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
         parser.error("--secs 和 --max-images 必须为正数")
     if args.image is None and not args.capture_only and args.scene not in TEXT_SCENES:
         parser.error("非文本导航场景目前仅支持 --capture-only")
+    if not 0.0 <= args.approach_board <= 4.0:
+        parser.error("--approach-board 必须在 0 到 4 m 之间")
+    if args.approach_board and (args.scene != "vla_ZoneComplianceCheck" or not args.capture_only or args.image):
+        parser.error("--approach-board 仅支持功能区 --capture-only 训练观察")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     ocr = LocalOCR() if args.image or not args.capture_only else None
     return recognize_file(ocr, args.image) if args.image else run_live(args, ocr)

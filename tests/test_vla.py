@@ -6,12 +6,13 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
-from metacar import FunctionZoneResult, ParkingResult, VLATextOutput
+from metacar import FunctionZoneResult, ParkingResult, RegionInfo, VLATextOutput
 
 from aic.vla import (
     OCRBackend,
@@ -24,7 +25,10 @@ from aic.vla import (
     parse_parking_violations,
     read_frames,
     to_vla_output,
+    yellow_board_candidates,
 )
+from aic.vla_observe import inspect_corridor, region_forward_clearance
+from tools.run_vla import published_geometry
 
 
 class _CameraFrame:
@@ -43,6 +47,33 @@ def _frame(h: int = 48, w: int = 96) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- 图像预处理
+
+
+def test_published_planar_region_does_not_require_height() -> None:
+    region = RegionInfo.model_validate({
+        "id": "test-zone", "type": 2, "posX": 0, "posY": 1, "posZ": 0,
+        "oriX": 0, "oriY": 0, "oriZ": 5, "length": 15, "width": 9,
+    })
+    assert published_geometry(region) == {
+        "id": "test-zone", "position": [0.0, 1.0, 0.0],
+        "orientation_deg": [0.0, 0.0, 5.0], "size_m": [15.0, 9.0],
+    }
+    assert region_forward_clearance(20, 1, math.pi, region) == pytest.approx(12.47, abs=0.02)
+    assert region_forward_clearance(20, 1, 0, region) is None
+
+
+def test_board_localization_rejects_thin_ground_marks() -> None:
+    frame = np.zeros((480, 640, 3), dtype=np.uint8)
+    frame[220:260, 60:150] = (20, 204, 240)
+    frame[310:314, 20:330] = (20, 204, 240)
+    assert yellow_board_candidates(frame) == [(60, 220, 90, 40)]
+
+
+def test_training_camera_corridor_flags_visible_obstruction() -> None:
+    frame = np.full((480, 640, 3), (120, 144, 155), dtype=np.uint8)
+    assert inspect_corridor(frame)["clear"]
+    frame[335:375, 300:340] = (220, 40, 30)
+    assert not inspect_corridor(frame)["clear"]
 
 
 def test_read_frames_from_camera_frames() -> None:

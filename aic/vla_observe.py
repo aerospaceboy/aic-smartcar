@@ -1,0 +1,126 @@
+"""Bounded training-only camera approach to a visibly posted function zone."""
+
+from __future__ import annotations
+
+import math
+
+import cv2
+import numpy as np
+from metacar import GearMode, RegionType, VehicleControl
+
+from .launch_stop import HoldStop, PulseCreep
+from .vla import yellow_board_candidates
+
+
+def region_forward_clearance(x: float, y: float, yaw: float, region) -> float | None:
+    """Intersect the forward ray with a public rectangular region boundary."""
+    angle = -math.radians(region.ori_z)
+    dx, dy = x - region.pos_x, y - region.pos_y
+    cosine, sine = math.cos(angle), math.sin(angle)
+    local_start = (cosine * dx + sine * dy, -sine * dx + cosine * dy)
+    direction = (math.cos(yaw - angle), math.sin(yaw - angle))
+    near, far = -math.inf, math.inf
+    for point, rate, half in zip(local_start, direction, (region.length / 2, region.width / 2)):
+        if abs(rate) < 1e-8:
+            if abs(point) > half:
+                return None
+            continue
+        a, b = sorted(((-half - point) / rate, (half - point) / rate))
+        near, far = max(near, a), min(far, b)
+    return max(0.0, near) if far >= max(0.0, near) else None
+
+
+def inspect_corridor(image: np.ndarray) -> dict:
+    """Check the observed near-field pavement in the training aperture."""
+    height, width = image.shape[:2]
+    aperture = image[round(height * 0.595):round(height * 0.86), round(width * 0.35):round(width * 0.65)]
+    ground = cv2.inRange(cv2.cvtColor(aperture, cv2.COLOR_BGR2HSV), (8, 10, 55), (45, 175, 255))
+    _, _, stats, _ = cv2.connectedComponentsWithStats(cv2.bitwise_not(ground))
+    area = cv2.countNonZero(ground) / ground.size
+    obstruction = int(max(stats[1:, cv2.CC_STAT_AREA], default=0)) / ground.size
+    boards = yellow_board_candidates(image)
+    return {"pavement_fraction": round(area, 4), "other_max_area_fraction": round(obstruction, 4),
+            "board_px": list(boards[0]) if boards else None, "clear": area >= 0.97 and obstruction < 0.02}
+
+
+class BoardApproach:
+    """Capture a closer view while remaining outside the published zone."""
+
+    def __init__(self, distance: float, regions):
+        self.requested = distance
+        self.regions = [region for region in regions if region.type is RegionType.FUNCTION_ZONE]
+        self.pose = None
+        self.travel_limit = 0.0
+        self.start_clearance = None
+        self.distance = 0.0
+        self.max_speed = 0.0
+        self.phase = "wait_visual"
+        self.reason = ""
+        self.visual = None
+        self.last_frame = -math.inf
+        self.valid_frames = 0
+        self.creep = PulseCreep(on=3)
+        self.stopper = HoldStop(hold_sec=0.7)
+        self.last_t = None
+
+    def stop(self, reason: str) -> None:
+        if self.phase not in {"stopping", "parked"}:
+            self.phase, self.reason = "stopping", reason
+
+    def step(self, message, frames, now: float) -> VehicleControl:
+        pose, main = message.pose_gnss, message.main_vehicle
+        yaw = -math.radians(pose.ori_z)
+        speed = abs(main.speed)
+        self.max_speed = max(speed, self.max_speed)
+        dt = 1 / 30 if self.last_t is None else max(0.0, now - self.last_t)
+        self.last_t = now
+        image = next((frame.frame for frame in frames if str(frame.id) == "0" and frame.frame is not None
+                      and min(frame.frame.shape[:2]) >= 64), None)
+        if image is not None and self.phase in {"wait_visual", "approach"}:
+            self.last_frame = now
+            self.visual = inspect_corridor(image)
+            self.valid_frames = self.valid_frames + 1 if self.visual["clear"] and self.visual["board_px"] else 0
+
+        if self.phase == "wait_visual" and self.valid_frames >= 3 and now >= 0.5:
+            distances = [region_forward_clearance(pose.pos_x, pose.pos_y, yaw, region) for region in self.regions]
+            self.start_clearance = min((distance for distance in distances if distance is not None), default=None)
+            if self.start_clearance is not None:
+                self.travel_limit = min(self.requested, self.start_clearance - main.length / 2 - 2.0)
+            if self.travel_limit < 0.75:
+                self.stop("公开区域边界未证实足够接近空间")
+            else:
+                self.pose = (pose.pos_x, pose.pos_y, yaw)
+                self.phase = "approach"
+        if self.phase == "wait_visual" and now > 4.0:
+            self.stop("未持续看到说明牌与清晰近地通道")
+
+        if self.pose is not None:
+            x0, y0, yaw0 = self.pose
+            dx, dy = pose.pos_x - x0, pose.pos_y - y0
+            self.distance = dx * math.cos(yaw0) + dy * math.sin(yaw0)
+            cross = -dx * math.sin(yaw0) + dy * math.cos(yaw0)
+            yaw_error = abs(math.atan2(math.sin(yaw - yaw0), math.cos(yaw - yaw0)))
+        if self.phase == "approach":
+            if speed > 0.9 or abs(cross) > 0.22 or yaw_error > math.radians(4):
+                self.stop("位姿或车速超出观测窗口")
+            elif now - self.last_frame > 0.45 or not self.visual["clear"] or not self.visual["board_px"]:
+                self.stop("相机失新、疑似近地遮挡或说明牌失去观测")
+            elif self.distance >= self.travel_limit - 0.25:
+                self.stop("达到接近采样距离")
+            else:
+                if speed > 0.50:
+                    return VehicleControl(gear=GearMode.DRIVE, brake=0.06, throttle=0.0, steering=0.0)
+                return self.creep.step()
+
+        if self.phase == "stopping":
+            control, parked = self.stopper.step(speed, dt)
+            if parked:
+                self.phase = "parked"
+            return control
+        return VehicleControl(gear=GearMode.PARKING, brake=0.0, throttle=0.0, steering=0.0)
+
+    def evidence(self) -> dict:
+        return {"phase": self.phase, "reason": self.reason, "requested_m": self.requested,
+                "travel_limit_m": round(self.travel_limit, 3), "distance_m": round(self.distance, 3),
+                "start_region_clearance_m": self.start_clearance, "max_speed_mps": round(self.max_speed, 3),
+                "last_visual": self.visual}

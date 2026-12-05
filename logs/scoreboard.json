@@ -2253,10 +2253,128 @@
         "max_kmh": 16.36,
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\130836_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:21:42",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "settle-window-35s-21",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "position_error_m": 0.033,
+          "heading_error_deg": 0.18,
+          "footprint_margin_m": 0.145,
+          "min_obstacle_clearance_m": 0.995,
+          "hold_s": 4.414,
+          "complete": false,
+          "plan": "pre-align",
+          "pre_align": [
+            -3.85,
+            -0.12,
+            -0.0
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 32.0,
+              "length_m": 13.742,
+              "curvature_per_m": 0.03125,
+              "start_pose": [
+                -0.7335261323777329,
+                8.344927236615046,
+                -1.5607781368884492
+              ],
+              "end_pose": [
+                2.3052382993740395,
+                -4.94845375473005,
+                -1.1313525246113052
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": 8.404,
+              "length_m": 9.508,
+              "curvature_per_m": -0.11899540740721404,
+              "start_pose": [
+                2.3052382993740395,
+                -4.94845375473005,
+                -1.1313525246113052
+              ],
+              "end_pose": [
+                -5.3,
+                -0.12,
+                0.0
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": null,
+              "length_m": 3.95,
+              "curvature_per_m": 0.0,
+              "start_pose": [
+                -5.3,
+                -0.12,
+                0.0
+              ],
+              "end_pose": [
+                -9.25,
+                -0.12,
+                0.0
+              ]
+            }
+          ],
+          "attempts": [
+            {
+              "s": 23.17,
+              "t": 22.58,
+              "distance_m": 9.967,
+              "reason": "pre-align"
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1698,
+          "footprint_frames": 1754,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 671
+          },
+          "first_line_overlap": {
+            "MIDDLE_LINE": {
+              "sim_t": 17.6312046,
+              "vehicle_xy": [
+                -1.31,
+                21.678
+              ],
+              "line_segment_xy": [
+                0.01,
+                16.91,
+                0.01,
+                20.89
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "4",
+                  "lane": "9",
+                  "side": "left",
+                  "type": "MIDDLE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 58.609,
+        "arrived": false,
+        "a_over_5": 23,
+        "lane": 797,
+        "min_gap": null,
+        "max_kmh": 16.37,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\131834_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 22 帧；车身线框重叠 MIDDLE_LINE 651帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 23 帧；车身线框重叠 MIDDLE_LINE 671帧"
   },
   "pingxingchedaoboche": {
     "runs": [
@@ -2969,10 +3087,501 @@
         "max_kmh": 18.33,
         "end_reason": "SDK 数据流结束",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\122849_lianxu_r1"
+      },
+      {
+        "ts": "2026-12-05T13:21:42",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "sdk-finish-evidence-l1",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 1339.577,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 5,
+          "elements_completed": 4,
+          "elements_observed": [
+            "直角转弯",
+            "车辆变道",
+            "车辆直行",
+            "连续转弯",
+            "垂直泊车"
+          ],
+          "time_resets": 4,
+          "first_anomaly": {
+            "s": 1334.762,
+            "t": 331.33,
+            "e": 1.018,
+            "speed": 1.414,
+            "element": "垂直泊车"
+          },
+          "blocked": null,
+          "pose_discontinuity": null,
+          "traffic_rules_verified": false,
+          "parking_elements": {
+            "5": {
+              "position_error_m": 0.061,
+              "heading_error_deg": 0.15,
+              "footprint_margin_m": 0.149,
+              "min_obstacle_clearance_m": 0.924,
+              "hold_s": 4.32,
+              "complete": false,
+              "plan": "pre-align",
+              "pre_align": [
+                -430.07,
+                505.21,
+                -1.571
+              ],
+              "tracking_axle_offset_m": 1.45,
+              "segments": [
+                {
+                  "gear": "D",
+                  "radius_m": 32.0,
+                  "length_m": 14.967,
+                  "curvature_per_m": 0.03125,
+                  "start_pose": [
+                    -419.25343287273614,
+                    505.9201252610801,
+                    -3.027465573801884
+                  ],
+                  "end_pose": [
+                    -433.19567511082863,
+                    500.862528559039,
+                    -2.5597377384492255
+                  ]
+                },
+                {
+                  "gear": "R",
+                  "radius_m": 6.939,
+                  "length_m": 6.863,
+                  "curvature_per_m": -0.14410500889841732,
+                  "start_pose": [
+                    -433.19567511082863,
+                    500.862528559039,
+                    -2.5597377384492255
+                  ],
+                  "end_pose": [
+                    -430.07,
+                    506.66,
+                    -1.5707963267948966
+                  ]
+                },
+                {
+                  "gear": "R",
+                  "radius_m": null,
+                  "length_m": 3.95,
+                  "curvature_per_m": 0.0,
+                  "start_pose": [
+                    -430.07,
+                    506.66,
+                    -1.5707963267948966
+                  ],
+                  "end_pose": [
+                    -430.07,
+                    510.61,
+                    -1.5707963267948966
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "s": 1328.77,
+                  "t": 325.33,
+                  "distance_m": 9.975,
+                  "reason": "pre-align"
+                }
+              ]
+            }
+          },
+          "element_evidence": [
+            {
+              "index": 1,
+              "sdk_name": "直角转弯",
+              "sdk_start_xy": [
+                502.0,
+                384.4
+              ],
+              "sdk_checkpoint_xy": [
+                456.0,
+                503.0
+              ],
+              "entry": {
+                "elapsed_s": 0.0,
+                "sdk_element_time_s": 0.0,
+                "xy_m": [
+                  502.0,
+                  390.0
+                ],
+                "yaw_deg": 90.0,
+                "route_s_m": 0.0,
+                "route_lateral_error_m": 0.0,
+                "speed_mps": 0.0,
+                "checkpoint_distance_m": 122.004
+              },
+              "last_pose": {
+                "elapsed_s": 44.436,
+                "sdk_element_time_s": 44.436,
+                "xy_m": [
+                  456.968,
+                  502.843
+                ],
+                "yaw_deg": 175.759,
+                "route_s_m": 139.039,
+                "route_lateral_error_m": 0.075,
+                "speed_mps": 4.615,
+                "checkpoint_distance_m": 0.981
+              },
+              "closest_checkpoint_pose": {
+                "elapsed_s": 44.436,
+                "sdk_element_time_s": 44.436,
+                "xy_m": [
+                  456.968,
+                  502.843
+                ],
+                "yaw_deg": 175.759,
+                "route_s_m": 139.039,
+                "route_lateral_error_m": 0.075,
+                "speed_mps": 4.615,
+                "checkpoint_distance_m": 0.981
+              },
+              "exit": {
+                "elapsed_s": 44.469,
+                "next_sdk_name": "车辆变道",
+                "next_clock_reset": true,
+                "outcome": "sdk_advanced_after_checkpoint_proximity"
+              },
+              "elapsed_s": 44.469,
+              "outcome": "sdk_advanced_after_checkpoint_proximity",
+              "sdk_time_limit_s": 100.0,
+              "clock_resets_in_element": 0,
+              "first_clock_reset": null,
+              "timeout_observed": false,
+              "candidate_failure": null,
+              "pose_frames": 1328,
+              "hard_line_evidence": "observed",
+              "frames_with_nearby_lane_geometry": 1328,
+              "hard_line_overlap_frames": {},
+              "official_element_score": null
+            },
+            {
+              "index": 2,
+              "sdk_name": "车辆变道",
+              "sdk_start_xy": [
+                455.0,
+                503.0
+              ],
+              "sdk_checkpoint_xy": [
+                400.0,
+                506.82
+              ],
+              "entry": {
+                "elapsed_s": 44.469,
+                "sdk_element_time_s": 0.0,
+                "xy_m": [
+                  456.813,
+                  502.849
+                ],
+                "yaw_deg": 175.943,
+                "route_s_m": 139.194,
+                "route_lateral_error_m": 0.084,
+                "speed_mps": 4.6,
+                "checkpoint_distance_m": 56.952
+              },
+              "last_pose": {
+                "elapsed_s": 56.207,
+                "sdk_element_time_s": 11.738,
+                "xy_m": [
+                  400.972,
+                  506.653
+                ],
+                "yaw_deg": 175.453,
+                "route_s_m": 195.241,
+                "route_lateral_error_m": 0.062,
+                "speed_mps": 4.651,
+                "checkpoint_distance_m": 0.986
+              },
+              "closest_checkpoint_pose": {
+                "elapsed_s": 56.207,
+                "sdk_element_time_s": 11.738,
+                "xy_m": [
+                  400.972,
+                  506.653
+                ],
+                "yaw_deg": 175.453,
+                "route_s_m": 195.241,
+                "route_lateral_error_m": 0.062,
+                "speed_mps": 4.651,
+                "checkpoint_distance_m": 0.986
+              },
+              "exit": {
+                "elapsed_s": 56.24,
+                "next_sdk_name": "车辆直行",
+                "next_clock_reset": true,
+                "outcome": "sdk_advanced_after_checkpoint_proximity"
+              },
+              "elapsed_s": 11.771,
+              "outcome": "sdk_advanced_after_checkpoint_proximity",
+              "sdk_time_limit_s": 200.0,
+              "clock_resets_in_element": 0,
+              "first_clock_reset": null,
+              "timeout_observed": false,
+              "candidate_failure": null,
+              "pose_frames": 352,
+              "hard_line_evidence": "observed",
+              "frames_with_nearby_lane_geometry": 352,
+              "hard_line_overlap_frames": {},
+              "official_element_score": null
+            },
+            {
+              "index": 3,
+              "sdk_name": "车辆直行",
+              "sdk_start_xy": [
+                399.0,
+                506.82
+              ],
+              "sdk_checkpoint_xy": [
+                297.0,
+                506.82
+              ],
+              "entry": {
+                "elapsed_s": 56.24,
+                "sdk_element_time_s": 0.0,
+                "xy_m": [
+                  400.817,
+                  506.661
+                ],
+                "yaw_deg": 175.64,
+                "route_s_m": 195.396,
+                "route_lateral_error_m": 0.071,
+                "speed_mps": 4.653,
+                "checkpoint_distance_m": 103.817
+              },
+              "last_pose": {
+                "elapsed_s": 77.743,
+                "sdk_element_time_s": 21.503,
+                "xy_m": [
+                  297.949,
+                  506.82
+                ],
+                "yaw_deg": 180.0,
+                "route_s_m": 298.275,
+                "route_lateral_error_m": 0.0,
+                "speed_mps": 4.783,
+                "checkpoint_distance_m": 0.949
+              },
+              "closest_checkpoint_pose": {
+                "elapsed_s": 77.743,
+                "sdk_element_time_s": 21.503,
+                "xy_m": [
+                  297.949,
+                  506.82
+                ],
+                "yaw_deg": 180.0,
+                "route_s_m": 298.275,
+                "route_lateral_error_m": 0.0,
+                "speed_mps": 4.783,
+                "checkpoint_distance_m": 0.949
+              },
+              "exit": {
+                "elapsed_s": 77.777,
+                "next_sdk_name": "连续转弯",
+                "next_clock_reset": true,
+                "outcome": "sdk_advanced_after_checkpoint_proximity"
+              },
+              "elapsed_s": 21.537,
+              "outcome": "sdk_advanced_after_checkpoint_proximity",
+              "sdk_time_limit_s": 100.0,
+              "clock_resets_in_element": 0,
+              "first_clock_reset": null,
+              "timeout_observed": false,
+              "candidate_failure": null,
+              "pose_frames": 644,
+              "hard_line_evidence": "observed",
+              "frames_with_nearby_lane_geometry": 644,
+              "hard_line_overlap_frames": {},
+              "official_element_score": null
+            },
+            {
+              "index": 4,
+              "sdk_name": "连续转弯",
+              "sdk_start_xy": [
+                296.0,
+                506.82
+              ],
+              "sdk_checkpoint_xy": [
+                -250.0,
+                506.82
+              ],
+              "entry": {
+                "elapsed_s": 77.777,
+                "sdk_element_time_s": 0.0,
+                "xy_m": [
+                  297.79,
+                  506.82
+                ],
+                "yaw_deg": 180.0,
+                "route_s_m": 298.434,
+                "route_lateral_error_m": 0.0,
+                "speed_mps": 4.776,
+                "checkpoint_distance_m": 547.79
+              },
+              "last_pose": {
+                "elapsed_s": 268.717,
+                "sdk_element_time_s": 190.94,
+                "xy_m": [
+                  -249.108,
+                  506.047
+                ],
+                "yaw_deg": 170.228,
+                "route_s_m": 1157.078,
+                "route_lateral_error_m": 0.118,
+                "speed_mps": 3.734,
+                "checkpoint_distance_m": 1.18
+              },
+              "closest_checkpoint_pose": {
+                "elapsed_s": 268.717,
+                "sdk_element_time_s": 190.94,
+                "xy_m": [
+                  -249.108,
+                  506.047
+                ],
+                "yaw_deg": 170.228,
+                "route_s_m": 1157.078,
+                "route_lateral_error_m": 0.118,
+                "speed_mps": 3.734,
+                "checkpoint_distance_m": 1.18
+              },
+              "exit": {
+                "elapsed_s": 268.75,
+                "next_sdk_name": "垂直泊车",
+                "next_clock_reset": true,
+                "outcome": "sdk_advanced_after_checkpoint_proximity"
+              },
+              "elapsed_s": 190.973,
+              "outcome": "sdk_advanced_after_checkpoint_proximity",
+              "sdk_time_limit_s": 200.0,
+              "clock_resets_in_element": 0,
+              "first_clock_reset": null,
+              "timeout_observed": false,
+              "candidate_failure": null,
+              "pose_frames": 5707,
+              "hard_line_evidence": "observed",
+              "frames_with_nearby_lane_geometry": 5499,
+              "hard_line_overlap_frames": {},
+              "official_element_score": null
+            },
+            {
+              "index": 5,
+              "sdk_name": "垂直泊车",
+              "sdk_start_xy": [
+                -251.0,
+                506.82
+              ],
+              "sdk_checkpoint_xy": [
+                -430.2,
+                509.48
+              ],
+              "entry": {
+                "elapsed_s": 268.75,
+                "sdk_element_time_s": 0.0,
+                "xy_m": [
+                  -249.233,
+                  506.062
+                ],
+                "yaw_deg": 170.429,
+                "route_s_m": 1157.204,
+                "route_lateral_error_m": 0.129,
+                "speed_mps": 3.749,
+                "checkpoint_distance_m": 180.999
+              },
+              "last_pose": {
+                "elapsed_s": 359.563,
+                "sdk_element_time_s": 90.813,
+                "xy_m": [
+                  -430.075,
+                  509.099
+                ],
+                "yaw_deg": 269.854,
+                "route_s_m": 1339.577,
+                "route_lateral_error_m": 0.61,
+                "speed_mps": 0.0,
+                "checkpoint_distance_m": 0.401
+              },
+              "closest_checkpoint_pose": {
+                "elapsed_s": 355.142,
+                "sdk_element_time_s": 86.392,
+                "xy_m": [
+                  -430.075,
+                  509.099
+                ],
+                "yaw_deg": 269.854,
+                "route_s_m": 1339.577,
+                "route_lateral_error_m": 0.61,
+                "speed_mps": -0.074,
+                "checkpoint_distance_m": 0.401
+              },
+              "exit": null,
+              "elapsed_s": 90.813,
+              "outcome": "incomplete",
+              "sdk_time_limit_s": 200.0,
+              "clock_resets_in_element": 0,
+              "first_clock_reset": null,
+              "timeout_observed": false,
+              "candidate_failure": null,
+              "pose_frames": 2714,
+              "hard_line_evidence": "observed",
+              "frames_with_nearby_lane_geometry": 2521,
+              "hard_line_overlap_frames": {
+                "MIDDLE_LINE": 362
+              },
+              "official_element_score": null
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 10344,
+          "footprint_frames": 10745,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 362
+          },
+          "first_line_overlap": {
+            "MIDDLE_LINE": {
+              "sim_t": 334.00960633332716,
+              "vehicle_xy": [
+                -429.632,
+                502.932
+              ],
+              "line_segment_xy": [
+                -435.28,
+                500.99,
+                -431.3,
+                500.99
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "6",
+                  "lane": "13",
+                  "side": "left",
+                  "type": "MIDDLE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 359.563,
+        "arrived": false,
+        "a_over_5": 25,
+        "lane": 658,
+        "min_gap": null,
+        "max_kmh": 18.34,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\131007_lianxu_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 29 帧；车身线框重叠 MIDDLE_LINE 357帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 25 帧；车身线框重叠 MIDDLE_LINE 362帧"
   },
   "lianxu2": {
     "runs": [
