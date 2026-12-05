@@ -22,7 +22,7 @@
 21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_PASS,61.13,34.261,0,53,-13.2,152344_chunzhichedaoboche_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_PASS,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分
-24,xiepoboche,斜坡泊车,210,,REAL_PARTIAL,110.026,40.535,672,70,-6.54,143329复证进入R；0.021油门仅移动0.052m后停滞；无得分
+24,xiepoboche,斜坡泊车,210,,REAL_PARTIAL,95.948,40.535,0,200,-14.88,161416 双换向五段至目标；净距0.34m、标线零重叠，但端部出界0.008m，未停稳且无有效得分图
 25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路
 26,chelianghuiru,车辆汇入,110,110,OFFICIAL_PASS,20.692,30.996,149,0,-1.92,145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 27,cheliangqiechu,车辆切出,110,110,OFFICIAL_PASS,38.855,99.787,0,0,-1.05,150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定

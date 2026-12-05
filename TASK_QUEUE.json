@@ -236,7 +236,8 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "134613验证坡顶换R及实际倒车，R末段未完成"
+      "verification": "134613验证坡顶换R及实际倒车，R末段未完成",
+      "evidence": "161416_xiepoboche_r1"
     },
     {
       "id": "25",
@@ -898,6 +899,11 @@
       "evidence": "logs/runs/160954_pingxingchedaoboche_r1/summary.json",
       "state": "REPRODUCED_LIMITED",
       "note": "重复全车入位，边距0.015m、邻车净距0.178m低于规划余量0.002m，无有效结束图"
+    },
+    "161416": {
+      "evidence": "logs/runs/161416_xiepoboche_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "双换向五段至目标；净距0.34m、标线零重叠，但端部出界0.008m，未停稳且无有效得分图"
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",

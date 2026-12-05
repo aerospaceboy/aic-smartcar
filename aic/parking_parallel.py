@@ -46,13 +46,14 @@ class ParallelRoad(ParkingMarkingAudit):
 class ParallelAdjustment(CheckedLeadParking):
     max_early_m = 13.0
     join_reverse_arcs = True
+    max_lane_offset_m = .134
 
     def checked_adjustment(self, pose, footprint, accepted):
         slot = self.slot
         yaw = slot.psi if abs(wrap(slot.psi - pose[2])) < math.pi/2 else wrap(slot.psi + math.pi)
         ux, uy = math.cos(yaw), math.sin(yaw)
         side = math.copysign(1.0, (pose[1]-slot.y)*ux - (pose[0]-slot.x)*uy)
-        offset = min(.134, (slot.width - footprint.width)/2 - .026)
+        offset = min(self.max_lane_offset_m, (slot.width - footprint.width)/2 - .026)
         if offset <= 0 or abs(wrap(pose[2] - yaw)) > math.radians(3):
             return None
         # Entry point remains subject to the original slot and obstacle checks.
@@ -93,3 +94,5 @@ class SlopeParallelPastTask(ParallelPastTask):
         # Reuse the measured P acknowledgment at direction changes. Keep
         # the separate slope throttle experiment disabled.
         self.maneuver.confirm_cusp_park = True
+        # The uphill slot has more side-line clearance than the level slot.
+        self.maneuver.max_lane_offset_m = .05
