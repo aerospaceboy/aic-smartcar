@@ -1,0 +1,29 @@
+{
+  "run": "181836_chunzhichedaoboche_r1",
+  "scene": "chunzhichedaoboche",
+  "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "capture": {
+    "source": "Windows computer-use @oai/sky original selected-window JPEG",
+    "pid": 14148,
+    "window_id": 8978926,
+    "title": "SmartCar",
+    "app_identifier": "process:C:\\Users\\Administrator\\AppData\\Roaming\\com.i-mylab.metapower-desktop\\car\\scenes\\chunzhichedaoboche\\SmartCar.exe",
+    "binding": "A single main window matched the executable path of the current scene. Its process was independently observed during this run.",
+    "screenshot_at_utc": "2026-12-05T10:19:48.536Z",
+    "image": "result.jpg",
+    "bytes": 96124,
+    "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b",
+    "visible_end_banner": "测试结束",
+    "visible_training_score": 200,
+    "participant_confirmed": true
+  },
+  "stream_end_at_capture": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 60.752,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "natural_exit_wait_s": 12
+  },
+  "participant_confirmation_receipt": "ui_confirmation.json"
+}

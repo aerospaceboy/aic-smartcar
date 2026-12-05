@@ -1,0 +1,86 @@
+[pingxingchedaoboche r1] 监听 127.0.0.1:5061/5063，等待场景接入…
+[pingxingchedaoboche r1] 平行泊车同向多段调整候选 | 路线 34 点/33.31 m | 终点 (-9.78,-2.84) | 时限 60s | 障碍物 18 条道路
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 24179 (\N{CJK UNIFIED IDEOGRAPH-5E73}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 34892 (\N{CJK UNIFIED IDEOGRAPH-884C}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 27850 (\N{CJK UNIFIED IDEOGRAPH-6CCA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 36710 (\N{CJK UNIFIED IDEOGRAPH-8F66}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 21516 (\N{CJK UNIFIED IDEOGRAPH-540C}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 21521 (\N{CJK UNIFIED IDEOGRAPH-5411}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 22810 (\N{CJK UNIFIED IDEOGRAPH-591A}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 27573 (\N{CJK UNIFIED IDEOGRAPH-6BB5}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 35843 (\N{CJK UNIFIED IDEOGRAPH-8C03}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 25972 (\N{CJK UNIFIED IDEOGRAPH-6574}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 20505 (\N{CJK UNIFIED IDEOGRAPH-5019}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:514: UserWarning: Glyph 36873 (\N{CJK UNIFIED IDEOGRAPH-9009}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 24179 (\N{CJK UNIFIED IDEOGRAPH-5E73}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 34892 (\N{CJK UNIFIED IDEOGRAPH-884C}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 27850 (\N{CJK UNIFIED IDEOGRAPH-6CCA}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 36710 (\N{CJK UNIFIED IDEOGRAPH-8F66}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 21516 (\N{CJK UNIFIED IDEOGRAPH-540C}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 21521 (\N{CJK UNIFIED IDEOGRAPH-5411}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 22810 (\N{CJK UNIFIED IDEOGRAPH-591A}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 27573 (\N{CJK UNIFIED IDEOGRAPH-6BB5}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 35843 (\N{CJK UNIFIED IDEOGRAPH-8C03}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 25972 (\N{CJK UNIFIED IDEOGRAPH-6574}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 20505 (\N{CJK UNIFIED IDEOGRAPH-5019}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+C:\Users\Administrator\AppData\Local\Temp\aic-final-5ec458a-d6ace01d\aic\scene.py:515: UserWarning: Glyph 36873 (\N{CJK UNIFIED IDEOGRAPH-9009}) missing from font(s) DejaVu Sans.
+  fig.savefig(path_png, dpi=110)
+[pingxingchedaoboche r1] 结束：SDK 平台结束事件 | 官方得分 None | 用时 73.154s | vmax 2.14 m/s | a∈[-14.46,12.37] | 超限帧 86 | 参考线偏差帧 1735 | min_gap None
+
+========== 汇总 ==========
+R1: 得分=None 到达=False 用时=73.154s vmax=2.137m/s a∈[-14.46,12.37] 超限=86 参考线偏差帧=1735 min_gap=None 结束=SDK 平台结束事件
+
+| 编号 | 场景 | 基础满分 | 理论满分 | 当前最高分 | 平均分 | 连续满分次数 | 运行次数 | 状态 | 主要失分原因 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| 01 | 车辆直行 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 02 | 车辆停止 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 03 | 车辆跟随 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 04 | 车辆紧急停止 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 05 | 直角转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 06 | U 型弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 07 | 连续转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 08 | 环形转弯 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 09 | 限速行驶 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 10 | 匝道行驶 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 11 | 车辆变道 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 12 | 辅路驶入、驶出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 13 | 环岛驶入、驶出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 14 | 左侧车道超车 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 15 | 复杂路况超车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 16 | 上下坡驻车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 17 | 丁字路口通行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 18 | 十字路口通行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 19 | 无保护左转 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 20 | 有行人右转 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 21 | 垂直车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 22 | 平行车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 23 | 异形车道泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 24 | 斜坡泊车 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 25 | 绿灯禁行 | 200 | 210 | - | - | - | 0 | 未开始 | - |
+| 26 | 车辆汇入 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+| 27 | 车辆切出 | 100 | 110 | - | - | - | 0 | 未开始 | - |
+
+**基础训练逐项最高分合计 0.0**（连续道路另计，动作与规则仍须独立核验）

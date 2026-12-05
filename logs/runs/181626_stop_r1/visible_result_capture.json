@@ -1,0 +1,29 @@
+{
+  "run": "181626_stop_r1",
+  "scene": "stop",
+  "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "capture": {
+    "source": "Windows computer-use @oai/sky original selected-window JPEG",
+    "pid": 55996,
+    "window_id": 27397540,
+    "title": "SmartCar",
+    "app_identifier": "process:C:\\Users\\Administrator\\AppData\\Roaming\\com.i-mylab.metapower-desktop\\car\\scenes\\stop\\SmartCar.exe",
+    "binding": "A single main window matched the executable path of the current scene. Its process was independently observed during this run.",
+    "screenshot_at_utc": "2026-12-05T10:16:56.426Z",
+    "image": "result.jpg",
+    "bytes": 92459,
+    "sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da",
+    "visible_end_banner": "测试结束",
+    "visible_training_score": 110,
+    "participant_confirmed": true
+  },
+  "stream_end_at_capture": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 19.575,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "natural_exit_wait_s": 12
+  },
+  "participant_confirmation_receipt": "ui_confirmation.json"
+}

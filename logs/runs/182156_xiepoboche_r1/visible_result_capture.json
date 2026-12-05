@@ -1,0 +1,29 @@
+{
+  "run": "182156_xiepoboche_r1",
+  "scene": "xiepoboche",
+  "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "capture": {
+    "source": "Windows computer-use @oai/sky original selected-window JPEG",
+    "pid": 56148,
+    "window_id": 11275518,
+    "title": "SmartCar",
+    "app_identifier": "process:C:\\Users\\Administrator\\AppData\\Roaming\\com.i-mylab.metapower-desktop\\car\\scenes\\xiepoboche\\SmartCar.exe",
+    "binding": "A single main window matched the executable path of the current scene. Its process was independently observed during this run.",
+    "screenshot_at_utc": "2026-12-05T10:23:45.233Z",
+    "image": "result.jpg",
+    "bytes": 89233,
+    "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71",
+    "visible_end_banner": "测试结束",
+    "visible_training_score": 200,
+    "participant_confirmed": true
+  },
+  "stream_end_at_capture": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 94.995,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "natural_exit_wait_s": 12
+  },
+  "participant_confirmation_receipt": "ui_confirmation.json"
+}

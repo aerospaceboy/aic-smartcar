@@ -1,0 +1,9 @@
+{
+  "run": "181626_stop_r1",
+  "scene": "stop",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "ui_sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认最终版本这四轮"
+}

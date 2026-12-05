@@ -1,0 +1,25 @@
+{
+  "run": "181836_chunzhichedaoboche_r1",
+  "frames": 1813,
+  "body_m": [
+    4.814,
+    2.18
+  ],
+  "lines": {
+    "MIDDLE_LINE": {
+      "segments": 251,
+      "overlap_frames": 0,
+      "sampled_min_lower_bound_m": 0.2623943420248481,
+      "nearest_sim_t": 45.574,
+      "interpolated_min_lower_bound_m": 0.23327701109208546
+    },
+    "SIDE_LINE": {
+      "segments": 247,
+      "overlap_frames": 0,
+      "sampled_min_lower_bound_m": 0.7900908065714494,
+      "nearest_sim_t": 56.621,
+      "interpolated_min_lower_bound_m": 0.7779476803844793
+    }
+  },
+  "method": "SAT lower bounds against all SDK segments, using recorded GNSS body centers. Between-sample bound assumes linear position and unwrapped yaw, plus 0.01 m rounding reserve. Marking widths and true inter-frame poses are unknown."
+}

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T17:55:15",
+  "updated": "2026-12-05T18:25:16",
   "official_total": 3100.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -14,8 +14,8 @@
       "max": 110,
       "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "170729_straight_r1 统一驾驶源码93115bd复现；Player.log",
-      "evidence": "170729_straight_r1"
+      "verification": "181530_straight_r1 统一训练源码5ec458a复现，Player.log",
+      "evidence": "181530_straight_r1"
     },
     {
       "id": "02",
@@ -24,8 +24,8 @@
       "max": 110,
       "official": 110,
       "status": "OFFICIAL_SCORED",
-      "evidence": "170824_stop_r1",
-      "verification": "170824_stop_r1 统一驾驶源码93115bd复现；ui_confirmation.json"
+      "evidence": "181626_stop_r1",
+      "verification": "181626_stop_r1 统一训练源码5ec458a复现，ui_confirmation.json"
     },
     {
       "id": "03",
@@ -163,8 +163,8 @@
       "max": 210,
       "official": 200.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "170913_shangxiapotingche_r1 统一驾驶源码93115bd复现；Player.log",
-      "evidence": "170913_shangxiapotingche_r1"
+      "verification": "181719_shangxiapotingche_r1 统一训练源码5ec458a复现，Player.log",
+      "evidence": "181719_shangxiapotingche_r1"
     },
     {
       "id": "17",
@@ -213,8 +213,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "173114_chunzhichedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.130m，实测局部保持4.084s；中线/侧线离线复算0帧重叠，未判稳定",
-      "evidence": "173114_chunzhichedaoboche_r1"
+      "verification": "181836_chunzhichedaoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.131m，记录保持4.053s；中/侧线复算0帧重叠，未判稳定",
+      "evidence": "181836_chunzhichedaoboche_r1"
     },
     {
       "id": "22",
@@ -223,8 +223,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "173245_pingxingchedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.008m，实测局部保持4.118s；中线/侧线离线复算0帧重叠，未判稳定",
-      "evidence": "173245_pingxingchedaoboche_r1"
+      "verification": "182008_pingxingchedaoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.010m，记录保持4.283s；中/侧线复算0帧重叠，未判稳定",
+      "evidence": "182008_pingxingchedaoboche_r1"
     },
     {
       "id": "23",
@@ -242,8 +242,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "173655_xiepoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.080m，实测局部保持3.577s；中线/侧线离线复算0帧重叠，未判稳定",
-      "evidence": "173655_xiepoboche_r1"
+      "verification": "182156_xiepoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.075m，记录保持3.725s；中/侧线复算0帧重叠，未判稳定",
+      "evidence": "182156_xiepoboche_r1"
     },
     {
       "id": "25",
@@ -529,58 +529,52 @@
   },
   "runtime_regression": {
     "01": {
-      "evidence": "logs/runs/170729_straight_r1/summary.json",
+      "evidence": "logs/runs/181530_straight_r1/summary.json",
       "training_score": 110.0,
       "source": "Player.log",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 26.357,
-      "final_speed_mps": 2.944
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 24.396
     },
     "02": {
-      "evidence": "logs/runs/170824_stop_r1/summary.json",
+      "evidence": "logs/runs/181626_stop_r1/summary.json",
       "training_score": 110,
       "source": "ui_confirmation.json",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 19.492,
-      "final_speed_mps": 0.0
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 19.496
     },
     "16": {
-      "evidence": "logs/runs/170913_shangxiapotingche_r1/summary.json",
+      "evidence": "logs/runs/181719_shangxiapotingche_r1/summary.json",
       "training_score": 200.0,
       "source": "Player.log",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 43.069,
-      "final_speed_mps": -0.003
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 41.572
     },
     "21": {
-      "evidence": "logs/runs/173114_chunzhichedaoboche_r1/summary.json",
+      "evidence": "logs/runs/181836_chunzhichedaoboche_r1/summary.json",
       "training_score": 200,
       "source": "ui_confirmation.json",
-      "code_revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 61.144,
-      "final_speed_mps": 0.0
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 60.673
     },
     "22": {
-      "evidence": "logs/runs/173245_pingxingchedaoboche_r1/summary.json",
+      "evidence": "logs/runs/182008_pingxingchedaoboche_r1/summary.json",
       "training_score": 200,
       "source": "ui_confirmation.json",
-      "code_revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 72.137,
-      "final_speed_mps": 0.0
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 73.154
     },
     "24": {
-      "evidence": "logs/runs/173655_xiepoboche_r1/summary.json",
+      "evidence": "logs/runs/182156_xiepoboche_r1/summary.json",
       "training_score": 200,
       "source": "ui_confirmation.json",
-      "code_revision": "e5576c856d30b4d057d084a28c75cfc2628bff42",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 95.258,
-      "final_speed_mps": -0.003
+      "code_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "time_s": 94.901
     }
   },
   "latest_local_verification": {
@@ -595,7 +589,10 @@
     "unified_regression_subtotal": 1020,
     "source": "logs/unified-training-93115bd.json",
     "test_evidence": "logs/sprint-992e04a-tests.log",
-    "driving_source_review": "logs/continuous-sprint-score-source.json"
+    "driving_source_review": "logs/continuous-sprint-score-source.json",
+    "common_candidate": "5ec458a",
+    "confirmed_training_aggregate": 4680,
+    "confirmed_training_delta": 960
   },
   "checkpoint": {
     "branch": "aerospaceboy",
@@ -603,7 +600,8 @@
     "base": "992e04a",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/training_ui.html",
-    "paused_work": "在同一会话按 sprint_992e04a.remaining_serial_runs 串行执行；如从中断恢复，先核查SmartCar PID、逐轮summary与原图，避开已完成轮次。"
+    "paused_work": "本轮已归档。下一轮从本地aerospaceboy HEAD恢复。当前有效分、待队员审查的核心行为和真实证据见PROJECT_HANDOFF第21节及HUMAN_ACTIONS。",
+    "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
     "01": {
@@ -920,6 +918,42 @@
       "score": 440,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认 L3 训练 440 分"
+    },
+    "181626_stop_r1": {
+      "run": "181626_stop_r1",
+      "scene": "stop",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认最终版本这四轮"
+    },
+    "181836_chunzhichedaoboche_r1": {
+      "run": "181836_chunzhichedaoboche_r1",
+      "scene": "chunzhichedaoboche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认最终版本这四轮"
+    },
+    "182008_pingxingchedaoboche_r1": {
+      "run": "182008_pingxingchedaoboche_r1",
+      "scene": "pingxingchedaoboche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认最终版本这四轮"
+    },
+    "182156_xiepoboche_r1": {
+      "run": "182156_xiepoboche_r1",
+      "scene": "xiepoboche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认最终版本这四轮"
     }
   },
   "sprint_vla": [
@@ -1319,9 +1353,11 @@
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
     "unified_candidate": {
-      "commit": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "audit": "logs/unified-training-93115bd.json",
-      "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129",
+      "commit": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "audit": "logs/unified-training-5ec458a.json",
+      "launch_provenance": "logs/sprint-final-5ec458a-launch.json",
+      "verified_source_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "file_count": 35,
       "verified_training_subtotal": 1020,
       "ids": [
         "01",
@@ -1346,7 +1382,29 @@
       "lianxu3": "updated; SDK handshake 172342",
       "lianxu4": "updated; post-update SDK handshake 173907; geometry matches 155119"
     },
-    "remaining_serial_runs": [
+    "score_source_verification": "logs/continuous-sprint-score-source.json",
+    "l3_preintegration_draft": {
+      "file": "logs/l3-guarded-recovery-proposed.patch",
+      "sha256": "2fddc1c49b73448ffdfc1d37d62e5634a14877ee508d46e732682f95582cab84",
+      "status": "historical isolated draft",
+      "integrated_candidate": "0452f0d",
+      "real_validation": "174404_lianxu3_r1"
+    },
+    "initial_unified_candidate": {
+      "commit": "93115bd52d2413413c470b7fa121c355a31cf994",
+      "audit": "logs/unified-training-93115bd.json",
+      "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129",
+      "verified_training_subtotal": 1020,
+      "ids": [
+        "01",
+        "02",
+        "16",
+        "21",
+        "22",
+        "24"
+      ]
+    },
+    "completed_serial_runs": [
       {
         "scene": "lianxu5",
         "run": "175536_lianxu5_r1",
@@ -1380,17 +1438,17 @@
         "purpose": "公共泊车驻车诊断钩子变更后的控制与得分复现",
         "source_candidate": "5ec458a",
         "stop": "各轮独立训练结束或原有保护退出",
-        "status": "queued or in progress; see run summaries"
+        "status": "archived",
+        "runs": [
+          "181530_straight_r1",
+          "181626_stop_r1",
+          "181719_shangxiapotingche_r1",
+          "181836_chunzhichedaoboche_r1",
+          "182008_pingxingchedaoboche_r1",
+          "182156_xiepoboche_r1"
+        ]
       }
-    ],
-    "score_source_verification": "logs/continuous-sprint-score-source.json",
-    "l3_preintegration_draft": {
-      "file": "logs/l3-guarded-recovery-proposed.patch",
-      "sha256": "2fddc1c49b73448ffdfc1d37d62e5634a14877ee508d46e732682f95582cab84",
-      "status": "historical isolated draft",
-      "integrated_candidate": "0452f0d",
-      "real_validation": "174404_lianxu3_r1"
-    }
+    ]
   },
   "verification_at_992e04a": {
     "unit_tests": 151,
