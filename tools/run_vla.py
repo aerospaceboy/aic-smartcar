@@ -22,7 +22,7 @@ from metacar import GearMode, ObstacleType, SceneAPI, VehicleControl, VLAExtensi
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from aic.scene import (PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_close, code_snapshot,
                        finish_request_status_codes, launch_scene, parse_score)
-from aic.vla import parse_instruction, save_debug, to_vla_output
+from aic.vla import parse_instruction, save_debug, to_vla_output, yellow_board_candidates
 from aic.vla_observe import BoardApproach
 from aic.vla_submit import TextSubmission, assess_ocr_frame
 
@@ -31,13 +31,30 @@ VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneCompl
 MAX_NAV_GEOMETRY = 128
 
 
+def native_board_crop_bounds(image: np.ndarray) -> tuple[int, int, int, int] | None:
+    """Select one complete and substantial yellow board in original camera pixels."""
+    height, width = image.shape[:2]
+    boxes = [
+        (x, y, w, h) for x, y, w, h in yellow_board_candidates(image)
+        if x > 2 and x + w < width - 2 and y > 2 and y + h < height - 2
+        and w >= .15 * width and h >= .07 * height
+        and .15 * width < x + w / 2 < .85 * width and y + h / 2 < .60 * height
+    ]
+    if len(boxes) != 1:
+        return None
+    x, y, w, h = boxes[0]
+    pad = max(4, round(.06 * h))
+    return max(0, x - pad), max(0, y - pad), min(width, x + w + pad), min(height, y + h + pad)
+
+
 class LocalOCR:
     """Use the detector and Chinese/English recognizer bundled in the installed wheel."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, board_crop_ocr: bool = False) -> None:
         from rapidocr_onnxruntime import RapidOCR
 
         self.engine = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+        self.board_crop_ocr = board_crop_ocr
 
     def recognize(self, image: np.ndarray) -> list[dict]:
         result, _ = self.engine(image)
@@ -47,8 +64,22 @@ class LocalOCR:
         ]
 
     def recognize_with_quality(self, image: np.ndarray) -> tuple[list[dict], dict]:
-        detections = self.recognize(image)
-        return detections, assess_ocr_frame(image, detections)
+        bounds = native_board_crop_bounds(image) if self.board_crop_ocr else None
+        if bounds is None:
+            detections = self.recognize(image)
+        else:
+            x0, y0, x1, y1 = bounds
+            detections = self.recognize(image[y0:y1, x0:x1])
+            for detection in detections:
+                detection["box"] = (np.asarray(detection["box"], dtype=np.float32) + (x0, y0)).tolist()
+        quality = assess_ocr_frame(image, detections)
+        if self.board_crop_ocr:
+            quality["accepted"] = quality["accepted"] and bounds is not None
+            quality["preprocessing"] = {
+                "method": "native_board_crop" if bounds is not None else "raw_diagnostic_without_unique_board",
+                "source_crop_xyxy_px": list(bounds) if bounds is not None else None,
+            }
+        return detections, quality
 
 
 def extract_instruction(detections: list[dict], *, structured_phrases: bool = False) -> tuple[str, VLAExtensionOutput | None]:
@@ -150,6 +181,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             "rapidocr_onnxruntime": version("rapidocr_onnxruntime"),
             "onnxruntime": version("onnxruntime"),
         }
+        summary["ocr_engine"]["board_crop_ocr"] = getattr(ocr, "board_crop_ocr", False)
     sampled_at: dict[str, float] = {}
     detections_log: list[dict] = []
     navigation_inputs = None
@@ -431,6 +463,8 @@ def main() -> int:
     parser.add_argument("--image", type=Path, help="对单张本地图像做离线 OCR，完全不启动仿真器")
     parser.add_argument("--structured-phrases", action="store_true",
                         help="启用独立格式候选，保留 OCR 的时间前缀、停车动作和速度约束")
+    parser.add_argument("--board-crop-ocr", action="store_true",
+                        help="唯一完整黄牌可见时使用原尺寸裁框，保留原相机框和质量门槛")
     parser.add_argument("--secs", type=float, default=16.0)
     parser.add_argument("--max-images", type=int, default=30, help="取景上限，文本模式按已核验子场景分别计数")
     approaches = parser.add_mutually_exclusive_group()
@@ -450,6 +484,8 @@ def main() -> int:
         parser.error("--secs 和 --max-images 必须为正数")
     if args.image is None and not args.capture_only and args.scene not in TEXT_SCENES:
         parser.error("非文本导航场景目前仅支持 --capture-only")
+    if args.board_crop_ocr and args.image is None and args.capture_only:
+        parser.error("--board-crop-ocr 需要启用文本OCR")
     if not 0.0 <= args.approach_board <= 4.0:
         parser.error("--approach-board 必须在 0 到 4 m 之间")
     if args.approach_board and (args.scene != "vla_ZoneComplianceCheck" or not args.capture_only or args.image):
@@ -462,7 +498,7 @@ def main() -> int:
             args.approach_board or args.approach_parking):
         parser.error("脉冲候选和停稳结束选项仅支持两种取景前移模式")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
-    ocr = LocalOCR() if args.image or not args.capture_only else None
+    ocr = LocalOCR(board_crop_ocr=args.board_crop_ocr) if args.image or not args.capture_only else None
     return (recognize_file(ocr, args.image, structured_phrases=args.structured_phrases)
             if args.image else run_live(args, ocr))
 

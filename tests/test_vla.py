@@ -34,7 +34,7 @@ from aic.vla import (
 from aic.vla_observe import BoardApproach, ObservationPulse, PlainLaunchObservation, inspect_corridor, region_forward_clearance
 from aic.vla_submit import TextSubmission, assess_ocr_frame
 from tools import run_vla
-from tools.run_vla import TextReportSession, extract_instruction, published_geometry
+from tools.run_vla import LocalOCR, TextReportSession, extract_instruction, native_board_crop_bounds, published_geometry
 
 
 class _CameraFrame:
@@ -584,6 +584,43 @@ def test_quality_gate_rejects_soft_low_confidence_and_clipped_lines() -> None:
     assert "low_ocr_confidence" in assess_ocr_frame(frame, [{**detection, "confidence": 0.80}])["lines"][0]["reasons"]
     assert "clipped_text" in assess_ocr_frame(frame, [{**detection, "box": [[0, 24], [90, 24], [90, 45], [0, 45]]}])["lines"][0]["reasons"]
     assert "low_local_detail" in assess_ocr_frame(np.zeros_like(frame), [detection])["lines"][0]["reasons"]
+
+
+def test_optional_native_crop_maps_detections_back_and_requires_a_unique_board() -> None:
+    blank = np.full((480, 640, 3), 230, np.uint8)
+    image = blank.copy()
+    image[110:205, 200:420] = (0, 195, 225)
+    for x in range(220, 280, 8):
+        image[132:147, x:x + 3] = 10
+    assert native_board_crop_bounds(image) == (194, 104, 426, 211)
+
+    ocr = LocalOCR.__new__(LocalOCR)
+    ocr.board_crop_ocr = True
+    seen = []
+
+    def recognize(view):
+        seen.append(view.shape)
+        x, y = (26, 28) if view.shape[1] < image.shape[1] else (220, 132)
+        return [{"box": [[x, y], [x + 65, y], [x + 65, y + 15], [x, y + 15]],
+                 "text": "限时80秒内到达教学楼东门口停车", "confidence": .98}]
+
+    ocr.recognize = recognize
+    detections, quality = ocr.recognize_with_quality(image)
+    assert seen == [(107, 232, 3)]
+    assert detections[0]["box"][0] == [220, 132] and quality["accepted"]
+    assert quality["preprocessing"] == {"method": "native_board_crop", "source_crop_xyxy_px": [194, 104, 426, 211]}
+
+    ambiguous = image.copy()
+    ambiguous[110:174, 450:560] = (0, 195, 225)
+    assert native_board_crop_bounds(ambiguous) is None
+    detections, quality = ocr.recognize_with_quality(ambiguous)
+    assert seen[-1] == image.shape and detections
+    assert quality["lines"][0]["reasons"] == [] and not quality["accepted"]
+    assert quality["preprocessing"]["source_crop_xyxy_px"] is None
+
+    ocr.recognize = lambda _view: []
+    _, quality = ocr.recognize_with_quality(image)
+    assert not quality["accepted"]
 
 
 def test_stub_ocr_chain() -> None:
