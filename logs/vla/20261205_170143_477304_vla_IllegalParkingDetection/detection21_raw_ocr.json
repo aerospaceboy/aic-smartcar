@@ -1,0 +1,256 @@
+[
+  {
+    "image": "000_000.00s.png",
+    "camera": "0",
+    "raw_image_sha256": "80efa80479163fd40bd390aec50901359a305b0a18e4a5d41dd690a1d1cc3483",
+    "full_image_ocr": [],
+    "sign_ocr": [
+      {
+        "xywh_px": [
+          0,
+          241,
+          640,
+          239
+        ],
+        "ocr": []
+      }
+    ],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "001_000.00s.png",
+    "camera": "1",
+    "raw_image_sha256": "e9692cfcc0d2a9ff5b7bad210cd7cd6804e9b7beb98d9daedb557144efbdf15e",
+    "full_image_ocr": [],
+    "sign_ocr": [
+      {
+        "xywh_px": [
+          0,
+          253,
+          640,
+          227
+        ],
+        "ocr": []
+      }
+    ],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "002_000.00s.png",
+    "camera": "2",
+    "raw_image_sha256": "ad82604f5eb739acd600b9f8a672f54a3374cd7751bb99fca9a10de3abf92f63",
+    "full_image_ocr": [],
+    "sign_ocr": [
+      {
+        "xywh_px": [
+          0,
+          243,
+          640,
+          237
+        ],
+        "ocr": [
+          {
+            "box": [
+              [
+                1305.806396484375,
+                346.48370361328125
+              ],
+              [
+                1366.4515380859375,
+                346.48370361328125
+              ],
+              [
+                1366.4515380859375,
+                412.1739196777344
+              ],
+              [
+                1305.806396484375,
+                412.1739196777344
+              ]
+            ],
+            "text": "Z",
+            "confidence": 0.5506899952888489
+          }
+        ]
+      }
+    ],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "003_000.00s.png",
+    "camera": "3",
+    "raw_image_sha256": "f741e0ddcb8655c55904522ab69528079600afce3e67b9f0db3438e631874e16",
+    "full_image_ocr": [],
+    "sign_ocr": [
+      {
+        "xywh_px": [
+          0,
+          249,
+          640,
+          231
+        ],
+        "ocr": []
+      }
+    ],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "004_000.81s.png",
+    "camera": "0",
+    "raw_image_sha256": "c23429354c649345dc7bc9a6a5046b646e16eba6e8baef01eade85998f100914",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "005_001.63s.png",
+    "camera": "0",
+    "raw_image_sha256": "f7b0428611467d2f3c030443afcd839037f1c5f1f32cd97de318fa0a6c049547",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "006_001.63s.png",
+    "camera": "1",
+    "raw_image_sha256": "7e5c2f3d00d56474dc19a736f82afcfa3b8cf89f30a911e048ea1688aa59fa89",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "007_001.63s.png",
+    "camera": "2",
+    "raw_image_sha256": "624316e36ffb1ca877760fbab82350ea49f1e41c2a3c78398a7e3ed5e50ff12f",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "008_002.47s.png",
+    "camera": "0",
+    "raw_image_sha256": "2f397178f55652c1df986d51695e97d6dab691915d9ff53df5a965f2b15d9220",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "009_002.99s.png",
+    "camera": "1",
+    "raw_image_sha256": "91285d4062315b6a0734eaf80afbeb123de6b83b09fad2138899e54f583f6147",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "010_002.99s.png",
+    "camera": "2",
+    "raw_image_sha256": "07162a6f9ef67af71950910cd8ecc45d9bc5919eb83bfa1a33ec81f542039a2b",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "011_002.99s.png",
+    "camera": "3",
+    "raw_image_sha256": "20e4c6740eece399b02e61b652930b08ca6d8d42d3c4d115b1ea3a2d07c50a99",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "012_003.32s.png",
+    "camera": "0",
+    "raw_image_sha256": "d74041eb15f6e303a3b8d4906a84f918584d7b4dd53da4964ad3eaca90699207",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "013_003.79s.png",
+    "camera": "1",
+    "raw_image_sha256": "cd7f8757a96da52a99a1a67f810162a874fb962ed6c58916b1def8bf00c1aeed",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "014_003.79s.png",
+    "camera": "2",
+    "raw_image_sha256": "47cc4c73e641561d7e9048fe59a84637f815ba056604c2a4bc6266fd725dc892",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "015_003.79s.png",
+    "camera": "3",
+    "raw_image_sha256": "281a6153eff753f2474b7793539946234dfaad7cfa5fe2eadbac6d843f891ea3",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "016_004.13s.png",
+    "camera": "0",
+    "raw_image_sha256": "6c43b84fe2fcede3250684412a20a2eac9b02a38e3568146aadd5bcf6dd98e9e",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "017_004.60s.png",
+    "camera": "1",
+    "raw_image_sha256": "b582e20267a41b6ad642e9b160a7bf64f3d09d68c94f5f523bd030d4c00d5a23",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "018_004.60s.png",
+    "camera": "2",
+    "raw_image_sha256": "455144034d29cb54f775d6931ebbbfaf20a4f5a87b8112e654fa5439e3387ad6",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "019_004.60s.png",
+    "camera": "3",
+    "raw_image_sha256": "9a4cb764435032c5ec8dd7eaa797688b6e0bb3202068ccd6e59f86cf60bac617",
+    "full_image_ocr": [
+      {
+        "box": [
+          [
+            26.0,
+            335.0
+          ],
+          [
+            101.0,
+            313.0
+          ],
+          [
+            117.0,
+            367.0
+          ],
+          [
+            41.0,
+            389.0
+          ]
+        ],
+        "text": "一",
+        "confidence": 0.5936165452003479
+      }
+    ],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  },
+  {
+    "image": "020_004.94s.png",
+    "camera": "0",
+    "raw_image_sha256": "034be0aab8f6e77cdc84f45414aa3b9e1264b453bdaf75c41bf6be77fa9865d5",
+    "full_image_ocr": [],
+    "sign_ocr": [],
+    "vehicle_band_ocr": []
+  }
+]

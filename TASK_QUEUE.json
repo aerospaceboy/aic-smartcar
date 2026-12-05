@@ -970,6 +970,22 @@
         "ui_displayed": 520,
         "score_confirmation": "pending participant",
         "evidence": "logs/runs/165245_lianxu2_r1/visible_result_capture.json"
+      },
+      "20261205_165059_368437_vla_TextNavParking_02": {
+        "scene": "vla_TextNavParking_02",
+        "result": "新任务牌一致，1次写入，终点90.44m，未验证可通行路线",
+        "scope": "real partial",
+        "log_score": 0,
+        "confirmed_positive": false,
+        "evidence": "logs/vla/20261205_165059_368437_vla_TextNavParking_02/summary.json"
+      },
+      "20261205_170143_477304_vla_IllegalParkingDetection": {
+        "scene": "vla_IllegalParkingDetection",
+        "result": "plain取景0.431m触发7.035m/s²保护，无可读贴纸，未上报",
+        "scope": "real partial",
+        "log_score": 0,
+        "confirmed_positive": false,
+        "evidence": "logs/vla/20261205_170143_477304_vla_IllegalParkingDetection/summary.json"
       }
     }
   }

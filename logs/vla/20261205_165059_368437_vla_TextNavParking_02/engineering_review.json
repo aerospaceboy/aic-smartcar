@@ -1,0 +1,493 @@
+{
+  "rules": {
+    "official_entry": "https://www.aicomp.cn/tracks/6181.html",
+    "sections": [
+      "主规则四(1)",
+      "附件三第32–36页",
+      "附件五SDK模型",
+      "附件六原创贡献披露"
+    ],
+    "scope": "停车区、功能区使用视觉车贴编号。SDK区域几何ID只用于定位证据。文本四分项计分规则、SDK写入和服务器保存是独立证据。"
+  },
+  "ownership": {
+    "dependencies": {
+      "metacar": {
+        "version": "0.4.0",
+        "distribution_license_metadata": null,
+        "home_page": null
+      },
+      "rapidocr_onnxruntime": {
+        "version": "1.4.4",
+        "distribution_license_metadata": "Apache-2.0",
+        "home_page": "https://github.com/RapidAI/RapidOCR"
+      },
+      "onnxruntime": {
+        "version": "1.23.2",
+        "distribution_license_metadata": "MIT License",
+        "home_page": "https://onnxruntime.ai"
+      }
+    },
+    "weights_sha256": {
+      "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+      "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+    },
+    "ai_auxiliary": "Codex/专项Agent用于OCR封装、提交生命周期、仿真观察接口、离线测量与证据验证。取景调用仓库已有普通起步和驻车函数。",
+    "team_review": "由参赛队独立完成或提供核心自主巡检、主体关联、地图规划与决策，审查第三方许可、生成式工具披露及最终封存候选。"
+  },
+  "text02_real_run": {
+    "revision": "992e04a826291cd450125373cdb32ce348d0e6a3",
+    "frames": 28,
+    "ocr_frames": 5,
+    "submission": {
+      "policy": "two_qualified_consistent_frames_once",
+      "matching_frames": [
+        {
+          "image": "004_000.80s.png",
+          "sim_t": 0.8036444,
+          "quality": {
+            "accepted": true,
+            "lines": [
+              {
+                "confidence": 0.996,
+                "line_height_px": 15.0,
+                "contrast": 87.0,
+                "edge_variance": 3029.96,
+                "reasons": []
+              },
+              {
+                "confidence": 0.973,
+                "line_height_px": 17.0,
+                "contrast": 89.0,
+                "edge_variance": 2996.06,
+                "reasons": []
+              },
+              {
+                "confidence": 0.992,
+                "line_height_px": 18.0,
+                "contrast": 97.0,
+                "edge_variance": 2534.9,
+                "reasons": []
+              }
+            ]
+          }
+        },
+        {
+          "image": "008_001.61s.png",
+          "sim_t": 1.61257207,
+          "quality": {
+            "accepted": true,
+            "lines": [
+              {
+                "confidence": 0.997,
+                "line_height_px": 15.0,
+                "contrast": 89.0,
+                "edge_variance": 3202.02,
+                "reasons": []
+              },
+              {
+                "confidence": 0.983,
+                "line_height_px": 17.0,
+                "contrast": 90.0,
+                "edge_variance": 3020.54,
+                "reasons": []
+              },
+              {
+                "confidence": 0.988,
+                "line_height_px": 17.0,
+                "contrast": 97.0,
+                "edge_variance": 2558.02,
+                "reasons": []
+              }
+            ]
+          }
+        }
+      ],
+      "candidate_ready": true,
+      "attempted": true,
+      "written_to_sdk_socket": true,
+      "attempt_at": {
+        "sim_t": 3.388189,
+        "wall_s": 3.532
+      },
+      "platform_ack_observed": false,
+      "quality_rejected_candidates": 0
+    },
+    "score": 0.0,
+    "score_source": "Player.log 解析（第 1 条结算记录）",
+    "sdk_end_event": null,
+    "http_statuses": [],
+    "end_reason": "采样时段结束",
+    "process": {
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close"
+    },
+    "settlement": {
+      "player_log_score": 0.0,
+      "http_error_observed": false,
+      "platform_end_event_observed": false,
+      "save_confirmed": null
+    }
+  },
+  "text02_geometry": {
+    "ego_initial_pose": {
+      "position": [
+        637.0,
+        -3.0,
+        -0.01
+      ],
+      "orientation_deg": [
+        0.0,
+        -359.977,
+        270.0
+      ]
+    },
+    "time_limit_s": 100.0,
+    "public_roads": 0,
+    "public_route_points": 0,
+    "public_buildings": 8,
+    "public_regions": 0,
+    "public_slot": {
+      "id": -1,
+      "position": [
+        723.0,
+        25.0,
+        0.0
+      ],
+      "orientation_deg": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "size_m": [
+        5.5,
+        2.5,
+        1.0
+      ],
+      "first_seen_sim_t": 0.0,
+      "clock_epoch": 0
+    },
+    "distance_m": 90.44,
+    "relative_heading_deg": 71.97,
+    "centered_full_body_margins_length_width_m": [
+      0.343,
+      0.16
+    ],
+    "camera0_pose_projection_out_of_view": true,
+    "camera1_crop": {
+      "image": "025_004.98s.png",
+      "nominal_projection_bounds_xyxy": [
+        252.09,
+        243.06,
+        265.86,
+        243.15
+      ],
+      "inspection_roi_xyxy": [
+        227,
+        218,
+        292,
+        269
+      ],
+      "apparent_slot_width_and_height_px": [
+        13.77,
+        0.09
+      ],
+      "observation": "远处建筑附近；没有可确认的车位边缘、实际占用或进场视野。针孔估算使用零相机俯仰。"
+    },
+    "illustrative_direct_sweep_rejections": [
+      {
+        "building_id": "19352",
+        "building_name": "锦汇华庭E栋",
+        "rejected": {
+          "length_by_width_yaw_plus_0deg": "第 1 段 s=89.24 m 处与障碍物 0 净距 0.135 m < 0.150 m",
+          "length_by_width_yaw_plus_90deg": "第 1 段 s=77.95 m 处与障碍物 0 净距 0.087 m < 0.150 m",
+          "length_by_height_yaw_plus_0deg": "第 1 段 s=84.75 m 处与障碍物 0 净距 0.142 m < 0.150 m",
+          "length_by_height_yaw_plus_90deg": "第 1 段 s=76.45 m 处与障碍物 0 净距 0.128 m < 0.150 m"
+        }
+      }
+    ],
+    "reusable_components": "局部已验证车位可复用原整车扫掠与泊车跟踪。现有训练入口需公开可绑定车道或已核过的局部接近位姿；当前轮没有该证据。"
+  },
+  "detection54_replay": {
+    "method": "本地固定版本RapidOCR，逐帧原图、黄牌4倍和高度49%到60%的车辆带4倍。按文件计数。无颜色推断、编号补全或SDK内部ID替代。",
+    "raw_all_108_frames": "detection54_raw_ocr.json",
+    "scenes": [
+      {
+        "run": "20261205_135046_342342_vla_IllegalParkingDetection",
+        "frames": 54,
+        "frames_by_camera": {
+          "0": 14,
+          "1": 14,
+          "2": 13,
+          "3": 13
+        },
+        "frames_with_full_image_ocr": 0,
+        "vehicle_band_text_histogram": {
+          "格": 10
+        },
+        "board_region_ocr_histogram": {
+          "Z": 1
+        },
+        "rule_board_tokens": {
+          "R01_prefix": {
+            "any_confidence": 0,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          },
+          "R02_prefix": {
+            "any_confidence": 0,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          },
+          "R01_exact_phrase": {
+            "any_confidence": 0,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          },
+          "R02_exact_phrase": {
+            "any_confidence": 0,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          }
+        },
+        "public_region_geometry": [
+          {
+            "id": "16606",
+            "position": [
+              26.2,
+              0.0,
+              0.0
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "size_m": [
+              30.0,
+              6.0
+            ],
+            "type": "NORMAL_PARKING"
+          },
+          {
+            "id": "16846",
+            "position": [
+              26.2,
+              21.9,
+              0.0
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "size_m": [
+              30.0,
+              30.0
+            ],
+            "type": "RESTRICTED_PARKING"
+          }
+        ],
+        "image_verified_region_number_frames": 0,
+        "image_verified_vehicle_number_frames": 0,
+        "confirmed_violation_ids": [],
+        "submitted_detection_frames": 0,
+        "actual_approach": {
+          "distance_m": 0.001,
+          "reason": "帧间速度变化超出加速度观测窗口",
+          "max_abs_frame_speed_derivative_mps2": 6.57
+        },
+        "public_clearance": {
+          "start_xy_m": [
+            -0.15,
+            0
+          ],
+          "4m_end_xy_m": [
+            3.85,
+            0
+          ],
+          "boundary_m": 11.353,
+          "buffered_boundary_m": 6.711
+        },
+        "actual_frames": [
+          [
+            "052_010.61s.png",
+            "0",
+            [
+              105,
+              231,
+              355,
+              274
+            ]
+          ],
+          [
+            "050_009.80s.png",
+            "2",
+            [
+              390,
+              230,
+              640,
+              273
+            ]
+          ]
+        ],
+        "appearance": "黄色划线、车体和不同区域可见。原图车贴像素不足，不能读出归属编号。图像内二维重叠不能证明完整车身越线。"
+      },
+      {
+        "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+        "frames": 54,
+        "frames_by_camera": {
+          "0": 21,
+          "1": 11,
+          "2": 11,
+          "3": 11
+        },
+        "frames_with_full_image_ocr": 20,
+        "vehicle_band_text_histogram": {},
+        "board_region_ocr_histogram": {
+          "ROR": 1,
+          "1102": 1,
+          "01不元喝合小艺": 1,
+          "101手充你品每小禁车": 1,
+          "02": 1,
+          "801不命连重色小音用": 1,
+          "不九许酒色小车": 1,
+          "R02": 7,
+          "0不元折蓝色小听车": 1,
+          "禁止三枪车": 1,
+          "R0不元请蓝色小听车": 1,
+          "禁止三枪下": 1,
+          "101不充年蓝色小室": 1,
+          "禁止三险半": 1,
+          "ROU不元雅宽售小辆车": 1,
+          "第止三轮年": 1,
+          "R01不杂件蓝色小情": 1,
+          "RO2": 1,
+          "禁止三轮车": 1,
+          "R01不充班服色小辅车": 1,
+          "R02怕止三轮车": 1,
+          "RO1不充汽服色小辅车": 1,
+          "禁止三轮丰": 1,
+          "R01不充汽帮色小辅车": 1,
+          "禁止三轮年": 1,
+          "R0O1不充汽蓝色小辅车": 5,
+          "R02楼止三腔车": 5
+        },
+        "rule_board_tokens": {
+          "R01_prefix": {
+            "any_confidence": 4,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          },
+          "R02_prefix": {
+            "any_confidence": 14,
+            "confidence_at_least_0_85": 10,
+            "images_above_floor": [
+              "013_008.25s.png",
+              "017_009.06s.png",
+              "021_009.89s.png",
+              "026_011.50s.png",
+              "030_012.31s.png",
+              "034_013.15s.png",
+              "038_013.99s.png",
+              "042_014.80s.png",
+              "046_015.60s.png",
+              "050_016.41s.png"
+            ]
+          },
+          "R01_exact_phrase": {
+            "any_confidence": 0,
+            "confidence_at_least_0_85": 0,
+            "images_above_floor": []
+          },
+          "R02_exact_phrase": {
+            "any_confidence": 5,
+            "confidence_at_least_0_85": 4,
+            "images_above_floor": [
+              "017_009.06s.png",
+              "021_009.89s.png",
+              "026_011.50s.png",
+              "030_012.31s.png"
+            ]
+          }
+        },
+        "public_region_geometry": [
+          {
+            "id": "17532",
+            "position": [
+              0.0,
+              0.0,
+              0.01
+            ],
+            "orientation_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "size_m": [
+              50.0,
+              50.0
+            ],
+            "type": "FUNCTION_ZONE"
+          }
+        ],
+        "image_verified_region_number_frames": 0,
+        "image_verified_vehicle_number_frames": 0,
+        "confirmed_violation_ids": [],
+        "submitted_detection_frames": 0,
+        "actual_approach": {
+          "distance_m": 1.618,
+          "reason": "帧间速度变化超出加速度观测窗口",
+          "max_abs_frame_speed_derivative_mps2": 5.161
+        },
+        "public_clearance": {
+          "start_xy_m": [
+            34.6,
+            -4.05
+          ],
+          "4m_end_xy_m": [
+            30.6,
+            -4.05
+          ],
+          "boundary_m": 9.598,
+          "excess_over_front_and_2m_buffer_at_4m_m": 1.191
+        },
+        "actual_frames": [
+          [
+            "050_016.41s.png",
+            "0",
+            [
+              220,
+              232,
+              470,
+              275
+            ]
+          ],
+          [
+            "051_016.41s.png",
+            "1",
+            [
+              45,
+              232,
+              295,
+              275
+            ]
+          ]
+        ],
+        "appearance": "规则牌、不同车辆与蓝色场地区域可区分。原图只能辨部分车顶标志形状；底色重叠，车辆颜色不能作为贴标颜色或类型。人审可辨R01牌面大意，完整R01未经OCR独立确认。"
+      }
+    ]
+  },
+  "technical_changes_after_text02_run": {
+    "reporting": "截止后完成的OCR只留原有本地证据，禁止期间结束后发送。明确区分候选、尝试、SDK返回及平台确认。",
+    "survey": "平滑取景取现有plain起步，等待D挡已稳定0.15 s，0.0165上限，8 s窗口，0.40m/s切断后使用原驻车。仅在熟悉的区域外，保留原有0.9m/s、5m/s²、区域、画面和轨迹保护。",
+    "tests_passed": 159,
+    "live_validation_of_changes": {
+      "parking_plain_comparison": "20261205_170143_477304_vla_IllegalParkingDetection/plain_observation_review.json",
+      "result": "超限后驻车退出，无更好车贴视角，取消功能区复用。",
+      "text_transport_deadline_gate": "我方单测覆盖；20秒文本实跑先于该改动，后续真实停车区轮未启用文本OCR。"
+    },
+    "vla_tests_passed": 43
+  },
+  "submission_gate": "需要真实证明逐目标的车贴编号、主体关联、违规规则及巡检覆盖；本报告没有任何可上报的违规车辆。禁止空列表试分。"
+}

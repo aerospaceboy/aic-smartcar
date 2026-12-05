@@ -365,3 +365,5 @@ L1 155929 --task continuous-l1-park-slow --v-cruise 4.8 --a-lat 1.5 --timeout 48
 本地标签 training-baseline-992e04a 指向冻结版；23 条确认记录来自 16 个代码提交。Git 原始文件哈希及逐轮源码指纹入口见 logs/training-baseline-992e04a.json。泛化报告 docs/GENERALIZATION_992e04a.md 可用 python tools/training_sensitivity.py 重算；模块来源及正式参赛边界见 docs/MODULE_PROVENANCE.md。最新提交执行 git log -1 --oneline。
 
 L2 165245 前六项检查点切换，末项泊车拒绝、P挡后在总仿真 t=370.343 s 发一次公开 skip_level；收到 Code5，未另收跳关回执。主窗结束图显示训练 520，递交参赛者核图。源码按轮次 summary 指纹。复跑 python run_scene.py --scene lianxu2 --task continuous-l2-park-audit --continuous-recovery-probe terminal-skip --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --settlement-wait 25 --no-record。
+
+VLA文本02 165059 双帧一致单次写入。新空位距90.44m，沿直线的车身扫掠与建筑相交，未驶入。停车区170143平滑起步位移0.431m，差分加速度7.035m/s²触发保护，无可核验ID，未上报。两轮日志0分，无训练正分。

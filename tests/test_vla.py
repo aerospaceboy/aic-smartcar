@@ -29,7 +29,7 @@ from aic.vla import (
     to_vla_output,
     yellow_board_candidates,
 )
-from aic.vla_observe import BoardApproach, ObservationPulse, inspect_corridor, region_forward_clearance
+from aic.vla_observe import BoardApproach, ObservationPulse, PlainLaunchObservation, inspect_corridor, region_forward_clearance
 from aic.vla_submit import TextSubmission, assess_ocr_frame
 from tools.run_vla import extract_instruction, published_geometry
 
@@ -125,19 +125,37 @@ def test_feedback_observer_waits_for_drive_and_never_repeats_the_pulse() -> None
     assert pulse.reason is not None
 
 
-def test_feedback_approach_keeps_the_acceleration_guard() -> None:
+def test_plain_observer_reuses_one_bounded_ramp_and_cuts_at_measured_speed() -> None:
+    probe = PlainLaunchObservation()
+    main = SimpleNamespace(gear=GearMode.PARKING, speed=0.0, throttle=0.0)
+    assert probe.step(main, 0.0, 0.0, 0.033).throttle == 0.0
+    main.gear = GearMode.DRIVE
+    throttle = [probe.step(main, i / 30, 0.0, 1 / 30).throttle for i in range(1, 43)]
+    nonzero = [value for value in throttle if value > 0.0]
+    assert nonzero[:3] == [0.002, 0.004, 0.006]
+    assert max(nonzero) == 0.0165
+    main.speed, main.throttle = 0.41, 0.015
+    assert probe.step(main, 1.5, 0.0, 0.033).throttle == 0.0
+    assert probe.first_feedback["throttle"] == 0.015
+    assert probe.reason
+    main.speed = 0.0
+    assert probe.step(main, 1.6, 0.0, 0.033).throttle == 0.0
+
+
+@pytest.mark.parametrize("profile", ["feedback", "plain"])
+def test_observation_approach_keeps_the_acceleration_guard(profile: str) -> None:
     region = RegionInfo.model_validate({
         "id": "parking-test", "type": 0, "posX": 20, "posY": 0, "posZ": 0,
         "oriX": 0, "oriY": 0, "oriZ": 0, "length": 10, "width": 6,
     })
-    probe = BoardApproach(4.0, [region], parking_area=True, feedback=True)
+    probe = BoardApproach(4.0, [region], parking_area=True, **{profile: True})
     frame = np.full((480, 640, 3), (120, 144, 155), dtype=np.uint8)
     camera = SimpleNamespace(id="0", frame=frame)
-    main = SimpleNamespace(speed=0.0, length=4.8, width=2.2, gear=GearMode.DRIVE)
+    main = SimpleNamespace(speed=0.0, length=4.8, width=2.2, gear=GearMode.DRIVE, throttle=0.0)
     message = SimpleNamespace(pose_gnss=SimpleNamespace(pos_x=0.0, pos_y=0.0, ori_z=0.0), main_vehicle=main)
     for time in (0.6, 0.7, 0.8):
         assert probe.step(message, [camera], time).throttle == 0
-    assert probe.step(message, [camera], 0.97).throttle == 0.016
+    assert probe.step(message, [camera], 0.97).throttle == (0.016 if profile == "feedback" else 0.0)
     main.speed = 0.2
     control = probe.step(message, [camera], 1.0)
     assert probe.max_abs_acceleration > 5.0 and probe.phase == "stopping"
@@ -381,6 +399,8 @@ def test_stable_text_submission_is_written_once() -> None:
     assert sent == [None, output, None, None]
     assert submission.written and submission.attempted
     assert submission.evidence()["quality_rejected_candidates"] == 1
+    assert submission.evidence()["transport_state"] == "socket_write_returned"
+    assert not submission.evidence()["platform_ack_observed"]
 
 
 def test_text_submission_does_not_retry_an_uncertain_write() -> None:
@@ -407,6 +427,21 @@ def test_text_submission_does_not_retry_an_uncertain_write() -> None:
     submission.send(api, control, 1.9, 1.9)
     assert seen == [output, None]
     assert submission.attempted and not submission.written
+    assert submission.evidence()["transport_state"] == "attempted_delivery_unconfirmed"
+    assert submission.evidence()["write_error_type"] == "ConnectionError"
+
+
+def test_text_submission_suppresses_extension_when_reporting_window_closed() -> None:
+    _, output = extract_instruction([{"text": "60秒内去到练习楼入口", "confidence": 0.99}])
+    assert output is not None
+    submission = TextSubmission()
+    for image, timestamp in (("a.png", 0.8), ("b.png", 1.6)):
+        submission.observe(output, image, timestamp, {"accepted": True})
+    sent = []
+    api = SimpleNamespace(set_vehicle_control=lambda _, vla_extension: sent.append(vla_extension))
+    submission.send(api, VehicleControl(gear=GearMode.PARKING), 2.0, 2.0, allow_extension=False)
+    assert sent == [None]
+    assert submission.evidence()["transport_state"] == "candidate_not_attempted"
 
 
 def test_quality_gate_rejects_soft_low_confidence_and_clipped_lines() -> None:

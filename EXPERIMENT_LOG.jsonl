@@ -52,3 +52,4 @@
 {"sprint": "ba4b021", "vla_clock_run": "logs\\vla\\20261205_162748_081432_vla_TextNavParking", "submitted": 1, "clock": {"max_s": 99.93425, "regressions": 1, "first_regression": {"previous_s": 99.93425, "new_s": 0.0, "capture_wall_s": 100.093, "previous_scene_name": "文本导航与规范停车", "new_scene_name": "文本导航与规范停车", "submission_already_attempted": true, "front_after_reset": "front_after_reset.png"}}, "http": [400, 400, 400, 400], "official_log_score": 0, "formal_save_confirmed": null}
 {"baseline": "992e04a", "offline": "logs/training-sensitivity-992e04a.json", "type": "archive_and_synthetic", "training_points_added": 0}
 {"run": "165245_lianxu2_r1", "source": "visible_result_capture.json", "observed_score": 520, "confirmed_at_checkpoint": false, "completed": 6, "requested_skip": 1}
+{"baseline": "992e04a", "vla": ["165059", "170143"], "training_positive": false, "end": "no task completion"}

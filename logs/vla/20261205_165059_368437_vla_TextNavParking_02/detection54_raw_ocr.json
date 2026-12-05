@@ -1,0 +1,3201 @@
+{
+  "20261205_135046_342342_vla_IllegalParkingDetection": [
+    {
+      "image": "000_000.00s.png",
+      "camera": "0",
+      "raw_image_sha256": "657a9ca09e575c7e6cfe33e0c310144260f90d91b3c90a632116b386d74a59b2",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            241,
+            640,
+            239
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "001_000.00s.png",
+      "camera": "1",
+      "raw_image_sha256": "e9692cfcc0d2a9ff5b7bad210cd7cd6804e9b7beb98d9daedb557144efbdf15e",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            253,
+            640,
+            227
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "002_000.00s.png",
+      "camera": "2",
+      "raw_image_sha256": "ad82604f5eb739acd600b9f8a672f54a3374cd7751bb99fca9a10de3abf92f63",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            243,
+            640,
+            237
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  1305.806396484375,
+                  346.48370361328125
+                ],
+                [
+                  1366.4515380859375,
+                  346.48370361328125
+                ],
+                [
+                  1366.4515380859375,
+                  412.1739196777344
+                ],
+                [
+                  1305.806396484375,
+                  412.1739196777344
+                ]
+              ],
+              "text": "Z",
+              "confidence": 0.5506899952888489
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "003_000.00s.png",
+      "camera": "3",
+      "raw_image_sha256": "f741e0ddcb8655c55904522ab69528079600afce3e67b9f0db3438e631874e16",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            249,
+            640,
+            231
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "004_000.80s.png",
+      "camera": "0",
+      "raw_image_sha256": "26459bf901b057887759e2ff71fd2c60aab55bde8ea14f1af4bb23c3f8ecf815",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "005_000.80s.png",
+      "camera": "1",
+      "raw_image_sha256": "def263fb9dfdd34332305f5c144b0fe96792df875e80815038ebe78c78ca7891",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "006_000.80s.png",
+      "camera": "2",
+      "raw_image_sha256": "a3fe2b9f4a11d3246e8de502104773f8e72bbb4906361218b2d937980f124e1b",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "007_000.80s.png",
+      "camera": "3",
+      "raw_image_sha256": "7ccad21aab3609ae68e8d9709cfdbdc643a088f7c0ff79ad3ad325c17c4ef317",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "008_001.61s.png",
+      "camera": "0",
+      "raw_image_sha256": "e36505ab7a01b4f0a1709dd7916a4328f8f41edcb739991247295177f3fdf82b",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              39.75
+            ],
+            [
+              1369.0322265625,
+              46.375
+            ],
+            [
+              1367.741943359375,
+              119.25000762939453
+            ],
+            [
+              1174.1934814453125,
+              112.62500762939453
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.5252836346626282
+        }
+      ]
+    },
+    {
+      "image": "009_001.61s.png",
+      "camera": "1",
+      "raw_image_sha256": "47f9ebabad385595e81f737762fca01504472bb33443000a20910c4011d2e1a2",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "010_001.61s.png",
+      "camera": "2",
+      "raw_image_sha256": "bf9d22ccb1cedf344f8de3e90f74292e0f1ed88df1111a6ba225045c3d76e4da",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "011_001.61s.png",
+      "camera": "3",
+      "raw_image_sha256": "b562fe682647125fe984eff12d929811818f59107545534168860615e4bd30be",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "012_002.44s.png",
+      "camera": "0",
+      "raw_image_sha256": "43235555a1dc32b716484f1bb9d82e67c6e88c7311d72dc09de0372291c03b8c",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "013_002.44s.png",
+      "camera": "1",
+      "raw_image_sha256": "9c02d17f3ceef661ef9b01141626149524a73dfb3891596e53db0fb8801bfe41",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "014_002.44s.png",
+      "camera": "2",
+      "raw_image_sha256": "8d36262f51ab405de328ceefbf68b529801adba906b6e14615e896fb4d860703",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "015_002.44s.png",
+      "camera": "3",
+      "raw_image_sha256": "41d226e1619e6e2042cf32e80531e2a6aff550fa05bbed037311539b8f16f72b",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "016_003.24s.png",
+      "camera": "0",
+      "raw_image_sha256": "525d48eac3bd088ef1b55c7e28e81bec55a5c4338001409cad835f13b063475e",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "017_003.24s.png",
+      "camera": "1",
+      "raw_image_sha256": "4b740121415442a63169fd099e3dddc4370f79f2bf8ae1f546c26d9f5a205cf8",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "018_003.24s.png",
+      "camera": "2",
+      "raw_image_sha256": "6356450f2a1e5694e6d67a87f89b8f57c76b9db087a93f4507be0c3a6eb46e29",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "019_003.24s.png",
+      "camera": "3",
+      "raw_image_sha256": "83f87e7d68fec0945dbcf531167df8085b4c620e49fb5b7cda65a66ef3969195",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "020_004.05s.png",
+      "camera": "0",
+      "raw_image_sha256": "1223c4244df17c00df55587ca2c9cfe62699a9d4cd71f6ecb11c6efd0a72281f",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              42.400001525878906
+            ],
+            [
+              1367.741943359375,
+              49.025001525878906
+            ],
+            [
+              1365.1612548828125,
+              120.57500457763672
+            ],
+            [
+              1174.1934814453125,
+              113.95000457763672
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.7993658781051636
+        }
+      ]
+    },
+    {
+      "image": "021_004.05s.png",
+      "camera": "1",
+      "raw_image_sha256": "ee8e6eb704ae796f65b2246ecee2a0bb0f4c4177c4437d3ae41d4728e59fc3bb",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "022_004.05s.png",
+      "camera": "2",
+      "raw_image_sha256": "be42d88e71aa46783788beaafe1fee674d0292994dacde0f359853545d77f1d8",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "023_004.05s.png",
+      "camera": "3",
+      "raw_image_sha256": "db1657ef1a7ae41b586888090e37871aae5d4c6999df1786d710ac0dced92069",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "024_004.88s.png",
+      "camera": "0",
+      "raw_image_sha256": "83335dc6698b92bfc8c71c0e379a2d88caffaf7c4e53070918cf5750157ebda2",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1178.064453125,
+              42.400001525878906
+            ],
+            [
+              1367.741943359375,
+              47.70000076293945
+            ],
+            [
+              1366.4515380859375,
+              119.25000762939453
+            ],
+            [
+              1175.48388671875,
+              113.95000457763672
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.6675288677215576
+        }
+      ]
+    },
+    {
+      "image": "025_004.88s.png",
+      "camera": "1",
+      "raw_image_sha256": "d6d0af8d4a1bd1329e520f6f201cd264ce816b275a2a97d2657780d8c4716aec",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "026_004.88s.png",
+      "camera": "2",
+      "raw_image_sha256": "a1ebd1889117712b86657abe8be49da7c061d5e8baf8d105ad7d7a22a1fd338b",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "027_004.88s.png",
+      "camera": "3",
+      "raw_image_sha256": "da101b14e55c63698c514f315ecc59a888768e0755886f21c514f6483cb73bf1",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "028_005.72s.png",
+      "camera": "0",
+      "raw_image_sha256": "50e69a04371f435dad325fe89e6654bc7309a34c89f0d4718ab9c7fbbb66a596",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1179.3548583984375,
+              42.400001525878906
+            ],
+            [
+              1367.741943359375,
+              49.025001525878906
+            ],
+            [
+              1365.1612548828125,
+              117.92500305175781
+            ],
+            [
+              1176.774169921875,
+              111.30000305175781
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.6390907168388367
+        }
+      ]
+    },
+    {
+      "image": "029_005.72s.png",
+      "camera": "1",
+      "raw_image_sha256": "b7685d502913e176f457922a01405d71aca201c4981027f5824a6ec1cb464f49",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "030_005.72s.png",
+      "camera": "2",
+      "raw_image_sha256": "2925526edf9b9fcb9fa3942e5cc9dcf87c59298a90a035607753fc3f8d0a4fe3",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "031_005.72s.png",
+      "camera": "3",
+      "raw_image_sha256": "0befc81c88510b4530b3c8b15f83aa78eace3b195ba5b5d070a16db8bac98b38",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "032_006.52s.png",
+      "camera": "0",
+      "raw_image_sha256": "75730414b4d5c92b2156ab6c34972953dfb67dea2303081dead83ec1749e11ed",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              42.400001525878906
+            ],
+            [
+              1369.0322265625,
+              49.025001525878906
+            ],
+            [
+              1366.4515380859375,
+              120.57500457763672
+            ],
+            [
+              1174.1934814453125,
+              113.95000457763672
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.8345096707344055
+        }
+      ]
+    },
+    {
+      "image": "033_006.52s.png",
+      "camera": "1",
+      "raw_image_sha256": "cd5948512ed8bcb199680cb4e0e73dbbdadb0275128bedf2cef09ce9c2ad9879",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "034_006.52s.png",
+      "camera": "2",
+      "raw_image_sha256": "3420f71d032241fb910b11560694b398c042b6f97cd801b4c312ddf1f1848670",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "035_006.52s.png",
+      "camera": "3",
+      "raw_image_sha256": "c1075f893a58d7cab35fea9eb86dcfbfc90d051df7c66118e47fd33df4abdd93",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "036_007.32s.png",
+      "camera": "0",
+      "raw_image_sha256": "6ad9cefc2e99f69438ecb33e38c5a74e53a2e66878f6088344172944c2f0a7d4",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              41.07500076293945
+            ],
+            [
+              1370.322509765625,
+              49.025001525878906
+            ],
+            [
+              1366.4515380859375,
+              120.57500457763672
+            ],
+            [
+              1174.1934814453125,
+              112.62500762939453
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.7273333072662354
+        }
+      ]
+    },
+    {
+      "image": "037_007.32s.png",
+      "camera": "1",
+      "raw_image_sha256": "0ca629a015274d0c7dfe30460883ae4b104c59a32268c83081934a2e3c1cdac9",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "038_007.32s.png",
+      "camera": "2",
+      "raw_image_sha256": "92ef26c6f6a0c6c839b264cc59e814f8bd36533273b1124e38125b8a23724662",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "039_007.32s.png",
+      "camera": "3",
+      "raw_image_sha256": "ac3b05fd0fa91967daf17cf8949c8f3ea2978072592e711f45ee95849a524de7",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "040_008.16s.png",
+      "camera": "0",
+      "raw_image_sha256": "335cf54a38c80311e7f1ac37f5c344622934fa5c31c9d0866d221f7a4f6a5440",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1178.064453125,
+              42.400001525878906
+            ],
+            [
+              1367.741943359375,
+              47.70000076293945
+            ],
+            [
+              1366.4515380859375,
+              119.25000762939453
+            ],
+            [
+              1175.48388671875,
+              113.95000457763672
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.6675288677215576
+        }
+      ]
+    },
+    {
+      "image": "041_008.16s.png",
+      "camera": "1",
+      "raw_image_sha256": "e4689b53146a20f18ce763e61b7beca7b37ad5483daf856c50027ab939f08eae",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "042_008.16s.png",
+      "camera": "2",
+      "raw_image_sha256": "a8f90a66bdac62604fe2b228302befd5becf1d2b50233abd7c3b5c1b948c7807",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "043_008.16s.png",
+      "camera": "3",
+      "raw_image_sha256": "cf48a3987103853638d39faa2df7395584b4026f3f71ac23a77399bb09516fd9",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "044_009.00s.png",
+      "camera": "0",
+      "raw_image_sha256": "c7d7a48da65174e2488e87c6050289db1542564ab9fc0bb4fb0ff0349f18082c",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              41.07500076293945
+            ],
+            [
+              1370.322509765625,
+              49.025001525878906
+            ],
+            [
+              1366.4515380859375,
+              120.57500457763672
+            ],
+            [
+              1174.1934814453125,
+              112.62500762939453
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.7251622080802917
+        }
+      ]
+    },
+    {
+      "image": "045_009.00s.png",
+      "camera": "1",
+      "raw_image_sha256": "5649dacca673f98b84d5de17f7140f38202e8899709b792d46d9c8dc44724d51",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "046_009.00s.png",
+      "camera": "2",
+      "raw_image_sha256": "0c5ebe4ac396f9cf580c3e40559c39df12ba5609c9960ac6a4862f9402cc0644",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "047_009.00s.png",
+      "camera": "3",
+      "raw_image_sha256": "f3e77d531c59ff1ae1ec1c0eadf431d0581d8946d37c6356490c1784a2aecd79",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "048_009.80s.png",
+      "camera": "0",
+      "raw_image_sha256": "61e42c7b045dd53ac7733d56ad3be2b4f58585bc25058957165e2f983e36e6b7",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1176.774169921875,
+              42.400001525878906
+            ],
+            [
+              1369.0322265625,
+              49.025001525878906
+            ],
+            [
+              1366.4515380859375,
+              120.57500457763672
+            ],
+            [
+              1174.1934814453125,
+              113.95000457763672
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.8345096707344055
+        }
+      ]
+    },
+    {
+      "image": "049_009.80s.png",
+      "camera": "1",
+      "raw_image_sha256": "81d0412dce8cf6967641903833c09c2a6823333d26759e20bb4e6a37d8f4fb22",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "050_009.80s.png",
+      "camera": "2",
+      "raw_image_sha256": "e72defb6564897238bf1640cc383eea33240d036f48633ad0a31ba5b169c6183",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "051_009.80s.png",
+      "camera": "3",
+      "raw_image_sha256": "47e9f66cca304c456bf47d7575632c3795c2dca2cb63e8333b3ea8d95cb6ea7b",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "052_010.61s.png",
+      "camera": "0",
+      "raw_image_sha256": "1f1d8d63336347052f27ca4175f27d0fef301fd01cf81c19253fcf1df4f39ef6",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": [
+        {
+          "box": [
+            [
+              1179.3548583984375,
+              42.400001525878906
+            ],
+            [
+              1367.741943359375,
+              49.025001525878906
+            ],
+            [
+              1365.1612548828125,
+              117.92500305175781
+            ],
+            [
+              1176.774169921875,
+              111.30000305175781
+            ]
+          ],
+          "text": "格",
+          "confidence": 0.6390907168388367
+        }
+      ]
+    },
+    {
+      "image": "053_010.61s.png",
+      "camera": "1",
+      "raw_image_sha256": "01c297be1231f499a645f41a19127f1f6f9a5e1b216d53c156deed5895c462a7",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    }
+  ],
+  "20261205_135127_253651_vla_ZoneComplianceCheck": [
+    {
+      "image": "000_000.00s.png",
+      "camera": "0",
+      "raw_image_sha256": "936769fe149085f392a24fbdf96e50d939e722d5cb6a9e2d47df4392785a30a0",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            271,
+            640,
+            209
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "001_000.00s.png",
+      "camera": "1",
+      "raw_image_sha256": "2546bee69bf09e13d5ffd87c7263237ffc10e060d551a3379279b2c3a93c01f1",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            254,
+            640,
+            226
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "002_000.00s.png",
+      "camera": "2",
+      "raw_image_sha256": "9f431785a24c6130e196b084ab1f115198b554f644c4d3cffe386e581beb4fb2",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            256,
+            640,
+            224
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "003_000.00s.png",
+      "camera": "3",
+      "raw_image_sha256": "3a11ef5138378413fc3c2400573ccda53a1f5b9c0531fc74163869e4415d94a3",
+      "full_image_ocr": [],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            0,
+            250,
+            640,
+            230
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "004_000.80s.png",
+      "camera": "0",
+      "raw_image_sha256": "0a005d077bb0d97b8cc054c2535da5c02de80ee5974a42fdf2587f4ea6d7304d",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              272.0,
+              179.0
+            ],
+            [
+              342.0,
+              179.0
+            ],
+            [
+              342.0,
+              190.0
+            ],
+            [
+              272.0,
+              191.0
+            ]
+          ],
+          "text": "102第止日输称",
+          "confidence": 0.6157642528414726
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            248,
+            167,
+            120,
+            52
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  51.0,
+                  19.0
+                ],
+                [
+                  146.0,
+                  19.0
+                ],
+                [
+                  145.0,
+                  48.0
+                ],
+                [
+                  51.0,
+                  48.0
+                ]
+              ],
+              "text": "ROR",
+              "confidence": 0.5869384010632833
+            },
+            {
+              "box": [
+                [
+                  107.0,
+                  58.0
+                ],
+                [
+                  191.0,
+                  57.0
+                ],
+                [
+                  191.0,
+                  87.0
+                ],
+                [
+                  107.0,
+                  89.0
+                ]
+              ],
+              "text": "1102",
+              "confidence": 0.8448681831359863
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "005_001.64s.png",
+      "camera": "0",
+      "raw_image_sha256": "f775e7d501ce8e9bbe90d055bf9d46899e48ec52860618e1e40e20c40d4e9a23",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              262.0,
+              170.0
+            ],
+            [
+              348.0,
+              170.0
+            ],
+            [
+              348.0,
+              183.0
+            ],
+            [
+              262.0,
+              183.0
+            ]
+          ],
+          "text": "1不元小",
+          "confidence": 0.6478543356060982
+        },
+        {
+          "box": [
+            [
+              274.0,
+              180.0
+            ],
+            [
+              343.0,
+              180.0
+            ],
+            [
+              343.0,
+              191.0
+            ],
+            [
+              274.0,
+              191.0
+            ]
+          ],
+          "text": "2禁上三",
+          "confidence": 0.5933216139674187
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            248,
+            167,
+            120,
+            53
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "006_002.48s.png",
+      "camera": "0",
+      "raw_image_sha256": "4f87b416acacb38d1846059a2fcaea2ca3467a0027c1701621a21e0e45e6d74b",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              262.0,
+              170.0
+            ],
+            [
+              348.0,
+              170.0
+            ],
+            [
+              348.0,
+              183.0
+            ],
+            [
+              262.0,
+              183.0
+            ]
+          ],
+          "text": "1不九面小",
+          "confidence": 0.5787849128246307
+        },
+        {
+          "box": [
+            [
+              274.0,
+              180.0
+            ],
+            [
+              343.0,
+              180.0
+            ],
+            [
+              343.0,
+              191.0
+            ],
+            [
+              274.0,
+              191.0
+            ]
+          ],
+          "text": "2止三",
+          "confidence": 0.6561379929383596
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            248,
+            167,
+            120,
+            53
+          ],
+          "ocr": []
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "007_003.31s.png",
+      "camera": "0",
+      "raw_image_sha256": "62a1753742769d55cbb7ccf1f3bcc581f9666285c8a48f0dba967b151e72b592",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              261.0,
+              169.0
+            ],
+            [
+              348.0,
+              169.0
+            ],
+            [
+              348.0,
+              182.0
+            ],
+            [
+              261.0,
+              182.0
+            ]
+          ],
+          "text": "101不元许店言小折",
+          "confidence": 0.6377771779894829
+        },
+        {
+          "box": [
+            [
+              272.0,
+              178.0
+            ],
+            [
+              343.0,
+              178.0
+            ],
+            [
+              343.0,
+              191.0
+            ],
+            [
+              272.0,
+              191.0
+            ]
+          ],
+          "text": "02禁止三轮车",
+          "confidence": 0.7124789655208588
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            248,
+            167,
+            120,
+            51
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  52.0,
+                  12.0
+                ],
+                [
+                  387.0,
+                  14.0
+                ],
+                [
+                  387.0,
+                  56.0
+                ],
+                [
+                  52.0,
+                  54.0
+                ]
+              ],
+              "text": "01不元喝合小艺",
+              "confidence": 0.5059524867683649
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "008_004.15s.png",
+      "camera": "0",
+      "raw_image_sha256": "2c319685e2decc1576de2ff8e78a28ea0d5beb9523b65cea0d9500ee7ff241a7",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              257.0,
+              168.0
+            ],
+            [
+              357.0,
+              168.0
+            ],
+            [
+              357.0,
+              179.0
+            ],
+            [
+              257.0,
+              179.0
+            ]
+          ],
+          "text": "101本允许蓝色小薪车",
+          "confidence": 0.6535504541613839
+        },
+        {
+          "box": [
+            [
+              271.0,
+              178.0
+            ],
+            [
+              343.0,
+              178.0
+            ],
+            [
+              343.0,
+              189.0
+            ],
+            [
+              271.0,
+              189.0
+            ]
+          ],
+          "text": "月02禁止三轮车",
+          "confidence": 0.6898958217352629
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            245,
+            164,
+            125,
+            54
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  54.0,
+                  13.0
+                ],
+                [
+                  466.0,
+                  14.0
+                ],
+                [
+                  466.0,
+                  57.0
+                ],
+                [
+                  54.0,
+                  56.0
+                ]
+              ],
+              "text": "101手充你品每小禁车",
+              "confidence": 0.51250095191327
+            },
+            {
+              "box": [
+                [
+                  111.0,
+                  60.0
+                ],
+                [
+                  297.0,
+                  59.0
+                ],
+                [
+                  298.0,
+                  92.0
+                ],
+                [
+                  111.0,
+                  92.0
+                ]
+              ],
+              "text": "02",
+              "confidence": 0.5147238373756409
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "009_004.95s.png",
+      "camera": "0",
+      "raw_image_sha256": "3ea454ebb5f51b95176247c1157b2f9e2d73fe499ba205fdb84733928add863a",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              255.0,
+              164.0
+            ],
+            [
+              357.0,
+              164.0
+            ],
+            [
+              357.0,
+              177.0
+            ],
+            [
+              255.0,
+              177.0
+            ]
+          ],
+          "text": "801不允许蛋色小年",
+          "confidence": 0.7839374989271164
+        },
+        {
+          "box": [
+            [
+              270.0,
+              175.0
+            ],
+            [
+              345.0,
+              175.0
+            ],
+            [
+              345.0,
+              188.0
+            ],
+            [
+              270.0,
+              188.0
+            ]
+          ],
+          "text": "02禁止三轮年",
+          "confidence": 0.7380780492510114
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            243,
+            161,
+            129,
+            57
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  54.0,
+                  18.0
+                ],
+                [
+                  460.0,
+                  22.0
+                ],
+                [
+                  460.0,
+                  62.0
+                ],
+                [
+                  54.0,
+                  57.0
+                ]
+              ],
+              "text": "801不命连重色小音用",
+              "confidence": 0.6429842602122914
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "010_005.75s.png",
+      "camera": "0",
+      "raw_image_sha256": "6fc58fbfbf16d964af3e8c3b2dd6408af175f29493e74064900569cb9fe7118a",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              254.0,
+              164.0
+            ],
+            [
+              359.0,
+              164.0
+            ],
+            [
+              359.0,
+              177.0
+            ],
+            [
+              254.0,
+              177.0
+            ]
+          ],
+          "text": "101不九许运色小辆车",
+          "confidence": 0.7845186211846091
+        },
+        {
+          "box": [
+            [
+              270.0,
+              174.0
+            ],
+            [
+              345.0,
+              174.0
+            ],
+            [
+              345.0,
+              187.0
+            ],
+            [
+              270.0,
+              187.0
+            ]
+          ],
+          "text": "R02第止三轮车",
+          "confidence": 0.692052785307169
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            242,
+            161,
+            130,
+            57
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  57.0,
+                  16.0
+                ],
+                [
+                  470.0,
+                  19.0
+                ],
+                [
+                  469.0,
+                  57.0
+                ],
+                [
+                  56.0,
+                  54.0
+                ]
+              ],
+              "text": "不九许酒色小车",
+              "confidence": 0.8804046426500592
+            },
+            {
+              "box": [
+                [
+                  118.0,
+                  61.0
+                ],
+                [
+                  191.0,
+                  61.0
+                ],
+                [
+                  191.0,
+                  93.0
+                ],
+                [
+                  118.0,
+                  93.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.7701565623283386
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "011_006.56s.png",
+      "camera": "0",
+      "raw_image_sha256": "ebd65c1a2ce9be593a887f2af0eb5f57d0b65980b42e7e88c6c5c1ffa00655ac",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              252.0,
+              160.0
+            ],
+            [
+              361.0,
+              160.0
+            ],
+            [
+              361.0,
+              175.0
+            ],
+            [
+              252.0,
+              175.0
+            ]
+          ],
+          "text": "RO1不元许蓝色小听车",
+          "confidence": 0.8134684914892371
+        },
+        {
+          "box": [
+            [
+              266.0,
+              171.0
+            ],
+            [
+              347.0,
+              171.0
+            ],
+            [
+              347.0,
+              186.0
+            ],
+            [
+              266.0,
+              186.0
+            ]
+          ],
+          "text": "R02第止三枪车",
+          "confidence": 0.7165860123932362
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            240,
+            158,
+            134,
+            58
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  53.0,
+                  11.0
+                ],
+                [
+                  485.0,
+                  15.0
+                ],
+                [
+                  485.0,
+                  63.0
+                ],
+                [
+                  53.0,
+                  59.0
+                ]
+              ],
+              "text": "0不元折蓝色小听车",
+              "confidence": 0.5766963048113717
+            },
+            {
+              "box": [
+                [
+                  118.0,
+                  64.0
+                ],
+                [
+                  195.0,
+                  64.0
+                ],
+                [
+                  195.0,
+                  96.0
+                ],
+                [
+                  118.0,
+                  96.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.7395106355349222
+            },
+            {
+              "box": [
+                [
+                  203.0,
+                  57.0
+                ],
+                [
+                  420.0,
+                  63.0
+                ],
+                [
+                  419.0,
+                  111.0
+                ],
+                [
+                  202.0,
+                  105.0
+                ]
+              ],
+              "text": "禁止三枪车",
+              "confidence": 0.8418215036392211
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "012_007.39s.png",
+      "camera": "0",
+      "raw_image_sha256": "f4611f036e0939c3404a5ae6acee3b0bb51680034fd2792798236189844439f9",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              252.0,
+              160.0
+            ],
+            [
+              361.0,
+              160.0
+            ],
+            [
+              361.0,
+              175.0
+            ],
+            [
+              252.0,
+              175.0
+            ]
+          ],
+          "text": "RO1不元许蓝色小听车",
+          "confidence": 0.8358525660904971
+        },
+        {
+          "box": [
+            [
+              266.0,
+              170.0
+            ],
+            [
+              347.0,
+              170.0
+            ],
+            [
+              347.0,
+              185.0
+            ],
+            [
+              266.0,
+              185.0
+            ]
+          ],
+          "text": "R02第止三枪车",
+          "confidence": 0.8067396804690361
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            240,
+            158,
+            134,
+            58
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  53.0,
+                  9.0
+                ],
+                [
+                  486.0,
+                  15.0
+                ],
+                [
+                  486.0,
+                  65.0
+                ],
+                [
+                  52.0,
+                  59.0
+                ]
+              ],
+              "text": "R0不元请蓝色小听车",
+              "confidence": 0.6024675995111466
+            },
+            {
+              "box": [
+                [
+                  118.0,
+                  64.0
+                ],
+                [
+                  195.0,
+                  64.0
+                ],
+                [
+                  195.0,
+                  96.0
+                ],
+                [
+                  118.0,
+                  96.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.8431213100751241
+            },
+            {
+              "box": [
+                [
+                  209.0,
+                  57.0
+                ],
+                [
+                  420.0,
+                  63.0
+                ],
+                [
+                  419.0,
+                  111.0
+                ],
+                [
+                  208.0,
+                  106.0
+                ]
+              ],
+              "text": "禁止三枪下",
+              "confidence": 0.7971104741096496
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "013_008.25s.png",
+      "camera": "0",
+      "raw_image_sha256": "77af35b5692b93351d1c88a0a6cf543553ecebe16af8f6f5eff0e8d3191adc56",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              250.0,
+              159.0
+            ],
+            [
+              358.0,
+              159.0
+            ],
+            [
+              358.0,
+              172.0
+            ],
+            [
+              250.0,
+              172.0
+            ]
+          ],
+          "text": "101不光许些色小轿车",
+          "confidence": 0.6847468411380594
+        },
+        {
+          "box": [
+            [
+              265.0,
+              168.0
+            ],
+            [
+              347.0,
+              170.0
+            ],
+            [
+              346.0,
+              185.0
+            ],
+            [
+              264.0,
+              183.0
+            ]
+          ],
+          "text": "R02禁止三轮车",
+          "confidence": 0.837489377707243
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            237,
+            156,
+            139,
+            59
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  59.0,
+                  14.0
+                ],
+                [
+                  493.0,
+                  16.0
+                ],
+                [
+                  493.0,
+                  57.0
+                ],
+                [
+                  59.0,
+                  56.0
+                ]
+              ],
+              "text": "101不充年蓝色小室",
+              "confidence": 0.6165200233459472
+            },
+            {
+              "box": [
+                [
+                  126.0,
+                  66.0
+                ],
+                [
+                  209.0,
+                  66.0
+                ],
+                [
+                  209.0,
+                  99.0
+                ],
+                [
+                  126.0,
+                  99.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.9832229812939962
+            },
+            {
+              "box": [
+                [
+                  192.0,
+                  62.0
+                ],
+                [
+                  434.0,
+                  62.0
+                ],
+                [
+                  434.0,
+                  116.0
+                ],
+                [
+                  192.0,
+                  116.0
+                ]
+              ],
+              "text": "禁止三险半",
+              "confidence": 0.627817764878273
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "014_008.99s.png",
+      "camera": "1",
+      "raw_image_sha256": "4b4be39e7e33022026ea5c9b059509e618768445d362b590ecc519744dc1e39d",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "015_008.99s.png",
+      "camera": "2",
+      "raw_image_sha256": "60200d7cecb3ab99abfcad987b07579bbcefbc54eada96ebf51fc69167c260b4",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "016_008.99s.png",
+      "camera": "3",
+      "raw_image_sha256": "c24abd12569e0a0ffb45dfbf7d1f38d0a7a92702d3d849bd04d9dc68ef7bb232",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "017_009.06s.png",
+      "camera": "0",
+      "raw_image_sha256": "bc078fb38c1ddf9a24955d5d321279999c198127bd084fb8c07d5ccb579da72f",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              247.0,
+              157.0
+            ],
+            [
+              363.0,
+              157.0
+            ],
+            [
+              363.0,
+              170.0
+            ],
+            [
+              247.0,
+              170.0
+            ]
+          ],
+          "text": "R01不元开色小辆车",
+          "confidence": 0.8248225152492523
+        },
+        {
+          "box": [
+            [
+              263.0,
+              166.0
+            ],
+            [
+              348.0,
+              168.0
+            ],
+            [
+              348.0,
+              181.0
+            ],
+            [
+              263.0,
+              180.0
+            ]
+          ],
+          "text": "R02禁止三轮车",
+          "confidence": 0.9001389518380165
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            234,
+            153,
+            144,
+            60
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  62.0,
+                  17.0
+                ],
+                [
+                  509.0,
+                  22.0
+                ],
+                [
+                  508.0,
+                  62.0
+                ],
+                [
+                  62.0,
+                  58.0
+                ]
+              ],
+              "text": "ROU不元雅宽售小辆车",
+              "confidence": 0.6208259016275406
+            },
+            {
+              "box": [
+                [
+                  129.0,
+                  64.0
+                ],
+                [
+                  214.0,
+                  66.0
+                ],
+                [
+                  213.0,
+                  102.0
+                ],
+                [
+                  129.0,
+                  100.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.8477281729380289
+            },
+            {
+              "box": [
+                [
+                  223.0,
+                  65.0
+                ],
+                [
+                  447.0,
+                  67.0
+                ],
+                [
+                  447.0,
+                  106.0
+                ],
+                [
+                  223.0,
+                  105.0
+                ]
+              ],
+              "text": "第止三轮年",
+              "confidence": 0.6216854274272918
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "018_009.83s.png",
+      "camera": "1",
+      "raw_image_sha256": "94510b015de8b91104d2add94f027732b47591d33eec0917f92eb12a4dd31784",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "019_009.83s.png",
+      "camera": "2",
+      "raw_image_sha256": "b06d4d572e138a773a6c2478017540397c80fdbb7d45127df0cb1b78b588648d",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "020_009.83s.png",
+      "camera": "3",
+      "raw_image_sha256": "4d4820c56699c4a5cac3ffdf1f6d026d07b3c1209329c2593f1d384d2c08467f",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "021_009.89s.png",
+      "camera": "0",
+      "raw_image_sha256": "7454c0c148552b3c37aad9d16826d7ef69f3c0f1d754e707c2c2b9402da54e17",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              245.0,
+              152.0
+            ],
+            [
+              361.0,
+              152.0
+            ],
+            [
+              361.0,
+              167.0
+            ],
+            [
+              245.0,
+              167.0
+            ]
+          ],
+          "text": "R01不先许蓝色小锈车",
+          "confidence": 0.7790938791903582
+        },
+        {
+          "box": [
+            [
+              261.0,
+              164.0
+            ],
+            [
+              349.0,
+              164.0
+            ],
+            [
+              349.0,
+              179.0
+            ],
+            [
+              261.0,
+              179.0
+            ]
+          ],
+          "text": "R02禁止三轮车",
+          "confidence": 0.8757213950157166
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            149,
+            150,
+            63
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  64.0,
+                  16.0
+                ],
+                [
+                  493.0,
+                  18.0
+                ],
+                [
+                  493.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  61.0
+                ]
+              ],
+              "text": "R01不杂件蓝色小情",
+              "confidence": 0.7890904381871223
+            },
+            {
+              "box": [
+                [
+                  135.0,
+                  71.0
+                ],
+                [
+                  224.0,
+                  73.0
+                ],
+                [
+                  223.0,
+                  110.0
+                ],
+                [
+                  134.0,
+                  108.0
+                ]
+              ],
+              "text": "RO2",
+              "confidence": 0.7964684367179871
+            },
+            {
+              "box": [
+                [
+                  234.0,
+                  69.0
+                ],
+                [
+                  467.0,
+                  71.0
+                ],
+                [
+                  467.0,
+                  113.0
+                ],
+                [
+                  234.0,
+                  112.0
+                ]
+              ],
+              "text": "禁止三轮车",
+              "confidence": 0.9256804704666137
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "022_010.67s.png",
+      "camera": "1",
+      "raw_image_sha256": "3c1b1df7691293c6b2cd652ecd75bea680fef357873ada3158e462cec4956a18",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "023_010.67s.png",
+      "camera": "2",
+      "raw_image_sha256": "7a1b8ecb85ae70c00e826b2c7a3fde755fb6f750e5d140c9c0d4d75ecb096ad6",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "024_010.67s.png",
+      "camera": "3",
+      "raw_image_sha256": "a014693774e7b9ecc2afe46d1445ee5de36a83f3c9633f91d3ee7fa8e3d28fd6",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "025_010.70s.png",
+      "camera": "0",
+      "raw_image_sha256": "ed52b54f286aec13542708276272d46b09518670333eeb1e75907701511642c8",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不充许色小辅车",
+          "confidence": 0.8721806615591049
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02解止三轮车",
+          "confidence": 0.8249142654240131
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  63.0
+                ],
+                [
+                  64.0,
+                  61.0
+                ]
+              ],
+              "text": "R01不充班服色小辅车",
+              "confidence": 0.7711875506422736
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  471.0,
+                  74.0
+                ],
+                [
+                  470.0,
+                  114.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02怕止三轮车",
+              "confidence": 0.720334043726325
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "026_011.50s.png",
+      "camera": "0",
+      "raw_image_sha256": "fe8f804c91552a414be37db90841f74226b16ff627ab4bf64c78234ea39fdd84",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不充许虚色小辅车",
+          "confidence": 0.8039579608223655
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02禁止三轮车",
+          "confidence": 0.9107216894626617
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  22.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  61.0
+                ]
+              ],
+              "text": "RO1不充汽服色小辅车",
+              "confidence": 0.7588324655186046
+            },
+            {
+              "box": [
+                [
+                  135.0,
+                  73.0
+                ],
+                [
+                  223.0,
+                  74.0
+                ],
+                [
+                  223.0,
+                  112.0
+                ],
+                [
+                  134.0,
+                  111.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.9101444085439047
+            },
+            {
+              "box": [
+                [
+                  232.0,
+                  73.0
+                ],
+                [
+                  471.0,
+                  74.0
+                ],
+                [
+                  471.0,
+                  115.0
+                ],
+                [
+                  231.0,
+                  114.0
+                ]
+              ],
+              "text": "禁止三轮丰",
+              "confidence": 0.7586739122867584
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "027_011.50s.png",
+      "camera": "1",
+      "raw_image_sha256": "31299980b807480bdfeb419801661d6593f956fd0d09613b6287e781a943b797",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "028_011.50s.png",
+      "camera": "2",
+      "raw_image_sha256": "483752f07673b07fa6a4ad24b49ba9eecfd7951c546bb0e7e725dd9f0651306a",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "029_011.50s.png",
+      "camera": "3",
+      "raw_image_sha256": "1a41020ec3cacda8d74cba2b74a6e6038c5510a34dd4108b181c60ba5aed6375",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "030_012.31s.png",
+      "camera": "0",
+      "raw_image_sha256": "e0e5c676b2ad9a51acabed1c8c4d0e35fe230ce978df2d3e72751a6852983fcd",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不充许蓝色小辅车",
+          "confidence": 0.798087401823564
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02禁止三轮车",
+          "confidence": 0.8523719757795334
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  538.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  63.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R01不充汽帮色小辅车",
+              "confidence": 0.7225323373621161
+            },
+            {
+              "box": [
+                [
+                  135.0,
+                  73.0
+                ],
+                [
+                  224.0,
+                  75.0
+                ],
+                [
+                  223.0,
+                  113.0
+                ],
+                [
+                  134.0,
+                  111.0
+                ]
+              ],
+              "text": "R02",
+              "confidence": 0.9310679833094279
+            },
+            {
+              "box": [
+                [
+                  231.0,
+                  73.0
+                ],
+                [
+                  471.0,
+                  74.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  231.0,
+                  114.0
+                ]
+              ],
+              "text": "禁止三轮年",
+              "confidence": 0.6608016192913055
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "031_012.31s.png",
+      "camera": "1",
+      "raw_image_sha256": "86b4cab84e243e79b1115371463ff2c10becac8794ee0d48d4862d0b486aec4e",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "032_012.31s.png",
+      "camera": "2",
+      "raw_image_sha256": "8c2f0b08bb3192c64e32ada384472fac8d80d3865d581d12545e3f6277f762bd",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "033_012.31s.png",
+      "camera": "3",
+      "raw_image_sha256": "c935d9c950ad233d4509b174f111bbcb46fe7e040efaff3844efb678819bb3b6",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "034_013.15s.png",
+      "camera": "0",
+      "raw_image_sha256": "1974cd10e1fa236a849d68bbfe16f820346e6d9d2fad96275ff25cebcf1623db",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不无许蓝色小辅车",
+          "confidence": 0.7989313168959185
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02止三舱车",
+          "confidence": 0.8740402289799282
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R0O1不充汽蓝色小辅车",
+              "confidence": 0.6642726510763168
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  470.0,
+                  75.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02楼止三腔车",
+              "confidence": 0.6470446418970823
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "035_013.15s.png",
+      "camera": "1",
+      "raw_image_sha256": "d37fd7c18c7b48b4b9f2bed7f4b1c634c0965a64d8f5796274bb0f5e4e2ca45e",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "036_013.15s.png",
+      "camera": "2",
+      "raw_image_sha256": "7566110c8e439a231909ae9d6e353843a851792d2f73d6db438fa1011b8b20ce",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "037_013.15s.png",
+      "camera": "3",
+      "raw_image_sha256": "c08618d905eafe91c2ab12d03f5cee5ee4fd025abda20937e3ed992bda950461",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "038_013.99s.png",
+      "camera": "0",
+      "raw_image_sha256": "76befdb345e0913871d57b5f15ab39d26e0ede6ef02d02b757fb8a5377115940",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不无许蓝色小辅车",
+          "confidence": 0.7989313168959185
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02止三舱车",
+          "confidence": 0.8740402289799282
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R0O1不充汽蓝色小辅车",
+              "confidence": 0.6642726510763168
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  470.0,
+                  75.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02楼止三腔车",
+              "confidence": 0.6470446418970823
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "039_013.99s.png",
+      "camera": "1",
+      "raw_image_sha256": "da9667b5ff3087b28f4ddc8703f6ada6c5fa27f257bd0da3ce3440f78f83a31f",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "040_013.99s.png",
+      "camera": "2",
+      "raw_image_sha256": "66369e3c0309226fc84ab9c1282cea17162aabcb8ad7c4ab256601bf42144cd7",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "041_013.99s.png",
+      "camera": "3",
+      "raw_image_sha256": "526850a5f29fac2bd6c2398131da1828397b09f4944854a8e3fcba0f3b0a9606",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "042_014.80s.png",
+      "camera": "0",
+      "raw_image_sha256": "7f61a294a1830f4506613aa572ab41a0bed248d6fe55001e2471c5c0d4057110",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不无许蓝色小辅车",
+          "confidence": 0.7989313168959185
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02止三舱车",
+          "confidence": 0.8740402289799282
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R0O1不充汽蓝色小辅车",
+              "confidence": 0.6642726510763168
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  470.0,
+                  75.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02楼止三腔车",
+              "confidence": 0.6470446418970823
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "043_014.80s.png",
+      "camera": "1",
+      "raw_image_sha256": "dc931631d6b8d5e07edbe710abe3027731f0ec2b19ae9f0157a68bf01c3db9ca",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "044_014.80s.png",
+      "camera": "2",
+      "raw_image_sha256": "8c6e5b76c4eaa712943a77e8054c2300087f490027b8cf2d19a689b507c42117",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "045_014.80s.png",
+      "camera": "3",
+      "raw_image_sha256": "0bc738df54a0a54081dbf5ef9e11cc895717f6cc87481848290f9d49be94c9ce",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "046_015.60s.png",
+      "camera": "0",
+      "raw_image_sha256": "ed6041abf9e81ae34ab37a9cad95f78ef31b56672a2ad6d27b2acc076629099d",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不无许蓝色小辅车",
+          "confidence": 0.7989313168959185
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02止三舱车",
+          "confidence": 0.8740402289799282
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R0O1不充汽蓝色小辅车",
+              "confidence": 0.6642726510763168
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  470.0,
+                  75.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02楼止三腔车",
+              "confidence": 0.6470446418970823
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "047_015.60s.png",
+      "camera": "1",
+      "raw_image_sha256": "fe395f711bcbc8e48d04474b7ae882fc18acdddcf85835eb31dee538d0f7c227",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "048_015.60s.png",
+      "camera": "2",
+      "raw_image_sha256": "085c33a60af91d5fec147da2416288ce706378c6df922f981e66c08623d747f0",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "049_015.60s.png",
+      "camera": "3",
+      "raw_image_sha256": "35187b71b38f869fe4d63e6a8065ed77d6631c176a163fbcdcf6923695bb9bfa",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "050_016.41s.png",
+      "camera": "0",
+      "raw_image_sha256": "9208189d2fbe919d2bbf0030f830a4ec0a8b065939c09f11f16ee09999eeabfe",
+      "full_image_ocr": [
+        {
+          "box": [
+            [
+              244.0,
+              151.0
+            ],
+            [
+              365.0,
+              151.0
+            ],
+            [
+              365.0,
+              166.0
+            ],
+            [
+              244.0,
+              166.0
+            ]
+          ],
+          "text": "RO1不无许蓝色小辅车",
+          "confidence": 0.7989313168959185
+        },
+        {
+          "box": [
+            [
+              262.0,
+              165.0
+            ],
+            [
+              349.0,
+              165.0
+            ],
+            [
+              349.0,
+              178.0
+            ],
+            [
+              262.0,
+              178.0
+            ]
+          ],
+          "text": "R02止三舱车",
+          "confidence": 0.8740402289799282
+        }
+      ],
+      "sign_ocr": [
+        {
+          "xywh_px": [
+            230,
+            148,
+            150,
+            66
+          ],
+          "ocr": [
+            {
+              "box": [
+                [
+                  65.0,
+                  20.0
+                ],
+                [
+                  537.0,
+                  23.0
+                ],
+                [
+                  537.0,
+                  64.0
+                ],
+                [
+                  65.0,
+                  61.0
+                ]
+              ],
+              "text": "R0O1不充汽蓝色小辅车",
+              "confidence": 0.6642726510763168
+            },
+            {
+              "box": [
+                [
+                  134.0,
+                  73.0
+                ],
+                [
+                  470.0,
+                  75.0
+                ],
+                [
+                  470.0,
+                  115.0
+                ],
+                [
+                  133.0,
+                  113.0
+                ]
+              ],
+              "text": "R02楼止三腔车",
+              "confidence": 0.6470446418970823
+            }
+          ]
+        }
+      ],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "051_016.41s.png",
+      "camera": "1",
+      "raw_image_sha256": "d25ad4c062aa0014a0a825eab033863094a5d6b33fc8f34a90fa97b7312c9bf9",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "052_016.41s.png",
+      "camera": "2",
+      "raw_image_sha256": "10816116bc0bea8cdbd8b7306b212ed04826903bca8aad3c65f8194a614d2db6",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    },
+    {
+      "image": "053_016.41s.png",
+      "camera": "3",
+      "raw_image_sha256": "8bfb977866c6c4c1854fd8eb7ac66bd1b72ea4b26db9fd0f29a3f12169a27593",
+      "full_image_ocr": [],
+      "sign_ocr": [],
+      "vehicle_band_ocr": []
+    }
+  ]
+}

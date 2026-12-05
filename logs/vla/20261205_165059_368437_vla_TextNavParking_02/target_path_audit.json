@@ -1,0 +1,102 @@
+{
+  "scene": "vla_TextNavParking_02",
+  "observation_only": true,
+  "route_point_count": 0,
+  "road_count": 0,
+  "published_parking_slot_ids_unmatched": [
+    -1
+  ],
+  "published_parking_slot_limit": "内部 SDK 观测 ID 与印刷编号、当前空闲状态均未经图像配对。",
+  "observations": [
+    {
+      "source_ocr": {
+        "OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+        "TimeText": "100秒内",
+        "LocationText": "空的停车位",
+        "ActionText": "找到并停车，并且全程不得超过30km/h"
+      },
+      "target": {
+        "kind": "any_empty_slot",
+        "location": "空的停车位",
+        "pose_verified": false,
+        "reason": "需从可见车位轮廓和占用证据确认可选空位"
+      },
+      "local_visual_evidence": {
+        "image": "008_001.61s.png",
+        "camera": "0",
+        "sim_t": 1.61257207,
+        "near_field_pixel_xyxy": [
+          224,
+          286,
+          416,
+          413
+        ],
+        "pavement_fraction": 0.9989,
+        "largest_non_pavement_fraction": 0.0011,
+        "pavement_appearance_only": true,
+        "board_pixel_xywh": [
+          204,
+          108,
+          219,
+          95
+        ],
+        "through_corridor_verified": false,
+        "physical_width_verified": false,
+        "note": "仅记录相机中央低处可见铺装外观；楼群间缝、远侧遮挡和目标门前均未验证可通行。"
+      },
+      "short_route_geometry_probe": {
+        "body_model_size_m": [
+          4.814,
+          2.18
+        ],
+        "geometry_only": true,
+        "autonomous_route_authorized": false,
+        "forward_4m_known_building_sweep_rejections": [],
+        "slot_candidates_unmatched": [
+          {
+            "sdk_observation_id": -1,
+            "unverified_center_xy_m": [
+              723.0,
+              25.0
+            ],
+            "distance_m": 90.44,
+            "visual_occupancy_verified": false,
+            "heading_error_deg": 71.97,
+            "illustrative_aligned_line_body_sweep_rejections": [
+              {
+                "building_id": "19352",
+                "building_name": "锦汇华庭E栋",
+                "rejected": {
+                  "length_by_width_yaw_plus_0deg": "第 1 段 s=89.24 m 处与障碍物 0 净距 0.135 m < 0.150 m",
+                  "length_by_width_yaw_plus_90deg": "第 1 段 s=77.95 m 处与障碍物 0 净距 0.087 m < 0.150 m",
+                  "length_by_height_yaw_plus_0deg": "第 1 段 s=84.75 m 处与障碍物 0 净距 0.142 m < 0.150 m",
+                  "length_by_height_yaw_plus_90deg": "第 1 段 s=76.45 m 处与障碍物 0 净距 0.128 m < 0.150 m"
+                }
+              }
+            ],
+            "camera0_nominal_corners_px": [
+              [
+                1003.59,
+                250.98
+              ],
+              [
+                984.0,
+                250.98
+              ],
+              [
+                858.42,
+                248.9
+              ],
+              [
+                874.3,
+                248.9
+              ]
+            ],
+            "camera0_nominal_vertical_span_px": 2.08
+          }
+        ],
+        "limits": "矩形取 SDK 尺寸与朝向假设，投影取零仰角针孔与车位平面。未建图区域、车身前盲带、可见边线和空位均不能由几何推断。"
+      }
+    }
+  ]
+}

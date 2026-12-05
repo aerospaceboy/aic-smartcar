@@ -1,0 +1,93 @@
+{
+  "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+  "classification": "真实取景对照未通过运动保护，违规识别未完成",
+  "capture_only": true,
+  "command": "python tools/run_vla.py --scene vla_IllegalParkingDetection --capture-only --approach-parking 4 --plain-approach --settle-after-survey --secs 16 --max-images 54",
+  "images": 21,
+  "sdk_write_count": 0,
+  "official_score": 0.0,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "platform_save_confirmed": null,
+  "published_boundaries": [
+    {
+      "id": "16606",
+      "type": "NORMAL_PARKING",
+      "forward_clearance_m": 11.352999999999998,
+      "footprint_guarded_clearance_m": 6.71070005487643
+    },
+    {
+      "id": "16846",
+      "type": "RESTRICTED_PARKING",
+      "forward_clearance_m": null,
+      "footprint_guarded_clearance_m": null
+    }
+  ],
+  "valid_near_ground_at_stop": {
+    "pavement_fraction": 0.9839,
+    "other_max_area_fraction": 0.0101,
+    "board_px": null,
+    "clear": true
+  },
+  "approach": {
+    "distance_m": 0.431,
+    "max_speed_mps": 1.221,
+    "max_frame_speed_derivative_mps2": 7.035,
+    "first_stop": {
+      "sim_t": 2.98503327,
+      "distance_m": 0.043,
+      "signed_speed_mps": 0.668,
+      "max_frame_speed_derivative_mps2": 7.035
+    },
+    "plain_launch_observation": {
+      "throttle_cap": 0.0165,
+      "speed_cut_mps": 0.4,
+      "launch_budget_s": 8.0,
+      "drive_since_sim_t": 0.8108813,
+      "first_command": {
+        "sim_t": 1.93162882,
+        "throttle": 0.002
+      },
+      "first_feedback": {
+        "sim_t": 2.080457,
+        "throttle": 0.004,
+        "speed_mps": -0.004
+      },
+      "peak_command": 0.0165,
+      "reason": null
+    }
+  },
+  "park_confirmed": {
+    "close_mode": "local_stop_after_park_ack",
+    "scene_success": null,
+    "start_sim_s": 4.16345644,
+    "end_sim_s": 5.20870447,
+    "start_wall_s": 4.297,
+    "end_wall_s": 5.312,
+    "observation_result": "帧间速度变化超出加速度观测窗口"
+  },
+  "process": {
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close"
+  },
+  "selected_before_after_frames": {
+    "front": [
+      "000_000.00s.png",
+      "020_004.94s.png"
+    ],
+    "side": [
+      "002_000.00s.png",
+      "018_004.60s.png"
+    ],
+    "original_vehicle_band_y_px": [
+      228,
+      276
+    ]
+  },
+  "full_image_ocr_frame_count": 1,
+  "vehicle_band_ocr_frame_count": 0,
+  "vehicle_band_ocr_histogram": {},
+  "visual_qualification": "原图可分辨车身和划线，前后图位置变化小，车贴仍无可确认字符。差分峰值来自SDK车速而非正式计分分项。",
+  "verified_vehicle_ids": [],
+  "zone_candidate_repeated": false,
+  "followup_decision": "未通过速度/差分加速度保护，未提高编号可读性。取消功能区plain复用并释放仿真端口。隐藏真值、推测编号和空结果均未提交。"
+}

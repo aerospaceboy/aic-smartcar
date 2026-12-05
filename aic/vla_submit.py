@@ -59,6 +59,7 @@ class TextSubmission:
     attempted: bool = False
     written: bool = False
     submitted_at: dict | None = None
+    write_error_type: str | None = None
     quality_rejections: int = 0
 
     def discard_pending(self) -> None:
@@ -87,19 +88,33 @@ class TextSubmission:
         if len(self.frames) >= 2:
             self.selected = extension
 
-    def send(self, api, control: VehicleControl, sim_t: float, wall_s: float) -> None:
-        extension = self.selected if not self.attempted else None
+    def send(self, api, control: VehicleControl, sim_t: float, wall_s: float, *, allow_extension: bool = True) -> None:
+        extension = self.selected if allow_extension and not self.attempted else None
         if extension is not None:
             # A failed socket write may have delivered some bytes. Do not retry this result.
             self.attempted = True
             self.submitted_at = {"sim_t": sim_t, "wall_s": round(wall_s, 3)}
-        api.set_vehicle_control(control, vla_extension=extension)
+        try:
+            api.set_vehicle_control(control, vla_extension=extension)
+        except (OSError, RuntimeError, ValueError) as exc:
+            if extension is not None:
+                self.write_error_type = type(exc).__name__
+            raise
         if extension is not None:
             self.written = True
 
     def evidence(self) -> dict:
+        if self.written:
+            transport = "socket_write_returned"
+        elif self.attempted:
+            transport = "attempted_delivery_unconfirmed"
+        elif self.selected is not None:
+            transport = "candidate_not_attempted"
+        else:
+            transport = "no_qualified_candidate"
         return {"policy": "two_qualified_consistent_frames_once",
                 "matching_frames": self.frames, "candidate_ready": self.selected is not None,
                 "attempted": self.attempted, "written_to_sdk_socket": self.written,
+                "transport_state": transport, "write_error_type": self.write_error_type,
                 "attempt_at": self.submitted_at, "platform_ack_observed": False,
                 "quality_rejected_candidates": self.quality_rejections}

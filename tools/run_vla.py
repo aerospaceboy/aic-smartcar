@@ -128,17 +128,18 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     sdk_logger.setLevel(logging.INFO)
     sdk_logger.addHandler(sdk_end)
 
-    def collect() -> None:
+    def collect(*, reporting_open: bool) -> None:
         nonlocal pending
         detections, quality = pending.result()
         pending = None
         text, extension = extract_instruction(detections, structured_phrases=args.structured_phrases)
         live_epoch = pending_frame["clock_epoch"] == summary["sdk_clock"]["regressions"]
-        event = {**pending_frame, "live_epoch": live_epoch, "text": text, "detections": detections,
+        event = {**pending_frame, "live_epoch": live_epoch, "reporting_open": reporting_open,
+                 "text": text, "detections": detections,
                  "frame_quality": quality,
                  "extension": extension.model_dump(by_alias=True) if extension else None}
         detections_log.append(event)
-        if extension is not None and live_epoch:
+        if extension is not None and live_epoch and reporting_open:
             submission.observe(extension, pending_frame["image"], pending_frame["sim_t"], quality)
 
     with ThreadPoolExecutor(max_workers=1) as worker:
@@ -160,7 +161,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             if approach_distance:
                 approach = BoardApproach(approach_distance, static.vla_extension.regions,
                                          parking_area=bool(args.approach_parking), gentle=args.gentle_approach,
-                                         feedback=args.feedback_approach)
+                                         feedback=args.feedback_approach, plain=args.plain_approach)
             navigation_inputs = {
                 "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
                 "route_point_count": len(static.route),
@@ -211,12 +212,14 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 summary["capture_wall_s"] = round(wall_elapsed, 3)
                 summary["last_sim_t"] = sim_t
                 if pending is not None and pending.done():
-                    collect()
+                    collect(reporting_open=time.monotonic() < deadline)
                 if approach is not None:
                     if time.monotonic() >= deadline:
                         approach.stop("达到采样时间预算")
                     control = approach.step(message, frames, sim_t)
-                submission.send(api, control, sim_t, wall_elapsed)
+                report_now = time.monotonic()
+                submission.send(api, control, sim_t, report_now - capture_started,
+                                allow_extension=report_now < deadline)
 
                 if navigation_inputs["ego_initial_pose"] is None:
                     navigation_inputs["ego_initial_pose"] = published_pose(message.pose_gnss)
@@ -255,7 +258,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                         event["front_after_reset"] = "front_after_reset.png"
                     interval = 0.8
                     if approach is not None and approach.phase == "approach" and camera != "0":
-                        if not (args.gentle_approach or args.feedback_approach) or camera not in {"1", "2"}:
+                        if not (args.gentle_approach or args.feedback_approach or args.plain_approach) or camera not in {"1", "2"}:
                             continue
                         interval = 1.6
                     if sim_t - sampled_at.get(camera, -10.0) < interval:
@@ -299,7 +302,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             else:
                 summary["reason"] = "SDK 数据流结束"
             if pending is not None:
-                collect()  # Persist late detections without recording an SDK send.
+                collect(reporting_open=False)
         except (AttributeError, OSError, RuntimeError, ValueError) as exc:
             summary["reason"] = f"{type(exc).__name__}: {exc}"
         finally:
@@ -364,6 +367,8 @@ def main() -> int:
     pulse_profiles.add_argument("--gentle-approach", action="store_true", help="取景前移使用低速脉冲并补采两侧相机")
     pulse_profiles.add_argument("--feedback-approach", action="store_true",
                                 help="收到稳定D挡后仅给油一帧，再观测实际响应并补采两侧相机")
+    pulse_profiles.add_argument("--plain-approach", action="store_true",
+                                help="在原有外侧保护内采样一次现有plain小油门起步，并补采两侧相机")
     parser.add_argument("--settle-after-survey", action="store_true", help="SDK 确认驻车且停稳后主动关闭本地取景，保留结算来源")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
@@ -378,7 +383,7 @@ def main() -> int:
         parser.error("--approach-parking 必须在 0 到 4 m 之间")
     if args.approach_parking and (args.scene != "vla_IllegalParkingDetection" or not args.capture_only or args.image):
         parser.error("--approach-parking 仅支持停车区 --capture-only 训练观察")
-    if (args.gentle_approach or args.feedback_approach or args.settle_after_survey) and not (
+    if (args.gentle_approach or args.feedback_approach or args.plain_approach or args.settle_after_survey) and not (
             args.approach_board or args.approach_parking):
         parser.error("脉冲候选和停稳结束选项仅支持两种取景前移模式")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")

@@ -8,7 +8,9 @@ import cv2
 import numpy as np
 from metacar import GearMode, RegionType, VehicleControl
 
+from . import params as P
 from .launch_stop import HoldStop, PulseCreep
+from .longitudinal import LongitudinalController
 from .vla import yellow_board_candidates
 
 
@@ -107,11 +109,68 @@ class ObservationPulse:
                 "first_feedback": self.first_feedback, "reason": self.reason}
 
 
+class PlainLaunchObservation:
+    """Exercise one existing plain launch ramp under the camera approach guards."""
+
+    throttle_cap = 0.0165
+    speed_cut_mps = 0.40
+    launch_budget_s = 8.0
+
+    def __init__(self) -> None:
+        self.controller = LongitudinalController(v_cruise=self.speed_cut_mps)
+        self.armed_at = None
+        self.drive_since = None
+        self.first_command = None
+        self.first_feedback = None
+        self.peak_command = 0.0
+        self.reason = None
+
+    def step(self, main, now: float, acceleration: float, dt: float) -> VehicleControl:
+        if self.reason is not None:
+            return VehicleControl(gear=GearMode.DRIVE)
+        if self.armed_at is None:
+            self.armed_at = now
+        if main.gear is not GearMode.DRIVE or self.drive_since is None:
+            if self.first_command is not None:
+                self.reason = "平滑起步后前进挡失去确认"
+            elif now - self.armed_at >= 2.0:
+                self.reason = "未收到稳定前进挡反馈，未给油"
+            self.drive_since = now if main.gear is GearMode.DRIVE and abs(main.speed) <= 0.05 else None
+            return VehicleControl(gear=GearMode.DRIVE)
+        if main.throttle > 0.002 and self.first_feedback is None and self.first_command is not None:
+            self.first_feedback = {"sim_t": now, "throttle": main.throttle, "speed_mps": main.speed}
+        if main.speed < -0.05:
+            self.reason = "平滑起步时出现反向移动"
+        elif abs(main.speed) >= self.speed_cut_mps:
+            self.reason = "达到平滑起步观察速度，结束给油"
+        elif now - self.drive_since >= self.launch_budget_s:
+            self.reason = "达到单次平滑起步观察预算"
+        if self.reason or now - self.drive_since < 0.15:
+            return VehicleControl(gear=GearMode.DRIVE)
+
+        prior = P.LAUNCH_STRATEGY, P.PLAIN_LAUNCH_THR
+        try:
+            P.LAUNCH_STRATEGY, P.PLAIN_LAUNCH_THR = "plain", self.throttle_cap
+            throttle, _, _ = self.controller.step(main.speed, acceleration, self.speed_cut_mps, dt)
+        finally:
+            P.LAUNCH_STRATEGY, P.PLAIN_LAUNCH_THR = prior
+        self.peak_command = max(self.peak_command, throttle)
+        if throttle > 0.0 and self.first_command is None:
+            self.first_command = {"sim_t": now, "throttle": throttle}
+        return VehicleControl(gear=GearMode.DRIVE, throttle=throttle)
+
+    def evidence(self) -> dict:
+        return {"throttle_cap": self.throttle_cap, "speed_cut_mps": self.speed_cut_mps,
+                "launch_budget_s": self.launch_budget_s, "drive_since_sim_t": self.drive_since,
+                "first_command": self.first_command, "first_feedback": self.first_feedback,
+                "peak_command": self.peak_command, "reason": self.reason}
+
+
 class BoardApproach:
     """Capture a closer view while remaining outside the published zone."""
 
     def __init__(self, distance: float, regions, *, parking_area: bool = False,
-                 gentle: bool = False, feedback: bool = False):
+                 gentle: bool = False, feedback: bool = False, plain: bool = False):
         self.requested = distance
         self.parking_area = parking_area
         types = ({RegionType.NORMAL_PARKING, RegionType.RESTRICTED_PARKING} if parking_area
@@ -132,6 +191,7 @@ class BoardApproach:
         self.valid_frames = 0
         self.creep = PulseCreep(thr=0.016, on=1) if gentle else PulseCreep(on=2)
         self.feedback = ObservationPulse() if feedback else None
+        self.plain = PlainLaunchObservation() if plain else None
         self.stopper = HoldStop(hold_sec=0.7)
         self.last_t = None
         self.last_speed = None
@@ -149,8 +209,10 @@ class BoardApproach:
         speed = abs(main.speed)
         self.max_speed = max(speed, self.max_speed)
         dt = 1 / 30 if self.last_t is None else max(0.0, now - self.last_t)
+        acceleration = 0.0
         if self.last_speed is not None and dt >= 0.015:
-            self.max_abs_acceleration = max(self.max_abs_acceleration, abs(main.speed - self.last_speed) / dt)
+            acceleration = (main.speed - self.last_speed) / dt
+            self.max_abs_acceleration = max(self.max_abs_acceleration, abs(acceleration))
         self.last_speed = main.speed
         self.last_t = now
         image = next((frame.frame for frame in frames if str(frame.id) == "0" and frame.frame is not None
@@ -215,6 +277,11 @@ class BoardApproach:
                 if self.feedback.reason is None:
                     return control
                 self.stop(self.feedback.reason)
+            elif self.plain is not None:
+                control = self.plain.step(main, now, acceleration, dt)
+                if self.plain.reason is None:
+                    return control
+                self.stop(self.plain.reason)
             else:
                 if speed > 0.40:
                     return VehicleControl(gear=GearMode.DRIVE, brake=0.06, throttle=0.0, steering=0.0)
@@ -239,4 +306,7 @@ class BoardApproach:
         if self.feedback is not None:
             evidence.pop("pulse")
             evidence["feedback_pulse"] = self.feedback.evidence()
+        if self.plain is not None:
+            evidence.pop("pulse")
+            evidence["plain_launch_observation"] = self.plain.evidence()
         return evidence
