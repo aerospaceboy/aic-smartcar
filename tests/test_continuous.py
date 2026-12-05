@@ -2,9 +2,14 @@ from dataclasses import replace
 
 from types import SimpleNamespace as Data
 
-from aic.continuous import ContinuousTask, plan_route
+from metacar import GearMode, VehicleControl
+import pytest
+
+from aic.continuous import ContinuousRecoveryProbe, ContinuousTask, plan_route
+from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.params import SceneParams
+from aic.tasks import TaskOutput
 
 
 def point(x, y):
@@ -141,3 +146,92 @@ def test_prolonged_stall_and_persistent_route_error_end_the_training_attempt():
         assert out.vc.gear.name == "PARKING"
         assert task.acceptance["elements_completed"] == 0
         assert expect in task.acceptance["element_evidence"][0]["candidate_failure"]
+
+
+def _recovery_fixture(action, *, request_error=None):
+    points = [(i, 0) for i in range(25)]
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(12, 0))
+    second = Data(name="bend", start_point=point(12, 0), end_point=point(24, 0))
+    task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=scene(points, elements=[first, second]))
+    task.observed_index = 0
+    calls = []
+    def request(command):
+        calls.append(command)
+        if request_error:
+            raise request_error
+
+    api = Data(retry_level=lambda: request("retry"), skip_level=lambda: request("skip"))
+    probe = ContinuousRecoveryProbe(action)
+
+    def frame(now, raw, *, gear=GearMode.PARKING, brake=0.0, speed=0.0, x=7.0,
+              element=first, reported=None, sdk_running=True, failed=True):
+        msg = packet(x, 0, raw, element.name, element.end_point if reported is None else reported, speed)
+        msg.main_vehicle.gear = gear
+        msg.main_vehicle.throttle = 0.0
+        msg.main_vehicle.brake = brake
+        st = VehicleState(x, 0.0, 0.0, 0.0, speed, 0.0, x, 0.0, 10.0, 15.0 + now)
+        normal = TaskOutput(VehicleControl(gear=GearMode.DRIVE), failure="off route" if failed else "")
+        return probe.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+
+    return probe, calls, first, second, frame
+
+
+def test_retry_requires_confirmed_stop_and_both_clock_rewind_and_sdk_start():
+    probe, calls, _, _, frame = _recovery_fixture("retry")
+    assert frame(0.0, 15.0, failed=False).vc.gear == GearMode.DRIVE
+    braking = frame(0.1, 15.1, gear=GearMode.DRIVE, speed=0.5)
+    assert braking.vc.brake > 0 and not calls
+    frame(0.3, 15.3, gear=GearMode.DRIVE, brake=0.06)
+    frame(0.5, 15.5)
+    assert not calls
+    frame(0.7, 15.7)
+    assert calls == ["retry"]
+    assert not frame(0.8, 0.02, x=7.0).failure
+    assert frame(0.9, 0.12, x=0.0).failure
+    assert calls == ["retry"] and probe.evidence["state"] == "confirmed_parked"
+    assert probe.evidence["confirmation_pose"]["elapsed_s"] > probe.evidence["request_pose"]["elapsed_s"]
+
+
+def test_skip_uses_next_checkpoint_even_when_names_repeat_and_never_resumes():
+    probe, calls, _, second, frame = _recovery_fixture("skip")
+    frame(0.0, 15.0)
+    frame(0.2, 15.2)
+    assert not frame(0.3, 0.03, element=second, reported=point(19, 0)).failure
+    requested = frame(0.4, 0.10, element=second, gear=GearMode.DRIVE, speed=0.4, x=12.0)
+    assert requested.vc.brake > 0 and requested.vc.throttle == 0
+    finished = frame(0.6, 0.30, element=second, x=12.0)
+    assert finished.failure and finished.vc.gear == GearMode.PARKING
+    assert calls == ["skip"]
+    assert probe.evidence["confirmed_skip_rule_element_points"] == 0
+    assert not probe.evidence["continuous_time_bonus_eligible"]
+
+
+def test_recovery_stays_parked_without_ack_or_live_sdk():
+    probe, calls, _, _, frame = _recovery_fixture("retry")
+    frame(0.0, 15.0)
+    frame(0.2, 15.2)
+    end = frame(3.3, 16.0)
+    assert end.failure and end.vc.gear == GearMode.PARKING
+    assert calls == ["retry"] and probe.evidence["state"] == "unconfirmed"
+
+    probe, calls, _, _, frame = _recovery_fixture("skip")
+    frame(0.0, 15.0)
+    assert frame(0.2, 15.2, sdk_running=False).failure
+    assert not calls and probe.evidence["state"] == "session_ended"
+
+
+def test_near_platform_deadline_declines_retry_instead_of_crediting_auto_reset():
+    probe, calls, _, _, frame = _recovery_fixture("retry")
+    frame(0.0, 99.0)
+    result = frame(0.2, 99.2)
+    assert result.failure and result.vc.gear == GearMode.PARKING
+    assert not calls and probe.evidence["state"] == "ineligible"
+
+
+def test_recovery_propagates_request_errors_for_session_logging():
+    probe, calls, _, _, frame = _recovery_fixture("retry", request_error=OSError("SDK request failed"))
+    # An unavailable or failing SDK request is an auditable session failure.
+    frame(0.0, 15.0)
+    with pytest.raises(OSError, match="SDK request failed"):
+        frame(0.2, 15.2)
+    assert calls == ["retry"] and probe.evidence["state"] == "requesting"

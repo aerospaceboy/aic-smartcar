@@ -537,3 +537,145 @@ class ContinuousTask(TaskBase):
         note = f"元素={name} {self.element_index + 1}/{len(self.elements)} κ={tools.curvature_at(st.s):+.3f}"
         # 仅记录几何与子场景证据，继续等待平台正常结束和实际结算。
         return TaskOutput(control, note=note, v_target=speed, speed_limit=self.speed_limit)
+
+
+class ContinuousRecoveryProbe:
+    """One documented SDK control request with stationary evidence only."""
+
+    def __init__(self, action: str):
+        if action not in {"retry", "skip"}:
+            raise ValueError("未知连续道路恢复诊断动作")
+        self.action = action
+        self.evidence = {"action": action, "state": "not_triggered", "sdk_calls": 0,
+                         "driving_resumed": False}
+        self.failure_at = None
+        self.parked_since = None
+        self.brake_sent = False
+        self.brake_observed = False
+        self.request_at = None
+        self.confirmed_at = None
+        self.current_index = None
+        self.target_index = None
+        self.request_clock = None
+
+    @staticmethod
+    def _matches(element, status):
+        goal, reported = element.end_point, status.end_point
+        return bool(goal is not None and reported is not None and
+                    element.name == status.sub_scene_name and
+                    math.hypot(goal.x - reported.x, goal.y - reported.y) <= 1.0)
+
+    @staticmethod
+    def _pose(st, msg):
+        car, status = msg.main_vehicle, msg.scene_status
+        return {"sdk_element": status.sub_scene_name, "sdk_checkpoint_xy": _coordinates(status.end_point),
+                "sdk_element_time_s": round(float(status.used_time), 3), "elapsed_s": round(st.sim_t, 3),
+                "xy_m": [round(st.x, 3), round(st.y, 3)], "speed_mps": round(st.v, 3),
+                "gear_feedback": car.gear.name, "throttle_feedback": round(car.throttle, 3),
+                "brake_feedback": round(car.brake, 3)}
+
+    def _safe_control(self, msg, st):
+        car = msg.main_vehicle
+        if self.brake_sent and car.brake >= 0.02 and car.throttle <= 0.002:
+            self.brake_observed = True
+            self.evidence.setdefault("first_brake_feedback", self._pose(st, msg))
+        if abs(st.v) >= 0.06 or car.throttle > 0.002:
+            gear = car.gear if car.gear in (GearMode.DRIVE, GearMode.REVERSE, GearMode.PARKING) else GearMode.DRIVE
+            self.brake_sent = True
+            return VehicleControl(gear=gear, brake=0.13)
+        return VehicleControl(gear=GearMode.PARKING)
+
+    def _finish(self, control, state, reason):
+        self.evidence.update(state=state, end_detail=reason)
+        return TaskOutput(control, note=reason, failure=reason)
+
+    def _prepare(self, task, msg, st):
+        status = msg.scene_status
+        if self.current_index is None or self.current_index >= len(task.elements):
+            return "本地失败未能关联公开子场景"
+        self.target_index = self.current_index + (self.action == "skip")
+        if self.target_index >= len(task.elements):
+            return "无下一公开元素，拒绝跳关诊断"
+        current, target = task.elements[self.current_index], task.elements[self.target_index]
+        if not self._matches(current, status):
+            return "请求前SDK元素或检查点已变化"
+        deadline = float(status.time_limit)
+        self.request_clock = float(status.used_time)
+        if 0 < deadline <= self.request_clock + 3.0:
+            return "SDK元素临近自动超时回退，无法区分请求效果"
+        if target.start_point is None or target.end_point is None:
+            return "目标元素缺少SDK公开起点或检查点"
+        if self.action == "skip" and self._matches(target, status):
+            return "相邻元素无法用SDK名称和检查点区分"
+        if self.action == "skip" and task._distance(st.x, st.y, current.end_point) <= _GOAL_TOL:
+            return "车辆已在当前检查点附近，无法排除SDK自然推进"
+        projected = task.path.project(target.start_point.x, target.start_point.y)
+        if task.path.length <= 0 or abs(projected[1]) > _GOAL_TOL:
+            return "目标公开起点不在已核验路线范围内"
+        if self.action == "retry" and self.request_clock <= 0.15:
+            return "当前SDK时钟过小，无法可靠对照回退"
+        self.evidence.update(element_index=self.current_index + 1, target_index=self.target_index + 1,
+                             target_sdk_name=target.name, target_start_xy=_coordinates(target.start_point),
+                             target_checkpoint_xy=_coordinates(target.end_point), request_pose=self._pose(st, msg))
+        return None
+
+    def _acknowledged(self, task, msg, st):
+        status = msg.scene_status
+        target = task.elements[self.target_index]
+        if not self._matches(target, status):
+            return False
+        if self.action == "retry":
+            raw = float(status.used_time)
+            return (raw <= 1.5 and raw + 0.10 < self.request_clock and
+                    task._distance(st.x, st.y, target.start_point) <= _GOAL_TOL)
+        return True
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if self.failure_at is None:
+            if not normal.failure:
+                return normal
+            self.failure_at = now
+            self.current_index = task.observed_index
+            self.evidence.update(state="waiting_for_park", original_failure=normal.failure,
+                                 failure_pose=self._pose(st, msg))
+
+        control = self._safe_control(msg, st)
+        parked = (msg.main_vehicle.gear == GearMode.PARKING and abs(st.v) < 0.06 and
+                  msg.main_vehicle.throttle <= 0.002 and abs(st.a) <= 0.2)
+        if not parked:
+            self.parked_since = None
+        elif self.parked_since is None:
+            self.parked_since = now
+        if not sdk_running:
+            return self._finish(control, "session_ended", "SDK会话已结束或达到运行时限")
+
+        if self.request_at is None:
+            if now - self.failure_at >= 4.0:
+                return self._finish(control, "park_unconfirmed", "未在诊断时限内确认制动及驻车反馈")
+            if (self.parked_since is None or now - self.parked_since < 0.12 or
+                    (self.brake_sent and not self.brake_observed)):
+                return TaskOutput(control, note="单次恢复诊断等待停稳与执行器反馈")
+            reason = self._prepare(task, msg, st)
+            if reason:
+                return self._finish(control, "ineligible", reason)
+            self.request_at = now
+            self.evidence.update(state="requesting", sdk_calls=1)
+            command = api.retry_level if self.action == "retry" else api.skip_level
+            command()
+            self.evidence["state"] = "waiting_for_sdk_evidence"
+            return TaskOutput(control, note="单次SDK诊断请求已排入本帧控制报文")
+
+        if self.confirmed_at is None:
+            if now - self.request_at >= 3.0:
+                return self._finish(control, "unconfirmed", "未在诊断时限内观察到请求对应的SDK证据，保持停止")
+            if not self._acknowledged(task, msg, st):
+                return TaskOutput(control, note="等待SDK确认，保持停止")
+            self.confirmed_at = now
+            self.evidence.update(state="sdk_evidence_observed", confirmation_pose=self._pose(st, msg))
+            if self.action == "skip":
+                self.evidence.update(confirmed_skip_rule_element_points=0, continuous_time_bonus_eligible=False)
+        if parked:
+            return self._finish(control, "confirmed_parked", "SDK恢复诊断证据已记录，驻车退出")
+        if now - self.confirmed_at >= 3.0:
+            return self._finish(control, "confirmed_stop_unverified", "已观察SDK确认，继续制动并结束诊断")
+        return TaskOutput(control, note="已观察SDK确认，等待实际驻车反馈")

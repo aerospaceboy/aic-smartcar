@@ -127,8 +127,16 @@ class SceneSession:
     timeout: float = 0.0
     tag: str = ""
     settlement_wait: float = 8.0
+    continuous_recovery: str | None = None
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
+        recovery = None
+        if self.continuous_recovery is not None:
+            from .continuous import CONTINUOUS_KEYS, ContinuousRecoveryProbe
+
+            if self.scene_key not in CONTINUOUS_KEYS or self.task_key not in ("", self.scene_key):
+                raise ValueError("恢复诊断仅用于原始连续道路任务")
+            recovery = ContinuousRecoveryProbe(self.continuous_recovery)
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
         out.mkdir(parents=True, exist_ok=True)
         snapshot = code_snapshot()
@@ -194,6 +202,10 @@ class SceneSession:
                 dt = 1.0 / 30 if prev is None else max(1e-3, st.sim_t - prev[1])
                 prev = (st.v, st.sim_t)
                 out_t: TaskOutput = task.step(msg, st, dt)
+                if recovery is not None:
+                    sdk_running = (end_evidence.reason is None and (proc is None or proc.poll() is None) and
+                                   st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
+                    out_t = recovery.step(api, task, msg, st, out_t, now=time.monotonic(), sdk_running=sdk_running)
                 vc = out_t.vc
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
@@ -299,6 +311,8 @@ class SceneSession:
         amin = min((r["a"] for r in rows), default=0.0)
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
         acceptance = dict(getattr(task, "acceptance", {}))
+        if recovery is not None:
+            acceptance["continuous_recovery_probe"] = recovery.evidence
         if overtake:
             acceptance.update(task.maneuver_evidence())
             acceptance["maneuver_complete"] = task.maneuver_complete
