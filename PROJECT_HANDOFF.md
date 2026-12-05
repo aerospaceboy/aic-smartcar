@@ -304,3 +304,5 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - L3 完整预算轮次133445通过前两检查点，第三元素在200秒SDK自动重开。最后可信进度1257.627m，距离该检查点161.62m，位姿跳变480.195m后候选安全停。复现 `python run_scene.py --scene lianxu3 --v-cruise 4.5 --a-lat 1.5 --timeout 690 --tag continuous-l3-evidence --no-record`。
 - VLA 轮次134124用隔离 OCR 环境运行 `python tools/run_vla.py --scene vla_TextNavParking --structured-phrases --secs 112 --max-images 24`，真实写入1665帧，动作含停车与30km/h。日志解析0分，结束请求随后四次返回HTTP 400，成绩保存待核对。
 - 21轮次134340实际绑定SDK车道链14/32→13/29→12/26→11/23，无压线。起步满舵仅移动约0.07m，后续启用同一候选 `--task park-marking-audit --v-cruise 3.2` 核查起步后再转向。
+- 23 轮次134527确认制动反馈、停稳及P挡后单次扫掠33个候选，停车距目标19.686m、邻车净空13.244m，未找到合格弧。实际0.10制动约1.47m停车，后续按实测调整预对齐停车时机，保留障碍应急包络。
+- 24 轮次134613验证坡顶P挡锁存后成功进入R段。最小障碍净空0.842m，R档末段确认实际油门0.018、制动0、近零速，仍距目标3.443m、航向误差41.71°。后续复核倒车驱动力与实际车身轨迹。

@@ -411,6 +411,8 @@ class StationaryParkingManeuver(ParkingManeuver):
     stop_target_m = 15.0
     feedback_delay_s = 0.70
     braking_decel = 1.10
+    staging_delay_s = 0.09
+    staging_decel = 2.20
     brake_request = 0.10
 
     def __init__(self):
@@ -446,15 +448,19 @@ class StationaryParkingManeuver(ParkingManeuver):
         clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
         speed = abs(st.v)
         lead = self.feedback_delay_s * speed + speed**2 / (2.0 * self.braking_decel)
+        # Trial 134527 stops in 1.47 m from 3 m/s with feedback on the next SDK frame.
+        # Use a separate staging estimate and keep the conservative obstacle trigger.
+        staging_lead = self.staging_delay_s * speed + speed**2 / (2.0 * self.staging_decel)
         self.slot = observed_slot(msg, goal) or self.slot
         distance = math.hypot(st.x - self.slot.x, st.y - self.slot.y) if self.slot is not None else st.d_goal
         if self.stationary is None:
-            if distance > self.stop_target_m + lead and clearance > 1.25 + lead:
+            if distance > self.stop_target_m + staging_lead and clearance > 1.25 + lead:
                 return None, False
             self.stationary = {
                 "brake_start_s": round(st.sim_t, 3), "brake_start_speed_mps": round(speed, 3),
                 "brake_start_goal_distance_m": round(distance, 3),
                 "brake_lead_estimate_m": round(lead, 3), "brake_frames_commanded": 0,
+                "staging_lead_estimate_m": round(staging_lead, 3),
                 "search_attempts": 0, "sweep_checks": 0,
             }
             self.acceptance["stationary_search"] = self.stationary

@@ -29,10 +29,11 @@ def test_stop_before_search_waits_for_actual_brake_and_park_feedback():
 
     maneuver._choose_plan = rejected
     assert maneuver.step(_message(GearMode.DRIVE), _state(0, 25.0, 3.05), 0.1, goal)[0] is None
-    command, _ = maneuver.step(_message(GearMode.DRIVE, 0.017), _state(1, 21.35, 3.05), 0.1, goal)
+    assert maneuver.step(_message(GearMode.DRIVE), _state(0.5, 21.35, 3.05), 0.1, goal)[0] is None
+    command, _ = maneuver.step(_message(GearMode.DRIVE, 0.017), _state(1, 17.35, 3.05), 0.1, goal)
     assert command.gear == GearMode.DRIVE and command.throttle == 0 and command.brake == 0.10
-    maneuver.step(_message(GearMode.DRIVE, 0.017), _state(2, 19.5, 2.0), 0.1, goal)
-    maneuver.step(_message(GearMode.DRIVE, brake=0.05), _state(3, 17.0, 1.0), 0.1, goal)
+    maneuver.step(_message(GearMode.DRIVE, 0.017), _state(2, 16.8, 2.0), 0.1, goal)
+    maneuver.step(_message(GearMode.DRIVE, brake=0.05), _state(3, 15.9, 1.0), 0.1, goal)
     command, _ = maneuver.step(_message(GearMode.DRIVE, brake=0.07), _state(4, 15.5, 0.0), 0.1, goal)
     assert command.gear == GearMode.PARKING and not searches
     maneuver.step(_message(GearMode.PARKING), _state(5, 15.5, 0.0), 0.1, goal)
@@ -51,7 +52,7 @@ def test_stop_before_search_waits_for_actual_brake_and_park_feedback():
 def test_rolling_starts_never_search_when_brake_feedback_is_missing():
     maneuver = StationaryParkingManeuver()
     goal = Data(x=0, y=0)
-    maneuver.step(_message(GearMode.DRIVE), _state(1, 19.0, 3.0), 0.1, goal)
+    maneuver.step(_message(GearMode.DRIVE), _state(1, 17.0, 3.0), 0.1, goal)
     for t in (2, 3, 4):
         command, done = maneuver.step(_message(GearMode.PARKING), _state(t, 15.5, 0.0), 0.1, goal)
     assert not done and command.gear == GearMode.PARKING

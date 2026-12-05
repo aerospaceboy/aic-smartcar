@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T13:47:12",
+  "updated": "2026-12-05T13:49:35",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
     "HISTORICAL_TELEMETRY": 16,
-    "REAL_FAILED": 4,
+    "REAL_FAILED": 3,
     "FAILED": 1,
-    "REAL_PARTIAL": 3
+    "REAL_PARTIAL": 4
   },
   "tasks": [
     {
@@ -218,8 +218,8 @@
       "name": "斜坡泊车",
       "max": 210,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "133243到达D段换向点约0.03m；D/P往复未进倒车；无得分"
+      "status": "REAL_PARTIAL",
+      "verification": "134613验证坡顶换R及实际倒车，R末段未完成"
     },
     {
       "id": "25",
@@ -417,7 +417,9 @@
       "oblique_23_evidence": "logs/runs/133019_yixingchedaoboche_r1/summary.json",
       "incline_24_evidence": "logs/runs/133243_xiepoboche_r1/summary.json",
       "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹",
-      "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json"
+      "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json",
+      "oblique_23_stationary": "logs/runs/134527_yixingchedaoboche_r1/summary.json",
+      "incline_24_cusp": "logs/runs/134613_xiepoboche_r1/summary.json"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -486,8 +488,8 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "vla-structured-natural",
-        "park21-marking-audit"
+        "park23-stationary-audit",
+        "park24-slope-cusp-hold"
       ]
     },
     "pending": [
@@ -497,30 +499,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "yixingchedaoboche",
-        "tag": "park23-stationary-audit",
-        "opts": [
-          "--task",
-          "park-stationary-audit",
-          "--v-cruise",
-          "3",
-          "--timeout",
-          "85"
-        ]
-      },
-      {
-        "scene": "xiepoboche",
-        "tag": "park24-slope-cusp-hold",
-        "opts": [
-          "--task",
-          "park-slope-probe",
-          "--v-cruise",
-          "3",
-          "--timeout",
-          "90"
-        ]
-      },
       {
         "scene": "straight",
         "tag": "aic-current-regression-01",

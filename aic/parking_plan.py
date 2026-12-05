@@ -503,5 +503,5 @@ class GeometricPlanner:
                     worst = gap
                 if gap < self.min_clearance:
                     return False, (f"第 {i + 1} 段 s={s:.2f} m 处与障碍物 {j} 净距 "
-                                   f"{gap:.2f} m < {self.min_clearance:.2f} m")
+                                   f"{gap:.3f} m < {self.min_clearance:.3f} m")
         return True, f"最小净距 {worst:.2f} m（{n} 个采样点，{len(obstacles)} 个障碍物）"
