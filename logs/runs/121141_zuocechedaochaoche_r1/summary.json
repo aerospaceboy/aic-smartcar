@@ -1,0 +1,126 @@
+{
+  "scene": "zuocechedaochaoche",
+  "task": "14/15 左侧车道超车候选",
+  "round": 1,
+  "tag": "overtake-checkpoint-guard-14",
+  "end_reason": "候选任务未完成：return_not_completed_before_checkpoint",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 80.0,
+  "acceptance": {
+    "complete": false,
+    "home_lane": "2",
+    "left_lane": "3",
+    "topology": "confirmed",
+    "lanes": {
+      "home": {
+        "id": "2",
+        "width_m": 3.75,
+        "left_neighbor": "3",
+        "right_neighbor": "-1",
+        "left_border": "DASH_LINE",
+        "right_border": "SIDE_LINE"
+      },
+      "left": {
+        "id": "3",
+        "width_m": 3.75,
+        "left_neighbor": "-1",
+        "right_neighbor": "2",
+        "left_border": "MIDDLE_LINE",
+        "right_border": "DASH_LINE"
+      }
+    },
+    "initial_traffic": [
+      {
+        "id": -344300,
+        "track": 1,
+        "relative_s_m": 29.1,
+        "offset_m": 0.0,
+        "speed_along_mps": 0.0
+      }
+    ],
+    "target_id": -344300,
+    "target_track": 1,
+    "states": [
+      {
+        "state": "FOLLOW",
+        "t_s": 0.0,
+        "s_m": 0.0,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 29.1,
+        "reason": ""
+      },
+      {
+        "state": "CHECK_GAP",
+        "t_s": 6.388,
+        "s_m": 23.28,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 24.98,
+        "reason": ""
+      },
+      {
+        "state": "CHANGE_LANE",
+        "t_s": 6.689,
+        "s_m": 24.71,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 24.44,
+        "reason": ""
+      },
+      {
+        "state": "PASS",
+        "t_s": 10.902,
+        "s_m": 44.41,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 17.36,
+        "reason": ""
+      }
+    ],
+    "observed_left_lane": true,
+    "observed_pass_clear": false,
+    "observed_return": false,
+    "observed_home_lane_checkpoint": false,
+    "missed_checkpoint": false,
+    "observed_overlap": false,
+    "observed_outside_lane_pair": false,
+    "min_projected_clearance_m": 2.122,
+    "stopped_preparation_attempts": 0,
+    "maneuver_complete": false,
+    "checkpoint_after_maneuver": false,
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 598,
+    "footprint_frames": 598,
+    "full_footprint_line_overlap_frames": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 77.492,
+  "min_dist_to_goal_m": 4.82,
+  "arrived": false,
+  "task_time_s": 19.976,
+  "frames": 598,
+  "max_speed_mps": 5.002,
+  "max_speed_kmh": 18.01,
+  "a_max": 14.2,
+  "a_min": -8.57,
+  "a_over_5": 33,
+  "lane_cross_frames": 361,
+  "max_abs_e_m": 4.204,
+  "min_gap_m": -5.074,
+  "final_speed_mps": -0.079,
+  "scene_exited": true,
+  "scene_log_bytes": 16219,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\04_q3_76pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\121141_zuocechedaochaoche_r1\\05_final_95pct.jpg"
+    }
+  }
+}

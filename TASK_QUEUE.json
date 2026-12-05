@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:11:10",
+  "updated": "2026-12-05T12:16:13",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -130,7 +130,7 @@
       "max": 110,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "已真实左变道并超越；s87.7才开始返回，终点s80，未完整通过"
+      "verification": "V3真实超越未回道；防护复跑在s77.49停车，未继续外推"
     },
     {
       "id": "15",
@@ -139,7 +139,7 @@
       "max": 210,
       "official": null,
       "status": "FAILED",
-      "verification": "左道真实冲突，t7.501中止并返回原道，未完成超车"
+      "verification": "实际左道冲突中止；一次停后重试触发当前前车净空约束，未超车"
     },
     {
       "id": "16",
@@ -279,13 +279,16 @@
     "parking": {
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json",
-      "next": "核验制动到P切换、提前规划22/23、斜坡补偿24"
+      "next": "核验制动到P切换、提前规划22/23、斜坡补偿24",
+      "brake_settle_evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json"
     },
     "overtake": {
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/120211_zuocechedaochaoche_r1/summary.json",
-      "next": "终点约束防护复测；14 回道可行窗口需参赛者复核",
-      "scene15_evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json"
+      "next": "保留最优候选，复核真实回道和静止拥堵安全窗口",
+      "scene15_evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json",
+      "guard_evidence": "logs/runs/121141_zuocechedaochaoche_r1/summary.json",
+      "scene15_retry": "logs/runs/121227_fuzalukuangchaoche_r1/summary.json"
     },
     "continuous": {
       "status": "REAL_PARTIAL",

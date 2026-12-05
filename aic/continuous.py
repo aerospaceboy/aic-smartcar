@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from metacar import GearMode, SceneStaticData, SimCarMsg, Vector3, VehicleControl
 
@@ -12,7 +12,7 @@ from .controller import VehicleState
 from .geometry import RoutePath
 from .params import SceneParams
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .tasks import TaskBase, TaskOutput, find_leader, read_speed_limit
+from .tasks import ParkTask, SlopeParkTask, TaskBase, TaskOutput, find_leader, read_speed_limit
 
 
 CONTINUOUS_KEYS = frozenset(("lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5"))
@@ -179,6 +179,7 @@ class ContinuousTask(TaskBase):
         self.previous_name = None
         self.last_heading = 0.0
         self.done = False
+        self.parking_tasks: dict[int, ParkTask] = {}
 
     @property
     def acceptance(self) -> dict:
@@ -196,6 +197,7 @@ class ContinuousTask(TaskBase):
             "first_anomaly": self.first_anomaly,
             "blocked": self.blocked,
             "traffic_rules_verified": False,
+            "parking_elements": {str(index + 1): task.acceptance for index, task in self.parking_tasks.items()},
         }
 
     def planned_speed(self, section: int, s: float) -> float:
@@ -278,7 +280,7 @@ class ContinuousTask(TaskBase):
         if remain == math.inf:
             remain = self.path.length - self.projection
         if (active_goal is not None and remain <= _GOAL_TOL and
-                self._matches(self.element_index, name, active_goal)):
+                "泊车" not in name and self._matches(self.element_index, name, active_goal)):
             self.elements_completed.add(self.element_index)
         acceleration = (speed - prev[0]) / dt if prev and comparable and dt > 1e-3 else 0.0
         return VehicleState(x, y, yaw, pose.ori_z, speed, acceleration,
@@ -298,6 +300,24 @@ class ContinuousTask(TaskBase):
                 return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=self.blocked,
                                   failure=self.blocked)
             return TaskOutput(self.ctrl.brake_cmd(0.13), note=self.blocked)
+
+        name = msg.scene_status.sub_scene_name
+        if "泊车" in name:
+            active_goal = msg.scene_status.end_point
+            if not self._matches(self.element_index, name, active_goal):
+                failure = "泊车子场景与官方路线顺序不一致"
+                if abs(st.v) < 0.06:
+                    return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=failure, failure=failure)
+                return TaskOutput(self.ctrl.brake_cmd(0.13), note=failure)
+            if self.element_index not in self.parking_tasks:
+                cls = SlopeParkTask if "斜坡" in name else ParkTask
+                goal = active_goal or self.elements[self.element_index].end_point
+                self.parking_tasks[self.element_index] = cls(self.path, goal, replace(self.sp, v_cruise=3.2))
+            parking = self.parking_tasks[self.element_index].step(msg, st, dt)
+            if parking.done:
+                self.elements_completed.add(self.element_index)
+                self.done = len(self.elements_completed) == len(self.elements) and not approach_gap
+            return replace(parking, done=False, note=f"元素={name} {self.element_index + 1}/{len(self.elements)} {parking.note}")
 
         tools = self.geometry[0]
         speed = self.planned_speed(0, st.s)

@@ -419,7 +419,8 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         if key in {"zuocechedaochaoche", "fuzalukuangchaoche"}:
             from .overtake_task import OvertakeTask
 
-            return OvertakeTask(path, goal, sp, static=static)
+            return OvertakeTask(path, goal, sp, static=static,
+                                retry_after_yield=(key == "fuzalukuangchaoche"))
         from .continuous import CONTINUOUS_KEYS, ContinuousTask
 
         if key in CONTINUOUS_KEYS:

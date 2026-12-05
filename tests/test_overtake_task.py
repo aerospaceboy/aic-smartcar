@@ -6,11 +6,13 @@ from metacar import DrivingType, LineType, ObstacleType
 
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
-from aic.overtake_task import OvertakeTask
+from aic.overtake import OvertakeState
+from aic.overtake_task import PREP_SPEED_MPS, OvertakeTask
 from aic.params import SceneParams
 
 
-def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0) -> OvertakeTask:
+def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0,
+          retry_after_yield: bool = False) -> OvertakeTask:
     def lane(lane_id, y, left_id, right_id):
         return NS(id=lane_id, width=3.75, path_points=[NS(x=0, y=y), NS(x=120, y=y)],
                   left_lane_id=left_id, right_lane_id=right_id,
@@ -20,7 +22,8 @@ def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0) -> Ov
               lanes=[lane("home", home_offset, "left", ""),
                      lane("left", home_offset + 3.75, "", "home")])
     path = RoutePath([(0.0, 0.0), (120.0, 0.0)])
-    return OvertakeTask(path, NS(x=120.0, y=0.0), SceneParams(v_cruise=5.0), static=NS(roads=[road]))
+    return OvertakeTask(path, NS(x=120.0, y=0.0), SceneParams(v_cruise=5.0), static=NS(roads=[road]),
+                        retry_after_yield=retry_after_yield)
 
 
 def _slow_vehicle() -> NS:
@@ -116,3 +119,71 @@ def test_missed_checkpoint_brakes_then_ends_as_failure() -> None:
     stopped = task.step(msg, passed_checkpoint, 0.4)
     assert stopped.failure and not stopped.done
     assert not task.maneuver_complete
+
+
+def _after_yield(enabled: bool = True):
+    task = _task(retry_after_yield=enabled)
+    leader = _slow_vehicle()
+    leader.pos_x = 22.56
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[leader])
+    st = VehicleState(12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0, 108.0, 0.0)
+    task.step(msg, st, 0.1)
+    task.machine.state = OvertakeState.ABORT
+    task.machine.abort_reason = "left_lane_conflict"
+    task.machine._t_change = task.machine._dur
+    st.sim_t = 0.1
+    task.step(msg, st, 0.1)
+    return task, msg, st
+
+
+def test_stopped_preparation_waits_then_leaves_machine_on_measured_speed_only() -> None:
+    task, msg, st = _after_yield()
+    for frame in range(2, 8):
+        st.sim_t = frame / 10
+        assert "stop_preparation=0" in task.step(msg, st, 0.1).note
+    for frame in range(8, 12):
+        st.sim_t = frame / 10
+        assert task.step(msg, st, 0.1).v_target == PREP_SPEED_MPS
+        assert task.machine.state is OvertakeState.CHECK_GAP
+    st.v = 0.95
+    for frame in range(12, 15):
+        st.x += 0.095
+        st.s = st.x
+        st.sim_t = frame / 10
+        task.step(msg, st, 0.1)
+    assert task.machine.state is OvertakeState.CHANGE_LANE
+    assert task.maneuver_evidence()["stopped_preparation_attempts"] == 1
+
+
+def test_preparation_is_opt_in_and_cancels_when_left_conflict_returns() -> None:
+    for enabled in (False, True):
+        task, msg, st = _after_yield(enabled)
+        for frame in range(2, 10):
+            st.sim_t = frame / 10
+            out = task.step(msg, st, 0.1)
+        assert out.v_target == (PREP_SPEED_MPS if enabled else 0.0)
+        left_car = _slow_vehicle()
+        left_car.id = 27
+        left_car.pos_x = 13.0
+        left_car.pos_y = 3.75
+        msg.obstacles.append(left_car)
+        st.sim_t = 1.0
+        out = task.step(msg, st, 0.1)
+        assert out.v_target == 0.0
+        assert out.vc.throttle == 0.0 and out.vc.brake > 0.0
+        assert not out.vc.left_blinker_on
+        assert task.machine.state is OvertakeState.CHECK_GAP
+
+
+def test_preparation_does_not_start_with_insufficient_stopping_margin() -> None:
+    task, msg, st = _after_yield()
+    obstruction = _slow_vehicle()
+    obstruction.id = 27
+    obstruction.pos_x = 17.8
+    obstruction.type = ObstacleType.STATIC
+    msg.obstacles.append(obstruction)
+    for frame in range(2, 20):
+        st.sim_t = frame / 10
+        task.step(msg, st, 0.1)
+    assert task.machine.state is OvertakeState.CHECK_GAP
+    assert task.maneuver_evidence()["stopped_preparation_attempts"] == 0

@@ -232,22 +232,11 @@ class ParkingManeuver:
         obstacles = obstacle_shapes(msg, pose)
         clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
         inside = self._measure(st, footprint, pose, clearance)
-        if inside and self.plan and abs(st.v) > 0.045:
-            self.hold = 0.0
-            gear = GearMode.REVERSE if self.plan[self.index].gear == "R" else GearMode.DRIVE
-            self.note = "park settling on service brake"
-            return VehicleControl(gear=gear, brake=0.10), False
         if inside and abs(st.v) <= 0.045:
             self.hold = self.hold + dt if abs(st.a) <= 0.12 else 0.0
             done = self.hold >= self.hold_sec
             self.acceptance.update(hold_s=round(self.hold, 3), complete=done)
             self.note = f"park hold {self.hold:.2f}s"
-            # Hold the last moving gear with the service brake while settling
-            # at zero, then engage parking. Measure the entire continuous stop.
-            if self.plan and self.hold < 0.80:
-                gear = GearMode.REVERSE if self.plan[self.index].gear == "R" else GearMode.DRIVE
-                if msg.main_vehicle.gear == gear:
-                    return VehicleControl(gear=gear, brake=0.10), False
             return VehicleControl(gear=GearMode.PARKING), done
         self.hold = 0.0
         if self.plan is None:

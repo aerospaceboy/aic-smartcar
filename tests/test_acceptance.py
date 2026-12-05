@@ -15,10 +15,10 @@ def test_full_footprint_detects_a_boundary_outside_the_vehicle_center():
     assert observer.evidence()["full_footprint_line_overlap_frames"] == {"SIDE_LINE": 1}
 
 
-def test_a_parking_pose_alone_does_not_claim_clean_task_completion():
+def test_line_overlap_is_reported_beside_task_completion():
     evidence = {"complete": True, "requires_scenario_evidence": True,
                 "full_footprint_lane_geometry_available": True,
                 "full_footprint_line_overlap_frames": {"SOLID_LINE": 1}}
-    assert telemetry_status({"acceptance": evidence}) == "REAL_PARTIAL"
+    assert telemetry_status({"acceptance": evidence}) == "REAL_COMPLETE_WITH_LINE_OVERLAP"
     evidence["full_footprint_line_overlap_frames"] = {}
     assert telemetry_status({"acceptance": evidence}) == "REAL_COMPLETE"

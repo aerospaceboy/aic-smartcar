@@ -9,7 +9,10 @@ from dataclasses import dataclass
 from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleControl
 
 from .geometry import RoutePath
-from .overtake import FOLLOW_RANGE, LANE_TOL, PASS_CLEAR, LaneGraph, LeaderObservation, OvertakeMachine, OvertakeState
+from .overtake import (
+    FOLLOW_RANGE, GAP_MAX, GAP_MIN, PASS_CLEAR, REAR_TTC_GO,
+    LaneGraph, LeaderObservation, OvertakeMachine, OvertakeState,
+)
 from .path_tools import AdaptivePurePursuit, PathTools
 from .tasks import TaskBase, TaskOutput, VEHICLE_TYPES
 
@@ -18,6 +21,10 @@ PHYSICAL_TYPES = VEHICLE_TYPES | {
     ObstacleType.BICYCLE, ObstacleType.BICYCLE_STATIC, ObstacleType.PEDESTRIAN,
     ObstacleType.RIDER, ObstacleType.ROAD_OBSTACLE, ObstacleType.STATIC,
 }
+PREP_SPEED_MPS = 1.05
+PREP_DISTANCE_M = 1.50
+PREP_TIMEOUT_S = 2.5
+PREP_CLEAR_S = 0.60
 
 
 @dataclass(frozen=True)
@@ -55,7 +62,7 @@ class OvertakeTask(TaskBase):
     key = "overtake"
     title = "14/15 左侧车道超车候选"
 
-    def __init__(self, path, goal, sp, *, static):
+    def __init__(self, path, goal, sp, *, static, retry_after_yield: bool = False):
         super().__init__(path, goal, sp)
         self.graph = LaneGraph.from_static(static)
         self.machine = OvertakeMachine(v_cruise=sp.v_cruise)
@@ -85,6 +92,11 @@ class OvertakeTask(TaskBase):
         self._outside_seen = False
         self._min_clearance = math.inf
         self._last_physical_state = OvertakeState.CRUISE
+        self._retry_after_yield = retry_after_yield
+        self._retry_track: int | None = None
+        self._retry_clear_s = 0.0
+        self._retry_start: tuple[float, float] | None = None
+        self._retry_count = 0
 
     def _lanes(self, st) -> None:
         self._topology_checked = True
@@ -234,6 +246,28 @@ class OvertakeTask(TaskBase):
         return self.tracker.steering(trajectory, PathTools(trajectory, self.sp.smooth_window),
                                      0.0, st.v, st.yaw, dt, st.x, st.y)
 
+    def _prepare_after_yield(self, st, dt, ego_s: float, safe: bool) -> tuple[bool, bool]:
+        """Prepare at most once after giving way, and hand back to measured CHECK_GAP."""
+        if self._retry_track is None:
+            return False, False
+        if self.machine.state is OvertakeState.CHANGE_LANE:
+            stop = self._retry_start is not None and not safe
+            self._retry_track = self._retry_start = None
+            return False, stop
+        safe = safe and self.machine.state is OvertakeState.CHECK_GAP
+        if self._retry_start is not None:
+            start_t, start_s = self._retry_start
+            if not safe or st.sim_t - start_t >= PREP_TIMEOUT_S or ego_s - start_s >= PREP_DISTANCE_M:
+                self._retry_track = self._retry_start = None
+                return False, True
+            return True, False
+        self._retry_clear_s = self._retry_clear_s + min(dt, 0.1) if safe and abs(st.v) <= 0.12 else 0.0
+        if self._retry_clear_s >= PREP_CLEAR_S:
+            self._retry_start = (st.sim_t, ego_s)
+            self._retry_count += 1
+            return True, False
+        return False, False
+
     @property
     def maneuver_complete(self) -> bool:
         return (self._returned and self._goal_on_home_lane and not self._missed_checkpoint
@@ -259,6 +293,7 @@ class OvertakeTask(TaskBase):
             "observed_outside_lane_pair": self._outside_seen,
             "min_projected_clearance_m": (round(self._min_clearance, 3)
                                            if math.isfinite(self._min_clearance) else None),
+            "stopped_preparation_attempts": self._retry_count,
         }
 
     def step(self, msg, st, dt):
@@ -288,6 +323,7 @@ class OvertakeTask(TaskBase):
         left_clear = left_clear and self._topology == "confirmed" and left_e > 1.0
 
         closest = math.inf
+        preparation_margin = math.inf
         hard_stop = False
         for obj in traffic:
             lon = abs(obj.gap) - half_length - obj.half_length
@@ -296,6 +332,10 @@ class OvertakeTask(TaskBase):
             self._overlap_seen |= lon < -0.1 and lat < -0.1
             stopping_gap = max(0.0, st.v - obj.speed) ** 2 / (2.0 * 2.5) + 0.75
             hard_stop |= obj.gap >= 0.0 and lat < 0.25 and lon < stopping_gap
+            if obj.gap >= 0.0 and lat < 0.25:
+                approach_speed = max(PREP_SPEED_MPS, st.v) - obj.speed
+                stopping_distance = max(0.0, approach_speed) ** 2 / (2.0 * 1.2) + 0.75
+                preparation_margin = min(preparation_margin, lon - stopping_distance)
         self._min_clearance = min(self._min_clearance, closest)
         left_aligned = return_aligned = False
         home_width = 0.0
@@ -332,6 +372,11 @@ class OvertakeTask(TaskBase):
                     and self._pass_seen and leader is not None and return_aligned):
                 self._returned = True
             if previous is OvertakeState.ABORT and state is OvertakeState.CRUISE:
+                if (self._retry_after_yield and self._retry_count == 0
+                        and self.sp.v_cruise >= PREP_SPEED_MPS and decision.abort_reason == "left_lane_conflict"
+                        and leader is not None and return_aligned):
+                    self._retry_track = leader.track
+                    self._retry_clear_s = 0.0
                 self.target_id = None
                 self._target_track = None
                 self._left_seen = self._pass_seen = False
@@ -358,6 +403,28 @@ class OvertakeTask(TaskBase):
                                        "reason": abort_reason})
         self._last_physical_state = state
         steer = self._steering(st, dt, return_clear)
+        preparing = False
+        if self._retry_track is not None:
+            healthy = False
+            if (leader is not None and leader.track == self._retry_track
+                    and GAP_MIN <= leader.gap <= GAP_MAX
+                    and abs(leader.speed) <= 0.10 and abs(leader.lateral_speed) <= 0.10):
+                history = self._motion_history[(leader.id, leader.track)]
+                healthy = len(history) >= 2 and st.sim_t - history[0][0] >= 0.15
+            proposed_clear, proposed_rear_ttc, _ = self._lane_conflicts(
+                traffic, left_e, max(st.v, PREP_SPEED_MPS), half_length, half_width, 5.0,
+            )
+            remaining_creep = (PREP_DISTANCE_M if self._retry_start is None
+                               else max(0.0, PREP_DISTANCE_M - ego_s + self._retry_start[1]))
+            preparation_safe = (healthy and return_aligned and left_clear and return_clear and proposed_clear
+                                and min(rear_ttc, proposed_rear_ttc) > REAR_TTC_GO and not hard_stop
+                                and abs(st.v) <= PREP_SPEED_MPS + 0.10
+                                and preparation_margin >= remaining_creep
+                                and checkpoint_remaining > half_length + remaining_creep + 1.0)
+            preparing, preparation_stopped = self._prepare_after_yield(st, dt, ego_s, preparation_safe)
+            if preparing:
+                v_target = PREP_SPEED_MPS
+            hard_stop |= preparation_stopped
         v_target = min(v_target, self.ctrl.taper_speed(st.d_goal))
         checkpoint_stop = False
         if not self._returned or self._missed_checkpoint or checkpoint_remaining < 0.0:
@@ -390,6 +457,7 @@ class OvertakeTask(TaskBase):
             f"lead_v={leader.speed if leader is not None else math.nan:.2f} "
             f"clearance={closest:.2f} brake={int(hard_stop)} topology={self._topology} "
             f"checkpoint_remain={checkpoint_remaining:.2f} checkpoint_stop={int(checkpoint_stop)} "
+            f"stop_preparation={int(preparing)} "
             f"abort={abort_reason} complete={int(self.maneuver_complete)}"
         )
         # Keep driving to the specified endpoint so the platform can score the maneuver.

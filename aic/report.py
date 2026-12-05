@@ -56,10 +56,10 @@ def _save(data: dict) -> None:
 def telemetry_status(summary: dict) -> str:
     evidence = summary.get("acceptance") or {}
     if evidence.get("complete") is True and evidence.get("requires_scenario_evidence"):
-        if (not evidence.get("full_footprint_lane_geometry_available")
-                or evidence.get("full_footprint_line_overlap_frames")
-                or evidence.get("traffic_rules_verified") is False):
-            return "REAL_PARTIAL"
+        if not evidence.get("full_footprint_lane_geometry_available") or evidence.get("traffic_rules_verified") is False:
+            return "REAL_COMPLETE_RULES_UNVERIFIED"
+        if evidence.get("full_footprint_line_overlap_frames"):
+            return "REAL_COMPLETE_WITH_LINE_OVERLAP"
         return "REAL_COMPLETE"
     if (evidence.get("status") == "geometric_sequence_complete" or evidence.get("elements_completed", 0)
             or evidence.get("observed_left_lane") or evidence.get("observed_pass_clear")):
@@ -146,6 +146,8 @@ def render_markdown() -> str:
             latest = next(iter(reversed(ent.get("runs", []))), {})
             status = {
                 "REAL_COMPLETE": "真实完成，官方待确认",
+                "REAL_COMPLETE_RULES_UNVERIFIED": "真实完成，规则证据不全",
+                "REAL_COMPLETE_WITH_LINE_OVERLAP": "真实完成，有线框重叠观测",
                 "REAL_PARTIAL": "真实部分完成",
                 "REAL_FAILED": "真实未完成",
                 "UNVERIFIED": "未取得遥测",
