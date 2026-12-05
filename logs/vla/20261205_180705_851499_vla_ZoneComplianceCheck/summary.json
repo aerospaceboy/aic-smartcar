@@ -1,0 +1,1596 @@
+{
+  "scene": "vla_ZoneComplianceCheck",
+  "capture_only": true,
+  "parked_probe": true,
+  "transport_sent": 0,
+  "outputs": [],
+  "images": [
+    {
+      "file": "000_001.19s.png",
+      "camera": "0",
+      "sim_t": 1.19305408,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "001_001.19s.png",
+      "camera": "1",
+      "sim_t": 1.19305408,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "002_001.19s.png",
+      "camera": "2",
+      "sim_t": 1.19305408,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "003_001.19s.png",
+      "camera": "3",
+      "sim_t": 1.19305408,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.784,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "004_002.01s.png",
+      "camera": "0",
+      "sim_t": 2.01363826,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "005_002.01s.png",
+      "camera": "1",
+      "sim_t": 2.01363826,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "006_002.01s.png",
+      "camera": "2",
+      "sim_t": 2.01363826,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "007_002.01s.png",
+      "camera": "3",
+      "sim_t": 2.01363826,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "008_002.82s.png",
+      "camera": "0",
+      "sim_t": 2.81722426,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "009_002.82s.png",
+      "camera": "1",
+      "sim_t": 2.81722426,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "010_002.82s.png",
+      "camera": "2",
+      "sim_t": 2.81722426,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "011_002.82s.png",
+      "camera": "3",
+      "sim_t": 2.81722426,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "012_003.63s.png",
+      "camera": "0",
+      "sim_t": 3.634152,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "013_003.63s.png",
+      "camera": "1",
+      "sim_t": 3.634152,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "014_003.63s.png",
+      "camera": "2",
+      "sim_t": 3.634152,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "015_003.63s.png",
+      "camera": "3",
+      "sim_t": 3.634152,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_before",
+      "headlights_feedback": false
+    },
+    {
+      "file": "016_004.29s.png",
+      "camera": "0",
+      "sim_t": 4.287343,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "017_004.29s.png",
+      "camera": "1",
+      "sim_t": 4.287343,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "018_004.29s.png",
+      "camera": "2",
+      "sim_t": 4.287343,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "019_004.29s.png",
+      "camera": "3",
+      "sim_t": 4.287343,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "020_005.10s.png",
+      "camera": "0",
+      "sim_t": 5.09935236,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "021_005.10s.png",
+      "camera": "1",
+      "sim_t": 5.09935236,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "022_005.10s.png",
+      "camera": "2",
+      "sim_t": 5.09935236,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "023_005.10s.png",
+      "camera": "3",
+      "sim_t": 5.09935236,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "024_005.94s.png",
+      "camera": "0",
+      "sim_t": 5.935197,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "025_005.94s.png",
+      "camera": "1",
+      "sim_t": 5.935197,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "026_005.94s.png",
+      "camera": "2",
+      "sim_t": 5.935197,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "027_005.94s.png",
+      "camera": "3",
+      "sim_t": 5.935197,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "028_006.75s.png",
+      "camera": "0",
+      "sim_t": 6.74602461,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "029_006.75s.png",
+      "camera": "1",
+      "sim_t": 6.74602461,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "030_006.75s.png",
+      "camera": "2",
+      "sim_t": 6.74602461,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "031_006.75s.png",
+      "camera": "3",
+      "sim_t": 6.74602461,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "on",
+      "headlights_feedback": true
+    },
+    {
+      "file": "032_007.25s.png",
+      "camera": "0",
+      "sim_t": 7.253821,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "033_007.25s.png",
+      "camera": "1",
+      "sim_t": 7.253821,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "034_007.25s.png",
+      "camera": "2",
+      "sim_t": 7.253821,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "035_007.25s.png",
+      "camera": "3",
+      "sim_t": 7.253821,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "036_008.06s.png",
+      "camera": "0",
+      "sim_t": 8.057475,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "037_008.06s.png",
+      "camera": "1",
+      "sim_t": 8.057475,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "038_008.06s.png",
+      "camera": "2",
+      "sim_t": 8.057475,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "039_008.06s.png",
+      "camera": "3",
+      "sim_t": 8.057475,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "040_008.87s.png",
+      "camera": "0",
+      "sim_t": 8.868352,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "041_008.87s.png",
+      "camera": "1",
+      "sim_t": 8.868352,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "042_008.87s.png",
+      "camera": "2",
+      "sim_t": 8.868352,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "043_008.87s.png",
+      "camera": "3",
+      "sim_t": 8.868352,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "044_009.71s.png",
+      "camera": "0",
+      "sim_t": 9.71471,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "045_009.71s.png",
+      "camera": "1",
+      "sim_t": 9.71471,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "046_009.71s.png",
+      "camera": "2",
+      "sim_t": 9.71471,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    },
+    {
+      "file": "047_009.71s.png",
+      "camera": "3",
+      "sim_t": 9.71471,
+      "public_sub_scene": "功能区合规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "approach_phase": null,
+      "light_phase": "off_after",
+      "headlights_feedback": false
+    }
+  ],
+  "reason": "完成关开关照度采样时段",
+  "official_score": 0.0,
+  "text_output_format": "legacy",
+  "sdk_clock": {
+    "max_s": 9.783771,
+    "regressions": 0,
+    "first_regression": null
+  },
+  "code": {
+    "revision": "469314c1547dd8a961d23d80eb994604e6ef5cc0",
+    "file_sha256": {
+      "tools/run_vla.py": "db718bd3bd4dc400a8d34e9acf898de0356657a79afeb570efe42aac41736f95",
+      "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+      "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+      "aic/continuous_recovery.py": "6c80e80efdf197e6b8149f45e97dba1d5ba10aef7be5c24636aa511ebcaa4e5e",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+      "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+      "aic/l2_parking_audit.py": "c60e767c2081a0458df9c80780c7e9f96d1ae8d025919504e1820a97e8e36be4",
+      "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+      "aic/l5_junction_survey.py": "ad0915654e1b3063ea242958f9584c3995881a329033b2ad2bef15cc4ead942b",
+      "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+      "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+      "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+      "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+      "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+      "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+      "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+      "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+      "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+      "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+      "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+      "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+      "aic/signal25_phase_capture.py": "76f6d721378b3a438d40ba05b10a2fe8203760adb0f661fe097e577549d21a02",
+      "aic/signal_diagnostics_25.py": "c6c8511183fe2ccdd3acf2875c0e8f1c4ab0e40420711333fb0a87f86086f07b",
+      "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+      "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+      "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+      "aic/vla_observe.py": "b5b2d2dcf50ee174400647ebb61a56e32c7dbb369ea6a7498edeaee438ec0d0f",
+      "aic/vla_submit.py": "93323e5ff7a5ef87600bffac6e713b6e0fcc5e93a6cb42183b5d6a3c049f17e4"
+    }
+  },
+  "static": {
+    "sub_scenes": [
+      "功能区合规检测任务"
+    ],
+    "building_count": 0,
+    "region_count": 1,
+    "route_point_count": 0,
+    "road_count": 0
+  },
+  "published_time_limit_s": 120.0,
+  "last_public_name": "功能区合规检测任务",
+  "capture_wall_s": 10.047,
+  "last_sim_t": 9.783771,
+  "sdk_end": null,
+  "process": {
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close"
+  },
+  "scene_exited": true,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "ocr_queued_remaining": 0,
+  "text_report_scope": {
+    "transitions": [
+      {
+        "epoch": 1,
+        "previous_public_name": null,
+        "public_name": "功能区合规检测任务",
+        "verified_name": "功能区合规检测任务",
+        "clock_regressed": false,
+        "sim_t": 0.0,
+        "previous_write_lock_retained": false
+      }
+    ],
+    "verified_names": [
+      "功能区合规检测任务"
+    ],
+    "closed": true
+  },
+  "sub_scene_submissions": [
+    {
+      "public_sub_scene": "功能区合规检测任务",
+      "policy": "two_qualified_consistent_frames_once",
+      "matching_frames": [],
+      "candidate_ready": false,
+      "attempted": false,
+      "written_to_sdk_socket": false,
+      "transport_state": "no_qualified_candidate",
+      "write_error_type": null,
+      "attempt_at": null,
+      "platform_ack_observed": false,
+      "quality_rejected_candidates": 0
+    }
+  ],
+  "submission": {
+    "policy": "two_qualified_consistent_frames_once",
+    "matching_frames": [],
+    "candidate_ready": false,
+    "attempted": false,
+    "written_to_sdk_socket": false,
+    "transport_state": "no_qualified_candidate",
+    "write_error_type": null,
+    "attempt_at": null,
+    "platform_ack_observed": false,
+    "quality_rejected_candidates": 0
+  },
+  "stationary_light_probe": {
+    "reason": "完成关开关照度采样时段",
+    "sequence_completed": true,
+    "confirmed_paired_comparison": true,
+    "stationary_anchor_pose": [
+      [
+        34.601,
+        -4.05,
+        -0.042
+      ],
+      [
+        0.0,
+        -359.716,
+        180.0
+      ]
+    ],
+    "pose_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 0.25,
+    "started_wall_s": 1.0310000000026776,
+    "phases": {
+      "off_before": {
+        "headlights_requested": false,
+        "requested_wall_s": 1.031,
+        "requested_sim_t": 0.9037326,
+        "paired_camera_sets": [
+          {
+            "sim_t": 1.19305408,
+            "wall_s": 1.281,
+            "images_by_camera": {
+              "0": "000_001.19s.png",
+              "1": "001_001.19s.png",
+              "2": "002_001.19s.png",
+              "3": "003_001.19s.png"
+            }
+          },
+          {
+            "sim_t": 2.01363826,
+            "wall_s": 2.109,
+            "images_by_camera": {
+              "0": "004_002.01s.png",
+              "1": "005_002.01s.png",
+              "2": "006_002.01s.png",
+              "3": "007_002.01s.png"
+            }
+          },
+          {
+            "sim_t": 2.81722426,
+            "wall_s": 2.937,
+            "images_by_camera": {
+              "0": "008_002.82s.png",
+              "1": "009_002.82s.png",
+              "2": "010_002.82s.png",
+              "3": "011_002.82s.png"
+            }
+          },
+          {
+            "sim_t": 3.634152,
+            "wall_s": 3.734,
+            "images_by_camera": {
+              "0": "012_003.63s.png",
+              "1": "013_003.63s.png",
+              "2": "014_003.63s.png",
+              "3": "015_003.63s.png"
+            }
+          }
+        ],
+        "confirmed_feedback_wall_s": 1.281,
+        "confirmed_feedback_sim_t": 1.19305408
+      },
+      "on": {
+        "headlights_requested": true,
+        "requested_wall_s": 4.078,
+        "requested_sim_t": 3.98035574,
+        "paired_camera_sets": [
+          {
+            "sim_t": 4.287343,
+            "wall_s": 4.39,
+            "images_by_camera": {
+              "0": "016_004.29s.png",
+              "1": "017_004.29s.png",
+              "2": "018_004.29s.png",
+              "3": "019_004.29s.png"
+            }
+          },
+          {
+            "sim_t": 5.09935236,
+            "wall_s": 5.187,
+            "images_by_camera": {
+              "0": "020_005.10s.png",
+              "1": "021_005.10s.png",
+              "2": "022_005.10s.png",
+              "3": "023_005.10s.png"
+            }
+          },
+          {
+            "sim_t": 5.935197,
+            "wall_s": 6.031,
+            "images_by_camera": {
+              "0": "024_005.94s.png",
+              "1": "025_005.94s.png",
+              "2": "026_005.94s.png",
+              "3": "027_005.94s.png"
+            }
+          },
+          {
+            "sim_t": 6.74602461,
+            "wall_s": 6.859,
+            "images_by_camera": {
+              "0": "028_006.75s.png",
+              "1": "029_006.75s.png",
+              "2": "030_006.75s.png",
+              "3": "031_006.75s.png"
+            }
+          }
+        ],
+        "confirmed_feedback_wall_s": 4.39,
+        "confirmed_feedback_sim_t": 4.287343
+      },
+      "off_after": {
+        "headlights_requested": false,
+        "requested_wall_s": 7.047,
+        "requested_sim_t": 6.94680357,
+        "paired_camera_sets": [
+          {
+            "sim_t": 7.253821,
+            "wall_s": 7.359,
+            "images_by_camera": {
+              "0": "032_007.25s.png",
+              "1": "033_007.25s.png",
+              "2": "034_007.25s.png",
+              "3": "035_007.25s.png"
+            }
+          },
+          {
+            "sim_t": 8.057475,
+            "wall_s": 8.172,
+            "images_by_camera": {
+              "0": "036_008.06s.png",
+              "1": "037_008.06s.png",
+              "2": "038_008.06s.png",
+              "3": "039_008.06s.png"
+            }
+          },
+          {
+            "sim_t": 8.868352,
+            "wall_s": 8.968,
+            "images_by_camera": {
+              "0": "040_008.87s.png",
+              "1": "041_008.87s.png",
+              "2": "042_008.87s.png",
+              "3": "043_008.87s.png"
+            }
+          },
+          {
+            "sim_t": 9.71471,
+            "wall_s": 9.812,
+            "images_by_camera": {
+              "0": "044_009.71s.png",
+              "1": "045_009.71s.png",
+              "2": "046_009.71s.png",
+              "3": "047_009.71s.png"
+            }
+          }
+        ],
+        "confirmed_feedback_wall_s": 7.359,
+        "confirmed_feedback_sim_t": 7.253821
+      }
+    },
+    "controls": "P with zero throttle and steering; only the public headlights field varies"
+  },
+  "finish_request_http_statuses": [],
+  "settlement": {
+    "player_log_score": 0.0,
+    "http_error_observed": false,
+    "platform_end_event_observed": false,
+    "save_confirmed": null
+  },
+  "navigation_inputs": "navigation_inputs.json"
+}

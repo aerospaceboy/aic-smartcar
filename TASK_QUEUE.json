@@ -1254,6 +1254,38 @@
         "sdk_end": null,
         "navigation_completed": false,
         "evidence": "logs/vla/20261205_175445_053188_vla_TextNavParking_02/summary.json"
+      },
+      "175536_lianxu5_r1": {
+        "scene": "lianxu5",
+        "code_revision": "4e59a007aede997d9c7150a94993c0e758f306ed",
+        "checkpoints": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "observed_automatic_deadline_resets": 1,
+        "active_retry_requests": 0,
+        "skip_requests": [
+          5
+        ],
+        "real_junction_stop_m": 1.599,
+        "holding_s": 25.133,
+        "crossed_stopline": false,
+        "matched_own_phase": false,
+        "training_score": null,
+        "sdk_end": null,
+        "evidence": "logs/runs/175536_lianxu5_r1/summary.json"
+      },
+      "20261205_180705_851499_vla_ZoneComplianceCheck": {
+        "scene": "vla_ZoneComplianceCheck",
+        "code_revision": "469314c1547dd8a961d23d80eb994604e6ef5cc0",
+        "actual_light_comparison": true,
+        "images": 48,
+        "training_log_score": 0.0,
+        "result_writes": 0,
+        "perception_task_completed": false,
+        "evidence": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/summary.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
