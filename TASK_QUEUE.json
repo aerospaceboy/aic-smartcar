@@ -1,258 +1,228 @@
 {
-  "updated": "2026-12-05T01:25:01",
+  "updated": "2026-12-05T10:07:06",
   "official_total": 420.0,
+  "counts": {
+    "official": 3,
+    "telemetry": 18,
+    "failed": 6,
+    "pending": 0
+  },
   "tasks": [
     {
-      "scene": "zadaoxingshi",
-      "name": "匝道行驶",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 77.295,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "cheliangbiandao",
-      "name": "车辆变道",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 12.67,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "fulushirushichu",
-      "name": "辅路驶入驶出",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 109.989,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "lianxuzhuanwan",
-      "name": "连续转弯",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 55.012,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "huanxingzhuanwan",
-      "name": "环形转弯",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 55.016,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "huandaoshirushichu",
-      "name": "环岛驶入驶出",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 146.403,
-      "lane_cross": 73,
-      "priority": 1
-    },
-    {
-      "scene": "dingzilukoutongxing",
-      "name": "丁字路口通行",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 20.245,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "shizilukoutongxing",
-      "name": "十字路口通行",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 28.194,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "chelianghuiru",
-      "name": "车辆汇入",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 24.298,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "cheliangqiechu",
-      "name": "车辆切出",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 40.847,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "shangxiapotingche",
-      "name": "上下坡驻车",
-      "official": 200.0,
-      "status": "OFFICIAL_PASS",
-      "time_s": 36.517,
-      "lane_cross": 0,
-      "priority": 3
-    },
-    {
-      "scene": "wubaohuzuozhuan",
-      "name": "无保护左转",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 47.711,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "youxingrenyouzhuan",
-      "name": "有行人右转",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 39.595,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "lvdengjinxing",
-      "name": "绿灯禁行",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 28.934,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "zuocechedaochaoche",
-      "name": "左侧车道超车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 195.008,
-      "lane_cross": 0,
-      "priority": 1
-    },
-    {
-      "scene": "fuzalukuangchaoche",
-      "name": "复杂路况超车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 195.02,
-      "lane_cross": 0,
-      "priority": 1
-    },
-    {
-      "scene": "chunzhichedaoboche",
-      "name": "垂直车道泊车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 95.002,
-      "lane_cross": 2064,
-      "priority": 1
-    },
-    {
-      "scene": "pingxingchedaoboche",
-      "name": "平行车道泊车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 95.026,
-      "lane_cross": 0,
-      "priority": 1
-    },
-    {
-      "scene": "xiepoboche",
-      "name": "斜坡泊车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 28.766,
-      "lane_cross": 210,
-      "priority": 1
-    },
-    {
-      "scene": "yixingchedaoboche",
-      "name": "异形车道泊车",
-      "official": null,
-      "status": "FAILED",
-      "time_s": 95.003,
-      "lane_cross": 0,
-      "priority": 1
-    },
-    {
-      "scene": "rightangleturn",
-      "name": "直角转弯",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 30.954,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
+      "id": "01",
       "scene": "straight",
       "name": "车辆直行",
+      "max": 110,
       "official": 110.0,
-      "status": "OFFICIAL_PASS",
-      "time_s": 27.123,
-      "lane_cross": 0,
-      "priority": 3
+      "status": "OFFICIAL_PASS"
     },
     {
+      "id": "02",
       "scene": "stop",
       "name": "车辆停止",
+      "max": 110,
       "official": 110.0,
-      "status": "OFFICIAL_PASS",
-      "time_s": 19.515,
-      "lane_cross": 0,
-      "priority": 3
+      "status": "OFFICIAL_PASS"
     },
     {
-      "scene": "车辆直行",
-      "name": "车辆直行",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 28.082,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
-      "scene": "xiansuxingshi",
-      "name": "限速行驶",
-      "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 33.709,
-      "lane_cross": 0,
-      "priority": 2
-    },
-    {
+      "id": "03",
       "scene": "follow",
       "name": "车辆跟随",
+      "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 17.899,
-      "lane_cross": 0,
-      "priority": 2
+      "status": "TELEMETRY_PASS"
     },
     {
+      "id": "04",
       "scene": "emergencystop",
       "name": "车辆紧急停止",
+      "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 22.468,
-      "lane_cross": 0,
-      "priority": 2
+      "status": "TELEMETRY_PASS"
     },
     {
+      "id": "05",
+      "scene": "rightangleturn",
+      "name": "直角转弯",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "06",
       "scene": "uxingwan",
       "name": "U型弯",
+      "max": 110,
       "official": null,
-      "status": "TELEMETRY_PASS",
-      "time_s": 45.671,
-      "lane_cross": 0,
-      "priority": 2
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "07",
+      "scene": "lianxuzhuanwan",
+      "name": "连续转弯",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "08",
+      "scene": "huanxingzhuanwan",
+      "name": "环形转弯",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "09",
+      "scene": "xiansuxingshi",
+      "name": "限速行驶",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "10",
+      "scene": "zadaoxingshi",
+      "name": "匝道行驶",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "11",
+      "scene": "cheliangbiandao",
+      "name": "车辆变道",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "12",
+      "scene": "fulushirushichu",
+      "name": "辅路驶入驶出",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "13",
+      "scene": "huandaoshirushichu",
+      "name": "环岛驶入驶出",
+      "max": 110,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "14",
+      "scene": "zuocechedaochaoche",
+      "name": "左侧车道超车",
+      "max": 110,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "15",
+      "scene": "fuzalukuangchaoche",
+      "name": "复杂路况超车",
+      "max": 210,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "16",
+      "scene": "shangxiapotingche",
+      "name": "上下坡驻车",
+      "max": 210,
+      "official": 200.0,
+      "status": "OFFICIAL_PASS"
+    },
+    {
+      "id": "17",
+      "scene": "dingzilukoutongxing",
+      "name": "丁字路口通行",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "18",
+      "scene": "shizilukoutongxing",
+      "name": "十字路口通行",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "19",
+      "scene": "wubaohuzuozhuan",
+      "name": "无保护左转",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "20",
+      "scene": "youxingrenyouzhuan",
+      "name": "有行人右转",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "21",
+      "scene": "chunzhichedaoboche",
+      "name": "垂直车道泊车",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "22",
+      "scene": "pingxingchedaoboche",
+      "name": "平行车道泊车",
+      "max": 210,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "23",
+      "scene": "yixingchedaoboche",
+      "name": "异形车道泊车",
+      "max": 210,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "24",
+      "scene": "xiepoboche",
+      "name": "斜坡泊车",
+      "max": 210,
+      "official": null,
+      "status": "FAILED"
+    },
+    {
+      "id": "25",
+      "scene": "lvdengjinxing",
+      "name": "绿灯禁行",
+      "max": 210,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "26",
+      "scene": "chelianghuiru",
+      "name": "车辆汇入",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
+    },
+    {
+      "id": "27",
+      "scene": "cheliangqiechu",
+      "name": "车辆切出",
+      "max": 110,
+      "official": null,
+      "status": "TELEMETRY_PASS"
     }
   ]
 }
