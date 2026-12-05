@@ -574,9 +574,17 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         return MarkingStationaryParkTask(path, goal, sp, static=static)
     if key == "park-marking-past":
         return MarkingPastParkTask(path, goal, sp, static=static)
+    if key == "park-parallel-adjust":
+        from .parking_parallel import ParallelPastTask
+
+        return ParallelPastTask(path, goal, sp, static=static)
     if key == "park-stationary-audit":
         return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:
+        if key == "signal-wait-25":
+            from .signal_wait_25 import SignalWait25Task
+
+            return SignalWait25Task(path, goal, sp, static=static)
         if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15", "overtake-safety-review"}:
             from .overtake_task import OvertakeTask
 
