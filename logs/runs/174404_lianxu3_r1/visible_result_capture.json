@@ -1,0 +1,41 @@
+{
+  "run": "174404_lianxu3_r1",
+  "scene": "lianxu3",
+  "code_revision": "6b7c5741b49f80d25359d53fd11a368ba8049d7d",
+  "capture": {
+    "source": "Windows computer-use @oai/sky original selected-window JPEG",
+    "pid": 24408,
+    "window_id": 6358054,
+    "title": "SmartCar",
+    "binding": "One returned main window by title and running lianxu3 SmartCar.exe path, activated and captured; independently matched the process PID.",
+    "jpeg_saved_local": "2026-12-05T17:53:41.708+08:00",
+    "image": "result.jpg",
+    "bytes": 100689,
+    "sha256": "a9cfce64519f4da670e70e21717bc916d6f13c1629eeedb9c43b0b7f553c341f",
+    "visible_end_banner": "测试结束",
+    "visible_training_score": 440.0,
+    "participant_confirmed": true
+  },
+  "control_and_exit": {
+    "sdk_event": "platform_end",
+    "summary_official_score": null,
+    "runner_exit_label": "natural",
+    "runner_returncode": 0,
+    "original_l3_process_absent": true,
+    "targeted_gentle_close_requested": "taskkill /PID 24408 without /F (success), issued after screenshot and prolonged UI hold, with no assertion about Code5 causality",
+    "confirmed_pre_terminal_skips": [
+      3,
+      4,
+      7
+    ],
+    "terminal_sdk_request_sent": true,
+    "parking_locally_completed": false,
+    "observed_completed_checkpoints": [
+      1,
+      2,
+      5,
+      6
+    ]
+  },
+  "participant_confirmation_receipt": "ui_confirmation.json"
+}

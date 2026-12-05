@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T17:46:14",
+  "updated": "2026-12-05T17:55:15",
   "official_total": 3100.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -590,7 +590,7 @@
     "baseline_basic_training": 3100,
     "baseline_continuous_training": 620,
     "basic_training_delta": 0,
-    "continuous_training_delta": 520,
+    "continuous_training_delta": 960,
     "training_only": true,
     "unified_regression_subtotal": 1020,
     "source": "logs/unified-training-93115bd.json"
@@ -909,6 +909,15 @@
       "score": 200,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认这四轮分数"
+    },
+    "174404_lianxu3_r1": {
+      "run": "174404_lianxu3_r1",
+      "scene": "lianxu3",
+      "revision": "6b7c5741b49f80d25359d53fd11a368ba8049d7d",
+      "ui_sha256": "a9cfce64519f4da670e70e21717bc916d6f13c1629eeedb9c43b0b7f553c341f",
+      "score": 440,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认 L3 训练 440 分"
     }
   },
   "sprint_vla": [
@@ -1029,7 +1038,7 @@
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
-  "continuous_training_total": 1140.0,
+  "continuous_training_total": 1580.0,
   "sprint_992e04a": {
     "baseline_tag": "training-baseline-992e04a",
     "scope": "historical training only",
@@ -1197,6 +1206,30 @@
         ],
         "online_execution": false,
         "score_delta": 0
+      },
+      "174404_lianxu3_r1": {
+        "scene": "lianxu3",
+        "launch_revision": "6b7c5741b49f80d25359d53fd11a368ba8049d7d",
+        "checkpoints": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "skip_requests": [
+          3,
+          4,
+          7,
+          8
+        ],
+        "skip_advancement_observed": [
+          3,
+          4,
+          7
+        ],
+        "sdk_event": "platform_end",
+        "training_score": 440,
+        "receipt": "logs/runs/174404_lianxu3_r1/ui_confirmation.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
@@ -1216,8 +1249,8 @@
     },
     "training_totals": {
       "basic": 3100.0,
-      "continuous": 1140.0,
-      "aggregate": 4240.0
+      "continuous": 1580,
+      "aggregate": 4680
     },
     "official_updates": {
       "authorized": true,
