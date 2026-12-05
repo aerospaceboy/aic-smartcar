@@ -15,7 +15,7 @@
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
 16,shangxiapotingche,上下坡驻车,210,210.0,OFFICIAL_SCORED,39.06,80.0,0,0,-4.29,194512_shangxiapotingche_r1 Player.log 解析（第 1 条结算记录）；动作与交通证据见逐轮档案，未判稳定
-17,dingzilukoutongxing,丁字路口通行,210,200,OFFICIAL_SCORED,23.578,53.871,19,19,-3.3,161137_dingzilukoutongxing_r1 参赛者核对训练UI；SIDE重叠19帧 5ec458a 184617 到点并收到SDK正常结束；无结算图/总分，侧线重叠13帧。
+17,dingzilukoutongxing,丁字路口通行,210,200.0,OFFICIAL_SCORED,25.966,53.871,8,20,-3.18,195328_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
 18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_SCORED,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；绿灯停止线重叠；未完整核验路口 5ec458a 候选目录184429在SDK握手前出现HTTP 400；本次无成绩。
 19,wubaohuzuozhuan,无保护左转,210,200,OFFICIAL_SCORED,48.534,85.296,0,7,-3.6,150917_wubaohuzuozhuan_r1 参赛者核对训练UI；最近终点4.10m，未满足本地到达门
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_SCORED,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据

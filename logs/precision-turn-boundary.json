@@ -1,0 +1,68 @@
+[
+  {
+    "run": "195225_dingzilukoutongxing_r1",
+    "scene": "dingzilukoutongxing",
+    "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "csv_sha256": "64cac92a83995f7fefee1e81a7a454e6baf3c41c10699ddb9894bf655bde4004",
+    "frames": 706,
+    "annotated_frames": 19,
+    "above_reported_speed_and_throttle_over_0_01": 19,
+    "first_such_frame": {
+      "sim_t": "17.839",
+      "s": "33.592",
+      "v": "2.557",
+      "v_target": "1.5",
+      "thr": "0.0179",
+      "brk": "0.0",
+      "steer": "1.0",
+      "note": "kappa=-0.013 margin=+0.10m 边界限速",
+      "boundary_overlap": ""
+    },
+    "overlap_during_annotation": 0,
+    "max_annotated_speed_mps": 2.779
+  },
+  {
+    "run": "195328_dingzilukoutongxing_r1",
+    "scene": "dingzilukoutongxing",
+    "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "csv_sha256": "57464f622d650e0c7e23b82e43c1bd73ebc4399fbb555e7ff0949478f511078d",
+    "frames": 777,
+    "annotated_frames": 14,
+    "above_reported_speed_and_throttle_over_0_01": 14,
+    "first_such_frame": {
+      "sim_t": "19.337",
+      "s": "33.871",
+      "v": "2.475",
+      "v_target": "1.5",
+      "thr": "0.0137",
+      "brk": "0.0",
+      "steer": "1.0",
+      "note": "kappa=-0.018 margin=+0.09m 边界限速",
+      "boundary_overlap": ""
+    },
+    "overlap_during_annotation": 0,
+    "max_annotated_speed_mps": 2.517
+  },
+  {
+    "run": "151417_huandaoshirushichu_r1",
+    "scene": "huandaoshirushichu",
+    "revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+    "csv_sha256": "a52f640ae60f72fe267775d33a627b823bfbab1fd6c3728c87a3c28236c64c3c",
+    "frames": 4108,
+    "annotated_frames": 565,
+    "above_reported_speed_and_throttle_over_0_01": 509,
+    "first_such_frame": {
+      "sim_t": "33.807",
+      "s": "48.141",
+      "v": "1.739",
+      "v_target": "1.5",
+      "thr": "0.017",
+      "brk": "0.0",
+      "steer": "1.0",
+      "note": "kappa=-0.007 margin=+0.08m 边界限速",
+      "boundary_overlap": ""
+    },
+    "overlap_during_annotation": 148,
+    "max_annotated_speed_mps": 4.925
+  }
+]

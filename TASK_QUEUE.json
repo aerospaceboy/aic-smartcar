@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T19:52:41+08:00",
+  "updated": "2026-12-05T19:54:54+08:00",
   "official_total": 3120.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -171,10 +171,10 @@
       "scene": "dingzilukoutongxing",
       "name": "丁字路口通行",
       "max": 210,
-      "official": 200,
+      "official": 200.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "161137_dingzilukoutongxing_r1 参赛者核对训练UI；SIDE重叠19帧",
-      "evidence": "161137_dingzilukoutongxing_r1",
+      "verification": "195328_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "195328_dingzilukoutongxing_r1",
       "extension_review": "5ec458a 184617 到点并收到SDK正常结束；无结算图/总分，侧线重叠13帧。"
     },
     {
@@ -1063,6 +1063,24 @@
       "score": 100.0,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对，三轮均为 100 分"
+    },
+    "195225_dingzilukoutongxing_r1": {
+      "run": "195225_dingzilukoutongxing_r1",
+      "scene": "dingzilukoutongxing",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "2f7bfd952a2d3424b3118c56993dc9660f304835e437582ffab4170a28e80b76",
+      "participant_reply": "已核对，两轮均为 200 分"
+    },
+    "195328_dingzilukoutongxing_r1": {
+      "run": "195328_dingzilukoutongxing_r1",
+      "scene": "dingzilukoutongxing",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "8b9b4b23547c5f8ee9b93e5918d8d32c602e3e7cc722906a907b2dbbf372a5c0",
+      "participant_reply": "已核对，两轮均为 200 分"
     }
   },
   "sprint_vla": [

@@ -139,5 +139,25 @@
     ],
     "regression": "本轮驾驶源码沿用5ec458a。",
     "blocker": "同参数末段接合冲击具有轮间差异，只有A首轮满分。平台未输出逐项分。"
+  },
+  "17": {
+    "analysis": "真实UI两轮均200。A侧线26帧，B为{\"SIDE_LINE\":8}，最大横偏0.771→0.732m，局部加速度超限21→20帧。",
+    "blocker": "TurnTask 在纵向控制调用后才标注边界限速。平台200分不能证明交叉口冲突判断和安全通行已全部验收。",
+    "next_experiment": "队员独立复核边界限速到执行器的接线及转出轨迹；保留基线和实测对照。",
+    "regression": "参数仅作用于17本轮启动。",
+    "trials": [
+      {
+        "run": "195225_dingzilukoutongxing_r1",
+        "label": "A",
+        "purpose": "复现原3.2m/s巡航；复核转出时的侧线与平稳指标。",
+        "command_log": "logs/precision-17-A.log"
+      },
+      {
+        "run": "195328_dingzilukoutongxing_r1",
+        "label": "B-speed",
+        "purpose": "仅降低巡航至2.7m/s，检查37m附近的整车侧线交叠和弯中速度。",
+        "command_log": "logs/precision-17-B-speed.log"
+      }
+    ]
   }
 }
