@@ -1,0 +1,1182 @@
+{
+  "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+  "source": {
+    "revision": "469314c1547dd8a961d23d80eb994604e6ef5cc0",
+    "sdk": "0.4.0",
+    "rapidocr": "1.4.4",
+    "onnxruntime": "1.23.2",
+    "model_origin": "existing isolated offline PP-OCRv4 RapidOCR runtime",
+    "immutable_inputs_sha256": {
+      "summary.json": "d3795c9488af07e58f897e7a28ac4af6e73dfec5fc63d6b70cba41cf20831698",
+      "Player.log": "a826656322311f5a84f7aeb3fac1374bf2b722bb8776954d254cec7e9079d1c8"
+    }
+  },
+  "acquisition": {
+    "feedback_expected": {
+      "off_before": false,
+      "on": true,
+      "off_after": false
+    },
+    "total_images": 48,
+    "exact_matching_pose_xyz_and_orientation": [
+      34.601,
+      -4.05,
+      -0.042,
+      0.0,
+      -359.78,
+      180.0
+    ],
+    "included_four_camera_sets": {
+      "off_before": [
+        {
+          "sim_t": 2.01363826,
+          "frames": {
+            "0": {
+              "file": "004_002.01s.png",
+              "sha256": "af85ed3077b92e72b990a4dc4aaa2ea4109c1573559607f21cd749c9403f9362"
+            },
+            "1": {
+              "file": "005_002.01s.png",
+              "sha256": "7ad622402251c180bc1e8e6465d8078cf3415830ad0d476d153219f0d5e23659"
+            },
+            "2": {
+              "file": "006_002.01s.png",
+              "sha256": "70c8098b5437be15cda38aee1d4b67819293ad910d8f0b6398fcfccfe1510168"
+            },
+            "3": {
+              "file": "007_002.01s.png",
+              "sha256": "ecdf412300fb9990a1e020bc9e5e433d1f5e1ac3d583133ae8aded3c3c19247b"
+            }
+          }
+        },
+        {
+          "sim_t": 2.81722426,
+          "frames": {
+            "0": {
+              "file": "008_002.82s.png",
+              "sha256": "329488a25f335db4de1bcb6aa3f77fdc14876c3870f8804e330d7b1bf496f120"
+            },
+            "1": {
+              "file": "009_002.82s.png",
+              "sha256": "29feafcbdeba1eaf24a9f230401bb642c67109aa0743f619dac9797eb1b0f55d"
+            },
+            "2": {
+              "file": "010_002.82s.png",
+              "sha256": "8dd0c512b73a898905c92e7906771548c3e8a75fa760d41c7a16f3d562daf50a"
+            },
+            "3": {
+              "file": "011_002.82s.png",
+              "sha256": "d22174b47ed7accdd5754a0ef68b050d7243218fedba49d96e292196e5c443d5"
+            }
+          }
+        },
+        {
+          "sim_t": 3.634152,
+          "frames": {
+            "0": {
+              "file": "012_003.63s.png",
+              "sha256": "8a2dcadf23e556696933f45574d4720ede4e107dacdb10c512614e8b7e559d88"
+            },
+            "1": {
+              "file": "013_003.63s.png",
+              "sha256": "075981a1b5e8c171f84465c75fcbb8a24eb816f657ec7b9a816e4ab76d51d467"
+            },
+            "2": {
+              "file": "014_003.63s.png",
+              "sha256": "306adfe32fc5ef457f291bd36002ea4211f9907d7dfe5b4698a0a1730511d2f2"
+            },
+            "3": {
+              "file": "015_003.63s.png",
+              "sha256": "a53222aea942a44d182bdf9923fc29bcb5693888101c5e6abf1b98c88d4cccfd"
+            }
+          }
+        }
+      ],
+      "on": [
+        {
+          "sim_t": 4.287343,
+          "frames": {
+            "0": {
+              "file": "016_004.29s.png",
+              "sha256": "9b262385b8fc9de80efe8d384c8ef49f1afddfbf58ca836c3416c20a0640fb1d"
+            },
+            "1": {
+              "file": "017_004.29s.png",
+              "sha256": "580ea976885b8712724875e8c435fe15c86b399ec3fc71511b507a863c592308"
+            },
+            "2": {
+              "file": "018_004.29s.png",
+              "sha256": "bd5964312aa9dc232cef6618af39608d91bf9e6385441a563c6a51ee6f91cf50"
+            },
+            "3": {
+              "file": "019_004.29s.png",
+              "sha256": "69d067f273225202cefb52643938ec4cad862f1ffb0004f9f16773afc7fc2643"
+            }
+          }
+        },
+        {
+          "sim_t": 5.09935236,
+          "frames": {
+            "0": {
+              "file": "020_005.10s.png",
+              "sha256": "55ff3a746cd781818380c819802aa95d9c0f0c128556b1b9adde111309dc9f17"
+            },
+            "1": {
+              "file": "021_005.10s.png",
+              "sha256": "0e2684e6726312aff20466127476b56a5bce85b4fb4de6f188b4fc66dc9d5df8"
+            },
+            "2": {
+              "file": "022_005.10s.png",
+              "sha256": "604749109c11ee5459d50697cddedd24597a926b9e491eeb4157553c7e64199d"
+            },
+            "3": {
+              "file": "023_005.10s.png",
+              "sha256": "c891d96e25a79eaee0725ec6a2ec0d9bc836585a10e0f30a52696199d4c2e860"
+            }
+          }
+        },
+        {
+          "sim_t": 5.935197,
+          "frames": {
+            "0": {
+              "file": "024_005.94s.png",
+              "sha256": "dbea6ee2ccb8533660ee6eb46c837993e2821e171b69b272ff153cf42abeceaa"
+            },
+            "1": {
+              "file": "025_005.94s.png",
+              "sha256": "6139370a5eef3cb4960e96d8cc979e4ec56abb07c5317bcc520347d33c6f9f78"
+            },
+            "2": {
+              "file": "026_005.94s.png",
+              "sha256": "0343b2f5ab07be4d90029de23da3c21042f232fff2da7820530367aac10a7a87"
+            },
+            "3": {
+              "file": "027_005.94s.png",
+              "sha256": "151b737f6ffa85dff2926d5fb590fe91eb6f4c3f1fb389d5dea1543fdc254968"
+            }
+          }
+        },
+        {
+          "sim_t": 6.74602461,
+          "frames": {
+            "0": {
+              "file": "028_006.75s.png",
+              "sha256": "ea5cc720cc5080bb3875192359da740e696d1065609d96096983a82cb4b9d116"
+            },
+            "1": {
+              "file": "029_006.75s.png",
+              "sha256": "97cdb7088efeb5177433302e73e97f543bdff79734a8d25a33bb8b3622ba3973"
+            },
+            "2": {
+              "file": "030_006.75s.png",
+              "sha256": "d0147f920a86e934cd665af9565fa164ee1a57ec61b71a3843f849a3873df247"
+            },
+            "3": {
+              "file": "031_006.75s.png",
+              "sha256": "547fc8b5f9c9c4cbc29f3ab0edc407ec5288a42c62de441603ca49757e5c0f41"
+            }
+          }
+        }
+      ],
+      "off_after": [
+        {
+          "sim_t": 7.253821,
+          "frames": {
+            "0": {
+              "file": "032_007.25s.png",
+              "sha256": "0b618f59c27332b807db979a422c8d6540477fceeaf3a6c343f1a5e1c0257fe6"
+            },
+            "1": {
+              "file": "033_007.25s.png",
+              "sha256": "48a26a0874f108c02519267579cc4f5136e5cf70a37e144f110055f5f849e693"
+            },
+            "2": {
+              "file": "034_007.25s.png",
+              "sha256": "437ec615b2e1f54977e053f84812f29f3f1b7e4084fe79d6f5100fcd1d3732a5"
+            },
+            "3": {
+              "file": "035_007.25s.png",
+              "sha256": "3f45f0044c175af464a27671275d2f42af19257d4257f21e2ea28b4bdd85af00"
+            }
+          }
+        },
+        {
+          "sim_t": 8.057475,
+          "frames": {
+            "0": {
+              "file": "036_008.06s.png",
+              "sha256": "6db9cd6fa8f98f5fc79ba28c46d97ceffd319ca96e8b1fdfc523f228590c1846"
+            },
+            "1": {
+              "file": "037_008.06s.png",
+              "sha256": "243a54bafb0c41bc3df918a39519553564b2a1e1bd1f1e670910a1147b1eb604"
+            },
+            "2": {
+              "file": "038_008.06s.png",
+              "sha256": "5aedb91c5465d42f5ff8ae7bc57e94d13fa43543216eefd1298a0baa9299ba11"
+            },
+            "3": {
+              "file": "039_008.06s.png",
+              "sha256": "c24a7d40a0d58446ea15154ca876d438199d525f756d10b41d2cd22b7ff14e86"
+            }
+          }
+        },
+        {
+          "sim_t": 8.868352,
+          "frames": {
+            "0": {
+              "file": "040_008.87s.png",
+              "sha256": "d233edcd8e734ed6ce28d7756c2027e73f88edddd1549e7c1e30b56188d24e6e"
+            },
+            "1": {
+              "file": "041_008.87s.png",
+              "sha256": "ff45ff15aa8f958dce9f8286d24d7b584a5ca8381cabdf2a7ad70b8d6be23b72"
+            },
+            "2": {
+              "file": "042_008.87s.png",
+              "sha256": "58d92ee076b9621de99f5d27010820c643606c08adf4c327e1e70269d8f7fa21"
+            },
+            "3": {
+              "file": "043_008.87s.png",
+              "sha256": "6814284c4b39270ac05747db53074a15d6ab3c192ce6d0f6384b19f53066ac0d"
+            }
+          }
+        },
+        {
+          "sim_t": 9.71471,
+          "frames": {
+            "0": {
+              "file": "044_009.71s.png",
+              "sha256": "e89b91fd7bb6039a37aea4241d5ed1240c75e7e6338aacea481942df755b1a4d"
+            },
+            "1": {
+              "file": "045_009.71s.png",
+              "sha256": "76865d9ad5c89492dbd3ae05d2a6dd1b607fa6afa851cdaf41b748c9ed22e061"
+            },
+            "2": {
+              "file": "046_009.71s.png",
+              "sha256": "7ebb4982a72290bf2574ac43dd31d990c1494020c33cb6c7d2b0edca0e9058a0"
+            },
+            "3": {
+              "file": "047_009.71s.png",
+              "sha256": "311fc1914db3aca9a5eb86b8b032fedb2bc913db4416b1366a86e77263bd62e1"
+            }
+          }
+        }
+      ]
+    },
+    "excluded_sets": [
+      {
+        "phase": "off_before",
+        "images": {
+          "0": "000_001.19s.png",
+          "1": "001_001.19s.png",
+          "2": "002_001.19s.png",
+          "3": "003_001.19s.png"
+        },
+        "recorded_pose": [
+          34.601,
+          -4.05,
+          -0.042,
+          0.0,
+          -359.784,
+          180.0
+        ],
+        "reason": "公开位姿与三组共同模态不完全一致"
+      }
+    ],
+    "capture_wall_s": 10.047,
+    "last_sdk_time_s": 9.783771,
+    "ack_time_wall_s": {
+      "off_before": 1.281,
+      "on": 4.39,
+      "off_after": 7.359
+    },
+    "data_source": "native RGB PNG SDK images recorded under public headlight feedback; no VLA outputs"
+  },
+  "methods": {
+    "phase_effect": "Compare per-pixel medians in identical native source windows. Report both ON−OFF contrasts and the time-matched OFF−OFF drift; a reversible pixel threshold is a diagnostic, not a causal assumption.",
+    "ocr": "Same fixed ROI, same offline PP-OCR model, same 4x bicubic preparation per frame; emit raw OCR lines only. Regions are visible candidates, not sticker IDs. 补充原图OCR仅统计落在相同牌面范围的行；斜侧、中央及左侧车顶候选用固定ROI。"
+  },
+  "light_response": {
+    "camera0_rule_board": {
+      "camera": "0",
+      "source_roi_xyxy": [
+        248,
+        167,
+        368,
+        220
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 150.8219,
+        "on": 150.9788,
+        "off_after": 151.0077
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.4149,
+        "on": 0.0,
+        "off_after": 0.2459
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.1569,
+        "mean_absolute": 0.6267,
+        "p95_absolute": 3.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": -0.0289,
+        "mean_absolute": 0.0313,
+        "p95_absolute": 0.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.1858,
+        "mean_absolute": 0.641,
+        "p95_absolute": 3.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.0,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 148.0,
+        "on": 149.0,
+        "off_after": 149.0
+      }
+    },
+    "camera0_rule_text": {
+      "camera": "0",
+      "source_roi_xyxy": [
+        252,
+        169,
+        365,
+        195
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 143.3346,
+        "on": 143.5837,
+        "off_after": 143.5837
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.5124,
+        "on": 0.0,
+        "off_after": 0.2953
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.2491,
+        "mean_absolute": 0.8863,
+        "p95_absolute": 3.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": 0.0,
+        "mean_absolute": 0.0,
+        "p95_absolute": 0.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.2491,
+        "mean_absolute": 0.8863,
+        "p95_absolute": 3.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.0,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 147.0,
+        "on": 146.15,
+        "off_after": 146.15
+      }
+    },
+    "camera0_central_vehicle_marker_candidate": {
+      "camera": "0",
+      "source_roi_xyxy": [
+        350,
+        235,
+        380,
+        254
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 161.8211,
+        "on": 161.8228,
+        "off_after": 161.8246
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.1327,
+        "on": 0.0,
+        "off_after": 0.0
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.0018,
+        "mean_absolute": 0.1702,
+        "p95_absolute": 1.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": -0.0018,
+        "mean_absolute": 0.0123,
+        "p95_absolute": 0.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.0035,
+        "mean_absolute": 0.1649,
+        "p95_absolute": 1.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.0,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 144.55,
+        "on": 144.55,
+        "off_after": 144.55
+      }
+    },
+    "camera1_oblique_vehicle_marker_candidate": {
+      "camera": "1",
+      "source_roi_xyxy": [
+        155,
+        237,
+        198,
+        253
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 137.0698,
+        "on": 137.1751,
+        "off_after": 137.0516
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.1531,
+        "on": 0.2892,
+        "off_after": 0.1235
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.1054,
+        "mean_absolute": 0.5254,
+        "p95_absolute": 3.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": 0.1235,
+        "mean_absolute": 0.5407,
+        "p95_absolute": 4.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": -0.0182,
+        "mean_absolute": 0.2827,
+        "p95_absolute": 2.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.01163,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 172.0,
+        "on": 170.0,
+        "off_after": 172.0
+      }
+    },
+    "camera2_roof_marker_candidate": {
+      "camera": "2",
+      "source_roi_xyxy": [
+        584,
+        236,
+        614,
+        251
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 113.1133,
+        "on": 113.3133,
+        "off_after": 113.2578
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.4407,
+        "on": 0.3967,
+        "off_after": 0.4794
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.2,
+        "mean_absolute": 0.9489,
+        "p95_absolute": 5.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": 0.0556,
+        "mean_absolute": 0.52,
+        "p95_absolute": 2.5
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.1444,
+        "mean_absolute": 0.7378,
+        "p95_absolute": 5.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.0,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 153.55,
+        "on": 153.775,
+        "off_after": 154.0
+      }
+    },
+    "control_camera0_forward_ground": {
+      "camera": "0",
+      "source_roi_xyxy": [
+        220,
+        285,
+        420,
+        395
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 144.7443,
+        "on": 144.7549,
+        "off_after": 144.7567
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.219,
+        "on": 0.2548,
+        "off_after": 0.2759
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.0106,
+        "mean_absolute": 0.5549,
+        "p95_absolute": 2.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": -0.0017,
+        "mean_absolute": 0.6189,
+        "p95_absolute": 2.5
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.0123,
+        "mean_absolute": 0.7021,
+        "p95_absolute": 3.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.00018,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 18.0,
+        "on": 18.0,
+        "off_after": 18.0
+      }
+    },
+    "control_camera0_sky": {
+      "camera": "0",
+      "source_roi_xyxy": [
+        40,
+        60,
+        200,
+        120
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 155.2333,
+        "on": 155.2333,
+        "off_after": 155.2333
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.0,
+        "on": 0.0,
+        "off_after": 0.0
+      },
+      "on_minus_off_before": {
+        "signed_mean": 0.0,
+        "mean_absolute": 0.0,
+        "p95_absolute": 0.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": 0.0,
+        "mean_absolute": 0.0,
+        "p95_absolute": 0.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": 0.0,
+        "mean_absolute": 0.0,
+        "p95_absolute": 0.0
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.0,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 28.0,
+        "on": 28.0,
+        "off_after": 28.0
+      }
+    },
+    "control_camera3_rear_ground": {
+      "camera": "3",
+      "source_roi_xyxy": [
+        220,
+        285,
+        420,
+        395
+      ],
+      "phase_gray_mean_median_image": {
+        "off_before": 145.5448,
+        "on": 145.5204,
+        "off_after": 145.511
+      },
+      "within_phase_gray_MAD_to_phase_median": {
+        "off_before": 0.2445,
+        "on": 0.2714,
+        "off_after": 0.2529
+      },
+      "on_minus_off_before": {
+        "signed_mean": -0.0244,
+        "mean_absolute": 0.5242,
+        "p95_absolute": 2.0
+      },
+      "on_minus_off_after": {
+        "signed_mean": 0.0094,
+        "mean_absolute": 0.5699,
+        "p95_absolute": 2.0
+      },
+      "off_after_minus_off_before": {
+        "signed_mean": -0.0338,
+        "mean_absolute": 0.6481,
+        "p95_absolute": 2.5
+      },
+      "fraction_reversible_pixels_above_5_and_local_off_drift": 0.00105,
+      "intra_roi_gray_p95_minus_p5": {
+        "off_before": 26.0,
+        "on": 25.5,
+        "off_after": 26.0
+      }
+    }
+  },
+  "roi_ocr": {
+    "camera0_rule_board": {
+      "off_before": {
+        "frames": 3,
+        "frames_with_any_ocr": 3,
+        "line_confidence_median": 0.6022,
+        "unmodified_code_prefix_evidence": {
+          "R01": {
+            "prefix_count": 0,
+            "max_confidence": null
+          },
+          "R02": {
+            "prefix_count": 0,
+            "max_confidence": null
+          }
+        },
+        "frame_results": [
+          {
+            "image": "004_002.01s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5373
+              }
+            ]
+          },
+          {
+            "image": "008_002.82s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.6505
+              }
+            ]
+          },
+          {
+            "image": "012_003.63s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.6022
+              }
+            ]
+          }
+        ]
+      },
+      "on": {
+        "frames": 4,
+        "frames_with_any_ocr": 4,
+        "line_confidence_median": 0.5644,
+        "unmodified_code_prefix_evidence": {
+          "R01": {
+            "prefix_count": 0,
+            "max_confidence": null
+          },
+          "R02": {
+            "prefix_count": 0,
+            "max_confidence": null
+          }
+        },
+        "frame_results": [
+          {
+            "image": "016_004.29s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          },
+          {
+            "image": "020_005.10s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          },
+          {
+            "image": "024_005.94s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          },
+          {
+            "image": "028_006.75s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          }
+        ]
+      },
+      "off_after": {
+        "frames": 4,
+        "frames_with_any_ocr": 3,
+        "line_confidence_median": 0.5644,
+        "unmodified_code_prefix_evidence": {
+          "R01": {
+            "prefix_count": 0,
+            "max_confidence": null
+          },
+          "R02": {
+            "prefix_count": 0,
+            "max_confidence": null
+          }
+        },
+        "frame_results": [
+          {
+            "image": "032_007.25s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          },
+          {
+            "image": "036_008.06s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          },
+          {
+            "image": "040_008.87s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "044_009.71s.png",
+            "raw_lines": [
+              {
+                "text": "102",
+                "confidence": 0.5644
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "camera0_central_vehicle_marker_candidate": {
+      "off_before": {
+        "frames": 3,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "004_002.01s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "008_002.82s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "012_003.63s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "on": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "016_004.29s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "020_005.10s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "024_005.94s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "028_006.75s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "off_after": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "032_007.25s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "036_008.06s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "040_008.87s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "044_009.71s.png",
+            "raw_lines": []
+          }
+        ]
+      }
+    },
+    "camera2_roof_marker_candidate": {
+      "off_before": {
+        "frames": 3,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "006_002.01s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "010_002.82s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "014_003.63s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "on": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "018_004.29s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "022_005.10s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "026_005.94s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "030_006.75s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "off_after": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "unmodified_code_prefix_evidence": {},
+        "frame_results": [
+          {
+            "image": "034_007.25s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "038_008.06s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "042_008.87s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "046_009.71s.png",
+            "raw_lines": []
+          }
+        ]
+      }
+    },
+    "camera0_rule_board_original_frame": {
+      "off_before": {
+        "frames": 3,
+        "frames_with_any_ocr": 3,
+        "line_confidence_median": 0.6264,
+        "frame_results": [
+          {
+            "image": "004_002.01s.png",
+            "raw_lines": [
+              {
+                "text": "不元小",
+                "confidence": 0.7889
+              },
+              {
+                "text": "R2禁止三抢",
+                "confidence": 0.5873
+              }
+            ]
+          },
+          {
+            "image": "008_002.82s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.6194
+              },
+              {
+                "text": "2禁止三抢",
+                "confidence": 0.6334
+              }
+            ]
+          },
+          {
+            "image": "012_003.63s.png",
+            "raw_lines": [
+              {
+                "text": "不小",
+                "confidence": 0.9057
+              },
+              {
+                "text": "R2禁上三抢",
+                "confidence": 0.5742
+              }
+            ]
+          }
+        ]
+      },
+      "on": {
+        "frames": 4,
+        "frames_with_any_ocr": 4,
+        "line_confidence_median": 0.5707,
+        "frame_results": [
+          {
+            "image": "016_004.29s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          },
+          {
+            "image": "020_005.10s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          },
+          {
+            "image": "024_005.94s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          },
+          {
+            "image": "028_006.75s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          }
+        ]
+      },
+      "off_after": {
+        "frames": 4,
+        "frames_with_any_ocr": 4,
+        "line_confidence_median": 0.5876,
+        "frame_results": [
+          {
+            "image": "032_007.25s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          },
+          {
+            "image": "036_008.06s.png",
+            "raw_lines": [
+              {
+                "text": "不元小",
+                "confidence": 0.7099
+              },
+              {
+                "text": "R2禁止三抢",
+                "confidence": 0.568
+              }
+            ]
+          },
+          {
+            "image": "040_008.87s.png",
+            "raw_lines": [
+              {
+                "text": "不小",
+                "confidence": 0.9353
+              },
+              {
+                "text": "R2禁上三抢",
+                "confidence": 0.5794
+              }
+            ]
+          },
+          {
+            "image": "044_009.71s.png",
+            "raw_lines": [
+              {
+                "text": "和不元小",
+                "confidence": 0.5957
+              },
+              {
+                "text": "R02禁止三抢",
+                "confidence": 0.5458
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "camera1_oblique_vehicle_marker_candidate": {
+      "off_before": {
+        "frames": 3,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "frame_results": [
+          {
+            "image": "005_002.01s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "009_002.82s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "013_003.63s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "on": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "frame_results": [
+          {
+            "image": "017_004.29s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "021_005.10s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "025_005.94s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "029_006.75s.png",
+            "raw_lines": []
+          }
+        ]
+      },
+      "off_after": {
+        "frames": 4,
+        "frames_with_any_ocr": 0,
+        "line_confidence_median": null,
+        "frame_results": [
+          {
+            "image": "033_007.25s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "037_008.06s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "041_008.87s.png",
+            "raw_lines": []
+          },
+          {
+            "image": "045_009.71s.png",
+            "raw_lines": []
+          }
+        ]
+      }
+    }
+  },
+  "settlement": {
+    "sdk_end_event": null,
+    "process": {
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close"
+    },
+    "transport_sent": 0,
+    "player_log_score": 0.0,
+    "platform_save_confirmed": null
+  },
+  "review": {
+    "exact_pose_sets_counts": {
+      "off_before": 3,
+      "on": 4,
+      "off_after": 4
+    },
+    "c2_largest_visible_yellow_component_native_box_histogram": {
+      "off_before": {
+        "12×2": 3
+      },
+      "on": {
+        "12×2": 4
+      },
+      "off_after": {
+        "12×2": 4
+      }
+    },
+    "c1_reversible_pixel_count": 8,
+    "c1_reversible_pixel_largest_connected_area": 7,
+    "rule_board": "文字ROI灯开与后灯关的中值灰度逐像素相同，灯开相对前灯关的MAE同两关组间变化。固定ROI只得到不完整的102，原图灯开4帧的R02片段后关也有，仍有错字且置信未提高。不能判定新增规则。",
+    "marker": "三个候选车辆ROI在三相位均未得到OCR文本。侧相机少量可逆像素没有组成可辨字符或支持身份的第二证据。",
+    "illumination": "公开前灯状态确认变化，但本日光、原位和四路视角下，规则牌和贴纸的改善证据不足；后照参考与前照参考的漂移已分别报告，不能把时间/渲染变化算作前灯照明增益。",
+    "verified_new_rule_text": [],
+    "verified_vehicle_sticker_ids": [],
+    "disposition": "冻结该站位照度分支，本轮无改动、无复跑、无上报。不同光照、距离或镜头需独立实测才能外推。",
+    "validation_limit": "数据为单轮三相位配对，而非独立随机试验。图像比较不推断物理灯具状态或官方隐藏结果。"
+  }
+}
