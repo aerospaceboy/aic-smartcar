@@ -1,6 +1,6 @@
 # PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
 
-> 当前运行状态以第 20 节和逐轮证据为准。以下保留前序交接背景。
+> 当前运行状态以第 21 节、TASK_QUEUE.json 的 sprint_992e04a 及逐轮证据为准。第 1 至 20 节保留历史交接背景。
 >
 > 本文件取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
 > 更新时间：2026-12-05。基线版本 `v1-straight-110`，当前本地检查点用 `git log -1 --oneline` 查看。
