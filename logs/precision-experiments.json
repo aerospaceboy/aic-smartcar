@@ -101,5 +101,17 @@
     ],
     "blocker": "无官方细项时刻；目标车道冲突保护未形成完整场景安全验收。",
     "regression": "仅限当前场景调用参数。"
+  },
+  "16": {
+    "analysis": "194512日志和结束图均210，到点；39.06s，纵向加速度范围−4.29至3.10m/s²，本地零超限，车身硬线零重叠。",
+    "next_experiment": "维持驾驶和结算设置连续复测3轮。",
+    "trials": [
+      {
+        "run": "194512_shangxiapotingche_r1",
+        "label": "A",
+        "command_log": "logs/precision-16-A.log",
+        "purpose": "重新验证同源码上下坡驻车、保持与平台计分。"
+      }
+    ]
   }
 }

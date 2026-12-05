@@ -1,0 +1,72 @@
+{
+  "base": "4e1056e",
+  "driver_candidate": "5ec458a",
+  "interpreter": "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
+  "python_version": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+  "metacar": "0.4.0",
+  "registry_sha256": "4bd86f779c2cfdd7eda4dfecee6583fa9ee4f080914c4e5fbd00cd8afacdc1d9",
+  "matches_previous_registry": true,
+  "scenes": {
+    "uxingwan": {
+      "version": 5,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "lianxuzhuanwan": {
+      "version": 4,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "cheliangbiandao": {
+      "version": 7,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "shangxiapotingche": {
+      "version": 6,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "dingzilukoutongxing": {
+      "version": 5,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "wubaohuzuozhuan": {
+      "version": 6,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "huandaoshirushichu": {
+      "version": 3,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "chunzhichedaoboche": {
+      "version": 4,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "xiepoboche": {
+      "version": 3,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "pingxingchedaoboche": {
+      "version": 5,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "lvdengjinxing": {
+      "version": 5,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "yixingchedaoboche": {
+      "version": 6,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "zuocechedaochaoche": {
+      "version": 4,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "fuzalukuangchaoche": {
+      "version": 3,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    },
+    "huanxingzhuanwan": {
+      "version": 5,
+      "executable_sha256": "35767cc2f986c2165c18e5bc3cebd90801a5c4cf355c2e221a7f335159c57103"
+    }
+  },
+  "capture_note": "Current registry versions and opaque SmartCar.exe fingerprints. Prior full scene tree snapshot is separately archived in logs/environment-afc04bd.json."
+}

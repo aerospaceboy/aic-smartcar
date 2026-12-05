@@ -2053,10 +2053,35 @@
         "max_kmh": 14.72,
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\161758_shangxiapotingche_r1"
+      },
+      {
+        "ts": "2026-12-05T19:47:03",
+        "score": 210.0,
+        "score_source": "Player.log 解析（第 1 条结算记录）",
+        "tag": "extension-5ec458a-16",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1169,
+          "footprint_frames": 1169,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 39.06,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.62,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\194512_shangxiapotingche_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 1 帧"
+    "loss_reason": "无"
   },
   "wubaohuzuozhuan": {
     "runs": [

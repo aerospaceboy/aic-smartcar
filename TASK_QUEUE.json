@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-05T19:45:25+08:00",
-  "official_total": 3110.0,
+  "updated": "2026-12-05T19:47:13+08:00",
+  "official_total": 3120.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
     "REAL_FAILED": 1,
@@ -161,10 +161,10 @@
       "scene": "shangxiapotingche",
       "name": "上下坡驻车",
       "max": 210,
-      "official": 200.0,
+      "official": 210.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "181719_shangxiapotingche_r1 统一训练源码5ec458a复现，Player.log",
-      "evidence": "181719_shangxiapotingche_r1"
+      "verification": "194512_shangxiapotingche_r1 Player.log 解析（第 1 条结算记录）；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "194512_shangxiapotingche_r1"
     },
     {
       "id": "17",
@@ -1624,6 +1624,16 @@
     "candidate": "5ec458a",
     "report": "logs/basic-precision.json",
     "historical_base_training": 3100,
-    "confirmed_basic_delta": 10.0
+    "confirmed_basic_delta": 20.0
+  },
+  "training_log_confirmations": {
+    "194512_shangxiapotingche_r1": {
+      "run": "194512_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 210.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "ba0688a6b8a40146de70494a3a58699de0460558d268aa38c9926e6b92546d58"
+    }
   }
 }

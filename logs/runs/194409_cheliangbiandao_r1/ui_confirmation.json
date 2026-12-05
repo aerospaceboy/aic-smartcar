@@ -1,0 +1,9 @@
+{
+  "run": "194409_cheliangbiandao_r1",
+  "scene": "cheliangbiandao",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "ui_sha256": "e2d44aed03d3be9c9c285a8b22f615aef6cd44cba6dd789bbcadfb4aaeab69ff",
+  "score": 100.0,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对，三轮均为 100 分"
+}

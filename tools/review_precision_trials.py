@@ -51,6 +51,7 @@ def report():
         trials = []
         best = None
         streak = 0
+        longest_streak = 0
         last_settings = None
         for experiment in case.get("trials", []):
             data = evaluate(experiment["run"], row["scene"], maximum)
@@ -58,6 +59,7 @@ def report():
             if settings != last_settings:
                 streak = 0
             streak = streak + 1 if data["score"] == maximum else 0
+            longest_streak = max(longest_streak, streak)
             last_settings = settings
             if data["score"] is not None and (best is None or data["score"] > best["score"]):
                 best = data
@@ -65,9 +67,11 @@ def report():
         result[number] = {"scene": row["scene"], "name": row["名称"], "maximum": maximum,
             "historic_best_at_4e1056e": float(row["官方得分"]) if row["官方得分"] else None,
             "historic_evidence": prior.get("historical", {}).get("roster_original_proof"),
-            "scored_unified_runs_before_sprint": [r["run"] for r in prior.get("same_source_live_runs", []) if r["score_evidence"]],
+            "scored_unified_runs_before_sprint": [{"run": r["run"], "score": r["score_evidence"]["training_score"]}
+                                                 for r in prior.get("same_source_live_runs", []) if r["score_evidence"]],
             "trials": trials, "current_best_verified_trial": best["run"] if best else None,
             "current_best_score": best["score"] if best else None, "current_consecutive_full": streak,
+            "longest_consecutive_full": longest_streak, "repeat_full_after_first": max(0, longest_streak - 1),
             "analysis": case.get("analysis"), "next_experiment": case.get("next_experiment"),
             "generalization": case.get("generalization"), "affected_scene_regression": case.get("regression"),
             "blocker": case.get("blocker")}
