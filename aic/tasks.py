@@ -361,6 +361,67 @@ class AuditedParkTask(ParkTask):
     audit_variant = True
 
 
+class MarkingAuditParkTask(AuditedParkTask):
+    """Explicit vertical-parking trial using a published lane-center approach."""
+
+    title = "垂直泊车标线核查候选"
+
+    def __init__(self, path, goal, sp, *, static=None):
+        super().__init__(path, goal, sp)
+        self.static = static
+        self.marking_failure = None
+        self.lane_tools = None
+        self.lane_goal_s = None
+
+    def _stop_for_marking(self, msg, st):
+        reason = self.marking_failure
+        self.maneuver.acceptance["marking_audit_error"] = reason
+        gear = GearMode.REVERSE if msg.main_vehicle.gear == GearMode.REVERSE else GearMode.DRIVE
+        control = VehicleControl(gear=gear, brake=0.12)
+        return TaskOutput(control, note=reason, failure=reason if abs(st.v) < 0.06 else "")
+
+    def step(self, msg, st, dt):
+        from .parking_marking import ParkingMarkingAudit
+        from .parking_plan import VehicleFootprint
+        from .path_tools import PathTools
+
+        if self.maneuver.marking is None and self.marking_failure is None:
+            names = [s.name for s in self.static.sub_scenes] if self.static is not None else []
+            if names not in (["垂直车道泊车"], ["垂直泊车"]) or self.goal is None:
+                self.marking_failure = "标线候选仅接受带公开终点的独立垂直泊车场景"
+            else:
+                body = VehicleFootprint(msg.main_vehicle.length or P.VEH_LEN, msg.main_vehicle.width or P.VEH_W)
+                try:
+                    marking = ParkingMarkingAudit.bind(self.static, (st.x, st.y, st.yaw), self.goal, body)
+                except ValueError as exc:
+                    self.marking_failure = str(exc)
+                else:
+                    self.maneuver.marking = marking
+                    self.maneuver.acceptance["marking_audit"] = marking.evidence
+                    self.lane_tools = PathTools(marking.path, smooth_window=self.sp.smooth_window)
+                    self.lane_goal_s = marking.path.project(self.goal.x, self.goal.y)[0]
+        if self.marking_failure is not None:
+            return self._stop_for_marking(msg, st)
+
+        lane = self.maneuver.marking.path
+        progress, _, _ = lane.project(st.x, st.y)
+        if self.maneuver.plan is None and progress > self.lane_goal_s + 6.0:
+            self.marking_failure = "已驶过限定预对齐范围，未找到满足标线和障碍净空的弧族"
+            return self._stop_for_marking(msg, st)
+        control, done = self.maneuver.step(msg, st, dt, self.goal)
+        if control is not None:
+            failure = self.maneuver.failure if abs(st.v) < 0.06 else ""
+            return TaskOutput(control, done, note=self.maneuver.note, failure=failure)
+        cap = self.lane_tools.speed_for_curvature(progress, self.ctrl.lon.v_cruise, 1.2,
+                                                  self.sp.turn_lookahead)
+        v_target = min(cap, self.ctrl.taper_speed(st.d_goal))
+        if st.d_goal < 12.0:
+            v_target = min(v_target, 1.1)
+        control = self._drive(st, dt, v_target)
+        control.steering = self.pp2.steering(lane, self.lane_tools, progress, st.v, st.yaw, dt, st.x, st.y)
+        return TaskOutput(control, v_target=v_target, note="park SDK lane-center approach")
+
+
 class SlopeTorqueTest(AuditedParkTask):
     slope_trial = True
 
@@ -422,6 +483,8 @@ REGISTRY: dict[str, type[TaskBase]] = {
 
 def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams, *, static=None) -> TaskBase:
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
+    if key == "park-marking-audit":
+        return MarkingAuditParkTask(path, goal, sp, static=static)
     if static is not None:
         if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15"}:
             from .overtake_task import OvertakeTask

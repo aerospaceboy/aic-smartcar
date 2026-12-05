@@ -82,6 +82,8 @@ class ParkingManeuver:
         self.note = ""
         self.plan_reason = ""
         self.failure = ""
+        self.marking = None
+        self.marking_stopped = False
         self.acceptance = {}
         self.min_clearance = None
         self.endpoint = None
@@ -124,6 +126,7 @@ class ParkingManeuver:
 
             def accepted(segments):
                 return (sum(s.arc_len for s in segments) <= 33.0
+                        and (self.marking is None or self.marking.path_safe(segments, axle_body))
                         and swept.path_collision_free(segments, obstacles, axle_body, step=0.06)[0])
 
             candidates = [(label, path) for label, path in candidates if path and accepted(path)]
@@ -134,6 +137,8 @@ class ParkingManeuver:
                                       self.planner.feasible_arcs(pose, endpoint, self.min_radius, accepted))
             if not candidates:
                 self.plan_reason = self.note = "no checked arc family with reserved swept-body clearance"
+                if self.marking is not None:
+                    self.plan_reason = self.note = "无弧族同时满足车身标线和邻车净空"
         viable = []
         last_reason = self.plan_reason or "no nearby bounded-radius solution"
         for label, path in candidates:
@@ -179,11 +184,13 @@ class ParkingManeuver:
             self.planner.plan_two_arc(pose, self.endpoint, self.min_radius),
         ]
         paths = []
+        axle_body = AxleFootprint(footprint, self.axle_offset)
         for path in candidates:
             if not path:
                 continue
             length = sum(segment.arc_len for segment in path)
-            if length <= 16 and self.planner.path_collision_free(path, obstacles, AxleFootprint(footprint, self.axle_offset), step=0.12)[0]:
+            if (length <= 16 and (self.marking is None or self.marking.path_safe(path, axle_body)) and
+                    self.planner.path_collision_free(path, obstacles, axle_body, step=0.12)[0]):
                 paths.append((length, path))
         if not paths:
             return False
@@ -244,6 +251,21 @@ class ParkingManeuver:
 
     def step(self, msg, st, dt, goal):
         pose = (st.x, st.y, st.yaw)
+        footprint = VehicleFootprint(msg.main_vehicle.length or params.VEH_LEN,
+                                     msg.main_vehicle.width or params.VEH_W)
+        if self.marking is not None:
+            gear = msg.main_vehicle.gear
+            reverse = gear == GearMode.REVERSE
+            if not self.marking.stopping_envelope_safe(footprint, pose, st.v, -1 if reverse else 1,
+                                                       on_approach=self.plan is None):
+                self.marking_stopped = True
+                self.marking.evidence.setdefault("first_stop", {
+                    "t_s": round(st.sim_t, 3), "center_xy_yaw": pose,
+                    "speed_mps": round(st.v, 3), "on_approach": self.plan is None,
+                })
+            if self.marking_stopped:
+                self.failure = self.note = "实测车身或预测制动包络越出已核验标线范围"
+                return VehicleControl(gear=GearMode.REVERSE if reverse else GearMode.DRIVE, brake=0.12), False
         if self.slot is None:
             self.slot = observed_slot(msg, goal)
         if self.slot is None:
@@ -252,8 +274,6 @@ class ParkingManeuver:
                 self.failure = self.note
                 return VehicleControl(gear=GearMode.DRIVE, brake=0.10), False
             return None, False
-        footprint = VehicleFootprint(msg.main_vehicle.length or params.VEH_LEN,
-                                     msg.main_vehicle.width or params.VEH_W)
         obstacles = obstacle_shapes(msg, pose)
         clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
         inside = self._measure(st, footprint, pose, clearance)
