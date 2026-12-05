@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:22:37+08:00",
+  "updated": "2026-12-05T21:25:04+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1877,7 +1877,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "08 同配置复测",
+    "next": "08 满分画面后的同配置复测",
     "runs": [
       {
         "id": "25",
@@ -1950,6 +1950,16 @@
         "result_sha256": "fc4ef220b7670fa88a8e3328df3d803739b25a4ab894cc0e765e42a17712de78",
         "launch": "python run_scene.py --scene huanxingzhuanwan --v-cruise 5.1 --a-lat 1.8 --smooth 4.0 --turn-lookahead 8 --k-steer 4.5 --timeout 100 --settlement-wait 20 --no-record",
         "analysis": "原完整参考路452.856m，99.217s触发平台结束，末帧沿程451.901m，离终点1.213m，全车硬线重叠0，结算图100且Player.log没有总分。"
+      },
+      {
+        "id": "08",
+        "run": "212201_huanxingzhuanwan_r1",
+        "driver": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "status": "platform_complete_positive_ui_awaiting_confirmation",
+        "training_score": null,
+        "displayed_ui_score": 110,
+        "result_sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26",
+        "analysis": "同配置99.186s平台结束，侧线无交叠。UI 110待确认，SDK本地差分仍有6帧超限。"
       }
     ],
     "vla_pending": {
@@ -1961,6 +1971,12 @@
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/211929_huanxingzhuanwan_r1/result.jpg",
+        "status": "participant_confirmation_pending"
+      },
+      "08_212201": {
+        "scene": "08",
+        "value_shown": 110,
+        "result": "logs/runs/212201_huanxingzhuanwan_r1/result.jpg",
         "status": "participant_confirmation_pending"
       }
     }
