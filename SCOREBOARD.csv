@@ -11,7 +11,7 @@
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 12,fulushirushichu,辅路驶入驶出,110,110,OFFICIAL_SCORED,109.662,444.923,0,0,-1.5,150315_fulushirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-13,huandaoshirushichu,环岛驶入驶出,110,80,OFFICIAL_SCORED,137.337,443.743,279,11,-5.55,151417_huandaoshirushichu_r1 参赛者核对训练UI；SIDE重叠279帧
+13,huandaoshirushichu,环岛驶入驶出,110,100.0,OFFICIAL_SCORED,130.858,443.743,0,7,-3.03,200026_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
 16,shangxiapotingche,上下坡驻车,210,210.0,OFFICIAL_SCORED,39.06,80.0,0,0,-4.29,194512_shangxiapotingche_r1 Player.log 解析（第 1 条结算记录）；动作与交通证据见逐轮档案，未判稳定

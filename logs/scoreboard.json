@@ -1480,10 +1480,88 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\151417_huandaoshirushichu_r1",
         "revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92"
+      },
+      {
+        "ts": "2026-12-05T20:03:18",
+        "score": 80.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-13",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 3886,
+          "footprint_frames": 4005,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 245
+          },
+          "first_line_overlap": {
+            "SIDE_LINE": {
+              "sim_t": 34.76374,
+              "vehicle_xy": [
+                726.447,
+                125.653
+              ],
+              "line_segment_xy": [
+                724.72,
+                127.43,
+                720.73,
+                126.76
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "3",
+                  "lane": "6",
+                  "side": "right",
+                  "type": "SIDE_LINE"
+                }
+              ]
+            }
+          },
+          "required_traffic_evidence": "roundabout_entry_and_exit",
+          "traffic_rules_verified": false,
+          "requires_scenario_evidence": true
+        },
+        "time_s": 133.998,
+        "arrived": true,
+        "a_over_5": 11,
+        "lane": 177,
+        "min_gap": null,
+        "max_kmh": 18.1,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\195730_huandaoshirushichu_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T20:03:19",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-13",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 3795,
+          "footprint_frames": 3911,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "roundabout_entry_and_exit",
+          "traffic_rules_verified": false,
+          "requires_scenario_evidence": true
+        },
+        "time_s": 130.858,
+        "arrived": true,
+        "a_over_5": 7,
+        "lane": 44,
+        "min_gap": null,
+        "max_kmh": 18.22,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\200026_huandaoshirushichu_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 11 帧；车身线框重叠 SIDE_LINE 279帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 7 帧"
   },
   "dingzilukoutongxing": {
     "runs": [

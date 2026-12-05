@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-05T20:01:15+08:00",
-  "official_total": 3120.0,
+  "updated": "2026-12-05T20:04:02+08:00",
+  "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
     "REAL_FAILED": 1,
@@ -131,10 +131,10 @@
       "scene": "huandaoshirushichu",
       "name": "环岛驶入驶出",
       "max": 110,
-      "official": 80,
+      "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "evidence": "151417_huandaoshirushichu_r1",
-      "verification": "151417_huandaoshirushichu_r1 参赛者核对训练UI；SIDE重叠279帧"
+      "evidence": "200026_huandaoshirushichu_r1",
+      "verification": "200026_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定"
     },
     {
       "id": "14",
@@ -1081,6 +1081,24 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "8b9b4b23547c5f8ee9b93e5918d8d32c602e3e7cc722906a907b2dbbf372a5c0",
       "participant_reply": "已核对，两轮均为 200 分"
+    },
+    "195730_huandaoshirushichu_r1": {
+      "run": "195730_huandaoshirushichu_r1",
+      "scene": "huandaoshirushichu",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 80.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "e6a2dda120a48fb5c0fcb5d7aa0e198a212326162486a3dc2143e780ca11aee6",
+      "participant_reply": "已核对，分别为 80 分和 100 分"
+    },
+    "200026_huandaoshirushichu_r1": {
+      "run": "200026_huandaoshirushichu_r1",
+      "scene": "huandaoshirushichu",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "c5074715e8a4615649c1f53730ffa8150ddbe6772327f28fc2a0041eb34b20bf",
+      "participant_reply": "已核对，分别为 80 分和 100 分"
     }
   },
   "sprint_vla": [
@@ -1642,7 +1660,7 @@
     "candidate": "5ec458a",
     "report": "logs/basic-precision.json",
     "historical_base_training": 3100,
-    "confirmed_basic_delta": 20.0
+    "confirmed_basic_delta": 40.0
   },
   "training_log_confirmations": {
     "194512_shangxiapotingche_r1": {

@@ -1,22 +1,5 @@
 [
   {
-    "run": "151417_huandaoshirushichu_r1",
-    "revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
-    "csv_sha256": "a52f640ae60f72fe267775d33a627b823bfbab1fd6c3728c87a3c28236c64c3c",
-    "moving_frames": 3506,
-    "moving_frames_abs_steer_ge_0_98": 943,
-    "steer_reversals_across_both_0_8_thresholds": 80,
-    "median_seconds_between_reversals": 1.1030000000000015,
-    "p95_abs_lateral_error_m": 0.796,
-    "max_abs_lateral_error_m": 1.451,
-    "full_footprint_overlap": {
-      "SIDE_LINE": 279
-    },
-    "arrived": true,
-    "seconds": 137.337,
-    "accel_over_5": 11
-  },
-  {
     "run": "195730_huandaoshirushichu_r1",
     "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
     "csv_sha256": "f5cb93ce258c1d9eb3cf390f4f033ddd982df3e649770ce73b5daabe83ec9c83",
@@ -32,5 +15,20 @@
     "arrived": true,
     "seconds": 133.998,
     "accel_over_5": 11
+  },
+  {
+    "run": "200026_huandaoshirushichu_r1",
+    "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "csv_sha256": "f4e3a32027ccbb75682a9a5d444d0e8fed10e3ac04dca8567b236ba58a2eaf25",
+    "moving_frames": 3375,
+    "moving_frames_abs_steer_ge_0_98": 152,
+    "steer_reversals_across_both_0_8_thresholds": 2,
+    "median_seconds_between_reversals": 46.537499999999994,
+    "p95_abs_lateral_error_m": 0.212,
+    "max_abs_lateral_error_m": 1.07,
+    "full_footprint_overlap": {},
+    "arrived": true,
+    "seconds": 130.858,
+    "accel_over_5": 7
   }
 ]
