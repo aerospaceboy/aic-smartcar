@@ -4,7 +4,7 @@
 03,follow,车辆跟随,110,110,OFFICIAL_SCORED,17.884,80.0,0,4,-1.05,145240_follow_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 04,emergencystop,车辆紧急停止,110,110,OFFICIAL_SCORED,22.5,70.0,0,5,-4.07,145326_emergencystop_r1 参赛者核对训练UI；急停间距保持待核
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-06,uxingwan,U型弯,110,100,OFFICIAL_SCORED,40.1,141.873,0,6,-2.94,145655_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+06,uxingwan,U型弯,110,110.0,OFFICIAL_SCORED,40.154,141.873,0,5,-2.89,193027_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 07,lianxuzhuanwan,连续转弯,110,100,OFFICIAL_SCORED,56.998,152.605,0,19,-3.81,145805_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定

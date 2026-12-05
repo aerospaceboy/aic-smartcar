@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-05T19:00:26+08:00",
-  "official_total": 3100.0,
+  "updated": "2026-12-05T19:32:49",
+  "official_total": 3110.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
     "REAL_FAILED": 1,
@@ -62,10 +62,10 @@
       "scene": "uxingwan",
       "name": "U型弯",
       "max": 110,
-      "official": 100,
+      "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "145655_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "145655_uxingwan_r1"
+      "verification": "193027_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "193027_uxingwan_r1"
     },
     {
       "id": "07",
@@ -964,6 +964,15 @@
       "score": 200,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认最终版本这四轮"
+    },
+    "193027_uxingwan_r1": {
+      "run": "193027_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "ui_sha256": "ec80aa829cd5864637296961aa1011d0a49ec6fa87aa94eb75e5b0d9c020ab32",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对，确认 110 分"
     }
   },
   "sprint_vla": [

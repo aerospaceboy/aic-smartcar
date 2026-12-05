@@ -1,0 +1,462 @@
+{
+  "base": "4e1056e",
+  "candidate": "5ec458a",
+  "training_only": true,
+  "scope": "Null itemization means unavailable. Missing scores break the confirmed streak. Identical training runs do not establish generalization.",
+  "scenes": {
+    "06": {
+      "scene": "uxingwan",
+      "name": "U型弯",
+      "maximum": 110,
+      "historic_best_at_4e1056e": 100.0,
+      "historic_evidence": {
+        "run": "145655_uxingwan_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145655_uxingwan_r1/ui_confirmation.json",
+            "sha256": "c8a7fed2b1e742499f5ffbc89a5c60c441d1dcbb8540e78071a789d1f1c1f312"
+          },
+          {
+            "file": "logs/runs/145655_uxingwan_r1/result.jpg",
+            "sha256": "c6500322dc653f89f7902833e35f9c2711eca00bbf531811b6e8252485558978"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [
+        {
+          "run": "193027_uxingwan_r1",
+          "label": "baseline",
+          "purpose": "统一候选使用历史驾驶参数，核实到点、平台总分、安全指标。",
+          "command_log": "logs/precision-06-A.log",
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "uxingwan",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.8,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 0.0,
+            "settlement_wait_s": 25.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "score": 110.0,
+          "confirmed_score_evidence": "ui_confirmation.json＋result.jpg",
+          "score_file_sha256": "ec80aa829cd5864637296961aa1011d0a49ec6fa87aa94eb75e5b0d9c020ab32",
+          "points_below_maximum": 0.0,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 40.154,
+          "closest_goal_m": 1.23,
+          "accel_peak_mps2": 14.76,
+          "accel_min_mps2": -2.89,
+          "accel_over_5_frames": 5,
+          "hard_line_overlap_frames": {},
+          "traffic_verified": null,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 1
+        }
+      ],
+      "current_best_verified_trial": "193027_uxingwan_r1",
+      "current_best_score": 110.0,
+      "current_consecutive_full": 1,
+      "analysis": "基线结算仅有总分。193027起步0.769–0.902s五帧纵向加速度超过5，仍确认110。仅依据本地超限帧不能归因评分。193333结果画面显示加速度警告。",
+      "next_experiment": "保持原源码/路径/保护，先连续复测；仅改已标定的起步模式作对照。",
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "07": {
+      "scene": "lianxuzhuanwan",
+      "name": "连续转弯",
+      "maximum": 110,
+      "historic_best_at_4e1056e": 100.0,
+      "historic_evidence": {
+        "run": "145805_lianxuzhuanwan_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145805_lianxuzhuanwan_r1/ui_confirmation.json",
+            "sha256": "b631e182b2e501e644ace8b1ea834312ffaf17532c173b5793982f66719050ef"
+          },
+          {
+            "file": "logs/runs/145805_lianxuzhuanwan_r1/result.jpg",
+            "sha256": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "11": {
+      "scene": "cheliangbiandao",
+      "name": "车辆变道",
+      "maximum": 110,
+      "historic_best_at_4e1056e": 100.0,
+      "historic_evidence": {
+        "run": "145012_cheliangbiandao_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145012_cheliangbiandao_r1/ui_confirmation.json",
+            "sha256": "b4b7e5049efc17118bed47a031f3e2724f13a1fd4e10ddbc0dd70981d116012b"
+          },
+          {
+            "file": "logs/runs/145012_cheliangbiandao_r1/result.jpg",
+            "sha256": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "16": {
+      "scene": "shangxiapotingche",
+      "name": "上下坡驻车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "181719_shangxiapotingche_r1",
+        "training_score": 200.0,
+        "source": "Player.log＋summary.json",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181719_shangxiapotingche_r1/Player.log",
+            "sha256": "bdb78c7881ba1f0d5f0275054472954595d551bb3d99ac76ea6e7410981ddaab"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [
+        "181719_shangxiapotingche_r1"
+      ],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "17": {
+      "scene": "dingzilukoutongxing",
+      "name": "丁字路口通行",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "161137_dingzilukoutongxing_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/161137_dingzilukoutongxing_r1/ui_confirmation.json",
+            "sha256": "0d4318d75cc5206846572ceba5b95794677793fc4505fa0cfc24b9894c519e7c"
+          },
+          {
+            "file": "logs/runs/161137_dingzilukoutongxing_r1/result.jpg",
+            "sha256": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "19": {
+      "scene": "wubaohuzuozhuan",
+      "name": "无保护左转",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "150917_wubaohuzuozhuan_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/150917_wubaohuzuozhuan_r1/ui_confirmation.json",
+            "sha256": "972eccf019d96f9955bd59d429ca1982c2f57e1ac6a0585a421d2a4e744981d5"
+          },
+          {
+            "file": "logs/runs/150917_wubaohuzuozhuan_r1/result.jpg",
+            "sha256": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "13": {
+      "scene": "huandaoshirushichu",
+      "name": "环岛驶入驶出",
+      "maximum": 110,
+      "historic_best_at_4e1056e": 80.0,
+      "historic_evidence": {
+        "run": "151417_huandaoshirushichu_r1",
+        "training_score": 80.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/151417_huandaoshirushichu_r1/ui_confirmation.json",
+            "sha256": "0a7bce5310796af4538d14134944c341ed5b303fca6c5249c002f83acef8186e"
+          },
+          {
+            "file": "logs/runs/151417_huandaoshirushichu_r1/result.jpg",
+            "sha256": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "21": {
+      "scene": "chunzhichedaoboche",
+      "name": "垂直车道泊车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "181836_chunzhichedaoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181836_chunzhichedaoboche_r1/ui_confirmation.json",
+            "sha256": "2fab55d41d36c693710404a6ddfb7fffaface2baee9745aff60459502cda73fd"
+          },
+          {
+            "file": "logs/runs/181836_chunzhichedaoboche_r1/result.jpg",
+            "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [
+        "181836_chunzhichedaoboche_r1"
+      ],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "24": {
+      "scene": "xiepoboche",
+      "name": "斜坡泊车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "182156_xiepoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/182156_xiepoboche_r1/ui_confirmation.json",
+            "sha256": "1c06d8e65d51744d9401b30122cce72f58f49dd5c32804bd12434086e3f65aa9"
+          },
+          {
+            "file": "logs/runs/182156_xiepoboche_r1/result.jpg",
+            "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [
+        "182156_xiepoboche_r1"
+      ],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "22": {
+      "scene": "pingxingchedaoboche",
+      "name": "平行车道泊车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": 200.0,
+      "historic_evidence": {
+        "run": "182008_pingxingchedaoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/182008_pingxingchedaoboche_r1/ui_confirmation.json",
+            "sha256": "7cec091b2544ebb03c30fcdc894f5bcc68267db54e629d46a99c3a8f13cd0ad5"
+          },
+          {
+            "file": "logs/runs/182008_pingxingchedaoboche_r1/result.jpg",
+            "sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786"
+          }
+        ]
+      },
+      "scored_unified_runs_before_sprint": [
+        "182008_pingxingchedaoboche_r1"
+      ],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "25": {
+      "scene": "lvdengjinxing",
+      "name": "绿灯禁行",
+      "maximum": 210,
+      "historic_best_at_4e1056e": null,
+      "historic_evidence": null,
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "23": {
+      "scene": "yixingchedaoboche",
+      "name": "异形车道泊车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": null,
+      "historic_evidence": null,
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "14": {
+      "scene": "zuocechedaochaoche",
+      "name": "左侧车道超车",
+      "maximum": 110,
+      "historic_best_at_4e1056e": null,
+      "historic_evidence": null,
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "15": {
+      "scene": "fuzalukuangchaoche",
+      "name": "复杂路况超车",
+      "maximum": 210,
+      "historic_best_at_4e1056e": null,
+      "historic_evidence": null,
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    },
+    "08": {
+      "scene": "huanxingzhuanwan",
+      "name": "环形转弯",
+      "maximum": 110,
+      "historic_best_at_4e1056e": null,
+      "historic_evidence": null,
+      "scored_unified_runs_before_sprint": [],
+      "trials": [],
+      "current_best_verified_trial": null,
+      "current_best_score": null,
+      "current_consecutive_full": 0,
+      "analysis": null,
+      "next_experiment": null,
+      "generalization": null,
+      "affected_scene_regression": null,
+      "blocker": null
+    }
+  }
+}
