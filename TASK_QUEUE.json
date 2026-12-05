@@ -5,8 +5,8 @@
     "OFFICIAL_PASS": 11,
     "HISTORICAL_TELEMETRY": 6,
     "REAL_FAILED": 1,
-    "UI_PENDING": 3,
-    "REAL_PARTIAL": 6
+    "UI_PENDING": 4,
+    "REAL_PARTIAL": 5
   },
   "tasks": [
     {
@@ -214,9 +214,9 @@
       "name": "平行车道泊车",
       "max": 210,
       "official": null,
-      "status": "REAL_PARTIAL",
+      "status": "UI_PENDING",
       "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分",
-      "evidence": "152514_pingxingchedaoboche_r1"
+      "evidence": "152949_pingxingchedaoboche_r1"
     },
     {
       "id": "23",
@@ -748,6 +748,11 @@
       "evidence": "logs/runs/152833_fuzalukuangchaoche_r1/summary.json",
       "state": "REAL_PARTIAL",
       "note": "同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回"
+    },
+    "152949": {
+      "evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "UI200；D/D/R/R/D整车入位边距0.010m；最小障碍净距0.182m；零标线重叠，未判稳定"
     }
   }
 }
