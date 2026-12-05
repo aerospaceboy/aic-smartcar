@@ -27,3 +27,6 @@
 {"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115536_yixingchedaoboche_r1/summary.json"}
 {"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115636_xiepoboche_r1/summary.json"}
 {"ts": "2026-12-05T12:00:58", "work": "parking_trace", "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json"}
+{"ts": "2026-12-05T12:02:57", "scene_id": "01", "work": "runtime_regression", "official_score": 110.0, "time_s": 26.512, "final_speed_mps": 2.91, "evidence": "logs/runs/115943_straight_r1/summary.json"}
+{"ts": "2026-12-05T12:02:57", "scene_id": "02", "work": "runtime_regression", "official_score": null, "time_s": 19.491, "final_speed_mps": 0.0, "evidence": "logs/runs/120028_stop_r1/summary.json"}
+{"ts": "2026-12-05T12:02:57", "scene_id": "16", "work": "runtime_regression", "official_score": 200.0, "time_s": 38.557, "final_speed_mps": -0.003, "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"}

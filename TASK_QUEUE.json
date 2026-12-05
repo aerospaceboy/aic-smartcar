@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:00:58",
+  "updated": "2026-12-05T12:02:57",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -301,6 +301,26 @@
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
       "next": "由赛方提供仿真场景"
+    }
+  },
+  "runtime_regression": {
+    "01": {
+      "official_score": 110.0,
+      "time_s": 26.512,
+      "final_speed_mps": 2.91,
+      "evidence": "logs/runs/115943_straight_r1/summary.json"
+    },
+    "02": {
+      "official_score": null,
+      "time_s": 19.491,
+      "final_speed_mps": 0.0,
+      "evidence": "logs/runs/120028_stop_r1/summary.json"
+    },
+    "16": {
+      "official_score": 200.0,
+      "time_s": 38.557,
+      "final_speed_mps": -0.003,
+      "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"
     }
   }
 }
