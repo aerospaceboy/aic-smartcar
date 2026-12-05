@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:13:18+08:00",
+  "updated": "2026-12-05T21:20:06+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1876,7 +1876,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "23/14/15/08",
+    "next": "08曲率对照",
     "runs": [
       {
         "id": "25",
@@ -1885,7 +1885,64 @@
         "training_score": null,
         "status": "protected_wait",
         "analysis": "2240帧无进向路0灯态。车头线前1.599m；两张前视原图距线6.633m与2.600m，未识别可关联的本车灯。独立复算收到157帧CAR占用，2240帧有与灯柱共址STATIC；离开观察样本不证明出口可用。"
+      },
+      {
+        "id": "23",
+        "status": "offline_blocked",
+        "training_score": null,
+        "evidence": "logs/parking23-reference-boundary-review.json",
+        "analysis": "公开车位0.452m²跨同一侧线；置换中心/后轴坐标不改变四角。现有膨胀候选无有效全车轨迹。"
+      },
+      {
+        "id": "14",
+        "status": "offline_blocked",
+        "training_score": null,
+        "evidence": "logs/overtake_review/14_15_relative_motion_audit.json",
+        "analysis": "预算重算125.407m，可用53.07m。沿实测目标轨迹及车速，保护线前零回道耗时也只领先4.90m，低于15m约束。"
+      },
+      {
+        "id": "15",
+        "status": "offline_blocked",
+        "training_score": null,
+        "evidence": "logs/overtake_review/14_15_relative_motion_audit.json",
+        "analysis": "左道24.690s重新清空剩5.310s；瞬时峰速和静止前车的乐观情况，超越后稳定仍缺0.281s。"
+      },
+      {
+        "id": "08",
+        "run": "211208_huanxingzhuanwan_r1",
+        "driver": "5ec458a",
+        "status": "training_ui_zero_awaiting_confirmation",
+        "training_score": null,
+        "evidence": "logs/runs/211208_huanxingzhuanwan_r1/time_budget.json",
+        "analysis": "100s进度412.685/452.856m，整车标线重叠0，大幅反向0。UI 0并缺日志确认。剩40.171m里27.367m落在降速目标时间。"
+      },
+      {
+        "id": "L4",
+        "status": "offline_blocked",
+        "training_score": null,
+        "evidence": "logs/l4-l5-recovery-offline-dad1b07.json",
+        "analysis": "旧第二项超时，跳关下一帧实际重定位。环岛入口驻车和18.95m新路线有证据，后续动态冲突及全车边界未满足。"
+      },
+      {
+        "id": "L5",
+        "status": "offline_blocked",
+        "training_score": null,
+        "evidence": "logs/l4-l5-recovery-offline-dad1b07.json",
+        "analysis": "第5项曾重开且有1633帧硬线重叠，第6项停止线前停车通过，784帧无直接进向灯态，进入路口门不成立。"
+      },
+      {
+        "id": "VLATEXT",
+        "run": "20261205_211558_286904_vla_TextNavParking",
+        "driver": "d8c69c4",
+        "training_score": 0,
+        "score_evidence": "Player.log 总分: 0.00",
+        "status": "diagnostic_complete_task_incomplete",
+        "analysis": "同名时钟99.9851456→0.0333327，SDK只写1次，原牌OCR可核，未发生400，SDK未见platform_end。驻车诊断结束，没有导航泊车行为。"
       }
-    ]
+    ],
+    "vla_pending": {
+      "parking_zone_violation": "缺近拍可核车贴和参赛队独立巡检方案",
+      "functional_zone_compliance": "缺同时覆盖牌面、车辆类型和可核车贴的参赛队独立巡检方案"
+    }
   }
 }

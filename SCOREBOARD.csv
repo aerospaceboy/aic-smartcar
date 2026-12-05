@@ -6,7 +6,7 @@
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 06,uxingwan,U型弯,110,110.0,OFFICIAL_SCORED,40.139,141.873,0,6,-3.01,193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 07,lianxuzhuanwan,连续转弯,110,100.0,OFFICIAL_SCORED,54.36,152.605,0,12,-3.51,194159_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
+08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.979,452.856,0,5,-2.12,211208全路412.685/452.856m，余40.171m；整车标线0，UI0待核，历史135629证据保留
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
@@ -23,7 +23,7 @@
 22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,73.154,33.306,0,86,-14.46,182008_pingxingchedaoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.010m，记录保持4.283s；中/侧线复算0帧重叠，未判稳定
 23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分；171030原地可见1泊位/无SDK停止线，未新增入位；141536复算37.887–85.026s停滞全程D挡/反馈刹车0，先有侧线重叠及0.148m高程变化 141536几何离线反例：车位中心偏移0.195m，整车距公开侧线0.0222m，仍低于本地规划余量。
 24,xiepoboche,斜坡泊车,210,200,OFFICIAL_SCORED,94.901,40.535,0,173,-8.44,182156_xiepoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.075m，记录保持3.725s；中/侧线复算0帧重叠，未判稳定
-25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,75.011,74.19,0,1,-4.38,170239 本车车头线前约1.60m保持60.817s；2235帧出向同轴同相，出口CAR占用140帧。本车进向灯头关联未证实，无通行或得分 与L5对照：1850个近线样本无进向灯直接匹配，出向同相不能确定通行权。
+25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,75.015,74.19,0,0,-4.25,210959线前1.599m安全驻车，2240帧无进向灯态；实车出口占用157帧；原始SDK图像证据保留，未放行、无评分
 26,chelianghuiru,车辆汇入,110,110,OFFICIAL_SCORED,20.692,30.996,149,0,-1.92,145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 27,cheliangqiechu,车辆切出,110,110,OFFICIAL_SCORED,38.855,99.787,0,0,-1.05,150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 L1,lianxu,连续道路 L1,,620,OFFICIAL_SCORED,359.897,1339.577,386,31,-5.67,153130_lianxu_r1 参赛者核对训练UI；4次SDK切换+末段泊入，MIDDLE386帧

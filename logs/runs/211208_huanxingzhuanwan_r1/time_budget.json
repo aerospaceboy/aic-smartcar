@@ -1,0 +1,26 @@
+{
+  "run": "211208_huanxingzhuanwan_r1",
+  "time_s": 99.979,
+  "required_mps": 4.52856,
+  "actual_peak_mps": 4.997,
+  "remaining_m": 40.171,
+  "first_required_speed_s": 7.466,
+  "groups": {
+    "launch_until_required_speed": {
+      "seconds": 7.466,
+      "progress_m": 22.878,
+      "signed_deficit_m": 10.932
+    },
+    "cruise_target": {
+      "seconds": 42.707,
+      "progress_m": 191.624,
+      "signed_deficit_m": 1.777
+    },
+    "reduced_command_target": {
+      "seconds": 49.806,
+      "progress_m": 198.182,
+      "signed_deficit_m": 27.367
+    }
+  },
+  "observed_cross_frames": 0
+}

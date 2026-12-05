@@ -1,0 +1,283 @@
+[
+  {
+    "image": "004_000.80s.png",
+    "camera": "0",
+    "sim_t": 0.80153,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            114.0
+          ],
+          [
+            404.0,
+            114.0
+          ],
+          [
+            404.0,
+            129.0
+          ],
+          [
+            224.0,
+            129.0
+          ]
+        ],
+        "text": "100秒内找到空的停车位",
+        "confidence": 0.9952775488297144
+      },
+      {
+        "box": [
+          [
+            222.0,
+            132.0
+          ],
+          [
+            406.0,
+            132.0
+          ],
+          [
+            406.0,
+            149.0
+          ],
+          [
+            222.0,
+            149.0
+          ]
+        ],
+        "text": "停车，并且全程不得超过",
+        "confidence": 0.9617116938937794
+      },
+      {
+        "box": [
+          [
+            281.0,
+            149.0
+          ],
+          [
+            348.0,
+            149.0
+          ],
+          [
+            348.0,
+            167.0
+          ],
+          [
+            281.0,
+            167.0
+          ]
+        ],
+        "text": "30km/h",
+        "confidence": 0.9900392095247904
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.995,
+          "line_height_px": 15.0,
+          "contrast": 89.0,
+          "edge_variance": 3229.64,
+          "reasons": []
+        },
+        {
+          "confidence": 0.962,
+          "line_height_px": 17.0,
+          "contrast": 91.0,
+          "edge_variance": 3201.98,
+          "reasons": []
+        },
+        {
+          "confidence": 0.99,
+          "line_height_px": 18.0,
+          "contrast": 96.45,
+          "edge_variance": 2632.95,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+        "TimeText": "100秒内",
+        "LocationText": "空的停车位",
+        "ActionText": "找到并停车，并且全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "005_000.80s.png",
+    "camera": "1",
+    "sim_t": 0.80153,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "006_000.80s.png",
+    "camera": "2",
+    "sim_t": 0.80153,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "007_000.80s.png",
+    "camera": "3",
+    "sim_t": 0.80153,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "008_001.61s.png",
+    "camera": "0",
+    "sim_t": 1.60758781,
+    "clock_epoch": 0,
+    "report_epoch": 1,
+    "public_sub_scene": "文本导航与规范停车",
+    "live_epoch": true,
+    "reporting_open": true,
+    "text": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            114.0
+          ],
+          [
+            404.0,
+            114.0
+          ],
+          [
+            404.0,
+            129.0
+          ],
+          [
+            224.0,
+            129.0
+          ]
+        ],
+        "text": "100秒内找到空的停车位",
+        "confidence": 0.9973793377478918
+      },
+      {
+        "box": [
+          [
+            223.0,
+            132.0
+          ],
+          [
+            406.0,
+            132.0
+          ],
+          [
+            406.0,
+            149.0
+          ],
+          [
+            223.0,
+            149.0
+          ]
+        ],
+        "text": "停车，并且全程不得超过",
+        "confidence": 0.9717275500297546
+      },
+      {
+        "box": [
+          [
+            281.0,
+            149.0
+          ],
+          [
+            348.0,
+            150.0
+          ],
+          [
+            347.0,
+            168.0
+          ],
+          [
+            281.0,
+            166.0
+          ]
+        ],
+        "text": "30km/h",
+        "confidence": 0.9927124480406443
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.997,
+          "line_height_px": 15.0,
+          "contrast": 88.0,
+          "edge_variance": 3169.68,
+          "reasons": []
+        },
+        {
+          "confidence": 0.972,
+          "line_height_px": 17.0,
+          "contrast": 91.45,
+          "edge_variance": 3197.87,
+          "reasons": []
+        },
+        {
+          "confidence": 0.993,
+          "line_height_px": 17.0,
+          "contrast": 97.0,
+          "edge_variance": 2563.33,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h",
+        "TimeText": "100秒内",
+        "LocationText": "空的停车位",
+        "ActionText": "找到并停车，并且全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  }
+]

@@ -1,0 +1,290 @@
+{
+  "route_m": 452.85636787410374,
+  "published_points": 454,
+  "peak_basis_mps": 4.997,
+  "preview_m": 8.0,
+  "required_average_mps": 4.528563678741038,
+  "profiles": [
+    {
+      "smooth_m": 2.0,
+      "ideal_s": 128.60295491195674,
+      "max_curvature_per_m": 0.34513505666277144,
+      "peak_curvature_station_m": 81.9740003657318,
+      "distance_where_curvature_caps_speed_m": 250.42057428799777,
+      "max_lateral_demand_against_2m_curvature_mps2": 1.8000000000000005,
+      "route_probe_m": [
+        {
+          "s_m": 0.0,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 0.0
+        },
+        {
+          "s_m": 40.9870001828659,
+          "curvature_per_m": 0.006748984356902946,
+          "planned_speed_mps": 2.6465770797373493
+        },
+        {
+          "s_m": 81.9740003657318,
+          "curvature_per_m": 0.34513505666277144,
+          "planned_speed_mps": 2.283714005470544
+        },
+        {
+          "s_m": 123.4608420142424,
+          "curvature_per_m": 5.192826891296581e-06,
+          "planned_speed_mps": 2.833042417061928
+        },
+        {
+          "s_m": 164.44784219710832,
+          "curvature_per_m": 0.0019153340282787594,
+          "planned_speed_mps": 2.806682811181904
+        },
+        {
+          "s_m": 205.4348423799742,
+          "curvature_per_m": 0.003052097398103547,
+          "planned_speed_mps": 3.108892354359962
+        },
+        {
+          "s_m": 246.9216840284848,
+          "curvature_per_m": 0.00047900306552565704,
+          "planned_speed_mps": 3.179981210935697
+        },
+        {
+          "s_m": 287.9086842113507,
+          "curvature_per_m": 0.15653629285004167,
+          "planned_speed_mps": 3.3910073437394455
+        },
+        {
+          "s_m": 328.89568439421663,
+          "curvature_per_m": 0.009255594091189057,
+          "planned_speed_mps": 3.634163236817758
+        },
+        {
+          "s_m": 370.38252604272725,
+          "curvature_per_m": 0.005951443831262397,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 411.3695262255931,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 3.4743238817861153
+        },
+        {
+          "s_m": 452.85636787410374,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 1.2
+        }
+      ]
+    },
+    {
+      "smooth_m": 3.0,
+      "ideal_s": 115.42081901750961,
+      "max_curvature_per_m": 0.2379574090619787,
+      "peak_curvature_station_m": 81.9740003657318,
+      "distance_where_curvature_caps_speed_m": 249.92073282235305,
+      "max_lateral_demand_against_2m_curvature_mps2": 2.757523169305554,
+      "route_probe_m": [
+        {
+          "s_m": 0.0,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 0.0
+        },
+        {
+          "s_m": 40.9870001828659,
+          "curvature_per_m": 0.00313345751332231,
+          "planned_speed_mps": 3.2757283516131674
+        },
+        {
+          "s_m": 81.9740003657318,
+          "curvature_per_m": 0.2379574090619787,
+          "planned_speed_mps": 2.750341593751573
+        },
+        {
+          "s_m": 123.4608420142424,
+          "curvature_per_m": 5.381994330006113e-07,
+          "planned_speed_mps": 3.2707871601916745
+        },
+        {
+          "s_m": 164.44784219710832,
+          "curvature_per_m": 0.0016957006564325547,
+          "planned_speed_mps": 3.126534684410356
+        },
+        {
+          "s_m": 205.4348423799742,
+          "curvature_per_m": 0.0026890713575528115,
+          "planned_speed_mps": 3.5289971327157303
+        },
+        {
+          "s_m": 246.9216840284848,
+          "curvature_per_m": 0.002190413197017659,
+          "planned_speed_mps": 3.738132254562134
+        },
+        {
+          "s_m": 287.9086842113507,
+          "curvature_per_m": 0.12258583673554636,
+          "planned_speed_mps": 3.8319170975277115
+        },
+        {
+          "s_m": 328.89568439421663,
+          "curvature_per_m": 0.00492562514765496,
+          "planned_speed_mps": 4.0129053481508175
+        },
+        {
+          "s_m": 370.38252604272725,
+          "curvature_per_m": 0.005294798603228801,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 411.3695262255931,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 4.018699213849753
+        },
+        {
+          "s_m": 452.85636787410374,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 1.2
+        }
+      ]
+    },
+    {
+      "smooth_m": 4.0,
+      "ideal_s": 106.18225038343061,
+      "max_curvature_per_m": 0.1814786451323772,
+      "peak_curvature_station_m": 81.9740003657318,
+      "distance_where_curvature_caps_speed_m": 240.92358644074835,
+      "max_lateral_demand_against_2m_curvature_mps2": 3.7174074069492726,
+      "route_probe_m": [
+        {
+          "s_m": 0.0,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 0.0
+        },
+        {
+          "s_m": 40.9870001828659,
+          "curvature_per_m": 0.0018581026477949214,
+          "planned_speed_mps": 3.8033682300064617
+        },
+        {
+          "s_m": 81.9740003657318,
+          "curvature_per_m": 0.1814786451323772,
+          "planned_speed_mps": 3.1493685656271
+        },
+        {
+          "s_m": 123.4608420142424,
+          "curvature_per_m": 3.0273877481419737e-07,
+          "planned_speed_mps": 3.6684545363893775
+        },
+        {
+          "s_m": 164.44784219710832,
+          "curvature_per_m": 0.00028277793068661773,
+          "planned_speed_mps": 3.4642027409677665
+        },
+        {
+          "s_m": 205.4348423799742,
+          "curvature_per_m": 0.0015120957129448242,
+          "planned_speed_mps": 3.9377557191168733
+        },
+        {
+          "s_m": 246.9216840284848,
+          "curvature_per_m": 0.0026145406072193237,
+          "planned_speed_mps": 4.225329931087169
+        },
+        {
+          "s_m": 287.9086842113507,
+          "curvature_per_m": 0.09883828632668126,
+          "planned_speed_mps": 4.267501172268553
+        },
+        {
+          "s_m": 328.89568439421663,
+          "curvature_per_m": 0.00321313718296633,
+          "planned_speed_mps": 4.419495593673432
+        },
+        {
+          "s_m": 370.38252604272725,
+          "curvature_per_m": 0.0023910961341866844,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 411.3695262255931,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 4.520669181752878
+        },
+        {
+          "s_m": 452.85636787410374,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 1.2
+        }
+      ]
+    },
+    {
+      "smooth_m": 6.0,
+      "ideal_s": 96.27505306830942,
+      "max_curvature_per_m": 0.12187227773820838,
+      "peak_curvature_station_m": 81.9740003657318,
+      "distance_where_curvature_caps_speed_m": 118.46242735779535,
+      "max_lateral_demand_against_2m_curvature_mps2": 5.583532780624746,
+      "route_probe_m": [
+        {
+          "s_m": 0.0,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 0.0
+        },
+        {
+          "s_m": 40.9870001828659,
+          "curvature_per_m": 0.0015580047426962894,
+          "planned_speed_mps": 4.661254649712473
+        },
+        {
+          "s_m": 81.9740003657318,
+          "curvature_per_m": 0.12187227773820838,
+          "planned_speed_mps": 3.8431186124846803
+        },
+        {
+          "s_m": 123.4608420142424,
+          "curvature_per_m": 0.012087858220705352,
+          "planned_speed_mps": 4.36434451547412
+        },
+        {
+          "s_m": 164.44784219710832,
+          "curvature_per_m": 0.00012264399711669008,
+          "planned_speed_mps": 4.062416982003798
+        },
+        {
+          "s_m": 205.4348423799742,
+          "curvature_per_m": 0.0006773446383565975,
+          "planned_speed_mps": 4.6787191251324725
+        },
+        {
+          "s_m": 246.9216840284848,
+          "curvature_per_m": 0.0011660429899327059,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 287.9086842113507,
+          "curvature_per_m": 0.06965699109511568,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 328.89568439421663,
+          "curvature_per_m": 0.0014241345437070113,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 370.38252604272725,
+          "curvature_per_m": 0.0007894677287058122,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 411.3695262255931,
+          "curvature_per_m": 0.0027156806755921402,
+          "planned_speed_mps": 4.997
+        },
+        {
+          "s_m": 452.85636787410374,
+          "curvature_per_m": 0.0,
+          "planned_speed_mps": 1.2
+        }
+      ]
+    }
+  ],
+  "scope": "Ideal kinematic replay using the existing curvature evaluator, measured peak and nominal accel/decel. No drag, tracking errors, or boundary or collision guarantees. The 2m profile is a common diagnostic comparator for lateral demand, not ground truth."
+}
