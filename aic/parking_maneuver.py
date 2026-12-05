@@ -579,7 +579,9 @@ class StationaryParkingManeuver(ParkingManeuver):
 class MarkingStationaryParkingManeuver(StationaryParkingManeuver):
     # Training-run 140804 found a checked arc near this distance after the
     # vehicle had approached along the published lane centerline.
-    stop_target_m = 8.6
+    # In run 142752 the actual standstill was 0.195 m farther from the slot
+    # than the longitudinal brake estimate, without touching either lane border.
+    stop_target_m = 8.4
     tracking_deviation_guard = True
 
     def _staging_distance(self, pose, target, distance, staging_lead):
