@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T13:53:36",
+  "updated": "2026-12-05T13:58:39",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -445,6 +445,15 @@
         "restarts": 1,
         "first_block": "连续转弯200秒SDK自动重开，可信s1257.627m",
         "official_score": null
+      },
+      "L4": {
+        "evidence": "logs/runs/135214_lianxu4_r1/summary.json",
+        "status": "REAL_PARTIAL",
+        "checkpoint_transitions": 1,
+        "elements": 12,
+        "restarts": 1,
+        "first_block": "连续转弯200秒自动重开",
+        "official_score": null
       }
     }
   },
@@ -493,10 +502,9 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "vla-parking-scout",
-        "vla-zone-slow-board"
+        "continuous-l4-evidence"
       ],
-      "current": "logs/runs/135214_lianxu4_r1/"
+      "current": "08及基础场景批量取证"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -505,18 +513,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "lianxu4",
-        "tag": "continuous-l4-evidence",
-        "opts": [
-          "--v-cruise",
-          "4.5",
-          "--a-lat",
-          "1.5",
-          "--timeout",
-          "1250"
-        ]
-      },
       {
         "scene": "huanxingzhuanwan",
         "tag": "ring-lookahead-8",
