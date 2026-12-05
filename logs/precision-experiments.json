@@ -205,6 +205,31 @@
       }
     ],
     "blocker": "B仍有7帧加速度超限，5帧在404.5至414.9m；训练未满分。",
-    "generalization": "logs/precision-13-generalization.json；4.5增益/1.5弯速配置，18组半径12/30/50m、横偏及速度的坐标刚体变换对照，控制量最大差1.54e-12。开环检验，未覆盖执行器或交通时序。"
+    "generalization": "logs/precision-13-generalization.json；4.5增益/1.5弯速配置，18组半径12/30/50m、横偏及速度的坐标刚体变换对照，控制量最大差1.54e-12。开环检验，未覆盖执行器或交通时序。",
+    "reproduce": "python run_scene.py --scene huandaoshirushichu --a-lat 1.5 --k-steer 4.5 --timeout 198 --settlement-wait 15 --rounds 1 --no-record"
+  },
+  "08": {
+    "analysis": "13增益对照给出新的实车训练依据。08历史运行135629中，速度>1m/s时跨越±0.8的转向反向88次、近满舵863帧；06同指标0/0，未普遍调整控制器。",
+    "next_experiment": "在完整452.856m与100s时限下保持原弯速和8m曲率预瞄，复测统一版本，再对照k_steer 4.5，检查真实里程、压线及结算。",
+    "trials": []
+  },
+  "21": {
+    "analysis": "基线入位边距0.129m、航向0.31°、全程最小障碍净距0.215m、超限55帧，B入位边距0.13m、航向0.21°、最小障碍净距0.217m、超限63帧，进场超限18→17。A无可核分图，B图显示200。",
+    "next_experiment": "保留原有200分配置；未消除低速冲击，不推广进场变更。",
+    "trials": [
+      {
+        "run": "200643_chunzhichedaoboche_r1",
+        "label": "A",
+        "purpose": "复测冻结垂直泊车候选的全车边界、终姿及进场加速度。",
+        "command_log": "logs/precision-21-A.log"
+      },
+      {
+        "run": "200908_chunzhichedaoboche_r1",
+        "label": "B-approach",
+        "purpose": "仅改变SDK车道进场段巡航1.1→1.3m/s，检查进场冲击、边距和碰撞净距。",
+        "command_log": "logs/precision-21-B-approach.log"
+      }
+    ],
+    "generalization": "两轮实测终姿回放，单独施加±2cm横移、±0.5°航偏或车位宽缩小4cm后，两轮最小入位边距仍分别0.108/0.109m，见logs/precision-21-parking-sensitivity.json。仅静态几何复算。"
   }
 }

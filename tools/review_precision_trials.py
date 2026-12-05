@@ -80,6 +80,7 @@ def report():
             "trials": trials, "current_best_verified_trial": best["run"] if best else None,
             "current_best_score": best["score"] if best else None, "current_consecutive_full": streak,
             "longest_consecutive_full": longest_streak, "repeat_full_after_first": max(0, longest_streak - 1),
+            "reproduce_best_training_candidate": case.get("reproduce"),
             "analysis": case.get("analysis"), "next_experiment": case.get("next_experiment"),
             "generalization": case.get("generalization"), "affected_scene_regression": case.get("regression"),
             "blocker": case.get("blocker")}

@@ -1,0 +1,36 @@
+{
+  "200643_chunzhichedaoboche_r1": {
+    "run": "200643_chunzhichedaoboche_r1",
+    "final_slot_margins_m": {
+      "observed": 0.12899,
+      "shift_left_2cm": 0.14499,
+      "shift_right_2cm": 0.10899,
+      "yaw_plus_half_degree": 0.13402,
+      "yaw_minus_half_degree": 0.10808,
+      "slot_4cm_narrower": 0.10899
+    },
+    "transformed_margin_m": 0.12899,
+    "sampled_fixed_obstacle_gap_by_lateral_shift_m": {
+      "0": 0.21469,
+      "0.02": 0.23201,
+      "-0.02": 0.19736
+    }
+  },
+  "200908_chunzhichedaoboche_r1": {
+    "run": "200908_chunzhichedaoboche_r1",
+    "final_slot_margins_m": {
+      "observed": 0.13019,
+      "shift_left_2cm": 0.15019,
+      "shift_right_2cm": 0.11019,
+      "yaw_plus_half_degree": 0.12683,
+      "yaw_minus_half_degree": 0.10926,
+      "slot_4cm_narrower": 0.11019
+    },
+    "transformed_margin_m": 0.13019,
+    "sampled_fixed_obstacle_gap_by_lateral_shift_m": {
+      "0": 0.2168,
+      "0.02": 0.23406,
+      "-0.02": 0.19953
+    }
+  }
+}
