@@ -5,7 +5,9 @@ from types import SimpleNamespace as Data
 from metacar import GearMode, ObstacleType, VehicleControl
 import pytest
 
-from aic.continuous import L1_PARK_AUDIT_KEY, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route
+from aic.continuous import (
+    L1_PARK_AUDIT_KEY, L1_PARK_SLOW_KEY, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route,
+)
 from aic.continuous_parking import L1VerticalParkTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
@@ -63,7 +65,8 @@ def test_l2_final_parallel_parking_waits_for_p_feedback_and_uses_existing_audit(
     approach = Data(name="道路", start_point=point(0, 0), end_point=point(10, 0))
     parking = Data(name="平行车道泊车", start_point=point(10, 0), end_point=point(65, 0))
     static = scene(points, elements=[approach, parking])
-    task = ContinuousTask(RoutePath(points), approach.end_point, SceneParams(), static=static, l2_park_audit=True)
+    task = ContinuousTask(RoutePath(points), approach.end_point, SceneParams(), static=static,
+                          parking_profile=L2_PARK_AUDIT_KEY)
     prior = task.frame_state(packet(9, 0, 1.0, approach.name, approach.end_point), None)
     msg = packet(10, 0, 0.033, parking.name, parking.end_point)
     assert task.frame_state(msg, (prior.v, prior.sim_t)).x == parking.start_point.x
@@ -103,7 +106,7 @@ def test_l2_final_parallel_parking_waits_for_p_feedback_and_uses_existing_audit(
 def test_l2_parallel_parking_refuses_unverified_final_checkpoint():
     points = [(i, 0) for i in range(31)]
     target = Data(name="平行车道泊车", start_point=point(0, 0), end_point=point(30, 0))
-    opts = dict(static=scene(points, elements=[target]), l2_park_audit=True)
+    opts = dict(static=scene(points, elements=[target]), parking_profile=L2_PARK_AUDIT_KEY)
     for name, goal in ((target.name, None), (target.name, point(27, 0)), ("垂直车道泊车", target.end_point)):
         task = ContinuousTask(RoutePath(points), target.end_point, SceneParams(), **opts)
         msg = packet(0, 0, 0.033, name, goal, speed=0.0)
@@ -118,7 +121,8 @@ def test_l1_parking_stays_on_approach_until_the_published_hard_lines_bind():
     points = [(i, 0) for i in range(31)]
     target = Data(name="垂直泊车", start_point=point(0, 0), end_point=point(30, 0))
     static = scene(points, elements=[target])
-    task = ContinuousTask(RoutePath(points), target.end_point, SceneParams(), static=static, l1_park_audit=True)
+    task = ContinuousTask(RoutePath(points), target.end_point, SceneParams(), static=static,
+                          parking_profile=L1_PARK_AUDIT_KEY)
     msg = packet(0, 0, 0.0, target.name, target.end_point)
     msg.main_vehicle = Data(speed=1.0, gear=GearMode.DRIVE, length=4.814, width=2.18, brake=0.0, throttle=0.0)
     task.step(msg, task.frame_state(msg, None), 0.033)
@@ -131,6 +135,29 @@ def test_l1_parking_stays_on_approach_until_the_published_hard_lines_bind():
     assert trial.acceptance["continuous_marking_handoff"]["last_refusal"]["reason"]
     with pytest.raises(ValueError, match="lianxu"):
         SceneSession("lianxu2", L1_PARK_AUDIT_KEY).run()
+
+
+def test_l1_slow_profile_caps_speed_and_retains_the_stationary_brake_guard():
+    points = [(i, 0) for i in range(181)]
+    final = Data(name="垂直泊车", start_point=point(0, 0), end_point=point(180, 0))
+    static = scene(points, elements=[final])
+    task = ContinuousTask(RoutePath(points), final.end_point, SceneParams(), static=static,
+                          parking_profile=L1_PARK_SLOW_KEY)
+    msg = packet(0, 0, 1.0, final.name, final.end_point, speed=0.7)
+    msg.main_vehicle = Data(speed=0.7, gear=GearMode.DRIVE, length=4.814, width=2.18, brake=0.0, throttle=0.0)
+    start = task.frame_state(msg, None)
+    assert task.step(msg, start, 0.033).v_target == 1.8
+    near = replace(start, x=110.0, s=110.0, d_goal=70.0, sim_t=50.0)
+    assert task.step(msg, near, 0.033).v_target == 1.1
+    trial = task.parking_tasks[0]
+    side_vehicle = Data(type=ObstacleType.CAR, length=4.0, width=1.8, pos_x=110.0, pos_y=4.20, ori_z=0.0)
+    msg.obstacles = [side_vehicle]
+    assert task.step(msg, near, 0.033).v_target == pytest.approx(0.68, abs=0.03)
+    assert trial.maneuver.stationary is None
+    side_vehicle.pos_y = 3.20
+    command = task.step(msg, near, 0.033)
+    assert command.vc.brake == trial.maneuver.brake_request and command.vc.throttle == 0.0
+    assert trial.maneuver.stationary["search_attempts"] == 0
 
 
 @pytest.mark.parametrize("observations, searches_expected", (("fresh", 1), ("stale", 0), ("duplicate", 0), ("no neighbor", 0)))
@@ -163,6 +190,10 @@ def test_l1_search_revalidates_slot_and_neighbor_from_acknowledged_park_frame(mo
         command, done = maneuver.step(msg, state, 0.1, goal)
     assert not done and command.gear is GearMode.PARKING
     assert len(searches) == searches_expected and maneuver.failure
+    rejected = maneuver.acceptance["rejection_geometry"]
+    expected_slots = 0 if observations == "stale" else 2 if observations == "duplicate" else 1
+    assert len(rejected["slot_candidates"]) == expected_slots
+    assert len(rejected["obstacle_corners"]) == (0 if observations == "no neighbor" else 1)
 
 
 def test_sdk_geometry_archive_preserves_directed_links_and_published_landmarks():

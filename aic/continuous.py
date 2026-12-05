@@ -19,8 +19,11 @@ from .tasks import AuditedParkTask, ParkTask, TaskBase, TaskOutput, find_leader,
 
 CONTINUOUS_KEYS = frozenset(("lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5"))
 L1_PARK_AUDIT_KEY = "continuous-l1-park-audit"
+L1_PARK_SLOW_KEY = "continuous-l1-park-slow"
 L2_PARK_AUDIT_KEY = "continuous-l2-park-audit"
-CONTINUOUS_PARK_AUDIT_SCENES = {L1_PARK_AUDIT_KEY: "lianxu", L2_PARK_AUDIT_KEY: "lianxu2"}
+CONTINUOUS_PARK_AUDIT_SCENES = {
+    L1_PARK_AUDIT_KEY: "lianxu", L1_PARK_SLOW_KEY: "lianxu", L2_PARK_AUDIT_KEY: "lianxu2",
+}
 _VERTICAL_PARKING_NAMES = ("垂直车道泊车", "垂直泊车")
 _PARALLEL_PARKING_NAMES = ("平行车道泊车", "平行泊车")
 _ROUTE_GAP = 5.0
@@ -255,7 +258,9 @@ class ContinuousTask(TaskBase):
     title = "连续道路"
 
     def __init__(self, path, goal, sp: SceneParams, *, static: SceneStaticData,
-                 l1_park_audit: bool = False, l2_park_audit: bool = False):
+                 parking_profile: str | None = None):
+        if parking_profile is not None and parking_profile not in CONTINUOUS_PARK_AUDIT_SCENES:
+            raise ValueError(f"未知的连续泊车候选 {parking_profile}")
         self.sections = plan_route(static)
         super().__init__(self.sections[0].path, goal, sp)
         self.geometry = [PathTools(section.path, smooth_window=sp.smooth_window) for section in self.sections]
@@ -263,8 +268,7 @@ class ContinuousTask(TaskBase):
         self.travel_length = sum(section.path.length for section in self.sections)
         self.elements = static.sub_scenes
         self.static = static
-        self.l1_park_audit = l1_park_audit
-        self.l2_park_audit = l2_park_audit
+        self.parking_profile = parking_profile
         self.element_records = [_ElementEvidence(item.name, item.start_point, item.end_point)
                                 for item in self.elements]
         self.element_index = 0
@@ -307,8 +311,7 @@ class ContinuousTask(TaskBase):
             "blocked": self.blocked,
             "pose_discontinuity": self.pose_discontinuity,
             "traffic_rules_verified": False,
-            "parking_profile": (L1_PARK_AUDIT_KEY if self.l1_park_audit else
-                                L2_PARK_AUDIT_KEY if self.l2_park_audit else "default"),
+            "parking_profile": self.parking_profile or "default",
             "parking_elements": parking,
             "element_evidence": [result.report(index, index in self.elements_completed,
                                                parking.get(str(index + 1)))
@@ -536,8 +539,9 @@ class ContinuousTask(TaskBase):
         name = msg.scene_status.sub_scene_name
         active_goal = msg.scene_status.end_point
         final_element = self.element_index + 1 == len(self.elements)
-        audit_final = final_element and (self.l1_park_audit or self.l2_park_audit)
-        audit_names = _VERTICAL_PARKING_NAMES if self.l1_park_audit else _PARALLEL_PARKING_NAMES
+        audit_final = final_element and self.parking_profile is not None
+        l1_candidate = self.parking_profile in (L1_PARK_AUDIT_KEY, L1_PARK_SLOW_KEY)
+        audit_names = _VERTICAL_PARKING_NAMES if l1_candidate else _PARALLEL_PARKING_NAMES
         if audit_final and (name not in audit_names or active_goal is None or
                             self.elements[self.element_index].end_point is None or
                             not self._matches(self.element_index, name, active_goal)):
@@ -552,11 +556,12 @@ class ContinuousTask(TaskBase):
             if self.element_index not in self.parking_tasks:
                 goal = active_goal or self.elements[self.element_index].end_point
                 sp = replace(self.sp, v_cruise=3.2)
-                if audit_final and self.l1_park_audit:
+                if audit_final and l1_candidate:
                     from .continuous_parking import L1VerticalParkTask
 
                     self.parking_tasks[self.element_index] = L1VerticalParkTask(
-                        self.path, goal, sp, static=self.static, active_element=self.elements[self.element_index])
+                        self.path, goal, sp, static=self.static, active_element=self.elements[self.element_index],
+                        slow_approach=self.parking_profile == L1_PARK_SLOW_KEY)
                 else:
                     task_type = _StationaryParallelParkTask if audit_final else ParkTask
                     self.parking_tasks[self.element_index] = task_type(self.path, goal, sp)
