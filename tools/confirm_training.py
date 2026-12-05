@@ -60,9 +60,7 @@ def register(run, score, confirmation):
         record.update(score=score, score_source=source, revision=s["code_revision"])
     report._save(data)
     if score >= float(row["官方得分"] or 0):
-        status = "OFFICIAL_PASS" if score > 0 else "OFFICIAL_ZERO"
-        if score > 0 and row["编号"].startswith("L"):
-            status = "OFFICIAL_SCORED"
+        status = "OFFICIAL_SCORED" if score > 0 else "OFFICIAL_ZERO"
         overlap = s["acceptance"].get("full_footprint_line_overlap_frames")
         row.update({"官方得分":score, "状态":status, "用时s":s["task_time_s"],
                     "路长m":s["route_length_m"], "压线":sum(overlap.values()) if overlap is not None else "",
@@ -70,7 +68,7 @@ def register(run, score, confirmation):
                     "验收说明":run+" 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定"})
         for item in q["tasks"]:
             if item["scene"] == s["scene"]:
-                item.update(status=status, official=score, evidence=run)
+                item.update(status=status, official=score, evidence=run, verification=row["验收说明"])
     q["official_total"] = sum(float(r["官方得分"] or 0) for r in rows if r["编号"].isdigit())
     q["continuous_training_total"] = sum(float(r["官方得分"] or 0) for r in rows if r["编号"].startswith("L"))
     q["counts"] = dict(Counter(t["status"] for t in q["tasks"] if t["id"].isdigit()))

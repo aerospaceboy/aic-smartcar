@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-05T15:50:44",
-  "official_total": 2880.0,
+  "updated": "2026-12-05T16:25:49",
+  "official_total": 3100.0,
   "counts": {
-    "OFFICIAL_PASS": 21,
+    "OFFICIAL_SCORED": 22,
     "REAL_FAILED": 1,
-    "REAL_PARTIAL": 5
+    "REAL_PARTIAL": 4
   },
   "tasks": [
     {
@@ -13,7 +13,9 @@
       "name": "车辆直行",
       "max": 110,
       "official": 110.0,
-      "status": "OFFICIAL_PASS"
+      "status": "OFFICIAL_SCORED",
+      "verification": "161625本轮Player.log确认，历史分不重复计",
+      "evidence": "161625_straight_r1"
     },
     {
       "id": "02",
@@ -21,8 +23,9 @@
       "name": "车辆停止",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "evidence": "144833_stop_r1"
+      "status": "OFFICIAL_SCORED",
+      "evidence": "161956_stop_r1",
+      "verification": "161956_stop_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定"
     },
     {
       "id": "03",
@@ -30,8 +33,8 @@
       "name": "车辆跟随",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145240_follow_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "145240_follow_r1"
     },
     {
@@ -40,8 +43,8 @@
       "name": "车辆紧急停止",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145326_emergencystop_r1 参赛者核对训练UI；急停间距保持待核",
       "evidence": "145326_emergencystop_r1"
     },
     {
@@ -50,8 +53,8 @@
       "name": "直角转弯",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "144921_rightangleturn_r1"
     },
     {
@@ -60,8 +63,8 @@
       "name": "U型弯",
       "max": 110,
       "official": 100,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145655_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "145655_uxingwan_r1"
     },
     {
@@ -70,8 +73,8 @@
       "name": "连续转弯",
       "max": 110,
       "official": 100,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145805_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "145805_lianxuzhuanwan_r1"
     },
     {
@@ -81,7 +84,7 @@
       "max": 110,
       "official": null,
       "status": "REAL_FAILED",
-      "verification": "约100秒两轮仍距终点105.66–128.22m，无官方分"
+      "verification": "135629按100秒预算走392.909m仍余59.947m；未取得分数"
     },
     {
       "id": "09",
@@ -89,8 +92,8 @@
       "name": "限速行驶",
       "max": 110,
       "official": 110.0,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "144505_xiansuxingshi_r1"
     },
     {
@@ -99,8 +102,8 @@
       "name": "匝道行驶",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "150129_zadaoxingshi_r1"
     },
     {
@@ -109,8 +112,8 @@
       "name": "车辆变道",
       "max": 110,
       "official": 100,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145012_cheliangbiandao_r1 参赛者核对训练UI；起终车道关联待核",
       "evidence": "145012_cheliangbiandao_r1"
     },
     {
@@ -119,8 +122,8 @@
       "name": "辅路驶入驶出",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "150315_fulushirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "150315_fulushirushichu_r1"
     },
     {
@@ -129,8 +132,9 @@
       "name": "环岛驶入驶出",
       "max": 110,
       "official": 80,
-      "status": "OFFICIAL_PASS",
-      "evidence": "151417_huandaoshirushichu_r1"
+      "status": "OFFICIAL_SCORED",
+      "evidence": "151417_huandaoshirushichu_r1",
+      "verification": "151417_huandaoshirushichu_r1 参赛者核对训练UI；SIDE重叠279帧"
     },
     {
       "id": "14",
@@ -139,7 +143,7 @@
       "max": 110,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "V3真实超越未回道；防护复跑在s77.49停车，未继续外推",
+      "verification": "152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回",
       "evidence": "152732_zuocechedaochaoche_r1"
     },
     {
@@ -149,7 +153,7 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成",
+      "verification": "152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回",
       "evidence": "152833_fuzalukuangchaoche_r1"
     },
     {
@@ -158,17 +162,19 @@
       "name": "上下坡驻车",
       "max": 210,
       "official": 200.0,
-      "status": "OFFICIAL_PASS"
+      "status": "OFFICIAL_SCORED",
+      "verification": "161758本轮Player.log确认，历史分不重复计",
+      "evidence": "161758_shangxiapotingche_r1"
     },
     {
       "id": "17",
       "scene": "dingzilukoutongxing",
       "name": "丁字路口通行",
       "max": 210,
-      "official": 180,
-      "status": "OFFICIAL_PASS",
-      "verification": "135834位置到达；SIDE_LINE 60帧；路口规则未完整核验；无分数",
-      "evidence": "145152_dingzilukoutongxing_r1"
+      "official": 200,
+      "status": "OFFICIAL_SCORED",
+      "verification": "161137_dingzilukoutongxing_r1 参赛者核对训练UI；SIDE重叠19帧",
+      "evidence": "161137_dingzilukoutongxing_r1"
     },
     {
       "id": "18",
@@ -176,8 +182,8 @@
       "name": "十字路口通行",
       "max": 210,
       "official": 210.0,
-      "status": "OFFICIAL_PASS",
-      "verification": "135917位置到达；记录绿灯与停止线；交通规则未完整核验；无分数",
+      "status": "OFFICIAL_SCORED",
+      "verification": "144729_shizilukoutongxing_r1 参赛者核对训练UI；绿灯停止线重叠；未完整核验路口",
       "evidence": "144729_shizilukoutongxing_r1"
     },
     {
@@ -186,8 +192,8 @@
       "name": "无保护左转",
       "max": 210,
       "official": 200,
-      "status": "OFFICIAL_PASS",
-      "verification": "140012未到达；记录180个车辆轮廓样本；无分数",
+      "status": "OFFICIAL_SCORED",
+      "verification": "150917_wubaohuzuozhuan_r1 参赛者核对训练UI；最近终点4.10m，未满足本地到达门",
       "evidence": "150917_wubaohuzuozhuan_r1"
     },
     {
@@ -196,8 +202,8 @@
       "name": "有行人右转",
       "max": 210,
       "official": 210,
-      "status": "OFFICIAL_PASS",
-      "verification": "140117位置到达；未有邻近行人样本可验证礼让；无分数",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据",
       "evidence": "145052_youxingrenyouzhuan_r1"
     },
     {
@@ -206,8 +212,8 @@
       "name": "垂直车道泊车",
       "max": 210,
       "official": 200,
-      "status": "OFFICIAL_PASS",
-      "verification": "真实入位 0.015m / 0.05°；全车入位且停稳4.345s，未达5s；中线重叠",
+      "status": "OFFICIAL_SCORED",
+      "verification": "152344_chunzhichedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.179s；160824复现动作",
       "evidence": "152344_chunzhichedaoboche_r1"
     },
     {
@@ -216,8 +222,8 @@
       "name": "平行车道泊车",
       "max": 210,
       "official": 200,
-      "status": "OFFICIAL_PASS",
-      "verification": "132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分",
+      "status": "OFFICIAL_SCORED",
+      "verification": "152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m",
       "evidence": "152949_pingxingchedaoboche_r1"
     },
     {
@@ -227,17 +233,17 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "140933静止获得三段路径；D反馈等待受缓存积压影响"
+      "verification": "141536确认D挡并执行前进；路缘附近换向前停滞；无得分"
     },
     {
       "id": "24",
       "scene": "xiepoboche",
       "name": "斜坡泊车",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "134613验证坡顶换R及实际倒车，R末段未完成",
-      "evidence": "161416_xiepoboche_r1"
+      "official": 200,
+      "status": "OFFICIAL_SCORED",
+      "verification": "162045_xiepoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.264s；未复现",
+      "evidence": "162045_xiepoboche_r1"
     },
     {
       "id": "25",
@@ -246,7 +252,7 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "140212未到达；记录红灯停止线重叠；未确认红灯停稳或出口净空；无分数",
+      "verification": "152202 车头1.596m保持46.66秒；信号仅绑定出向道路",
       "evidence": "152202_lvdengjinxing_r1"
     },
     {
@@ -255,8 +261,8 @@
       "name": "车辆汇入",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "145932_chelianghuiru_r1"
     },
     {
@@ -265,8 +271,8 @@
       "name": "车辆切出",
       "max": 110,
       "official": 110,
-      "status": "OFFICIAL_PASS",
-      "verification": "历史遥测，场景专用完整验收未确认",
+      "status": "OFFICIAL_SCORED",
+      "verification": "150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
       "evidence": "150021_cheliangqiechu_r1"
     }
   ],
@@ -276,7 +282,7 @@
       "note": "见 SCOREBOARD.csv"
     },
     "parking": {
-      "status": "21/22 整车入位且硬线零重叠；23/24未完成"
+      "status": "21/22/24训练各200，已见全车入位与硬线零重叠。22复跑最小邻车间隙0.178m，不能判稳定。23末态受限。"
     },
     "overtake": {
       "status": "OvertakeMachine 已接入14/15，未安全完成超车"
@@ -300,14 +306,15 @@
     "parking": {
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
-      "next": "复验21/22入位轨迹与标线。核查23车位边线及24坡向可行性。",
+      "next": "23确认侧线语义；22加大可执行轨迹的误差预算；24单次完整姿态待复测。",
       "brake_settle_evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json",
       "retests_22_24": {
         "22": "logs/runs/121824_pingxingchedaoboche_r1/summary.json",
         "23": "logs/runs/121944_yixingchedaoboche_r1/summary.json",
         "24": "logs/runs/122036_xiepoboche_r1/summary.json"
       },
-      "parallel_evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json"
+      "parallel_evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
+      "slope": "logs/runs/162045_xiepoboche_r1/summary.json"
     },
     "overtake": {
       "status": "REAL_PARTIAL",
@@ -320,11 +327,11 @@
     },
     "continuous": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/122849_lianxu_r1/summary.json",
+      "evidence": "logs/runs/153130_lianxu_r1/summary.json",
       "progress_m": 1339.577,
       "elements_completed": 4,
       "elements_expected": 5,
-      "next": "末段驻车保持/评分待核验；L2–L5全程及交通规则未验收",
+      "next": "L1侧方障碍保护过早接管；L2真实后邻车限制调整；L3/4/5首超时段见 logs/continuous-l3-l5-first-timeout.json",
       "entries_L2_L5": {
         "2": [
           {
@@ -415,16 +422,16 @@
     },
     "vla": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/vla/20261205_145437_504194_vla_TextNavParking/summary.json",
+      "evidence": "logs/vla/20261205_155533_403943_vla_TextNavParking/summary.json",
       "official_score": 0,
       "transport_frames": 1,
-      "illegal_parking_evidence": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
-      "zone_compliance_evidence": "logs/vla/20261205_131646_345251_vla_ZoneComplianceCheck/summary.json",
+      "illegal_parking_evidence": "logs/vla/20261205_155607_332742_vla_IllegalParkingDetection/summary.json",
+      "zone_compliance_evidence": "logs/vla/20261205_145553_860084_vla_ZoneComplianceCheck/summary.json",
       "target_path_audit": "logs/vla/20261205_131728_793731_vla_TextNavParking/target_path_audit.json",
       "candidate_text_format": "--structured-phrases",
       "next": "核实巡检空间、编号和出口，缺图像证据不提交最终判定。",
       "structured_format_live": "logs/vla/20261205_134124_900173_vla_TextNavParking/diagnosis.json",
-      "platform_save_confirmed": false,
+      "platform_save_confirmed": null,
       "illegal_parking_scout": "logs/vla/20261205_135046_342342_vla_IllegalParkingDetection/summary.json",
       "zone_compliance_scout": "logs/vla/20261205_135127_253651_vla_ZoneComplianceCheck/summary.json"
     },
@@ -433,13 +440,13 @@
       "next": "由赛方提供仿真场景"
     },
     "parking_settlement": {
-      "status": "UI_CAPTURED",
+      "status": "TRAINING_UI_CONFIRMED",
       "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
       "paired_diagnosis": "logs/runs/131007_lianxu_r1/diagnosis.json",
       "extended_21_wait_evidence": "logs/runs/131834_chunzhichedaoboche_r1/summary.json",
       "parallel_22_evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
       "oblique_23_evidence": "logs/runs/133019_yixingchedaoboche_r1/summary.json",
-      "incline_24_evidence": "logs/runs/133243_xiepoboche_r1/summary.json",
+      "incline_24_evidence": "logs/runs/162045_xiepoboche_r1/summary.json",
       "next": "按参赛者确认的结束UI记训练分，平台提前结束与本地5秒规则分开记录。",
       "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json",
       "oblique_23_stationary": "logs/runs/134527_yixingchedaoboche_r1/summary.json",
@@ -460,7 +467,7 @@
     },
     "continuous_length_trials": {
       "L2": {
-        "evidence": "logs/runs/132311_lianxu2_r1/summary.json",
+        "evidence": "logs/runs/153759_lianxu2_r1/summary.json",
         "status": "REAL_PARTIAL",
         "checkpoint_transitions": 6,
         "elements": 7,
@@ -477,7 +484,7 @@
         "official_score": null
       },
       "L4": {
-        "evidence": "logs/runs/135214_lianxu4_r1/summary.json",
+        "evidence": "logs/runs/155119_lianxu4_r1/summary.json",
         "status": "REAL_PARTIAL",
         "checkpoint_transitions": 1,
         "elements": 12,
@@ -520,31 +527,38 @@
   },
   "runtime_regression": {
     "01": {
+      "evidence": "logs/runs/161625_straight_r1/summary.json",
       "official_score": 110.0,
-      "time_s": 26.82,
-      "final_speed_mps": 2.896,
-      "code_revision": "0c01a667242d7463f08c152fca9ac08d4a659296",
-      "evidence": "logs/runs/134815_straight_r1/summary.json"
+      "source": "Player.log",
+      "code_revision": "e5c5b7c1f571ddee1bd070bb75c0b7170354e712",
+      "time_s": 24.651,
+      "final_speed_mps": 2.944
     },
     "02": {
-      "evidence": "logs/runs/144833_stop_r1/summary.json",
-      "official_score": 110,
+      "evidence": "logs/runs/161956_stop_r1/summary.json",
+      "official_score": 110.0,
       "source": "ui_confirmation.json",
-      "code_revision": "2e3eaa974a1b38f028f4e023ee0340867a614179"
+      "code_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "time_s": 19.508,
+      "final_speed_mps": 0.0
     },
     "16": {
+      "evidence": "logs/runs/161758_shangxiapotingche_r1/summary.json",
       "official_score": 200.0,
-      "time_s": 41.062,
-      "final_speed_mps": -0.003,
-      "code_revision": "20e81bdf9c713372b0bd153e433216569d6d97df",
-      "evidence": "logs/runs/134945_shangxiapotingche_r1/summary.json"
+      "source": "Player.log",
+      "code_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "time_s": 37.606,
+      "final_speed_mps": -0.003
     }
   },
   "latest_local_verification": {
-    "unit_tests": 127,
-    "baseline_official_total": 420.0,
+    "unit_tests": 151,
+    "baseline_official_total": 420,
     "branch": "aerospaceboy",
-    "official_score_delta": 0
+    "official_score_delta": 2680,
+    "continuous_training_delta": 620,
+    "training_only": true,
+    "regression_total": 420
   },
   "checkpoint": {
     "branch": "aerospaceboy",
@@ -787,6 +801,33 @@
       "score": 620,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认第二、三、四批"
+    },
+    "161137_dingzilukoutongxing_r1": {
+      "run": "161137_dingzilukoutongxing_r1",
+      "scene": "dingzilukoutongxing",
+      "revision": "5adfd79552fafb3908f64be35a7efc9effde4d96",
+      "ui_sha256": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认三项"
+    },
+    "161956_stop_r1": {
+      "run": "161956_stop_r1",
+      "scene": "stop",
+      "revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "ui_sha256": "6d9d4515eafc073eff1265882f30aed3db429d3c40093a1c4438deff869009de",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认三项"
+    },
+    "162045_xiepoboche_r1": {
+      "run": "162045_xiepoboche_r1",
+      "scene": "xiepoboche",
+      "revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "ui_sha256": "b1ef5ac3241896567a121d008fc3ef2757cb6d8749163d4fd545fcf6c1fee2b3",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认三项"
     }
   },
   "sprint_vla": [
@@ -797,17 +838,17 @@
   "sprint_trials": {
     "151417": {
       "evidence": "logs/runs/151417_huandaoshirushichu_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI80，SIDE 279帧"
     },
     "150917": {
       "evidence": "logs/runs/150917_wubaohuzuozhuan_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI200；最近终点4.10m"
     },
     "152344": {
       "evidence": "logs/runs/152344_chunzhichedaoboche_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI200；整车入位、标线零重叠、4.179秒平台结束"
     },
     "152514": {
@@ -832,42 +873,42 @@
     },
     "152949": {
       "evidence": "logs/runs/152949_pingxingchedaoboche_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI200；D/D/R/R/D整车入位边距0.010m；最小障碍净距0.182m；零标线重叠，未判稳定"
     },
     "150129": {
       "evidence": "logs/runs/150129_zadaoxingshi_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI110，已保存截图"
     },
     "150315": {
       "evidence": "logs/runs/150315_fulushirushichu_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI110，已保存截图"
     },
     "145932": {
       "evidence": "logs/runs/145932_chelianghuiru_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI110，已保存截图"
     },
     "150021": {
       "evidence": "logs/runs/150021_cheliangqiechu_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI110，已保存截图"
     },
     "153130": {
       "evidence": "logs/runs/153130_lianxu_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI620；4次切换+末段泊入整场结束；中线386帧，未确认全元素规则通过"
     },
     "145655": {
       "evidence": "logs/runs/145655_uxingwan_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI100，已保存截图"
     },
     "145805": {
       "evidence": "logs/runs/145805_lianxuzhuanwan_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "UI100，已保存截图"
     },
     "153759": {
@@ -887,7 +928,7 @@
     },
     "161137": {
       "evidence": "logs/runs/161137_dingzilukoutongxing_r1/summary.json",
-      "state": "UI_PENDING",
+      "state": "OFFICIAL_SCORED",
       "note": "转向增益4.5，SIDE重叠19帧，UI200较180改善20分"
     },
     "160824": {

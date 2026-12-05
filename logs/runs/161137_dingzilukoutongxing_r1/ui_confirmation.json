@@ -1,0 +1,9 @@
+{
+  "run": "161137_dingzilukoutongxing_r1",
+  "scene": "dingzilukoutongxing",
+  "revision": "5adfd79552fafb3908f64be35a7efc9effde4d96",
+  "ui_sha256": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005",
+  "score": 200,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认三项"
+}

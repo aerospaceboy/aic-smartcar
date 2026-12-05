@@ -158,12 +158,12 @@ def render_markdown() -> str:
             best_s = f"{st['best']:.1f}"
             avg_s = f"{st['avg']:.1f}"
             streak = str(st["streak"])
-            status = "已满分" if st["best"] >= top else ("可完成" if st["best"] >= base else "未达标")
+            status = "训练满分" if st["best"] >= top else ("训练有分" if st["best"] > 0 else "训练零分")
             total_best += st["best"]
         reason = ent.get("loss_reason", "-") if key else "-"
         lines.append(f"| {sid} | {name} | {base} | {top} | {best_s} | {avg_s} | {streak} | {st['n']} | {status} | {reason} |")
     lines.append("")
-    lines.append(f"**当前已实现总分：{total_best:.1f}**")
+    lines.append(f"**基础训练逐项最高分合计 {total_best:.1f}**（连续道路另计，动作与规则仍须独立核验）")
     return "\n".join(lines)
 
 

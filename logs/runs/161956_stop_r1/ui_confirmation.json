@@ -1,0 +1,9 @@
+{
+  "run": "161956_stop_r1",
+  "scene": "stop",
+  "revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+  "ui_sha256": "6d9d4515eafc073eff1265882f30aed3db429d3c40093a1c4438deff869009de",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认三项"
+}

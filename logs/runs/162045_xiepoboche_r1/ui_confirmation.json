@@ -1,0 +1,9 @@
+{
+  "run": "162045_xiepoboche_r1",
+  "scene": "xiepoboche",
+  "revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+  "ui_sha256": "b1ef5ac3241896567a121d008fc3ef2757cb6d8749163d4fd545fcf6c1fee2b3",
+  "score": 200,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认三项"
+}

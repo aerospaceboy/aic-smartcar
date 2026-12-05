@@ -355,3 +355,5 @@ L1 155929 --task continuous-l1-park-slow --v-cruise 4.8 --a-lat 1.5 --timeout 48
 21/22重复实车160824/160954均全车入位、SDK硬标线复算无交集。两次结束图不可用，未重复记分。17 161137 `--v-cruise 3.2 --k-steer 4.5` UI200、侧线重叠19帧。
 
 24 161416 在坡道D/R两次收到P回执，成功执行到第5段，全程零硬线重叠，但末帧−0.096m/s车角越界0.008m，平台结束，无可核对分数。
+
+第五批经参赛者核图，17由180升至200，24新增200，02再次确认110。最终基础22/27项有分、3100（+2680），L1训练620单列。01/02/16的161625/161956/161758共420，重复项只取最高。24命令 `python run_scene.py --scene xiepoboche --task park-slope-parallel-adjust --v-cruise 0.8 --launch-mode plain --launch-throttle 0.0165 --timeout 135 --no-record`。162045全车入位0.155m/0.52°/边距0.077m/邻车净距0.366m，P挡保持4.264s，零硬线交叠。151项回归通过。成绩状态OFFICIAL_SCORED只表明训练分。版本以轮次源码指纹为准，最新本地提交用git log -1 --oneline查询。
