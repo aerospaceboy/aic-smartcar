@@ -1,0 +1,398 @@
+{
+  "run": "175536_lianxu5_r1",
+  "code_revision": "4e59a007aede997d9c7150a94993c0e758f306ed",
+  "official_score": null,
+  "rules_source": "https://www.aicomp.cn/tracks/6181.html",
+  "source_files": {
+    "summary.json": "logs/runs/175536_lianxu5_r1/summary.json",
+    "frames.csv": "logs/runs/175536_lianxu5_r1/frames.csv",
+    "continuous_geometry.json": "logs/runs/175536_lianxu5_r1/continuous_geometry.json",
+    "signal25_diagnostics/geometry.json": "logs/runs/175536_lianxu5_r1/signal25_diagnostics/geometry.json",
+    "signal25_diagnostics/phase_capture/frames.jsonl": "logs/runs/175536_lianxu5_r1/signal25_diagnostics/phase_capture/frames.jsonl",
+    "signal25_diagnostics/phase_capture/transitions.jsonl": "logs/runs/175536_lianxu5_r1/signal25_diagnostics/phase_capture/transitions.jsonl",
+    "signal25_diagnostics/phase_capture/images.jsonl": "logs/runs/175536_lianxu5_r1/signal25_diagnostics/phase_capture/images.jsonl"
+  },
+  "route_reentry": {
+    "static_map_sha256": "a7b7e23ccb6375804300f355d398ef8fcf647d21311aa04ceeec0b80b1c2d865",
+    "static_map_identical_to_171218": true,
+    "skipped_once": true,
+    "verified_prior_checkpoints": 4,
+    "skip_rule_element_points": 0,
+    "time_bonus_eligible": false,
+    "stale_first_ack": {
+      "sdk_element": "绿灯禁行",
+      "sdk_checkpoint_xy": [
+        2113.0,
+        -6.0
+      ],
+      "sdk_element_time_s": 0.0,
+      "elapsed_s": 520.538,
+      "xy_m": [
+        1156.924,
+        -6.022
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "label": "junction_skip_observed",
+      "start_distance_m": 584.076,
+      "yaw_deg": 359.81,
+      "acceleration_mps2": 0.0,
+      "trajectory_point_count": 20,
+      "next_route_distance_m": 584.076,
+      "next_route_s_m": 2737.435,
+      "next_route_heading_error_deg": 0.19,
+      "trajectory_sha256": "8c9b0b6f40932e3e7704633eb33eff12f428ffc6ef360d5e230058fcadf9a489",
+      "trajectory_bounds_xyz": [
+        [
+          1156.05,
+          -6.23,
+          0.0
+        ],
+        [
+          1175.01,
+          -6.19,
+          0.0
+        ]
+      ],
+      "trajectory_max_step_m": 1.01
+    },
+    "verified_stationary_entry": {
+      "sdk_element": "绿灯禁行",
+      "sdk_checkpoint_xy": [
+        2113.0,
+        -6.0
+      ],
+      "sdk_element_time_s": 1.204,
+      "elapsed_s": 521.742,
+      "xy_m": [
+        1743.14,
+        -6.0
+      ],
+      "speed_mps": -0.006,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "label": "verified_junction_stationary_entry",
+      "start_distance_m": 2.14,
+      "yaw_deg": 0.0,
+      "acceleration_mps2": -0.03,
+      "trajectory_point_count": 20,
+      "next_route_distance_m": 0.02,
+      "next_route_s_m": 2739.575,
+      "next_route_heading_error_deg": 0.0,
+      "trajectory_sha256": "ec5cee1ec26484dac68e9bacde82d8172fe71eb9916231b28463d8562c492e4b",
+      "trajectory_bounds_xyz": [
+        [
+          1742.84,
+          -6.02,
+          0.0
+        ],
+        [
+          1762.31,
+          -6.02,
+          0.0
+        ]
+      ],
+      "trajectory_max_step_m": 1.06
+    },
+    "verified_entry_lane": {
+      "road": "73",
+      "lane": "160",
+      "min_border_clearance_m": 0.432
+    },
+    "drive_feedback": {
+      "sdk_element": "绿灯禁行",
+      "sdk_checkpoint_xy": [
+        2113.0,
+        -6.0
+      ],
+      "sdk_element_time_s": 1.571,
+      "elapsed_s": 522.109,
+      "xy_m": [
+        1743.14,
+        -6.0
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.06
+    }
+  },
+  "stop_line": {
+    "binding": {
+      "s_m": 239.0002,
+      "xy": [
+        1980.0000009550154,
+        -6.06
+      ],
+      "road_id": "96",
+      "receiving_road_lane": [
+        "97",
+        "220"
+      ]
+    },
+    "first_bumper_in_10m_zone": {
+      "t_s": 603.5524938799782,
+      "matched_phase": "UNVERIFIED",
+      "front_to_line_m": 9.926,
+      "speed_mps": 2.791
+    },
+    "first_accepted_stop_observation": {
+      "t_s": 607.9508985799769,
+      "matched_phase": "UNVERIFIED",
+      "front_to_line_m": 1.599,
+      "speed_mps": 0.001
+    },
+    "min_independent_full_body_signed_clearance_m": 1.598981,
+    "min_independent_clearance_sim_t": 607.435839,
+    "independent_full_body_crossing_samples": 0,
+    "park_ack_stop_window_frames": 746,
+    "park_ack_window_s": [
+      607.478809,
+      632.840107
+    ],
+    "longest_candidate_0_to_3m_stop_s": 25.133,
+    "max_abs_measured_speed_after_reentry_mps": 3.03,
+    "hard_marking_overlap_frames_in_element": 0
+  },
+  "dynamics": {
+    "sdk_samples": 3260,
+    "max_sample_step_s": 0.099998,
+    "near_line_exit_observation_counts": {
+      "observed_downstream_occupancy": 449,
+      "no_object_in_published_samples_clearance_unverified": 405
+    },
+    "receiving_zone": {
+      "lane_id": "220",
+      "entry_xy": [
+        2020.0,
+        -5.62
+      ],
+      "receiving_length_m": 6.314,
+      "occupied_object_samples": {
+        "CAR": 914
+      },
+      "first_by_published_object": [
+        {
+          "t_s": 587.6658743799812,
+          "id": -3239634,
+          "type": "CAR",
+          "position_xy": [
+            2023.0,
+            -6.0
+          ],
+          "velocity_xy": [
+            0.0,
+            0.0
+          ],
+          "footprint_clearance_m": -1.8100000000000005
+        }
+      ],
+      "occupied_snapshot_span_by_class": {
+        "CAR": {
+          "frames": 914,
+          "first_t_s": 587.6658743799812,
+          "last_t_s": 618.7620185799748
+        }
+      },
+      "positive_clearance_verified": false
+    },
+    "crossing_zone": {
+      "entry_xy": [
+        1980.0000009550154,
+        -6.06
+      ],
+      "exit_xy": [
+        2020.0,
+        -5.62
+      ],
+      "route_strip_length_m": 40.002418971841834,
+      "optimistic_full_body_transit_s_at_approach_cap": 16.00586391851494,
+      "participant_snapshots_in_junction_box": 161,
+      "participant_overlap_samples_in_route_corridor": 29,
+      "participant_motion_samples": 726,
+      "nearest_seen": {
+        "t_s": 620.5318885799743,
+        "id": -3239634,
+        "type": "CAR",
+        "position_xy": [
+          2006.0,
+          -5.8
+        ],
+        "velocity_xy": [
+          8.007685,
+          0.0
+        ],
+        "footprint_clearance_m": -1.8099999999999463,
+        "in_junction": true
+      },
+      "nearest_seen_while_in_junction_box": {
+        "t_s": 620.5318885799743,
+        "id": -3239634,
+        "type": "CAR",
+        "position_xy": [
+          2006.0,
+          -5.8
+        ],
+        "velocity_xy": [
+          8.007685,
+          0.0
+        ],
+        "footprint_clearance_m": -1.8099999999999463
+      },
+      "future_clearance_verified": false
+    }
+  },
+  "phase_and_camera": {
+    "phase_pattern_road_order": [
+      "97",
+      "100",
+      "99",
+      "102"
+    ],
+    "local_phase_counts_all_frames": {
+      "1/1/2/2": 1211,
+      "2/2/1/1": 1461,
+      "2/1/1/1": 588
+    },
+    "local_phase_counts_parked_frames": {
+      "2/1/1/1": 312,
+      "2/2/1/1": 434
+    },
+    "published_signal_road_ids_by_group": {
+      "0": [
+        "100",
+        "102",
+        "97",
+        "99"
+      ],
+      "1": [
+        "1",
+        "3",
+        "4",
+        "6"
+      ]
+    },
+    "direct_approach_96_signal_samples": 0,
+    "candidate_97_signal_samples": 3260,
+    "candidate_97_green_retained_at_reloads": [
+      {
+        "sim_t": 598.1035726799793,
+        "road_97_straight": [
+          2,
+          2
+        ],
+        "road_97_remaining_s": [
+          9.956228,
+          19.9666729
+        ],
+        "road_100_straight": [
+          2,
+          1
+        ]
+      },
+      {
+        "sim_t": 618.0947185799748,
+        "road_97_straight": [
+          2,
+          2
+        ],
+        "road_97_remaining_s": [
+          0.00861930847,
+          15.0
+        ],
+        "road_100_straight": [
+          1,
+          2
+        ]
+      }
+    ],
+    "parked_full_resolution_images": 7,
+    "parked_burst_trigger_s": 618.0947185799748,
+    "parked_burst_transitions": {
+      "97": [
+        2,
+        2
+      ],
+      "100": [
+        1,
+        2
+      ],
+      "99": [
+        1,
+        1
+      ],
+      "102": [
+        1,
+        1
+      ]
+    },
+    "camera_metadata": {
+      "id": "0",
+      "position": {
+        "x": 1.67,
+        "y": 0.0,
+        "z": 1.91
+      },
+      "orientation": {
+        "ori_x": 0.0,
+        "ori_y": 0.0,
+        "ori_z": 0.0
+      },
+      "fov": 66.0089951,
+      "intrinsic_matrix": [
+        369.5041,
+        0.0,
+        320.0,
+        0.0,
+        369.5041,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "image_width": 640,
+      "image_height": 480
+    },
+    "candidate_mast_97_projected_u_px": 351.503,
+    "changing_mast_100_projected_u_px": -2423.883,
+    "candidate_97_valid_red_green_image_pairs": 0,
+    "ego_phase_confirmed": false
+  },
+  "disposition": {
+    "sdk_session_outcome": "junction_parked_after_refusal",
+    "failure_note": "第6动态观测窗口结束，未取得通行授权",
+    "last_parked_pose": {
+      "sdk_element": "绿灯禁行",
+      "sdk_checkpoint_xy": [
+        2113.0,
+        -6.0
+      ],
+      "sdk_element_time_s": 112.031,
+      "elapsed_s": 632.569,
+      "xy_m": [
+        1975.994,
+        -6.041
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0
+    },
+    "settlement": {
+      "sdk_event": null,
+      "local_break": "task_failure",
+      "stream_end_wall_s": 632.982,
+      "process_running_at_stream_end": true,
+      "score_visible_before_process_cleanup": null,
+      "natural_exit_wait_s": 8.0,
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close",
+      "process_cleanup_wall_s": 641.983,
+      "finish_request_http_statuses": []
+    },
+    "interpretation": "Verified reentry and stop-line observation. Road 97 remains green while the receiving lane and then the crossing corridor have positive observed occupancy. No published approach-road lamp or usable independent image transition establishes ego phase. Absence of observed occupancy later does not establish exit clearance. No recorded crossing, second skip, element completion or score."
+  }
+}
