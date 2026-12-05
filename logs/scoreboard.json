@@ -293,6 +293,25 @@
         "max_kmh": 14.79,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\224820_xiansuxingshi_r1"
+      },
+      {
+        "ts": "2026-12-05T14:46:00",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "ui09-sprint",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "requires_scenario_evidence": false
+        },
+        "time_s": 33.973,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\144505_xiansuxingshi_r1"
       }
     ],
     "status": "",

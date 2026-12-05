@@ -175,7 +175,8 @@ class SceneSession:
         if frame_state:
             path = task.path
         route_length = getattr(task, "travel_length", path.length)
-        road_observer = RoadObservations(static, task_key) if manages_completion or task_key in REQUIRED else None
+        result_audit = os.environ.get("AIC_RESULT_AUDIT") == "1"
+        road_observer = RoadObservations(static, task_key) if manages_completion or task_key in REQUIRED or result_audit else None
         time_limit = float(getattr(sub, "time_limit", 0.0) or 0.0) or 60.0
         # 官方规则时限：05–08 弯道 100s、09–14 匝道/变道/辅路 200s；场景报文 TimeLimit 常为 60s，
         # 取两者较大值，等待平台结算或可验证的结束。
@@ -306,6 +307,9 @@ class SceneSession:
         # 因此必须等它自行退出再解析得分（不要提前 terminate，否则结算行会丢）。
         finish["score_visible_before_process_cleanup"], _ = parse_score(started, before_log)
         finish["natural_exit_wait_s"] = self.settlement_wait
+        if result_audit:
+            # Read-only cue for archiving the visible result during normal shutdown.
+            (out / "stream_end.json").write_text(json.dumps(finish), encoding="utf-8")
         scene_exited = _graceful_close(proc, wait_natural=self.settlement_wait, evidence=finish)
         finish["process_cleanup_wall_s"] = round(time.time() - t0, 3)
         score, score_src = None, "未找到结算记录"
