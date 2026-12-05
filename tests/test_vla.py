@@ -29,8 +29,8 @@ from aic.vla import (
     to_vla_output,
     yellow_board_candidates,
 )
-from aic.vla_observe import BoardApproach, inspect_corridor, region_forward_clearance
-from aic.vla_submit import TextSubmission
+from aic.vla_observe import BoardApproach, ObservationPulse, inspect_corridor, region_forward_clearance
+from aic.vla_submit import TextSubmission, assess_ocr_frame
 from tools.run_vla import extract_instruction, published_geometry
 
 
@@ -102,6 +102,46 @@ def test_parking_camera_approach_requires_clear_ground_then_brakes_at_occlusion(
     control = probe.step(message, [camera], 0.9)
     assert probe.phase == "stopping" and "近地遮挡" in probe.reason
     assert control.gear is GearMode.DRIVE and control.brake > 0 and control.throttle == 0
+
+
+def test_feedback_observer_waits_for_drive_and_never_repeats_the_pulse() -> None:
+    pulse = ObservationPulse()
+    main = SimpleNamespace(gear=GearMode.PARKING, speed=0.0)
+    commands = [pulse.step(main, 0.0, 0.033, 0.0)]
+    assert commands[-1].throttle == 0.0
+    main.gear = GearMode.DRIVE
+    commands.append(pulse.step(main, 0.1, 0.033, 0.0))
+    commands.append(pulse.step(main, 0.26, 0.033, 0.0))
+    main.speed = 0.4
+    commands.append(pulse.step(main, 0.3, 0.04, 0.01))
+    assert commands[-1].brake == pytest.approx(0.01)
+    commands.append(pulse.step(main, 0.34, 0.04, 0.025))
+    assert commands[-1].brake == pytest.approx(0.02)
+    main.speed = 0.0
+    for time in (0.38, 0.42, 0.62, 1.02, 1.1):
+        commands.append(pulse.step(main, time, 0.04, 0.03))
+    assert [c.throttle for c in commands if c.throttle] == [0.016]
+    assert pulse.evidence()["first_feedback"]["sim_t"] == 0.3
+    assert pulse.reason is not None
+
+
+def test_feedback_approach_keeps_the_acceleration_guard() -> None:
+    region = RegionInfo.model_validate({
+        "id": "parking-test", "type": 0, "posX": 20, "posY": 0, "posZ": 0,
+        "oriX": 0, "oriY": 0, "oriZ": 0, "length": 10, "width": 6,
+    })
+    probe = BoardApproach(4.0, [region], parking_area=True, feedback=True)
+    frame = np.full((480, 640, 3), (120, 144, 155), dtype=np.uint8)
+    camera = SimpleNamespace(id="0", frame=frame)
+    main = SimpleNamespace(speed=0.0, length=4.8, width=2.2, gear=GearMode.DRIVE)
+    message = SimpleNamespace(pose_gnss=SimpleNamespace(pos_x=0.0, pos_y=0.0, ori_z=0.0), main_vehicle=main)
+    for time in (0.6, 0.7, 0.8):
+        assert probe.step(message, [camera], time).throttle == 0
+    assert probe.step(message, [camera], 0.97).throttle == 0.016
+    main.speed = 0.2
+    control = probe.step(message, [camera], 1.0)
+    assert probe.max_abs_acceleration > 5.0 and probe.phase == "stopping"
+    assert control.throttle == 0 and control.brake == probe.stopper.brake_level
 
 
 def test_read_frames_from_camera_frames() -> None:
@@ -326,29 +366,33 @@ def test_stable_text_submission_is_written_once() -> None:
     api = SimpleNamespace(set_vehicle_control=lambda _, vla_extension: sent.append(vla_extension))
     control = VehicleControl(gear=GearMode.PARKING)
 
-    submission.observe(output, "camera0-a.png", 0.8)
-    submission.observe(output, "camera1-a.png", 0.8)
+    good = {"accepted": True}
+    submission.observe(output, "camera0-a.png", 0.8, good)
+    submission.observe(output, "camera1-a.png", 0.8, good)
+    submission.observe(output, "weak-frame.png", 1.2, {"accepted": False})
     submission.send(api, control, 1.0, 1.0)
     assert sent == [None]
 
-    submission.observe(output, "camera0-b.png", 1.6)
+    submission.observe(output, "camera0-b.png", 1.6, good)
     submission.send(api, control, 1.8, 1.8)
     submission.discard_pending()
     submission.send(api, control, 0.1, 4.0)
     submission.send(api, control, 0.2, 4.1)
     assert sent == [None, output, None, None]
     assert submission.written and submission.attempted
+    assert submission.evidence()["quality_rejected_candidates"] == 1
 
 
 def test_text_submission_does_not_retry_an_uncertain_write() -> None:
     _, output = extract_instruction([{"text": "60秒内去到练习楼入口", "confidence": 0.99}])
     assert output is not None
     submission = TextSubmission()
-    submission.observe(output, "source-a.png", 0.8)
+    good = {"accepted": True}
+    submission.observe(output, "source-a.png", 0.8, good)
     submission.discard_pending()
-    submission.observe(output, "source-b.png", 0.8)
+    submission.observe(output, "source-b.png", 0.8, good)
     assert submission.selected is None
-    submission.observe(output, "source-c.png", 1.6)
+    submission.observe(output, "source-c.png", 1.6, good)
     seen = []
 
     def send(_, vla_extension):
@@ -363,6 +407,18 @@ def test_text_submission_does_not_retry_an_uncertain_write() -> None:
     submission.send(api, control, 1.9, 1.9)
     assert seen == [output, None]
     assert submission.attempted and not submission.written
+
+
+def test_quality_gate_rejects_soft_low_confidence_and_clipped_lines() -> None:
+    frame = np.full((80, 160, 3), 230, dtype=np.uint8)
+    for x in range(24, 102, 10):
+        frame[25:43, x:x + 4] = 10
+    box = [[20, 24], [105, 24], [105, 45], [20, 45]]
+    detection = {"box": box, "confidence": 0.98, "text": "练习指令"}
+    assert assess_ocr_frame(frame, [detection])["accepted"]
+    assert "low_ocr_confidence" in assess_ocr_frame(frame, [{**detection, "confidence": 0.80}])["lines"][0]["reasons"]
+    assert "clipped_text" in assess_ocr_frame(frame, [{**detection, "box": [[0, 24], [90, 24], [90, 45], [0, 45]]}])["lines"][0]["reasons"]
+    assert "low_local_detail" in assess_ocr_frame(np.zeros_like(frame), [detection])["lines"][0]["reasons"]
 
 
 def test_stub_ocr_chain() -> None:

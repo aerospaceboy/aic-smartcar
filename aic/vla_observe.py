@@ -44,10 +44,74 @@ def inspect_corridor(image: np.ndarray) -> dict:
             "board_px": list(boards[0]) if boards else None, "clear": area >= 0.97 and obstruction < 0.02}
 
 
+class ObservationPulse:
+    """One stationary-gear-acknowledged pulse, followed only by motion observation and braking."""
+
+    throttle = 0.016
+
+    def __init__(self) -> None:
+        self.arm_t = None
+        self.drive_since = None
+        self.pulse_t = None
+        self.start_distance = 0.0
+        self.first_feedback = None
+        self.brake = 0.0
+        self.reason = None
+        self.still_since = None
+
+    def step(self, main, now: float, dt: float, distance: float) -> VehicleControl:
+        speed = abs(main.speed)
+        if self.arm_t is None:
+            self.arm_t = now
+        if self.pulse_t is None:
+            if now - self.arm_t >= 2.0:
+                self.reason = "未收到稳定前进挡反馈，未给油"
+                return VehicleControl(gear=GearMode.DRIVE)
+            if main.gear is GearMode.DRIVE and speed <= 0.05:
+                if self.drive_since is None:
+                    self.drive_since = now
+                if now - self.drive_since >= 0.15:
+                    self.pulse_t, self.start_distance = now, distance
+                    return VehicleControl(gear=GearMode.DRIVE, throttle=self.throttle)
+            else:
+                self.drive_since = None
+            return VehicleControl(gear=GearMode.DRIVE)
+
+        elapsed = now - self.pulse_t
+        displacement = distance - self.start_distance
+        if self.first_feedback is None and (main.speed >= 0.06 or displacement >= 0.015):
+            self.first_feedback = {"sim_t": now, "signed_speed_mps": main.speed,
+                                   "displacement_m": round(displacement, 3)}
+
+        demand = 0.06 if speed > 0.35 else 0.0
+        increment = 0.25 * min(dt, 0.05)
+        self.brake += min(increment, max(-increment, demand - self.brake))
+        if speed <= 0.05 and self.brake <= 0.001:
+            if self.still_since is None:
+                self.still_since = now
+        else:
+            self.still_since = None
+
+        settled = self.still_since is not None and now - self.still_since >= 0.2
+        if self.first_feedback is not None and elapsed >= 0.7 and settled:
+            self.reason = "单帧给油的车辆反馈已完成观察"
+        elif self.first_feedback is None and elapsed >= 1.8:
+            self.reason = "单帧给油后未观察到可核实的前移响应"
+        elif elapsed >= 2.5:
+            self.reason = "达到单帧给油后的观察预算"
+        return VehicleControl(gear=GearMode.DRIVE, brake=self.brake)
+
+    def evidence(self) -> dict:
+        return {"pulse_count": int(self.pulse_t is not None), "pulse_sim_t": self.pulse_t,
+                "throttle": self.throttle, "drive_ack_since_sim_t": self.drive_since,
+                "first_feedback": self.first_feedback, "reason": self.reason}
+
+
 class BoardApproach:
     """Capture a closer view while remaining outside the published zone."""
 
-    def __init__(self, distance: float, regions, *, parking_area: bool = False, gentle: bool = False):
+    def __init__(self, distance: float, regions, *, parking_area: bool = False,
+                 gentle: bool = False, feedback: bool = False):
         self.requested = distance
         self.parking_area = parking_area
         types = ({RegionType.NORMAL_PARKING, RegionType.RESTRICTED_PARKING} if parking_area
@@ -67,6 +131,7 @@ class BoardApproach:
         self.last_frame = -math.inf
         self.valid_frames = 0
         self.creep = PulseCreep(thr=0.016, on=1) if gentle else PulseCreep(on=2)
+        self.feedback = ObservationPulse() if feedback else None
         self.stopper = HoldStop(hold_sec=0.7)
         self.last_t = None
         self.last_speed = None
@@ -145,6 +210,11 @@ class BoardApproach:
                 self.stop("达到停车区域车身安全边界")
             elif self.distance >= self.travel_limit - 0.25:
                 self.stop("达到接近采样距离")
+            elif self.feedback is not None:
+                control = self.feedback.step(main, now, dt, self.distance)
+                if self.feedback.reason is None:
+                    return control
+                self.stop(self.feedback.reason)
             else:
                 if speed > 0.40:
                     return VehicleControl(gear=GearMode.DRIVE, brake=0.06, throttle=0.0, steering=0.0)
@@ -166,4 +236,7 @@ class BoardApproach:
                 "pulse": {"throttle": self.creep.thr, "energized_frames": self.creep.on}}
         if self.parking_area:
             evidence["parking_region_edges"] = self.start_parking_edges
+        if self.feedback is not None:
+            evidence.pop("pulse")
+            evidence["feedback_pulse"] = self.feedback.evidence()
         return evidence

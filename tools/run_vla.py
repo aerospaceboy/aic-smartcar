@@ -24,7 +24,7 @@ from aic.scene import (PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_
                        finish_request_status_codes, launch_scene, parse_score)
 from aic.vla import parse_instruction, save_debug, to_vla_output
 from aic.vla_observe import BoardApproach
-from aic.vla_submit import TextSubmission
+from aic.vla_submit import TextSubmission, assess_ocr_frame
 
 TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
 VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
@@ -45,6 +45,10 @@ class LocalOCR:
             {"box": box, "text": text, "confidence": float(confidence)}
             for box, text, confidence in result or []
         ]
+
+    def recognize_with_quality(self, image: np.ndarray) -> tuple[list[dict], dict]:
+        detections = self.recognize(image)
+        return detections, assess_ocr_frame(image, detections)
 
 
 def extract_instruction(detections: list[dict], *, structured_phrases: bool = False) -> tuple[str, VLAExtensionOutput | None]:
@@ -77,9 +81,10 @@ def recognize_file(ocr: LocalOCR, path: Path, *, structured_phrases: bool = Fals
     image = cv2.imdecode(np.frombuffer(path.read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError(f"无法读取图像 {path}")
-    detections = ocr.recognize(image)
+    detections, quality = ocr.recognize_with_quality(image)
     text, extension = extract_instruction(detections, structured_phrases=structured_phrases)
-    print(json.dumps({"text": text, "detections": detections,
+    print(json.dumps({"text": text, "detections": detections, "frame_quality": quality,
+                      "eligible_for_submission_vote": extension is not None and quality["accepted"],
                       "output": extension.model_dump(by_alias=True) if extension else None},
                      ensure_ascii=False, indent=2))
     return 0 if detections else 1
@@ -125,15 +130,16 @@ def run_live(args, ocr: LocalOCR | None) -> int:
 
     def collect() -> None:
         nonlocal pending
-        detections = pending.result()
+        detections, quality = pending.result()
         pending = None
         text, extension = extract_instruction(detections, structured_phrases=args.structured_phrases)
         live_epoch = pending_frame["clock_epoch"] == summary["sdk_clock"]["regressions"]
         event = {**pending_frame, "live_epoch": live_epoch, "text": text, "detections": detections,
+                 "frame_quality": quality,
                  "extension": extension.model_dump(by_alias=True) if extension else None}
         detections_log.append(event)
         if extension is not None and live_epoch:
-            submission.observe(extension, pending_frame["image"], pending_frame["sim_t"])
+            submission.observe(extension, pending_frame["image"], pending_frame["sim_t"], quality)
 
     with ThreadPoolExecutor(max_workers=1) as worker:
         try:
@@ -153,7 +159,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
             if approach_distance:
                 approach = BoardApproach(approach_distance, static.vla_extension.regions,
-                                         parking_area=bool(args.approach_parking), gentle=args.gentle_approach)
+                                         parking_area=bool(args.approach_parking), gentle=args.gentle_approach,
+                                         feedback=args.feedback_approach)
             navigation_inputs = {
                 "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
                 "route_point_count": len(static.route),
@@ -231,7 +238,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     camera = str(frame.id)
                     interval = 0.8
                     if approach is not None and approach.phase == "approach" and camera != "0":
-                        if not args.gentle_approach or camera not in {"1", "2"}:
+                        if not (args.gentle_approach or args.feedback_approach) or camera not in {"1", "2"}:
                             continue
                         interval = 1.6
                     if sim_t - sampled_at.get(camera, -10.0) < interval:
@@ -251,7 +258,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                         ocr_views.append((source, image.copy()))
                 if ocr_views and pending is None and submission.selected is None:
                     pending_frame, image = ocr_views.popleft()
-                    pending = worker.submit(ocr.recognize, image)
+                    pending = worker.submit(ocr.recognize_with_quality, image)
                 if args.settle_after_survey and approach.phase == "parked":
                     if message.main_vehicle.gear is GearMode.PARKING and abs(message.main_vehicle.speed) <= 0.05:
                         if standstill_started is None:
@@ -336,7 +343,10 @@ def main() -> int:
                             help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
     approaches.add_argument("--approach-parking", type=float, default=0.0, metavar="M",
                             help="停车区培训观察用，验证视觉近地通道并在公开停车区域外接近至多 4 m")
-    parser.add_argument("--gentle-approach", action="store_true", help="取景前移使用单帧小油门候选并补采两侧相机")
+    pulse_profiles = parser.add_mutually_exclusive_group()
+    pulse_profiles.add_argument("--gentle-approach", action="store_true", help="取景前移使用低速脉冲并补采两侧相机")
+    pulse_profiles.add_argument("--feedback-approach", action="store_true",
+                                help="收到稳定D挡后仅给油一帧，再观测实际响应并补采两侧相机")
     parser.add_argument("--settle-after-survey", action="store_true", help="SDK 确认驻车且停稳后主动关闭本地取景，保留结算来源")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
@@ -351,8 +361,9 @@ def main() -> int:
         parser.error("--approach-parking 必须在 0 到 4 m 之间")
     if args.approach_parking and (args.scene != "vla_IllegalParkingDetection" or not args.capture_only or args.image):
         parser.error("--approach-parking 仅支持停车区 --capture-only 训练观察")
-    if (args.gentle_approach or args.settle_after_survey) and not (args.approach_board or args.approach_parking):
-        parser.error("--gentle-approach 与 --settle-after-survey 仅支持两种取景前移模式")
+    if (args.gentle_approach or args.feedback_approach or args.settle_after_survey) and not (
+            args.approach_board or args.approach_parking):
+        parser.error("脉冲候选和停稳结束选项仅支持两种取景前移模式")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     ocr = LocalOCR() if args.image or not args.capture_only else None
     return (recognize_file(ocr, args.image, structured_phrases=args.structured_phrases)
