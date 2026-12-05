@@ -1299,9 +1299,45 @@
         "max_kmh": 29.98,
         "end_reason": "异常退出 ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\110813_lianxu_r1"
+      },
+      {
+        "ts": "2026-12-05T11:49:26",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-first",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 1339.577,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 5,
+          "elements_completed": 2,
+          "elements_observed": [
+            "直角转弯",
+            "车辆变道",
+            "车辆直行"
+          ],
+          "time_resets": 2,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "full_footprint_lane_geometry_available": true,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 75.0,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.48,
+        "end_reason": "脚本时限 75s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\114613_lianxu_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 33 帧；压线 19432 帧"
+    "loss_reason": "场景专用完成条件待验证"
   }
 }

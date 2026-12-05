@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T11:47:53",
+  "updated": "2026-12-05T11:49:26",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -281,8 +281,9 @@
       "evidence": "logs/runs/114301_zuocechedaochaoche_r1/summary.json"
     },
     "continuous": {
-      "status": "INTEGRATED",
-      "next": "逐关验证 L1"
+      "status": "REAL_PARTIAL",
+      "evidence": "logs/runs/114613_lianxu_r1/summary.json",
+      "next": "延长 L1 验证 908m，逐级核对元素"
     },
     "vla": {
       "status": "REAL_PARTIAL",
