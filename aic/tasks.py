@@ -432,6 +432,18 @@ class SlopeTorqueTest(AuditedParkTask):
     slope_trial = True
 
 
+class MarkingStationaryParkTask(MarkingAuditParkTask):
+    """Explicit vertical-parking trial: legal approach and one parked search."""
+
+    title = "垂直泊车标线与驻车搜弧候选"
+
+    def __init__(self, path, goal, sp, *, static=None):
+        super().__init__(path, goal, sp, static=static)
+        from .parking_maneuver import MarkingStationaryParkingManeuver
+
+        self.maneuver = MarkingStationaryParkingManeuver()
+
+
 class StationaryAuditParkTask(AuditedParkTask):
     """Explicit irregular-parking trial with verified stationary planning."""
 
@@ -514,6 +526,8 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
     if key == "park-marking-audit":
         return MarkingAuditParkTask(path, goal, sp, static=static)
+    if key == "park-marking-stationary":
+        return MarkingStationaryParkTask(path, goal, sp, static=static)
     if key == "park-stationary-audit":
         return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:

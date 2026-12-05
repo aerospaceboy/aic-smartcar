@@ -1,11 +1,13 @@
+import math
 from types import SimpleNamespace as Data
 
 from metacar import GearMode, ObstacleType
 
 from aic.geometry import RoutePath
 from aic.params import SceneParams
-from aic.parking_maneuver import StationaryParkingManeuver
-from aic.tasks import ParkTask, StationaryAuditParkTask, build_task
+from aic.parking_maneuver import MarkingStationaryParkingManeuver, ParkingManeuver, StationaryParkingManeuver
+from aic.parking_plan import PathSegment
+from aic.tasks import MarkingStationaryParkTask, ParkTask, StationaryAuditParkTask, build_task
 
 
 def _message(gear, throttle=0.0, brake=0.0):
@@ -70,3 +72,58 @@ def test_stationary_candidate_is_opt_in_and_limited_to_irregular_scene():
     assert isinstance(task, StationaryAuditParkTask) and task.irregular_scene
     other = build_task("park-stationary-audit", path, goal, SceneParams(), static=None)
     assert other.step(_message(GearMode.DRIVE), _state(0, 20, 0), 0.1).failure
+
+
+def test_stationary_gear_interlock_waits_real_time_while_queued_frames_advance(monkeypatch):
+    clock = Data(now=5.0)
+    monkeypatch.setattr("aic.parking_maneuver.time", Data(monotonic=lambda: clock.now))
+    maneuver = StationaryParkingManeuver()
+    for frame in range(26):
+        clock.now = 5.0 + frame * 0.0013
+        handshaking = maneuver._gear_interlock(GearMode.DRIVE, GearMode.PARKING, 0.0, 0.033)
+        assert handshaking.gear == GearMode.DRIVE and handshaking.throttle == 0 and handshaking.brake == 0.06
+    assert maneuver.gear_wait > 0.8 and not maneuver.failure
+    assert maneuver._gear_interlock(GearMode.DRIVE, GearMode.DRIVE, 0.0, 0.033) is None
+    assert maneuver.acceptance["last_gear_feedback_wait"]["confirmed"]
+
+    # A genuine failure still reaches the stop path, without sending throttle.
+    maneuver._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.033)
+    clock.now += 0.81
+    assert maneuver._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.30).brake > 0
+    assert not maneuver.failure
+    late = maneuver._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.51)
+    assert late.throttle == 0 and maneuver.failure
+
+
+def test_legacy_gear_audit_keeps_simulation_time_timeout():
+    legacy = ParkingManeuver(audit_variant=True)
+    legacy._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.4)
+    legacy._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.4)
+    legacy._gear_interlock(GearMode.REVERSE, GearMode.PARKING, 0.0, 0.4)
+    assert legacy.failure == "gear feedback not confirmed: REVERSE"
+
+
+def test_sideways_park_stop_budget_projects_motion_and_checks_current_markings():
+    scene = Data(sub_scenes=[Data(name="垂直车道泊车")])
+    path = RoutePath([(15, 0), (0, 0)])
+    goal = Data(x=-6.0, y=0.0)
+    task = build_task("park-marking-stationary", path, goal, SceneParams(), static=scene)
+    assert isinstance(task, MarkingStationaryParkTask)
+    maneuver = task.maneuver
+    pose = 0.0, 7.0, -math.pi / 2
+    assert math.isclose(maneuver._staging_distance(pose, goal, math.hypot(6, 7), 1.0), math.hypot(6, 6))
+    maneuver.marking = Data(stopping_envelope_safe=lambda *args, **kwargs: False, evidence={})
+    command, done = maneuver.step(_message(GearMode.DRIVE), _state(1, 15, 0.5), 0.033, goal)
+    assert command.throttle == 0 and command.brake > 0 and not done
+    assert maneuver.marking.evidence["first_stop"]["on_approach"]
+    assert "标线范围" in maneuver.failure and maneuver.stationary is None
+
+
+def test_new_marking_candidate_brakes_if_vehicle_leaves_checked_arc():
+    maneuver = MarkingStationaryParkingManeuver()
+    start, end = (0.0, 0.0, 0.0), (10.0, 0.0, 0.0)
+    line = PathSegment("D", math.inf, 10.0, start, end, 0.0)
+    maneuver.samples = [[(0.0, start)]]
+    command, _ = maneuver._track(_state(1, 0, 0.5), line, (0.0, 0.45, 0.0))
+    assert command.throttle == 0 and command.brake > 0
+    assert maneuver.acceptance["tracking_deviation_stop"]["position_error_m"] == 0.45

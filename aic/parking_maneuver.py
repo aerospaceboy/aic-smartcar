@@ -64,12 +64,15 @@ class ParkingManeuver:
     min_radius = 4.0
     axle_offset = 1.45  # local effective offset estimated from four R steering captures
     hold_sec = 5.0
+    gear_ack_wall_guard = False
+    tracking_deviation_guard = False
 
     def __init__(self, audit_variant=False, slope_trial=False):
         self.audit_variant = audit_variant or slope_trial
         self.slope_trial = slope_trial
         self.requested_gear = None
         self.gear_wait = 0.0
+        self.gear_wait_started = None
         self.slope_boost_s = 0.0
         self.slope_cusp = None
         self.planner = GeometricPlanner(min_clearance=0.12)
@@ -261,6 +264,17 @@ class ParkingManeuver:
         distance = math.dist(pose[:2], segment.end_pose[:2])
         remaining = max(segment.arc_len - progress, distance)
         gear = GearMode.REVERSE if segment.gear == "R" else GearMode.DRIVE
+        if self.tracking_deviation_guard:
+            position_error = math.dist(pose[:2], ref[:2])
+            heading_error = abs(wrap(st.yaw - ref[2]))
+            if position_error > 0.35 or heading_error > math.radians(12):
+                self.acceptance["tracking_deviation_stop"] = {
+                    "t_s": round(st.sim_t, 3), "segment": self.index + 1,
+                    "position_error_m": round(position_error, 3),
+                    "heading_error_deg": round(math.degrees(heading_error), 3),
+                }
+                self.failure = "车辆偏离已通过标线与障碍检查的泊车弧段"
+                return VehicleControl(gear=gear, brake=0.12), False
         direction = -1.0 if segment.gear == "R" else 1.0
         ref_motion_yaw = ref[2] + (math.pi if direction < 0 else 0.0)
         cross = (ref[0] - pose[0]) * -math.sin(ref_motion_yaw) + (ref[1] - pose[1]) * math.cos(ref_motion_yaw)
@@ -282,23 +296,66 @@ class ParkingManeuver:
         throttle = max(0.0, params.THR_DEAD + (1.25 * (cap - speed) + 0.04) / params.K_THR)
         return VehicleControl(gear=gear, throttle=min(0.019, throttle), steering=steering), False
 
+    def _guard_marking(self, msg, st, pose, footprint):
+        if self.marking is None:
+            return None
+        gear = msg.main_vehicle.gear
+        reverse = gear == GearMode.REVERSE
+        if not self.marking.stopping_envelope_safe(footprint, pose, st.v, -1 if reverse else 1,
+                                                   on_approach=self.plan is None):
+            self.marking_stopped = True
+            self.marking.evidence.setdefault("first_stop", {
+                "t_s": round(st.sim_t, 3), "center_xy_yaw": pose,
+                "speed_mps": round(st.v, 3), "on_approach": self.plan is None,
+            })
+        if self.marking_stopped:
+            self.failure = self.note = "实测车身或预测制动包络越出已核验标线范围"
+            return VehicleControl(gear=GearMode.REVERSE if reverse else GearMode.DRIVE, brake=0.12)
+        return None
+
+    def _gear_interlock(self, gear, observed, speed, dt):
+        waiting = self.audit_variant and gear != observed and (speed < 0.09 or self.gear_ack_wall_guard)
+        if not waiting:
+            if self.gear_ack_wall_guard and self.gear_wait_started is not None and observed == gear:
+                self.acceptance["last_gear_feedback_wait"].update(
+                    confirmed=True, wall_s=round(time.monotonic() - self.gear_wait_started, 3))
+            self.gear_wait = 0.0
+            self.gear_wait_started = None
+            self.requested_gear = gear
+            return None
+
+        if self.requested_gear == gear:
+            self.gear_wait += dt
+        else:
+            self.gear_wait = 0.0
+            self.gear_wait_started = None
+        self.requested_gear = gear
+        self.note = f"waiting for feedback {gear.name}"
+        if self.gear_ack_wall_guard:
+            # Queued SDK frames can advance simulation time much faster than
+            # the new gear command has had time to reach the simulator.
+            now = time.monotonic()
+            if self.gear_wait_started is None:
+                self.gear_wait_started = now
+            wall = now - self.gear_wait_started
+            self.acceptance["last_gear_feedback_wait"] = {
+                "requested": gear.name, "observed": observed.name,
+                "simulation_s": round(self.gear_wait, 3), "wall_s": round(wall, 3),
+            }
+            if self.gear_wait >= 0.8 and wall >= 0.8:
+                self.failure = f"gear feedback not confirmed: {gear.name} after both time limits"
+        elif self.gear_wait >= 0.8:
+            self.failure = f"gear feedback not confirmed: {gear.name}"
+        # While rolling, brake in the measured gear before requesting a shift.
+        return VehicleControl(gear=observed if speed >= 0.09 else gear, brake=0.06)
+
     def step(self, msg, st, dt, goal):
         pose = (st.x, st.y, st.yaw)
         footprint = VehicleFootprint(msg.main_vehicle.length or params.VEH_LEN,
                                      msg.main_vehicle.width or params.VEH_W)
-        if self.marking is not None:
-            gear = msg.main_vehicle.gear
-            reverse = gear == GearMode.REVERSE
-            if not self.marking.stopping_envelope_safe(footprint, pose, st.v, -1 if reverse else 1,
-                                                       on_approach=self.plan is None):
-                self.marking_stopped = True
-                self.marking.evidence.setdefault("first_stop", {
-                    "t_s": round(st.sim_t, 3), "center_xy_yaw": pose,
-                    "speed_mps": round(st.v, 3), "on_approach": self.plan is None,
-                })
-            if self.marking_stopped:
-                self.failure = self.note = "实测车身或预测制动包络越出已核验标线范围"
-                return VehicleControl(gear=GearMode.REVERSE if reverse else GearMode.DRIVE, brake=0.12), False
+        marking_stop = self._guard_marking(msg, st, pose, footprint)
+        if marking_stop is not None:
+            return marking_stop, False
         if self.slot is None:
             self.slot = observed_slot(msg, goal)
         if self.slot is None:
@@ -354,16 +411,13 @@ class ParkingManeuver:
         end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         if self.slope_cusp is not None:
             return self._hold_slope_cusp(msg, st, dt, end_pos, end_yaw)
-        if self.audit_variant and abs(st.v) < 0.09 and msg.main_vehicle.gear != gear:
-            self.gear_wait = self.gear_wait + dt if self.requested_gear == gear else 0.0
-            self.requested_gear = gear
-            self.note = f"waiting for feedback {gear.name}"
-            if self.gear_wait >= 0.8:
-                self.failure = f"gear feedback not confirmed: {gear.name}"
-            return VehicleControl(gear=gear, brake=0.06), False
-        self.gear_wait = 0.0
-        self.requested_gear = gear
+        interlock = self._gear_interlock(gear, msg.main_vehicle.gear, abs(st.v), dt)
+        if interlock is not None:
+            return interlock, False
         control, at_end = self._track(st, segment, rear)
+        if self.tracking_deviation_guard and self.failure:
+            self.note = self.failure
+            return control, False
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
                      f"clearance={clearance:.2f}m")
@@ -414,6 +468,7 @@ class StationaryParkingManeuver(ParkingManeuver):
     staging_delay_s = 0.09
     staging_decel = 2.20
     brake_request = 0.10
+    gear_ack_wall_guard = True
 
     def __init__(self):
         super().__init__(audit_variant=True)
@@ -435,15 +490,22 @@ class StationaryParkingManeuver(ParkingManeuver):
         self.stationary["outcome"] = reason
         return VehicleControl(gear=GearMode.PARKING), False
 
+    def _staging_distance(self, pose, target, distance, staging_lead):
+        return max(0.0, distance - staging_lead)
+
     def step(self, msg, st, dt, goal):
+        if self.failure:
+            control = self._brake(msg.main_vehicle.gear) if abs(st.v) >= 0.06 else VehicleControl(gear=GearMode.PARKING)
+            return control, False
         if self.plan is not None:
             return super().step(msg, st, dt, goal)
-        if self.failure:
-            return VehicleControl(gear=GearMode.PARKING), False
 
         car = msg.main_vehicle
         pose = st.x, st.y, st.yaw
         footprint = VehicleFootprint(car.length or params.VEH_LEN, car.width or params.VEH_W)
+        marking_stop = self._guard_marking(msg, st, pose, footprint)
+        if marking_stop is not None:
+            return marking_stop, False
         obstacles = obstacle_shapes(msg, pose)
         clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
         speed = abs(st.v)
@@ -452,15 +514,18 @@ class StationaryParkingManeuver(ParkingManeuver):
         # Use a separate staging estimate and keep the conservative obstacle trigger.
         staging_lead = self.staging_delay_s * speed + speed**2 / (2.0 * self.staging_decel)
         self.slot = observed_slot(msg, goal) or self.slot
-        distance = math.hypot(st.x - self.slot.x, st.y - self.slot.y) if self.slot is not None else st.d_goal
+        target = self.slot or goal
+        distance = math.hypot(st.x - target.x, st.y - target.y) if target is not None else st.d_goal
+        staging_distance = self._staging_distance(pose, target, distance, staging_lead)
         if self.stationary is None:
-            if distance > self.stop_target_m + staging_lead and clearance > 1.25 + lead:
+            if staging_distance > self.stop_target_m and clearance > 1.25 + lead:
                 return None, False
             self.stationary = {
                 "brake_start_s": round(st.sim_t, 3), "brake_start_speed_mps": round(speed, 3),
                 "brake_start_goal_distance_m": round(distance, 3),
                 "brake_lead_estimate_m": round(lead, 3), "brake_frames_commanded": 0,
                 "staging_lead_estimate_m": round(staging_lead, 3),
+                "predicted_goal_distance_at_stop_m": round(staging_distance, 3),
                 "search_attempts": 0, "sweep_checks": 0,
             }
             self.acceptance["stationary_search"] = self.stationary
@@ -509,3 +574,18 @@ class StationaryParkingManeuver(ParkingManeuver):
         evidence["outcome"] = "驻车搜弧已取得候选"
         self.note = "驻车搜弧通过，下一帧按已有跟踪器执行"
         return VehicleControl(gear=GearMode.PARKING), False
+
+
+class MarkingStationaryParkingManeuver(StationaryParkingManeuver):
+    # Training-run 140804 found a checked arc near this distance after the
+    # vehicle had approached along the published lane centerline.
+    stop_target_m = 8.6
+    tracking_deviation_guard = True
+
+    def _staging_distance(self, pose, target, distance, staging_lead):
+        if target is None:
+            return distance
+        x, y, yaw = pose
+        projected = math.hypot(target.x - (x + staging_lead * math.cos(yaw)),
+                               target.y - (y + staging_lead * math.sin(yaw)))
+        return min(distance, projected)
