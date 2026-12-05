@@ -61,7 +61,8 @@ def telemetry_status(summary: dict) -> str:
                 or evidence.get("traffic_rules_verified") is False):
             return "REAL_PARTIAL"
         return "REAL_COMPLETE"
-    if evidence.get("status") == "geometric_sequence_complete" or evidence.get("elements_completed", 0):
+    if (evidence.get("status") == "geometric_sequence_complete" or evidence.get("elements_completed", 0)
+            or evidence.get("observed_left_lane") or evidence.get("observed_pass_clear")):
         return "REAL_PARTIAL"
     if summary.get("arrived") or evidence.get("position_error_m", float("inf")) <= 0.50:
         return "REAL_PARTIAL"
@@ -97,9 +98,15 @@ def record(summary: dict) -> dict:
         reasons.append("未证实到达")
     if summary.get("a_over_5"):
         reasons.append(f"加速度超限 {summary['a_over_5']} 帧")
-    if summary.get("lane_cross_frames"):
-        reasons.append(f"压线 {summary['lane_cross_frames']} 帧")
-    if summary.get("min_gap_m") is not None and summary["min_gap_m"] < 5.0:
+    overlap = evidence.get("full_footprint_line_overlap_frames", {})
+    if overlap:
+        reasons.append("车身线框重叠 " + ", ".join(f"{key} {count}帧" for key, count in overlap.items()))
+    elif not evidence.get("full_footprint_lane_geometry_available") and summary.get("lane_cross_frames"):
+        reasons.append(f"参考线偏差超阈 {summary['lane_cross_frames']} 帧")
+    if "observed_overlap" in evidence:
+        if evidence["observed_overlap"]:
+            reasons.append("观测到车辆轮廓重叠")
+    elif summary.get("min_gap_m") is not None and 0 <= summary["min_gap_m"] < 5.0:
         reasons.append(f"最小间距 {summary['min_gap_m']:.2f}m <5m")
     ent["loss_reason"] = "；".join(reasons) or "无"
     data[key] = ent

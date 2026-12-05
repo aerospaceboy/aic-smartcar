@@ -63,7 +63,7 @@ def main() -> int:
     for r in results:
         print(f"R{r['round']}: 得分={r['official_score']} 到达={r['arrived']} 用时={r['task_time_s']}s "
               f"vmax={r['max_speed_mps']}m/s a∈[{r['a_min']},{r['a_max']}] 超限={r['a_over_5']} "
-              f"压线={r['lane_cross_frames']} min_gap={r['min_gap_m']} 结束={r['end_reason']}")
+              f"参考线偏差帧={r['lane_cross_frames']} min_gap={r['min_gap_m']} 结束={r['end_reason']}")
     (RUNS / "last_{}.json".format(a.scene)).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\n" + report.render_markdown())
     return 0

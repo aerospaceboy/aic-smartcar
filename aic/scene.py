@@ -232,7 +232,9 @@ class SceneSession:
         acceptance = dict(getattr(task, "acceptance", {}))
         if overtake:
             acceptance.update(task.maneuver_evidence())
-            acceptance["complete"] = task.maneuver_complete
+            acceptance["maneuver_complete"] = task.maneuver_complete
+            acceptance["checkpoint_after_maneuver"] = bool(task.maneuver_complete and rows and rows[-1]["remain"] <= 2.5)
+            acceptance["complete"] = acceptance["checkpoint_after_maneuver"]
         if not manages_completion:
             acceptance["positional_arrival"] = bool(arrived or done)
         if road_observer is not None:
@@ -276,7 +278,7 @@ class SceneSession:
                 pass
         print(f"[{self.scene_key} r{rnd}] 结束：{end_reason} | 官方得分 {score} | 用时 {summary['task_time_s']}s "
               f"| vmax {vmax:.2f} m/s | a∈[{amin:.2f},{amax:.2f}] | 超限帧 {summary['a_over_5']} "
-              f"| 压线帧 {summary['lane_cross_frames']} | min_gap {summary['min_gap_m']}", flush=True)
+              f"| 参考线偏差帧 {summary['lane_cross_frames']} | min_gap {summary['min_gap_m']}", flush=True)
         return summary
 
 

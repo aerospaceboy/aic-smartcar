@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:02:57",
+  "updated": "2026-12-05T12:06:28",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -130,7 +130,7 @@
       "max": 110,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "第二轮未超越；合法轨迹显示前车约3m/s，但输入速度发布为0"
+      "verification": "已真实左变道并超越；s87.7才开始返回，终点s80，未完整通过"
     },
     {
       "id": "15",
@@ -139,7 +139,7 @@
       "max": 210,
       "official": null,
       "status": "FAILED",
-      "verification": "首轮未超越；原道与左道两辆车共用一个SDK ID"
+      "verification": "左道真实冲突，t7.501中止并返回原道，未完成超车"
     },
     {
       "id": "16",
@@ -283,8 +283,9 @@
     },
     "overtake": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/114941_zuocechedaochaoche_r1/summary.json",
-      "next": "以合法位置差分及重复ID轨迹关联复跑14/15"
+      "evidence": "logs/runs/120211_zuocechedaochaoche_r1/summary.json",
+      "next": "终点约束防护复测；14 回道可行窗口需参赛者复核",
+      "scene15_evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json"
     },
     "continuous": {
       "status": "REAL_PARTIAL",
@@ -293,10 +294,10 @@
     },
     "vla": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/vla/20261205_114456_894768_vla_TextNavParking/summary.json",
+      "evidence": "logs/vla/20261205_120451_636181_vla_TextNavParking/summary.json",
       "official_score": 0,
-      "transport_frames": 200,
-      "next": "核对公开入口与可行道路几何"
+      "transport_frames": 203,
+      "next": "公开输入无路网/终点，待赛方补资源或参赛者实现视觉通行路线"
     },
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",

@@ -10,14 +10,15 @@ from aic.overtake_task import OvertakeTask
 from aic.params import SceneParams
 
 
-def _task(border: LineType = LineType.DASH_LINE) -> OvertakeTask:
+def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0) -> OvertakeTask:
     def lane(lane_id, y, left_id, right_id):
         return NS(id=lane_id, width=3.75, path_points=[NS(x=0, y=y), NS(x=120, y=y)],
                   left_lane_id=left_id, right_lane_id=right_id,
                   left_border=NS(type=border), right_border=NS(type=border))
 
     road = NS(id="road", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
-              lanes=[lane("home", 0.0, "left", ""), lane("left", 3.75, "", "home")])
+              lanes=[lane("home", home_offset, "left", ""),
+                     lane("left", home_offset + 3.75, "", "home")])
     path = RoutePath([(0.0, 0.0), (120.0, 0.0)])
     return OvertakeTask(path, NS(x=120.0, y=0.0), SceneParams(v_cruise=5.0), static=NS(roads=[road]))
 
@@ -57,3 +58,61 @@ def test_adapter_does_not_use_solid_boundary_or_accept_endpoint_only() -> None:
     assert not task.step(msg, st, 0.1).done
     assert not task.maneuver_complete
     assert task.maneuver_evidence()["topology"] == "nondashed_boundary"
+
+
+def test_adapter_preserves_given_route_before_lane_change() -> None:
+    task = _task(home_offset=0.38)
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[_slow_vehicle()])
+    state = VehicleState(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 120.0, 0.0)
+    output = task.step(msg, state, 1.0 / 30.0)
+    assert task.maneuver_evidence()["topology"] == "confirmed"
+    assert abs(output.vc.steering) < 0.001
+
+
+def test_observed_target_motion_overrides_inconsistent_velocity_components() -> None:
+    task = _task()
+    leader = _slow_vehicle()
+    leader.vel_y = 3.0
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[leader])
+    first = VehicleState(12.0, 0.0, 0.0, 0.0, 4.0, 0.0, 12.0, 0.0, 108.0, 0.0)
+    assert "left_clear=0" in task.step(msg, first, 0.1).note
+
+    leader.pos_x += 0.6
+    second = VehicleState(12.8, 0.0, 0.0, 0.0, 4.0, 0.0, 12.8, 0.0, 107.2, 0.2)
+    corrected = task.step(msg, second, 0.2)
+    assert "left_clear=1" in corrected.note
+    assert "lead_v=3.00" in corrected.note
+
+
+def test_shared_sdk_id_keeps_home_lane_leader_when_obstacle_order_reverses() -> None:
+    task = _task()
+    leader, left_car = _slow_vehicle(), _slow_vehicle()
+    left_car.pos_y = 3.75
+    left_car.pos_x -= 3.0
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[leader, left_car])
+    first = VehicleState(12.0, 0.0, 0.0, 0.0, 4.0, 0.0, 12.0, 0.0, 108.0, 0.0)
+    task.step(msg, first, 0.1)
+    leader.pos_x += 0.6
+    left_car.pos_x += 0.2
+    msg.obstacles.reverse()
+    second = VehicleState(12.8, 0.0, 0.0, 0.0, 4.0, 0.0, 12.8, 0.0, 107.2, 0.2)
+    result = task.step(msg, second, 0.2)
+    assert abs(result.gap - 19.8) < 1e-6
+    assert "lead_v=3.00" in result.note
+    assert "left_conflicts=[(12, 2)]" in result.note
+
+
+def test_missed_checkpoint_brakes_then_ends_as_failure() -> None:
+    task = _task()
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[])
+    task.step(msg, VehicleState(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 120.0, 0.0), 0.03)
+    passed_checkpoint = VehicleState(120.5, 3.75, 0.0, 0.0, 4.8, 0.0, 120.0, 3.75, 3.78, 20.0)
+    braking = task.step(msg, passed_checkpoint, 0.03)
+    assert braking.v_target == 0.0
+    assert braking.vc.throttle == 0.0 and braking.vc.brake > 0.0
+    assert not braking.done and not braking.failure
+
+    passed_checkpoint.v = 0.0
+    stopped = task.step(msg, passed_checkpoint, 0.4)
+    assert stopped.failure and not stopped.done
+    assert not task.maneuver_complete

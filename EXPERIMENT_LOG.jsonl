@@ -30,3 +30,6 @@
 {"ts": "2026-12-05T12:02:57", "scene_id": "01", "work": "runtime_regression", "official_score": 110.0, "time_s": 26.512, "final_speed_mps": 2.91, "evidence": "logs/runs/115943_straight_r1/summary.json"}
 {"ts": "2026-12-05T12:02:57", "scene_id": "02", "work": "runtime_regression", "official_score": null, "time_s": 19.491, "final_speed_mps": 0.0, "evidence": "logs/runs/120028_stop_r1/summary.json"}
 {"ts": "2026-12-05T12:02:57", "scene_id": "16", "work": "runtime_regression", "official_score": 200.0, "time_s": 38.557, "final_speed_mps": -0.003, "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"}
+{"ts": "2026-12-05T12:06:28", "scene_id": "14", "evidence": "logs/runs/120211_zuocechedaochaoche_r1/summary.json", "conclusion": "已真实左变道并超越；s87.7才开始返回，终点s80，未完整通过"}
+{"ts": "2026-12-05T12:06:28", "scene_id": "15", "evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json", "conclusion": "左道真实冲突，t7.501中止并返回原道，未完成超车"}
+{"ts": "2026-12-05T12:06:28", "work": "vla_live_public_inputs", "official_score": 0, "outputs_written": 203, "evidence": "logs/vla/20261205_120451_636181_vla_TextNavParking/navigation_inputs.json"}

@@ -12,8 +12,8 @@
 11,cheliangbiandao,车辆变道,110,,HISTORICAL_TELEMETRY,12.67,49.99,0,5,-1.9,历史遥测，场景专用完整验收未确认
 12,fulushirushichu,辅路驶入驶出,110,,HISTORICAL_TELEMETRY,109.989,444.923,0,0,-2.1,历史遥测，场景专用完整验收未确认
 13,huandaoshirushichu,环岛驶入驶出,110,,FAILED,146.403,443.743,73,19,-5.4,
-14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,195.008,80.0,0,1244,-7.4,第二轮未超越；合法轨迹显示前车约3m/s，但输入速度发布为0
-15,fuzalukuangchaoche,复杂路况超车,210,,FAILED,195.02,148.0,0,1245,-95.1,首轮未超越；原道与左道两辆车共用一个SDK ID
+14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,195.008,80.0,0,1244,-7.4,已真实左变道并超越；s87.7才开始返回，终点s80，未完整通过
+15,fuzalukuangchaoche,复杂路况超车,210,,FAILED,195.02,148.0,0,1245,-95.1,左道真实冲突，t7.501中止并返回原道，未完成超车
 16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,36.517,80.0,0,1,-6.2,本轮日志确认 200 分
 17,dingzilukoutongxing,丁字路口通行,210,,HISTORICAL_TELEMETRY,20.385,53.871,21,23,-6.1,历史遥测，场景专用完整验收未确认
 18,shizilukoutongxing,十字路口通行,210,,HISTORICAL_TELEMETRY,28.194,70.0,0,0,-1.7,历史遥测，场景专用完整验收未确认
