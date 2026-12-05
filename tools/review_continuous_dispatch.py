@@ -21,6 +21,7 @@ from aic.path_tools import project_segment
 ACTIONS = {"hold", "retry", "skip", "resume", "approach_stop_line", "enter_junction"}
 CONTROLLED_JUNCTIONS = {"绿灯禁行", "十字路口通行"}
 MATCH_SECONDS = .07
+PUBLIC_SIGNAL_EVIDENCE_KINDS = {"official_public_signal_mapping", "participant_public_camera_review"}
 
 
 def _load(path):
@@ -45,8 +46,9 @@ def _feedback_park(frame):
 
 
 class Archive:
-    def __init__(self, directory):
+    def __init__(self, directory, signal_bindings=()):
         self.directory = directory
+        self.signal_bindings = signal_bindings
         self.summary = _load(directory / "summary.json")
         self.acceptance = self.summary["acceptance"]
         self.records = self.acceptance["element_evidence"]
@@ -173,24 +175,80 @@ class Archive:
                            "new_public_trajectory_verified": bool(all(linked) and near_route and pose_ok and heading_ok)})
         return result
 
-    def traffic_gates(self, frame, element):
+    def _signal_binding_source(self, frame_id, snapshot_sha, element, road, action, group_id, signal_id):
+        expected = {"run": self.directory.name, "frame_id": frame_id, "public_frame_sha256": snapshot_sha,
+                    "approach_road_id": road, "sdk_element": element[0], "sdk_checkpoint_xy": element[1],
+                    "action": action, "movement": "straight", "signal_group_id": group_id, "signal_id": signal_id}
+        candidates = []
+        for row in self.signal_bindings:
+            checkpoint = row.get("sdk_checkpoint_xy")
+            if isinstance(checkpoint, (tuple, list)):
+                normalized = dict(row, sdk_checkpoint_xy=tuple(checkpoint))
+                if all(normalized.get(key) == value for key, value in expected.items()):
+                    candidates.append(row)
+        if len(candidates) != 1:
+            return None
+        source = candidates[0].get("source", {})
+        if (not isinstance(source, dict) or source.get("kind") not in PUBLIC_SIGNAL_EVIDENCE_KINDS
+                or not isinstance(source.get("review_basis"), str) or not source["review_basis"].strip()
+                or not isinstance(source.get("file"), str)):
+            return None
+        try:
+            base = self.directory.resolve()
+            path = (base / source["file"]).resolve()
+            if not path.is_relative_to(base) or not path.is_file():
+                return None
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        except (OSError, RuntimeError):
+            return None
+        return source if digest == source.get("sha256") else None
+
+    def traffic_gates(self, frame, element, action):
         site = self.acceptance.get("signal_wait_25", {})
         road = site.get("approach_road_id")
         snapshot = min(self.junction_frames, key=lambda r: abs(r["sim_t"] - frame["t"]), default=None)
-        fresh = bool(snapshot and abs(snapshot["sim_t"] - frame["t"]) <= MATCH_SECONDS
-                     and road is not None and snapshot["approach_road_id"] == road
+        simultaneous = bool(snapshot and abs(snapshot["sim_t"] - frame["t"]) <= MATCH_SECONDS)
+        fresh = bool(simultaneous and road is not None and snapshot["approach_road_id"] == road
                      and snapshot["front_to_line_m"] is not None and 0. <= snapshot["front_to_line_m"] <= 3.)
-        signals = [light for group in snapshot["traffic_light_groups"] for light in group["traffic_lights"]
-                   if light["road_id"] == road] if fresh else []
+        signals = [(group["id"], light) for group in snapshot["traffic_light_groups"]
+                   for light in group["traffic_lights"]] if simultaneous else []
+        snapshot_sha = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest() if simultaneous else None
         # Audited sensing results, when available, have to bind to this actual
         # element and archived SDK frame. A participant action cannot supply them.
         witnesses = [row for row in self.acceptance.get("traffic_gate_samples", []) if fresh
                      and row["frame_id"] == snapshot["frame_id"] and row["approach_road_id"] == road
                      and _ref(row["sdk_element"], row["sdk_checkpoint_xy"]) == element]
         witness = witnesses[0] if len(witnesses) == 1 else {}
-        return {"fresh_unique_approach_green": len(signals) == 1 and signals[0]["straight_state"] == 2,
-                "fresh_positive_exit_clearance": witness.get("exit_clearance_verified") is True,
-                "fresh_positive_crossing_clearance": witness.get("crossing_conflict_clearance_verified") is True}
+        verified = []
+        for group, light in signals if fresh else []:
+            source = self._signal_binding_source(snapshot["frame_id"], snapshot_sha, element, road, action, group, light["id"])
+            if source is not None:
+                verified.append((group, light, source))
+        group, head, binding = verified[0] if len(verified) == 1 else (None, None, None)
+        checks = {"ego_signal_binding_verified": binding is not None,
+                  "fresh_own_straight_green": head is not None and head["straight_state"] == 2,
+                  "fresh_positive_exit_clearance": witness.get("exit_clearance_verified") is True,
+                  "fresh_positive_crossing_clearance": witness.get("crossing_conflict_clearance_verified") is True}
+        observation = {"frame_id": snapshot["frame_id"] if simultaneous else None, "public_frame_sha256": snapshot_sha,
+                       "approach_road_id": road,
+                       "same_road_candidates": [{"group_id": group, "signal_id": light["id"],
+                                                  "straight_state": light["straight_state"]} for group, light in signals
+                                                if light["road_id"] == road],
+                       "bound_signal": ({"group_id": group, "signal_id": head["id"], "published_road_id": head["road_id"],
+                                         "straight_state": head["straight_state"]} if head is not None else None),
+                       "binding_status": "verified_from_attached_participant_evidence" if binding is not None else "unverified",
+                       "binding_evidence_source": binding}
+        return checks, observation
+
+    def same_clock_epoch(self, earlier, frame, element):
+        if earlier is None or earlier["t"] > frame["t"] or self.active(earlier) != element:
+            return False
+        window = self.frames[bisect.bisect_left(self.times, earlier["t"]):bisect.bisect_right(self.times, frame["t"])]
+        clocks_contiguous = all(b["t"] - a["t"] <= .25 and b["used"] >= a["used"] - .1 for a, b in zip(window, window[1:]))
+        cumulative_delta = frame["t"] - earlier["t"]
+        element_delta = frame["used"] - earlier["used"]
+        return bool(window and clocks_contiguous and all(self.active(row) == element for row in window)
+                    and abs(element_delta - cumulative_delta) <= .20)
 
     def check_action(self, proposal, routes, *, observed=False):
         if set(proposal) - {"t_s", "action", "element", "target"} or proposal.get("action") not in ACTIONS:
@@ -204,6 +262,7 @@ class Archive:
         frame = self.nearest(float(proposal["t_s"]))
         correct = frame is not None and self.active(frame) == element and element in self.public_order
         checks = {"active_public_element": correct}
+        traffic_observation = None
         if correct and action in {"skip", "retry"}:
             order = self.public_order.index(element)
             expected = element if action == "retry" else next(iter(self.public_order[order + 1:]), None)
@@ -224,16 +283,20 @@ class Archive:
         if correct and action in {"resume", "approach_stop_line", "enter_junction"}:
             rec = self.recovery
             checks["fresh_route_after_reentry"] = any(r["new_public_trajectory_verified"] and r["t_s"] <= frame["t"]
-                                                       and identity(r["element"]) == element for r in routes)
+                and identity(r["element"]) == element and self.same_clock_epoch(self.nearest(r["t_s"]), frame, element)
+                for r in routes)
             lane = rec.get("verified_entry_lane", {})
-            checks["verified_entry_footprint"] = lane.get("min_border_clearance_m", -math.inf) >= .15
+            checks["verified_entry_footprint"] = (checks["fresh_route_after_reentry"]
+                                                   and lane.get("min_border_clearance_m", -math.inf) >= .15)
             controlled = element[0] in CONTROLLED_JUNCTIONS
             if action == "approach_stop_line":
                 checks["bounded_stop_line_approach"] = bool(controlled and rec.get("junction_site") and rec.get("marking")
                      and rec.get("junction_crossing_authorized") is False)
             if action == "enter_junction" or (action == "resume" and controlled):
-                checks.update(self.traffic_gates(frame, element))
-        return {"input": proposal, "recorded_sdk_request": observed, "checks": checks, "evidence_review_passed": all(checks.values())}
+                traffic_checks, traffic_observation = self.traffic_gates(frame, element, action)
+                checks.update(traffic_checks)
+        return {"input": proposal, "recorded_sdk_request": observed, "checks": checks, "traffic_observation": traffic_observation,
+                "evidence_review_passed": all(checks.values())}
 
     def report(self, proposals):
         routes = self.route_samples()
@@ -288,15 +351,20 @@ if __name__ == "__main__":
         "Skip and retry also take target with the same public identity fields."))
     parser.add_argument("runs", type=Path, nargs="*")
     parser.add_argument("--actions", type=Path, help="JSON array of participant proposals at archived SDK times, for one run")
+    parser.add_argument("--signal-bindings", type=Path,
+                        help="Separate participant-reviewed signal bindings tied to a public frame, action, and hashed archive source")
     parser.add_argument("--signal-run", type=Path, action="append", default=[])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if args.actions and len(args.runs) != 1:
-        parser.error("--actions requires exactly one archive")
+    if (args.actions or args.signal_bindings) and len(args.runs) != 1:
+        parser.error("--actions and --signal-bindings require exactly one archive")
     actions = _load(args.actions) if args.actions else []
     if not isinstance(actions, list) or any(not isinstance(action, dict) for action in actions):
         parser.error("--actions must contain a JSON array of action objects")
-    results = {"dispatch_replay": [Archive(run).report(actions) for run in args.runs],
+    bindings = _load(args.signal_bindings) if args.signal_bindings else []
+    if not isinstance(bindings, list) or any(not isinstance(binding, dict) for binding in bindings):
+        parser.error("--signal-bindings must contain a JSON array of binding objects")
+    results = {"dispatch_replay": [Archive(run, bindings).report(actions) for run in args.runs],
                "near_line_signal_replay": [signal_axes(run) for run in args.signal_run]}
     text = json.dumps(results, ensure_ascii=False, indent=2) + "\n"
     if args.output:

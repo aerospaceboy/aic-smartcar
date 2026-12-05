@@ -182,6 +182,7 @@
             "distinct_from_deadline": true,
             "observed_matching_ack": true
           },
+          "traffic_observation": null,
           "evidence_review_passed": true
         }
       ],
@@ -254,6 +255,7 @@
             "fresh_route_after_reentry": true,
             "verified_entry_footprint": false
           },
+          "traffic_observation": null,
           "evidence_review_passed": false
         }
       ],
@@ -395,6 +397,7 @@
             "distinct_from_deadline": true,
             "observed_matching_ack": true
           },
+          "traffic_observation": null,
           "evidence_review_passed": true
         }
       ],
@@ -468,6 +471,7 @@
             "verified_entry_footprint": false,
             "bounded_stop_line_approach": false
           },
+          "traffic_observation": null,
           "evidence_review_passed": false
         }
       ],
@@ -565,6 +569,7 @@
             "distinct_from_deadline": true,
             "observed_matching_ack": true
           },
+          "traffic_observation": null,
           "evidence_review_passed": true
         }
       ],
@@ -614,6 +619,7 @@
             "verified_entry_footprint": true,
             "bounded_stop_line_approach": true
           },
+          "traffic_observation": null,
           "evidence_review_passed": true
         },
         {
@@ -633,9 +639,19 @@
             "active_public_element": true,
             "fresh_route_after_reentry": true,
             "verified_entry_footprint": true,
-            "fresh_unique_approach_green": false,
+            "ego_signal_binding_verified": false,
+            "fresh_own_straight_green": false,
             "fresh_positive_exit_clearance": false,
             "fresh_positive_crossing_clearance": false
+          },
+          "traffic_observation": {
+            "frame_id": 3251,
+            "public_frame_sha256": "70657780c44147348f34967cd628f4d5e4f85f3be8182b041fced48d2d84057c",
+            "approach_road_id": "96",
+            "same_road_candidates": [],
+            "bound_signal": null,
+            "binding_status": "unverified",
+            "binding_evidence_source": null
           },
           "evidence_review_passed": false
         }
@@ -683,5 +699,10 @@
     "L4": "官方更新后的173907已复核超时自动重开、一次公开跳过对应新元素及随后新推荐轨迹。没有动态恢复行驶证据或队员控制输出。只有获得独立续驶方案及全车同向走廊后，才有下一轮核验收益。",
     "L5": "175536已验证跳过后的独立安全接近及真实出口/交叉占用。两出向灯同轴，在停车附近记录相位分歧。须先获得进向灯的可验证绑定、覆盖清晰的出口净空与交叉冲突证据，重复已归档等待无新增。",
     "both": "可在离线验收中改变公开子场景顺序/编号/检查点，独立核对动作意图、钟控和新路线。无须开启仿真来再次证明已观察到的跳过确认。"
+  },
+  "replay_validation_revision": {
+    "junction_release": "Same-road signal observations do not establish head control. A separately supplied participant binding must match the public SDK frame hash, run, element, action, straight movement and recorded head, with archive-local reviewed evidence hashed. Positive exit clearance and crossing clearance remain separate. No participant binding was supplied for these six replays.",
+    "reentry": "Resumption requires the verified trajectory observation in the same uninterrupted observed element clock epoch; clock rollback, excessive sampling gaps, changes of element or an inconsistent epoch clock decline verification.",
+    "prior_source_data_and_scores": "Unchanged. All six prior source archive score fields were checked against their own preserved summary."
   }
 }
