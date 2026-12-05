@@ -45,12 +45,12 @@ class LocalOCR:
         ]
 
 
-def extract_instruction(detections: list[dict]) -> tuple[str, VLAExtensionOutput | None]:
+def extract_instruction(detections: list[dict], *, structured_phrases: bool = False) -> tuple[str, VLAExtensionOutput | None]:
     text = "\n".join(detection["text"] for detection in detections if detection["confidence"] >= 0.55)
     # Use adjacent lines in the same frame, since the time and destination can wrap.
     inst = parse_instruction(text)
     if inst.time_phrase and inst.location_phrase and inst.action_phrase:
-        return text, VLAExtensionOutput(text_info=to_vla_output(inst))
+        return text, VLAExtensionOutput(text_info=to_vla_output(inst, structured_phrases=structured_phrases))
     return text, None
 
 
@@ -71,12 +71,12 @@ def published_geometry(obj) -> dict:
     return {"id": obj.id, **published_pose(obj), "size_m": size}
 
 
-def recognize_file(ocr: LocalOCR, path: Path) -> int:
+def recognize_file(ocr: LocalOCR, path: Path, *, structured_phrases: bool = False) -> int:
     image = cv2.imdecode(np.frombuffer(path.read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError(f"无法读取图像 {path}")
     detections = ocr.recognize(image)
-    text, extension = extract_instruction(detections)
+    text, extension = extract_instruction(detections, structured_phrases=structured_phrases)
     print(json.dumps({"text": text, "detections": detections,
                       "output": extension.model_dump(by_alias=True) if extension else None},
                      ensure_ascii=False, indent=2))
@@ -91,6 +91,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     out.mkdir(parents=True)
     summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": not args.approach_board,
                "transport_sent": 0, "outputs": [], "images": [], "reason": "", "official_score": None}
+    summary["text_output_format"] = "structured_phrases" if args.structured_phrases else "legacy"
     summary["code"] = code_snapshot("tools/run_vla.py")
     if ocr is not None:
         summary["ocr_engine"] = {
@@ -121,7 +122,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
         nonlocal current_output, pending
         detections = pending.result()
         pending = None
-        text, extension = extract_instruction(detections)
+        text, extension = extract_instruction(detections, structured_phrases=args.structured_phrases)
         event = {"image": pending_image, "text": text, "detections": detections,
                  "extension": extension.model_dump(by_alias=True) if extension else None}
         detections_log.append(event)
@@ -269,6 +270,8 @@ def main() -> int:
     parser.add_argument("--scene", choices=VLA_SCENES, default="vla_TextNavParking")
     parser.add_argument("--capture-only", action="store_true", help="采集合法 SDK 画面并保持驻车")
     parser.add_argument("--image", type=Path, help="对单张本地图像做离线 OCR，完全不启动仿真器")
+    parser.add_argument("--structured-phrases", action="store_true",
+                        help="启用独立格式候选，保留 OCR 的时间前缀、停车动作和速度约束")
     parser.add_argument("--secs", type=float, default=16.0)
     parser.add_argument("--max-images", type=int, default=30)
     parser.add_argument("--approach-board", type=float, default=0.0, metavar="M",
@@ -284,7 +287,8 @@ def main() -> int:
         parser.error("--approach-board 仅支持功能区 --capture-only 训练观察")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     ocr = LocalOCR() if args.image or not args.capture_only else None
-    return recognize_file(ocr, args.image) if args.image else run_live(args, ocr)
+    return (recognize_file(ocr, args.image, structured_phrases=args.structured_phrases)
+            if args.image else run_live(args, ocr))
 
 
 if __name__ == "__main__":

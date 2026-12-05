@@ -185,6 +185,20 @@ _PARKING_SEARCH_RE = re.compile(
     r"(?:(?:并|然后)?(?:完成)?(?P<park>停车|泊车|停稳))?"
 )
 _PARKING_SUFFIX_RE = re.compile(r"(?:并(?:完成)?|后)?(?:停车|泊车|停稳)$")
+_PARKING_AT_DESTINATION_RE = re.compile(
+    r"^[，,。;；、:：]*(?P<link>并且|然后|随后|再|后|并)?(?P<action>(?:完成)?(?:停车|泊车|停稳))"
+    r"(?=$|[，,。;；!?！？、]|并且|且|全程|行驶|车速|时速|限速|不得超)"
+)
+_INSTRUCTION_CLAUSES_RE = re.compile(r"[，,。;；!?！？、]+|(?<!\d)\.|\.(?!\d)")
+_SPEED_VALUE_RE = re.compile(
+    r"\d+(?:[.．]\d+)?(?:km[/／]h|m[/／]s|(?:公里|千米)(?:每|[/／])小时|米(?:每|[/／])秒)",
+    re.IGNORECASE,
+)
+_SPEED_BOUND_RE = re.compile(
+    r"限速|限制|上限|下限|不得|不可|不许|请勿|禁止|不超过|不高于|不低于|"
+    r"小于|大于|低于|高于|至少|至多|以下|以内|[<≤＜>≥＞]"
+)
+_NO_SPEEDING_RE = re.compile(r"不(?:得|可)?超速|禁止超速")
 
 
 def _time_seconds(match: re.Match) -> float:
@@ -252,13 +266,58 @@ def parse_instruction(text: str) -> TextInstruction:
     )
 
 
-def to_vla_output(inst: TextInstruction) -> VLATextOutput:
+def _source_structured_phrases(inst: TextInstruction) -> tuple[str, str]:
+    """Extract action constraints around the parsed destination without rewriting OCR."""
+    compact = re.sub(r"\s+", "", inst.raw_text)
+    time_phrase = inst.time_phrase
+    time_match = _TIME_RE.search(compact)
+    if time_match and time_match.group() == time_phrase:
+        prefix_match = re.search(r"(?:限时|在)[:：]?$", compact[:time_match.start()])
+        if prefix_match:
+            time_phrase = prefix_match.group() + time_phrase
+
+    movement = _ACTION_RE.search(compact)
+    parking_search = None if movement else _PARKING_SEARCH_RE.search(compact)
+    if movement:
+        action_start, location_start = movement.span()
+        action = movement.group()
+    elif parking_search:
+        action_start = parking_search.start("verb")
+        location_start = parking_search.start("place")
+        action = parking_search.group("verb")
+    else:
+        return time_phrase, inst.action_phrase
+
+    location_start = compact.find(inst.location_phrase, location_start) if inst.location_phrase else -1
+    if location_start < 0:
+        return time_phrase, inst.action_phrase
+    tail = compact[location_start + len(inst.location_phrase):]
+    park = _PARKING_AT_DESTINATION_RE.match(tail)
+    if park:
+        link = park.group("link") or "并"
+        action += ("，" if link in {"然后", "随后", "再"} else "") + link + park.group("action")
+        tail = tail[park.end():]
+
+    prefix = compact[:action_start]
+    if time_phrase:
+        prefix = prefix.replace(time_phrase, "", 1)
+    for segment in (prefix, tail):
+        for clause in _INSTRUCTION_CLAUSES_RE.split(segment):
+            if _NO_SPEEDING_RE.search(clause) or (_SPEED_VALUE_RE.search(clause) and _SPEED_BOUND_RE.search(clause)):
+                action += "，" + clause
+    return time_phrase, action
+
+
+def to_vla_output(inst: TextInstruction, *, structured_phrases: bool = False) -> VLATextOutput:
     """把结构化指令转成 SDK 下发的 ``VLATextOutput``。"""
+    time_phrase, action_phrase = (
+        _source_structured_phrases(inst) if structured_phrases else (inst.time_phrase, inst.action_phrase)
+    )
     return VLATextOutput(
         ocr_text=inst.raw_text,
-        time_phrase=inst.time_phrase,
+        time_phrase=time_phrase,
         location_phrase=inst.location_phrase,
-        action_phrase=inst.action_phrase,
+        action_phrase=action_phrase,
     )
 
 

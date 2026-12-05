@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
-from metacar import FunctionZoneResult, ParkingResult, RegionInfo, VLATextOutput
+from metacar import FunctionZoneResult, ParkingResult, RegionInfo, SceneAPI, VehicleControl, VLATextOutput
+from pydantic import TypeAdapter
 
 from aic.vla import (
     OCRBackend,
@@ -28,7 +30,7 @@ from aic.vla import (
     yellow_board_candidates,
 )
 from aic.vla_observe import inspect_corridor, region_forward_clearance
-from tools.run_vla import published_geometry
+from tools.run_vla import extract_instruction, published_geometry
 
 
 class _CameraFrame:
@@ -188,6 +190,62 @@ def test_to_vla_output_fields_and_aliases() -> None:
         "TimeText": "在100秒内",
         "LocationText": "B栋一单元门口",
         "ActionText": "到达",
+    }
+
+
+@pytest.mark.parametrize(
+    ("text", "location", "original_action", "time_phrase", "action_phrase"),
+    [
+        ("限时 72 秒内抵达检修厂\n东门停车，行驶全程时速小于等于\n16.5km/h",
+         "检修厂东门", "抵达", "限时72秒内", "抵达并停车，行驶全程时速小于等于16.5km/h"),
+        ("在45秒内到达设备楼南门，并且全程不得超过18km/h",
+         "设备楼南门", "到达", "在45秒内", "到达，并且全程不得超过18km/h"),
+        ("75秒内寻找访客泊位\n并泊车，且时速不得超过12公里/小时",
+         "访客泊位", "泊车", "75秒内", "寻找并泊车，且时速不得超过12公里/小时"),
+        ("全程限速20km/h，在36秒内驶向试验楼停车场",
+         "试验楼停车场", "驶向", "在36秒内", "驶向，全程限速20km/h"),
+        ("60秒内前往北库门口，再停稳；不得超速",
+         "北库门口", "前往", "60秒内", "前往，再停稳，不得超速"),
+        ("限时：52秒内驶向观测站，车速19km/h以下",
+         "观测站", "驶向", "限时：52秒内", "驶向，车速19km/h以下"),
+    ],
+)
+def test_structured_format_keeps_source_time_and_maneuver_clauses(
+    text: str, location: str, original_action: str, time_phrase: str, action_phrase: str,
+) -> None:
+    inst = parse_instruction(text)
+    original = to_vla_output(inst)
+    structured = to_vla_output(inst, structured_phrases=True)
+    assert original.action_phrase == inst.action_phrase == original_action
+    assert original.time_phrase == inst.time_phrase
+    assert structured.ocr_text == original.ocr_text == text
+    assert structured.location_phrase == original.location_phrase == location
+    assert structured.time_phrase == time_phrase
+    assert structured.action_phrase == action_phrase
+
+
+def test_candidate_sdk_send_preserves_actual_aliases_without_a_socket() -> None:
+    rows = [
+        {"text": "限时48秒内抵达图书中心", "confidence": 0.95},
+        {"text": "北门停稳，且全程限速：18km/h", "confidence": 0.95},
+        {"text": "暂未确认的文本", "confidence": 0.20},
+    ]
+    raw, legacy = extract_instruction(rows)
+    same_raw, candidate = extract_instruction(rows, structured_phrases=True)
+    assert raw == same_raw == "限时48秒内抵达图书中心\n北门停稳，且全程限速：18km/h"
+    assert legacy.text_info.action_phrase == "抵达"
+    packets = []
+    api = SceneAPI.__new__(SceneAPI)
+    api._move_to_start = api._move_to_end = 0
+    api._model_socket = SimpleNamespace(send=lambda obj, schema: packets.append(
+        TypeAdapter(schema).dump_python(obj, mode="json", by_alias=True)
+    ))
+    api.set_vehicle_control(VehicleControl(), vla_extension=candidate)
+    assert packets[0]["SimCarMsg"]["VLAExtension"]["TextInfo"] == {
+        "OcrText": raw,
+        "TimeText": "限时48秒内",
+        "LocationText": "图书中心北门",
+        "ActionText": "抵达并停稳，且全程限速：18km/h",
     }
 
 
