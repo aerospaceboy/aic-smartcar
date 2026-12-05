@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T13:52:19",
+  "updated": "2026-12-05T13:53:36",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -402,7 +402,9 @@
       "candidate_text_format": "--structured-phrases",
       "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴",
       "structured_format_live": "logs/vla/20261205_134124_900173_vla_TextNavParking/diagnosis.json",
-      "platform_save_confirmed": false
+      "platform_save_confirmed": false,
+      "illegal_parking_scout": "logs/vla/20261205_135046_342342_vla_IllegalParkingDetection/summary.json",
+      "zone_compliance_scout": "logs/vla/20261205_135127_253651_vla_ZoneComplianceCheck/summary.json"
     },
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
@@ -491,10 +493,10 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "aic-current-regression-01",
-        "aic-current-regression-02",
-        "aic-current-regression-16"
-      ]
+        "vla-parking-scout",
+        "vla-zone-slow-board"
+      ],
+      "current": "logs/runs/135214_lianxu4_r1/"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -503,34 +505,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "kind": "vla-capture",
-        "scene": "vla_IllegalParkingDetection",
-        "tag": "vla-parking-scout",
-        "opts": [
-          "--capture-only",
-          "--approach-parking",
-          "4",
-          "--secs",
-          "24",
-          "--max-images",
-          "54"
-        ]
-      },
-      {
-        "kind": "vla-capture",
-        "scene": "vla_ZoneComplianceCheck",
-        "tag": "vla-zone-slow-board",
-        "opts": [
-          "--capture-only",
-          "--approach-board",
-          "4",
-          "--secs",
-          "30",
-          "--max-images",
-          "54"
-        ]
-      },
       {
         "scene": "lianxu4",
         "tag": "continuous-l4-evidence",
