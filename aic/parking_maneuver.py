@@ -463,7 +463,8 @@ class ParkingManeuver:
                 self.failure = "坡道诊断驱动力已确认下发，车辆仍未有效移动"
                 self.note = self.failure
                 return VehicleControl(gear=gear, brake=0.12), False
-        if (self.slope_trial and at_end and abs(st.v) <= 0.06 and self.index + 1 < len(self.plan)
+        if ((self.slope_trial or getattr(self, "confirm_cusp_park", False))
+                and at_end and abs(st.v) <= 0.06 and self.index + 1 < len(self.plan)
                 and segment.gear != self.plan[self.index + 1].gear and end_pos <= 0.30
                 and abs(end_yaw) <= math.radians(7)):
             event = {"segment": self.index + 1, "requested_t_s": round(st.sim_t, 3),

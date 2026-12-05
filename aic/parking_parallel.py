@@ -90,3 +90,6 @@ class SlopeParallelPastTask(ParallelPastTask):
         # 155644: shorter alignment passed the unchanged full-length/sweep
         # checks in the recorded geometry. Recheck with each fresh P pose.
         self.maneuver.stop_past_m = 4.15
+        # Reuse the measured P acknowledgment at direction changes. Keep
+        # the separate slope throttle experiment disabled.
+        self.maneuver.confirm_cusp_park = True
