@@ -70,6 +70,13 @@ def parse_score(since: float, before: os.stat_result | None = None) -> tuple[flo
     return float(hits[-1]), f"Player.log 解析（第 {len(hits)} 条结算记录）"
 
 
+def finish_request_status_codes(log: Path) -> list[int]:
+    """Read explicit HTTP status codes for finish requests in an archived Player.log."""
+    entries = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    return [int(match.group(1)) for line in entries if "结束场景请求" in line
+            if (match := re.search(r"HTTP/[\d.]+\s+(\d{3})", line))]
+
+
 def launch_scene(scene_key: str) -> subprocess.Popen:
     exe = SCENES_ROOT / scene_key / "SmartCar.exe"
     return subprocess.Popen([str(exe), "--token", TOKEN], cwd=str(exe.parent),
@@ -227,6 +234,8 @@ class SceneSession:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
                 api.set_vehicle_control(vc)
+                if recovery is not None:
+                    recovery.record_control_sent()
 
                 rows.append({
                     "sim_t": round(st.sim_t, 3), "wall_s": round(now - t0, 3),
@@ -312,6 +321,7 @@ class SceneSession:
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
         acceptance = dict(getattr(task, "acceptance", {}))
         if recovery is not None:
+            recovery.record_stream_end(finish.get("sdk_event"))
             acceptance["continuous_recovery_probe"] = recovery.evidence
         if overtake:
             acceptance.update(task.maneuver_evidence())
@@ -368,9 +378,12 @@ class SceneSession:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
                 w.writeheader()
                 w.writerows(rows)
-        (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         if PLAYER_LOG.exists():
-            shutil.copy2(PLAYER_LOG, out / "Player.log")
+            log_path = out / "Player.log"
+            shutil.copy2(PLAYER_LOG, log_path)
+            if PLAYER_LOG.stat().st_mtime >= started:
+                summary["settlement"]["finish_request_http_statuses"] = finish_request_status_codes(log_path)
+        (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         plot(out / "control_report.png", rows, task.title)
         print(f"[{self.scene_key} r{rnd}] 结束：{end_reason} | 官方得分 {score} | 用时 {summary['task_time_s']}s "
               f"| vmax {vmax:.2f} m/s | a∈[{amin:.2f},{amax:.2f}] | 超限帧 {summary['a_over_5']} "

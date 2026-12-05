@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T13:40:52",
+  "updated": "2026-12-05T13:47:12",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -395,12 +395,14 @@
       "status": "REAL_PARTIAL",
       "evidence": "logs/vla/20261205_131728_793731_vla_TextNavParking/summary.json",
       "official_score": 0,
-      "transport_frames": 333,
+      "transport_frames": 1665,
       "illegal_parking_evidence": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
       "zone_compliance_evidence": "logs/vla/20261205_131646_345251_vla_ZoneComplianceCheck/summary.json",
       "target_path_audit": "logs/vla/20261205_131728_793731_vla_TextNavParking/target_path_audit.json",
       "candidate_text_format": "--structured-phrases",
-      "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴"
+      "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴",
+      "structured_format_live": "logs/vla/20261205_134124_900173_vla_TextNavParking/diagnosis.json",
+      "platform_save_confirmed": false
     },
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
@@ -414,7 +416,8 @@
       "parallel_22_evidence": "logs/runs/132039_pingxingchedaoboche_r1/summary.json",
       "oblique_23_evidence": "logs/runs/133019_yixingchedaoboche_r1/summary.json",
       "incline_24_evidence": "logs/runs/133243_xiepoboche_r1/summary.json",
-      "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹"
+      "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹",
+      "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -462,7 +465,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 118,
+    "unit_tests": 123,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
   },
@@ -481,9 +484,11 @@
       "VLA三类真图"
     ],
     "running_at_checkpoint": {
-      "scene": "lianxu3",
-      "tag": "continuous-l3-evidence",
-      "evidence": "logs/runs/133445_lianxu3_r1/"
+      "batch_evidence": "logs/workflow_20261205_134123/",
+      "latest_completed": [
+        "vla-structured-natural",
+        "park21-marking-audit"
+      ]
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -492,30 +497,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "kind": "vla",
-        "scene": "vla_TextNavParking",
-        "tag": "vla-structured-natural",
-        "opts": [
-          "--structured-phrases",
-          "--secs",
-          "112",
-          "--max-images",
-          "24"
-        ]
-      },
-      {
-        "scene": "chunzhichedaoboche",
-        "tag": "park21-marking-audit",
-        "opts": [
-          "--task",
-          "park-marking-audit",
-          "--v-cruise",
-          "3.2",
-          "--timeout",
-          "75"
-        ]
-      },
       {
         "scene": "yixingchedaoboche",
         "tag": "park23-stationary-audit",
@@ -679,6 +660,6 @@
         ]
       }
     ],
-    "active_runner": "Windows unified shell session 90486, serial SmartCar ports 5061/5063 during this chat"
+    "active_runner": "Windows unified shell session 36940, serial SmartCar ports 5061/5063 during this chat"
   }
 }

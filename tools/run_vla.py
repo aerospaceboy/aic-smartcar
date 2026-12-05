@@ -20,7 +20,8 @@ import numpy as np
 from metacar import GearMode, ObstacleType, SceneAPI, VehicleControl, VLAExtensionOutput
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aic.scene import PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_close, code_snapshot, launch_scene, parse_score
+from aic.scene import (PLAYER_LOG, ROOT, SCENES_ROOT, SDKEndEvidence, _graceful_close, code_snapshot,
+                       finish_request_status_codes, launch_scene, parse_score)
 from aic.vla import parse_instruction, save_debug, to_vla_output
 from aic.vla_observe import BoardApproach
 
@@ -93,6 +94,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": not approach_distance,
                "transport_sent": 0, "outputs": [], "images": [], "reason": "", "official_score": None}
     summary["text_output_format"] = "structured_phrases" if args.structured_phrases else "legacy"
+    summary["sdk_clock"] = {"max_s": None, "regressions": 0, "first_regression": None}
     summary["code"] = code_snapshot("tools/run_vla.py")
     if ocr is not None:
         summary["ocr_engine"] = {
@@ -170,11 +172,23 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 "road_count": len(static.roads),
             }
             control = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
-            deadline = time.monotonic() + args.secs
+            capture_started = time.monotonic()
+            deadline = capture_started + args.secs
             loop = api.main_loop()
             for message, frames in loop:
                 sim_t = float(message.scene_status.used_time)
                 summary.setdefault("published_time_limit_s", float(message.scene_status.time_limit))
+                wall_elapsed = time.monotonic() - capture_started
+                clock = summary["sdk_clock"]
+                peak = clock["max_s"]
+                clock["max_s"] = sim_t if peak is None else max(peak, sim_t)
+                previous = summary.get("last_sim_t")
+                if previous is not None and sim_t < previous - 0.5:
+                    clock["regressions"] += 1
+                    if clock["first_regression"] is None:
+                        clock["first_regression"] = {"previous_s": previous, "new_s": sim_t,
+                                                     "capture_wall_s": round(wall_elapsed, 3)}
+                summary["capture_wall_s"] = round(wall_elapsed, 3)
                 summary["last_sim_t"] = sim_t
                 if pending is not None and pending.done():
                     collect()
@@ -254,7 +268,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 key = "parking_approach" if args.approach_parking else "board_approach"
                 summary[key] = approach.evidence()
             if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
-                shutil.copy2(PLAYER_LOG, out / "Player.log")
+                log_path = out / "Player.log"
+                shutil.copy2(PLAYER_LOG, log_path)
+                summary["finish_request_http_statuses"] = finish_request_status_codes(log_path)
             if navigation_inputs is not None:
                 navigation_inputs["observed_parking_slots"] = list(parking_slots.values())
                 save_json(out / "navigation_inputs.json", navigation_inputs)
@@ -262,7 +278,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             save_json(out / "ocr.json", detections_log)
             save_json(out / "summary.json", summary)
     print(f"VLA {args.scene}：图像 {len(summary['images'])}，OCR {len(detections_log)}，"
-          f"上报帧 {summary['transport_sent']}，官方分 {summary['official_score']}，{summary['reason']}", flush=True)
+          f"上报帧 {summary['transport_sent']}，日志得分 {summary['official_score']}，{summary['reason']}", flush=True)
     if summary["outputs"]:
         print(json.dumps(summary["outputs"][0], ensure_ascii=False), flush=True)
     return int(not (summary["images"] if ocr is None else summary["transport_sent"]))

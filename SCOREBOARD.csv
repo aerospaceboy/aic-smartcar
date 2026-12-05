@@ -19,7 +19,7 @@
 18,shizilukoutongxing,十字路口通行,210,,HISTORICAL_TELEMETRY,28.194,70.0,0,0,-1.7,历史遥测，场景专用完整验收未确认
 19,wubaohuzuozhuan,无保护左转,210,,HISTORICAL_TELEMETRY,47.711,85.296,0,4,-3.5,历史遥测，场景专用完整验收未确认
 20,youxingrenyouzhuan,有行人右转,210,,HISTORICAL_TELEMETRY,39.595,56.425,0,0,-1.7,历史遥测，场景专用完整验收未确认
-21,chunzhichedaoboche,垂直车道泊车,210,,REAL_PARTIAL,58.609,34.261,671,23,-5.41,131834全车入位并保持4.414秒；平台结束后多等35秒仍无得分；已核实双黄线
+21,chunzhichedaoboche,垂直车道泊车,210,,REAL_PARTIAL,58.609,34.261,671,23,-5.41,131834全车入位4.414秒且无得分；134340合法车道已绑定但满舵未有效起步
 22,pingxingchedaoboche,平行车道泊车,210,,REAL_PARTIAL,57.162,33.306,210,22,-11.97,132039两段入位；边距0.099m；中线及侧线重叠；4.345秒后SDK结束；无得分
 23,yixingchedaoboche,异形车道泊车,210,,REAL_FAILED,26.444,32.514,0,10,-76.38,133019未找到可执行弧族；同步搜索期间制动反馈延迟且出现负轮廓净空；未取得分数
 24,xiepoboche,斜坡泊车,210,,REAL_FAILED,90.02,40.535,481,355,-15.22,133243到达D段换向点约0.03m；D/P往复未进倒车；无得分
@@ -29,6 +29,6 @@
 L1,lianxu,连续道路 L1,,,REAL_PARTIAL,359.563,1339.577,362,25,-5.16,轮次131007确认前四检查点；末项全车入位保持4.320秒后平台结束；未取得得分
 L2,lianxu2,连续道路 L2,,,REAL_PARTIAL,402.979,1546.438,1311,173,-12.51,轮次132311已观测6个检查点且未重开；最后平行泊车因净空不足停止；无得分
 L3,lianxu3,连续道路 L3,,,REAL_PARTIAL,331.886,2563.336,536,125,-17.17,轮次133445记录前2个检查点；第3元素200秒自动重开1次后停；无得分
-V1,vla_TextNavParking,文本导航与规范停车,,0,REAL_PARTIAL,24,,,,,轮次131728真图OCR并写入333帧；驻车探针主动截止；Player.log 0
+V1,vla_TextNavParking,文本导航与规范停车,,0,REAL_PARTIAL,112,,,,,轮次134124新格式写入1665帧；Player.log 0；结束请求HTTP 400四次；仍驻车
 V2,vla_IllegalParkingDetection,停车区违规检测,,0,REAL_PARTIAL,,,,,,轮次130641采集20张真图；编号未确认且未上报违规；Player.log 0
 V3,vla_ZoneComplianceCheck,功能区合规审查,,0,REAL_PARTIAL,24,,,,,轮次131646真实近拍54张；规则仍有错字且未上报违规；Player.log 0

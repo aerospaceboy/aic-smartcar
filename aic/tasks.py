@@ -372,6 +372,8 @@ class MarkingAuditParkTask(AuditedParkTask):
         self.marking_failure = None
         self.lane_tools = None
         self.lane_goal_s = None
+        self.approach_moving = False
+        self.pp2.ld_min = max(self.pp2.ld_min, 3.0)
 
     def _stop_for_marking(self, msg, st):
         reason = self.marking_failure
@@ -418,7 +420,11 @@ class MarkingAuditParkTask(AuditedParkTask):
         if st.d_goal < 12.0:
             v_target = min(v_target, 1.1)
         control = self._drive(st, dt, v_target)
-        control.steering = self.pp2.steering(lane, self.lane_tools, progress, st.v, st.yaw, dt, st.x, st.y)
+        self.approach_moving = self.approach_moving or st.v >= 0.35
+        if self.approach_moving:
+            control.steering = self.pp2.steering(lane, self.lane_tools, progress, st.v, st.yaw, dt, st.x, st.y)
+        else:
+            control.steering = 0.0
         return TaskOutput(control, v_target=v_target, note="park SDK lane-center approach")
 
 

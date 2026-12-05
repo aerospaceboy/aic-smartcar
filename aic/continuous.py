@@ -589,6 +589,16 @@ class ContinuousRecoveryProbe:
         self.evidence.update(state=state, end_detail=reason)
         return TaskOutput(control, note=reason, failure=reason)
 
+    def record_control_sent(self):
+        if self.evidence["state"] == "waiting_for_sdk_evidence":
+            self.evidence.setdefault("request_frame_send_completed", True)
+
+    def record_stream_end(self, event):
+        if self.evidence["state"] in {"requesting", "waiting_for_sdk_evidence"}:
+            self.evidence.update(state="stream_ended_unconfirmed", sdk_end=event)
+        elif self.evidence["state"] == "sdk_evidence_observed":
+            self.evidence.update(state="stream_ended_stop_unverified", sdk_end=event)
+
     def _prepare(self, task, msg, st):
         status = msg.scene_status
         if self.current_index is None or self.current_index >= len(task.elements):

@@ -186,9 +186,11 @@ def test_retry_requires_confirmed_stop_and_both_clock_rewind_and_sdk_start():
     assert not calls
     frame(0.7, 15.7)
     assert calls == ["retry"]
+    probe.record_control_sent()
     assert not frame(0.8, 0.02, x=7.0).failure
     assert frame(0.9, 0.12, x=0.0).failure
     assert calls == ["retry"] and probe.evidence["state"] == "confirmed_parked"
+    assert probe.evidence["request_frame_send_completed"]
     assert probe.evidence["confirmation_pose"]["elapsed_s"] > probe.evidence["request_pose"]["elapsed_s"]
 
 
@@ -218,6 +220,13 @@ def test_recovery_stays_parked_without_ack_or_live_sdk():
     frame(0.0, 15.0)
     assert frame(0.2, 15.2, sdk_running=False).failure
     assert not calls and probe.evidence["state"] == "session_ended"
+
+    probe, _, _, _, frame = _recovery_fixture("retry")
+    frame(0.0, 15.0)
+    frame(0.2, 15.2)
+    probe.record_stream_end("connection_interrupted")
+    assert probe.evidence["state"] == "stream_ended_unconfirmed"
+    assert "request_frame_send_completed" not in probe.evidence
 
 
 def test_near_platform_deadline_declines_retry_instead_of_crediting_auto_reset():

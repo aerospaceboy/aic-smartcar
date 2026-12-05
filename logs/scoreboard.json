@@ -2629,10 +2629,64 @@
         "max_kmh": 16.37,
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\131834_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:47:12",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park21-marking-audit",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "marking_audit": {
+            "source": "SDK current directed lane chain",
+            "road_lane_ids": [
+              [
+                "14",
+                "32"
+              ],
+              [
+                "13",
+                "29"
+              ],
+              [
+                "12",
+                "26"
+              ],
+              [
+                "11",
+                "23"
+              ]
+            ],
+            "middle_segments": 23,
+            "solid_segments": 0,
+            "path_checks": 0,
+            "line_safe_paths": 0
+          },
+          "position_error_m": 30.586,
+          "heading_error_deg": 88.81,
+          "footprint_margin_m": -31.235,
+          "min_obstacle_clearance_m": null,
+          "hold_s": 0.0,
+          "complete": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2244,
+          "footprint_frames": 2244,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 75.023,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 0.36,
+        "end_reason": "脚本时限 75s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\134340_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 23 帧；车身线框重叠 MIDDLE_LINE 671帧"
+    "loss_reason": "场景专用完成条件待验证"
   },
   "pingxingchedaoboche": {
     "runs": [
