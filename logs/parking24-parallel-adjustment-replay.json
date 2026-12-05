@@ -1,0 +1,298 @@
+{
+  "classification": "offline replay using published SDK XY and actual vehicle telemetry",
+  "code_revision": "c34320f49fcfe9b5f3a2c359b3d8f13483a32421",
+  "code_sha256": {
+    "aic/parking_parallel.py": "5a7e0b9f9a2087ab5e7ab402ad999fcab14764a6b7f77fc9e8e2c79cf46ffcd1",
+    "aic/parking_maneuver.py": "baa75a5efaae53cd1d9fca12e7f880b229099578d334810d7c8276e960c1893c",
+    "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+    "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2"
+  },
+  "archive_sha256": {
+    "152949_pingxingchedaoboche_r1": {
+      "summary.json": "c289cb9677b1aa9122bcb26daab74bfbdd649172f04c43ba7423ed11c43a294d",
+      "parking_geometry.json": "4a6cc3069cef5e0761393ede93fc424bbe198592ccca285acaf6fa5f157f0590",
+      "frames.csv": "c6a8cb4e5387d6bd4ec479c9aa4e216aac1b9acb76bcdd7369d0e118d40f5aa7"
+    },
+    "134613_xiepoboche_r1": {
+      "summary.json": "60f9fa43304ccaf8a52338dcb93ab6a91904aee4f0a070408fd8ed2ca2133d90",
+      "parking_geometry.json": "b511ff4fc3e0103ba9a826090eaded0bb2ab93684569df75a36a5eb0a5f356b7",
+      "frames.csv": "b913229d115649df67a762d53d7dd0b91fe5e15fbde43a215e6730c422336596"
+    },
+    "143329_xiepoboche_r1": {
+      "summary.json": "42c406d89377e3945ba6e4b5648f6363fa92715ba4b61e6a94b90a9c91424a60",
+      "parking_geometry.json": "b511ff4fc3e0103ba9a826090eaded0bb2ab93684569df75a36a5eb0a5f356b7",
+      "frames.csv": "94effb5268cc985177d47be6eec43a26a84104b1680042c7edce833ee0afe2ba"
+    }
+  },
+  "retained_constraints": {
+    "body_m": [
+      4.814,
+      2.18
+    ],
+    "rear_reference_offset_m": 1.45,
+    "minimum_radius_m": 4.0,
+    "sample_step_m": 0.06,
+    "swept_obstacle_reserve_m": 0.18006,
+    "prefix_obstacle_reserve_m": 1.31,
+    "hard_line_margin_m": 0.15,
+    "terminal_slot_body_margin_m": 0.025,
+    "maximum_combined_length_m": 33
+  },
+  "scene22_positive_control": {
+    "run": "152949_pingxingchedaoboche_r1",
+    "road_lane_chain": [
+      [
+        "14",
+        "31"
+      ],
+      [
+        "13",
+        "28"
+      ],
+      [
+        "12",
+        "25"
+      ],
+      [
+        "11",
+        "22"
+      ]
+    ],
+    "stop_xy_yaw_rad": [
+      -5.543,
+      9.153,
+      -1.569
+    ],
+    "past_stage_xy_yaw_rad": [
+      -5.519,
+      -7.34,
+      -1.569
+    ],
+    "prefix_obstacle_check": "最小净距 2.25 m（276 个采样点，2 个障碍物）",
+    "variants": {
+      "screened": 8,
+      "hard_line_pass": 1,
+      "obstacle_pass": 8,
+      "all_pass": 1
+    },
+    "direct_adjustment_pass": true,
+    "selected_or_shortest_line_safe_else_shortest_variant": {
+      "gears": [
+        "D",
+        "D",
+        "R",
+        "R",
+        "D"
+      ],
+      "total_m": 32.809,
+      "lengths_m": [
+        16.493,
+        3.5,
+        3.279,
+        7.686,
+        1.85
+      ],
+      "radii_m": [
+        null,
+        null,
+        4.14,
+        9.686,
+        null
+      ],
+      "body_center_segment_end_xy_yaw_rad": [
+        [
+          -5.519,
+          -7.34,
+          -1.569
+        ],
+        [
+          -5.514,
+          -10.84,
+          -1.569
+        ],
+        [
+          -5.719,
+          -7.462,
+          -0.777
+        ],
+        [
+          -9.646,
+          -0.99,
+          -1.571
+        ],
+        [
+          -9.646,
+          -2.84,
+          -1.571
+        ]
+      ],
+      "hard_lines_pass": true,
+      "obstacles_pass": true,
+      "min_signed_hard_line_clearance_m": {
+        "middle": 3.17805,
+        "outer_side": 0.16892
+      },
+      "sampled_min_obstacle_gap_m": 0.20855,
+      "obstacle_check": "最小净距 0.21 m（278 个采样点，2 个障碍物）",
+      "terminal_body_margin_m": 0.026
+    },
+    "normal_adapter_selection": {
+      "found": true,
+      "gears": [
+        "D",
+        "D",
+        "R",
+        "R",
+        "D"
+      ],
+      "reason": "parallel-with-forward-adjustment",
+      "first_sweep_rejection": null
+    }
+  },
+  "scene24_same_direction_replay": {
+    "run": "143329_xiepoboche_r1",
+    "road_lane_chain": [
+      [
+        "3",
+        "7"
+      ]
+    ],
+    "stop_xy_yaw_rad": [
+      -6.27,
+      10.15,
+      -1.571
+    ],
+    "past_stage_xy_yaw_rad": [
+      -6.27,
+      -7.34,
+      -1.571
+    ],
+    "prefix_obstacle_check": "最小净距 1.52 m（293 个采样点，2 个障碍物）",
+    "variants": {
+      "screened": 9,
+      "hard_line_pass": 3,
+      "obstacle_pass": 6,
+      "all_pass": 0
+    },
+    "direct_adjustment_pass": false,
+    "selected_or_shortest_line_safe_else_shortest_variant": {
+      "gears": [
+        "D",
+        "D",
+        "R",
+        "R",
+        "D"
+      ],
+      "total_m": 33.585,
+      "lengths_m": [
+        17.49,
+        3.5,
+        6.675,
+        4.071,
+        1.85
+      ],
+      "radii_m": [
+        null,
+        null,
+        9.32,
+        5.684,
+        null
+      ],
+      "body_center_segment_end_xy_yaw_rad": [
+        [
+          -6.27,
+          -7.34,
+          -1.571
+        ],
+        [
+          -6.27,
+          -10.84,
+          -1.571
+        ],
+        [
+          -7.608,
+          -4.365,
+          -0.855
+        ],
+        [
+          -9.956,
+          -0.99,
+          -1.571
+        ],
+        [
+          -9.956,
+          -2.84,
+          -1.571
+        ]
+      ],
+      "hard_lines_pass": true,
+      "obstacles_pass": true,
+      "min_signed_hard_line_clearance_m": {
+        "middle": 0.1685,
+        "outer_side": 0.87677
+      },
+      "sampled_min_obstacle_gap_m": 0.373,
+      "obstacle_check": "最小净距 0.37 m（274 个采样点，2 个障碍物）",
+      "terminal_body_margin_m": 0.026
+    },
+    "normal_adapter_selection": {
+      "found": false,
+      "gears": [],
+      "reason": "含预对齐直段的总长超限",
+      "first_sweep_rejection": null
+    }
+  },
+  "scene24_archive_slope": [
+    {
+      "run": "134613_xiepoboche_r1",
+      "first_R_feedback": {
+        "sim_t": 49.036,
+        "x": -1.323,
+        "y": -3.255,
+        "z": 3.526,
+        "v": 0.0
+      },
+      "lowest_recorded_R_z": {
+        "sim_t": 55.256,
+        "x": -5.532,
+        "y": 0.368,
+        "z": 2.866,
+        "v": -0.809
+      },
+      "last_R_frame": {
+        "sim_t": 90.032,
+        "x": -7.938,
+        "y": -0.152,
+        "z": 2.961,
+        "v": 0.003
+      },
+      "after_trough_uphill_gain_m": 0.095
+    },
+    {
+      "run": "143329_xiepoboche_r1",
+      "first_R_feedback": {
+        "sim_t": 51.326,
+        "x": -1.794,
+        "y": -3.579,
+        "z": 3.585,
+        "v": 0.002
+      },
+      "lowest_recorded_R_z": {
+        "sim_t": 57.617,
+        "x": -5.88,
+        "y": 0.109,
+        "z": 2.913,
+        "v": -0.852
+      },
+      "last_R_frame": {
+        "sim_t": 110.026,
+        "x": -8.017,
+        "y": -0.346,
+        "z": 2.997,
+        "v": 0.003
+      },
+      "after_trough_uphill_gain_m": 0.084
+    }
+  ],
+  "limits": "Both scene 24 archives share the same published road, slot, and neighbor geometry. Their measured planning snapshots are 15.529 m and 14.493 m before the slot, outside the adapter's 13 m early-stop window. The replay uses a hypothetical stopped pose 12.99 m before the slot on lane 7's published centerline. Its south staging and alternate reverse corridor have no elevation data. No live execution, grade or traction inference for the new corridor, or score."
+}
