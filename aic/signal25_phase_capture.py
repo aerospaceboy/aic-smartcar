@@ -1,0 +1,104 @@
+"""Optional full-frame phase-transition capture through the public SDK callback."""
+
+from __future__ import annotations
+
+import json
+from collections import deque
+
+import cv2
+import numpy as np
+
+from .signal_diagnostics_25 import sdk_camera, sdk_light_groups, sdk_obstacle
+
+
+PRE_TRANSITION_FRAMES = 3
+POST_TRANSITION_FRAMES = 4
+CAPTURE_COOLDOWN_S = 0.5
+
+
+class Signal25PhaseCapture:
+    def __init__(self, directory):
+        self.directory = directory
+        directory.mkdir(parents=True, exist_ok=True)
+        self.timeline = directory / "frames.jsonl"
+        self.index = directory / "images.jsonl"
+        self.events = directory / "transitions.jsonl"
+        self.frames = self.images = self.transitions = self.bursts = 0
+        self._phase = None
+        self._post_left = 0
+        self._last_burst_t = float("-inf")
+        self._before = deque(maxlen=PRE_TRANSITION_FRAMES)
+        self._saved_frames = set()
+
+    @staticmethod
+    def _append(path, row):
+        with path.open("a", encoding="utf-8") as output:
+            output.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    def _save(self, frame_id, sim_t, cameras):
+        if frame_id in self._saved_frames:
+            return
+        for number, (camera_id, image) in enumerate(cameras):
+            if image.dtype not in (np.uint8, np.uint16) or (image.ndim == 3 and image.shape[2] not in (1, 3, 4)):
+                raise ValueError("SDK pixel layout cannot be archived as PNG without conversion")
+            ok, encoded = cv2.imencode(".png", image, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+            if not ok:
+                raise ValueError("SDK decoded camera frame could not be archived as PNG")
+            name = f"frame_{frame_id:06d}_{number}.png"
+            (self.directory / name).write_bytes(encoded.tobytes())
+            self._append(self.index, {"frame_id": frame_id, "sim_t": sim_t, "camera_id": camera_id,
+                                      "file": name, "shape": list(image.shape), "dtype": str(image.dtype)})
+            self.images += 1
+        self._saved_frames.add(frame_id)
+
+    def observe(self, msg, state, frames, road_id, front_m, stopped, phase):
+        frame_id = self.frames
+        self.frames += 1
+        sensors = {camera.id: camera for camera in msg.sensor.ego_rgb_cams}
+        # Use SDK-paired arrays directly. CameraFrame has no encoded payload field.
+        camera_arrays = [(frame.id, frame.frame.copy()) for frame in frames if stopped and frame.id in sensors
+                         and frame.frame is not None and frame.frame.size > 0 and frame.frame.ndim in (2, 3)]
+        pose, body = msg.pose_gnss, msg.main_vehicle
+        self._append(self.timeline, {
+            "frame_id": frame_id, "sim_t": state.sim_t, "route_s_m": state.s, "ego_speed_mps": state.v,
+            "ego_xy": [state.x, state.y], "ego_yaw_rad": state.yaw,
+            "pose_gnss": {"pos_x": pose.pos_x, "pos_y": pose.pos_y, "pos_z": pose.pos_z,
+                          "vel_x": pose.vel_x, "vel_y": pose.vel_y, "vel_z": pose.vel_z,
+                          "ori_x": pose.ori_x, "ori_y": pose.ori_y, "ori_z": pose.ori_z},
+            "main_vehicle": {"length": body.length, "width": body.width, "height": body.height,
+                             "speed": body.speed, "gear": body.gear.name},
+            "approach_road_id": road_id, "front_to_line_m": front_m, "stationary_in_stop_window": stopped,
+            "traffic_light_groups": sdk_light_groups(msg.traffic_light_groups),
+            "obstacles": [sdk_obstacle(obj) for obj in msg.obstacles],
+            "camera_metadata": [sdk_camera(camera) for camera in sensors.values()],
+            "received_camera_ids": [frame.id for frame in frames],
+        })
+        capture = (frame_id, state.sim_t, camera_arrays)
+        changed = self._phase is not None and phase != self._phase
+        if changed:
+            self.transitions += 1
+            burst = stopped and state.sim_t - self._last_burst_t >= CAPTURE_COOLDOWN_S
+            self._append(self.events, {"frame_id": frame_id, "sim_t": state.sim_t, "stationary": stopped,
+                                       "previous": self._phase, "current": phase, "image_burst_requested": burst})
+            if burst:
+                self.bursts += 1
+                for previous in self._before:
+                    self._save(*previous)
+                self._post_left = POST_TRANSITION_FRAMES + 1
+                self._last_burst_t = state.sim_t
+        if stopped:
+            if self._post_left:
+                self._save(*capture)
+                self._post_left -= 1
+            self._before.append(capture)
+        else:
+            self._before.clear()
+            self._post_left = 0
+        self._phase = phase
+
+    @property
+    def evidence(self):
+        return {"directory": self.directory.name, "sdk_frames": self.frames, "phase_transitions": self.transitions,
+                "stationary_image_bursts": self.bursts, "images": self.images,
+                "image_encoding": "PNG preserving decoded public SDK pixels",
+                "original_encoded_bytes_available": False, "authorizes_release": False}

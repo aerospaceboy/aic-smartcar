@@ -4,7 +4,37 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from collections import Counter
+
+
+def _xyz(point):
+    return {"x": point.x, "y": point.y, "z": point.z}
+
+
+def sdk_light_groups(groups):
+    return [{"id": group.id, "traffic_lights": [{
+        "id": light.id, "road_id": light.road_id, "position": _xyz(light.position),
+        "left_state": light.left_state.value, "left_remaining_time": light.left_remaining_time,
+        "straight_state": light.straight_state.value, "straight_remaining_time": light.straight_remaining_time,
+        "right_state": light.right_state.value, "right_remaining_time": light.right_remaining_time,
+    } for light in group.traffic_lights]} for group in groups]
+
+
+def sdk_obstacle(obj):
+    return {"id": obj.id, "type": obj.type.value, "type_name": obj.type.name,
+            "pos_x": obj.pos_x, "pos_y": obj.pos_y, "pos_z": obj.pos_z,
+            "vel_x": obj.vel_x, "vel_y": obj.vel_y, "vel_z": obj.vel_z,
+            "ori_x": obj.ori_x, "ori_y": obj.ori_y, "ori_z": obj.ori_z,
+            "length": obj.length, "width": obj.width, "height": obj.height}
+
+
+def sdk_camera(camera):
+    angle = camera.orientation
+    return {"id": camera.id, "position": _xyz(camera.position),
+            "orientation": {"ori_x": angle.ori_x, "ori_y": angle.ori_y, "ori_z": angle.ori_z},
+            "fov": camera.fov, "intrinsic_matrix": camera.intrinsic_matrix,
+            "image_width": camera.image_width, "image_height": camera.image_height}
 
 
 class Signal25Diagnostics:
@@ -22,8 +52,22 @@ class Signal25Diagnostics:
         self.samples = 0
         self.images = 0
         self.first_error = None
+        self.phase_capture = None
+        if os.environ.get("AIC_SIGNAL25_PHASE_CAPTURE") == "1":
+            from .signal25_phase_capture import Signal25PhaseCapture
+
+            self.phase_capture = Signal25PhaseCapture(directory / "phase_capture")
 
     def observe(self, msg, state, frames, stop_context):
+        if self.first_error is not None:
+            return
+        try:
+            self._observe(msg, state, frames, stop_context)
+        except Exception as exc:
+            # The runner must keep sending the original control and clean up normally.
+            self.first_error = f"{type(exc).__name__}: {exc}"
+
+    def _observe(self, msg, state, frames, stop_context):
         road_id, front_m = stop_context
         groups = msg.traffic_light_groups
         lights = [light for group in groups for light in group.traffic_lights]
@@ -53,9 +97,12 @@ class Signal25Diagnostics:
                 self.camera_counts["no_ego_camera_frames"] += 1
             else:
                 self.camera_counts["ego_camera_frames_received"] += 1
-        signature = (status, stopped, tuple((group.id, tuple(
+        phase = tuple(sorted((group.id, tuple(sorted(
             (light.id, light.road_id, light.left_state.name, light.straight_state.name, light.right_state.name)
-            for light in group.traffic_lights)) for group in groups))
+            for light in group.traffic_lights))) for group in groups))
+        if self.phase_capture is not None:
+            self.phase_capture.observe(msg, state, frames, road_id, front_m, stopped, phase)
+        signature = status, stopped, phase
         due_image = stopped and state.sim_t - self.last_image >= 3.0 and self.images < 80
         if signature == self.last_signature and state.sim_t - self.last_sample < 2.0 and not due_image:
             return
@@ -80,10 +127,10 @@ class Signal25Diagnostics:
             "sim_t": state.sim_t, "ego_xy": [state.x, state.y], "ego_yaw_rad": state.yaw,
             "ego_speed_mps": state.v, "route_s_m": state.s, "front_to_stop_line_m": front_m,
             "approach_road_id": road_id, "stationary_in_stop_window": stopped, "light_match_status": status,
-            "traffic_light_groups": [group.model_dump(mode="json") for group in groups],
-            "obstacles_within_55m": [dict(obj.model_dump(mode="json"), type_name=obj.type.name) for obj in msg.obstacles
+            "traffic_light_groups": sdk_light_groups(groups),
+            "obstacles_within_55m": [sdk_obstacle(obj) for obj in msg.obstacles
                                      if math.hypot(obj.pos_x - state.x, obj.pos_y - state.y) <= 55.0],
-            "ego_cameras": [cam.model_dump(mode="json") for cam in sensors.values()],
+            "ego_cameras": [sdk_camera(cam) for cam in sensors.values()],
             "received_camera_ids": [frame.id for frame in frames], "images": images,
         }
         with self.timeline.open("a", encoding="utf-8") as handle:
@@ -94,6 +141,9 @@ class Signal25Diagnostics:
 
     @property
     def evidence(self):
-        return {"phase_publication_frames": dict(self.counts), "samples": self.samples,
-                "stationary_camera_frames": dict(self.camera_counts),
-                "stationary_ego_images": self.images, "first_error": self.first_error}
+        result = {"phase_publication_frames": dict(self.counts), "samples": self.samples,
+                  "stationary_camera_frames": dict(self.camera_counts),
+                  "stationary_ego_images": self.images, "first_error": self.first_error}
+        if self.phase_capture is not None:
+            result["phase_capture"] = self.phase_capture.evidence
+        return result

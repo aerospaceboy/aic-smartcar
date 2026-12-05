@@ -760,8 +760,55 @@ class ContinuousRecoveryProbe:
             self.evidence.update(state="sdk_evidence_observed", confirmation_pose=self._pose(st, msg))
             if self.action == "skip":
                 self.evidence.update(confirmed_skip_rule_element_points=0, continuous_time_bonus_eligible=False)
+        return self._after_confirmation(api, task, msg, st, control, parked, now)
+
+    def _after_confirmation(self, api, task, msg, st, control, parked, now):
         if parked:
             return self._finish(control, "confirmed_parked", "SDK恢复诊断证据已记录，驻车退出")
         if now - self.confirmed_at >= 3.0:
             return self._finish(control, "confirmed_stop_unverified", "已观察SDK确认，继续制动并结束诊断")
         return TaskOutput(control, note="已观察SDK确认，等待实际驻车反馈")
+
+
+class ContinuousTerminalSkipProbe(ContinuousRecoveryProbe):
+    """Wait for a reported platform end after a verified final parking refusal."""
+
+    def __init__(self):
+        super().__init__("skip")
+        self.evidence["mode"] = "terminal-skip"
+
+    def _prepare(self, task, msg, st):
+        index = self.current_index
+        if (task.parking_profile != L2_PARK_AUDIT_KEY or index is None or index != len(task.elements) - 1 or
+                not set(range(index)).issubset(task.elements_completed) or index in task.elements_completed):
+            return "只在 L2 已核验所有前置检查点且最终停车未完成时请求跳关"
+        current = task.elements[index]
+        if current.name not in _PARALLEL_PARKING_NAMES or not self._matches(current, msg.scene_status):
+            return "终末 SDK 泊车元素或检查点未核验"
+        parking = task.parking_tasks.get(index)
+        stationary = parking.acceptance.get("stationary_search", {}) if parking is not None else {}
+        if not stationary.get("park_confirmed") or not stationary.get("outcome"):
+            return "未观测到末段停车候选在确认P挡后的真实规划结果"
+        if task._distance(st.x, st.y, current.end_point) <= _GOAL_TOL:
+            return "车辆位于末段检查点附近，无法排除自然结算"
+        status = msg.scene_status
+        raw, deadline = float(status.used_time), float(status.time_limit)
+        if 0 < deadline <= raw + 3.0:
+            return "SDK元素临近自动超时回退，无法区分请求效果"
+        self.evidence.update(element_index=index + 1, preceding_checkpoints=sorted(i + 1 for i in range(index)),
+                             request_pose=self._pose(st, msg), parking_outcome=stationary["outcome"],
+                             rule_if_applied={"skipped_element_points": 0, "time_bonus_eligible": False})
+        return None
+
+    def _acknowledged(self, task, msg, st):
+        # There is no next element. Continue sending P until Code5 or timeout.
+        return False
+
+    def record_stream_end(self, event):
+        if (event == "platform_end" and self.evidence["state"] == "waiting_for_sdk_evidence" and
+                self.evidence.get("request_frame_send_completed")):
+            self.evidence.update(state="terminal_platform_end_observed", sdk_end=event,
+                                 skip_acceptance="no separate SDK acknowledgement",
+                                 official_score=None)
+        else:
+            super().record_stream_end(event)

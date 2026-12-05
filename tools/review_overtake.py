@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from aic.overtake import GAP_CONFIRM_SEC, PASS_CLEAR, RETURN_STABLE_SEC, lane_change_duration
+from aic.overtake import CHANGE_LEN_MIN, GAP_CONFIRM_SEC, PASS_CLEAR, RETURN_STABLE_SEC, lane_change_duration
 
 
 def _note_field(row: dict, key: str) -> str | None:
@@ -21,7 +21,7 @@ def _note_field(row: dict, key: str) -> str | None:
     return match.group(1) if match else None
 
 
-def review_archive(run: Path) -> dict:
+def review_archive(run: Path, protected_checkpoint_m: float | None = None) -> dict:
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     with (run / "frames.csv").open(encoding="utf-8", newline="") as file:
         frames = list(csv.DictReader(file))
@@ -33,6 +33,13 @@ def review_archive(run: Path) -> dict:
     advertised = None
     if budget and budget["sdk_time_left_s"] is not None:
         advertised = round(budget["t_s"] + budget["sdk_time_left_s"], 1)
+    elif frames and frames[0].get("element_time_limit"):
+        advertised = float(frames[0]["element_time_limit"])
+    checkpoint = protected_checkpoint_m if protected_checkpoint_m is not None else summary["route_length_m"]
+    pass_cutoff = checkpoint - CHANGE_LEN_MIN
+    target_cutoff = pass_cutoff - PASS_CLEAR
+    first_track = first_target_too_far = None
+    latest_t = None
 
     target_motion_seen = False
     latest_rest = None
@@ -46,6 +53,15 @@ def review_archive(run: Path) -> dict:
         leader_v_hint = _note_field(row, "lead_v")
         if leader_v_hint is not None and gap is not None and ego_s < summary["route_length_m"] - 0.01:
             leader_v = float(leader_v_hint)
+            track = _note_field(row, "target"), _note_field(row, "track")
+            if first_track is None:
+                first_track = track
+            if track == first_track and first_target_too_far is None and ego_s + gap > target_cutoff:
+                first_target_too_far = {"t_s": t, "ego_s_m": ego_s, "target_s_m": round(ego_s + gap, 3),
+                                        "target_id": track[0], "target_track": track[1],
+                                        "previous_observed_target_t_s": latest_t}
+            if track == first_track:
+                latest_t = t
             target_motion_seen |= leader_v > 0.5
             if target_motion_seen and abs(leader_v) <= 0.10:
                 latest_rest = {"t_s": t, "target_s_m": round(ego_s + gap, 3),
@@ -89,6 +105,12 @@ def review_archive(run: Path) -> dict:
         "last_observed_target_rest_on_path": latest_rest,
         "first_left_unavailable_frame": first_left_unavailable,
         "first_left_clear_after_conflict": first_restored_clear,
+        "nominal_return_space": {"checkpoint_m": checkpoint, "min_return_motion_m": CHANGE_LEN_MIN,
+                                 "retained_target_lead_m": PASS_CLEAR, "latest_ego_pass_clear_s_m": round(pass_cutoff, 3),
+                                 "latest_target_s_m": round(target_cutoff, 3),
+                                 "first_target_past_cutoff": first_target_too_far,
+                                 "scope": "Optimistic geometry using the existing nominal lane-change distance. "
+                                 "Ignores extra stable-return travel and is conditional on the recorded lead track."},
         "states": acceptance["states"],
     }
 
@@ -96,6 +118,8 @@ def review_archive(run: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=Path, nargs="+")
+    parser.add_argument("--protected-checkpoint-m", type=float,
+                        help="Override the nominal checkpoint projection for the return-space recalculation")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = {
@@ -103,7 +127,7 @@ def main() -> None:
             "Archived frames provide reported longitudinal gap and clearance; absent paired raw poses and shapes "
             "prevent independent exact footprint checks. SDK time is an observation, not an official score."
         ),
-        "runs": [review_archive(run) for run in args.runs],
+        "runs": [review_archive(run, args.protected_checkpoint_m) for run in args.runs],
     }
     text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output is None:

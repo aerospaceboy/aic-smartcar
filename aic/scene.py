@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -169,7 +169,8 @@ class SceneSession:
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
         from .continuous import (
-            CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, ContinuousRecoveryProbe, ContinuousTask,
+            CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe,
+            ContinuousTask, ContinuousTerminalSkipProbe,
         )
 
         expected_scene = CONTINUOUS_PARK_AUDIT_SCENES.get(self.task_key)
@@ -178,13 +179,29 @@ class SceneSession:
         if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
             raise ValueError("停止线诊断仅用于场景25的停车等待候选")
         recovery = None
-        if self.continuous_recovery is not None:
+        if self.continuous_recovery == "terminal-skip":
+            if (self.scene_key, self.task_key) != ("lianxu2", L2_PARK_AUDIT_KEY):
+                raise ValueError("末段跳关取证只用于 L2 驻车搜弧候选")
+            recovery = ContinuousTerminalSkipProbe()
+        elif self.continuous_recovery == "skip-retry-route":
+            if self.scene_key not in {"lianxu3", "lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
+                raise ValueError("跳关后路线核验仅用于 L3–L5 原始连续道路任务")
+            from .continuous_recovery import ContinuousSkipRetryProbe
+
+            recovery = ContinuousSkipRetryProbe()
+        elif self.continuous_recovery is not None:
             if self.scene_key not in CONTINUOUS_KEYS or self.task_key not in ("", self.scene_key):
                 raise ValueError("恢复诊断仅用于原始连续道路任务")
             recovery = ContinuousRecoveryProbe(self.continuous_recovery)
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
         out.mkdir(parents=True, exist_ok=True)
         snapshot = code_snapshot()
+        run_settings = {"task_key": self.task_key or self.scene_key, "parameters": asdict(self.sp),
+                        "requested_timeout_s": self.timeout, "settlement_wait_s": self.settlement_wait,
+                        "continuous_recovery": self.continuous_recovery,
+                        "signal25_diagnostics": self.signal25_diagnostics,
+                        "signal25_phase_capture": os.getenv("AIC_SIGNAL25_PHASE_CAPTURE") == "1",
+                        "result_audit": os.getenv("AIC_RESULT_AUDIT") == "1"}
         started = time.time()
         before_log = PLAYER_LOG.stat() if PLAYER_LOG.exists() else None
         proc = launch_scene(self.scene_key) if self.auto_launch else None
@@ -397,6 +414,7 @@ class SceneSession:
             "launch": {"mode": P.LAUNCH_STRATEGY, "plain_throttle": P.PLAIN_LAUNCH_THR},
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
             "code_revision": snapshot["revision"], "code_file_sha256": snapshot["file_sha256"],
+            "run_settings": run_settings,
             "settlement": finish,
             "route_length_m": round(route_length, 3),
             "acceptance": acceptance,

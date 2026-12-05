@@ -1,0 +1,333 @@
+{
+  "rules": {
+    "official_source": "https://www.aicomp.cn/tracks/6181.html",
+    "sections": [
+      "2.14",
+      "2.15",
+      "2.23",
+      "2.25",
+      "附件五"
+    ],
+    "meaning": {
+      "23": "驶入可用车位后速度、加速度为0并保持5s。0.20m和±5°是本地验收阈值。",
+      "25": "红灯近线0–3m停车，绿灯进入后不得造成阻塞，安全到达终点。"
+    }
+  },
+  "23_terminal_region": {
+    "run": "141536_yixingchedaoboche_r1",
+    "boundary": [
+      "11",
+      "24",
+      "SIDE_LINE"
+    ],
+    "body_m": [
+      4.814,
+      2.18
+    ],
+    "slot_center_xy_yaw": [
+      -8.48,
+      -2.04,
+      -0.3722787294503906
+    ],
+    "slot_containment_min_m": 0.025,
+    "obstacle_min_m": 0.18,
+    "native_planning_axis_inflation_m": 0.15,
+    "native_expanded_west_edge_clearance_upper_m": -0.006108888576713532,
+    "native_terminal_excluded": true,
+    "native_exclusion_method": "Support bound over all orientations and contained centers. A negative value places the inflated west edge upstream of even the westernmost boundary x. Angular sampling reserve is included.",
+    "euclidean_terminal_only_witness": {
+      "pose_xy_yaw": [
+        -8.149472923888233,
+        -2.0328347814404384,
+        -0.3722787294503906
+      ],
+      "position_offset_m": 0.3306047313636026,
+      "side_line_euclidean_clearance_m": 0.1577045986877916,
+      "neighbor_clearance_m": 0.300002345149331,
+      "slot_containment_margin_m": 0.033099999999999935,
+      "native_guard_rejects": true
+    },
+    "scope": "Static pose check. No searched path, change of runtime guard, parking hold, or official score."
+  },
+  "25_observability": {
+    "run": "152202_lvdengjinxing_r1",
+    "samples": 44,
+    "sample_time_s": [
+      0.0,
+      63.5208664
+    ],
+    "maximum_sample_interval_s": 2.0097324000000008,
+    "signal": {
+      "approach_road_id": "0",
+      "samples_with_unique_approach_light": 0,
+      "receiving_road_id": "1",
+      "samples_with_unique_receiving_light": 44,
+      "receiving_light_state_samples": {
+        "2": 24,
+        "1": 20
+      },
+      "receiving_light_transitions": [
+        {
+          "t_s": 0.0,
+          "state": 2,
+          "remaining_s": 5.23939276,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 5.250268,
+          "state": 1,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 15.25799,
+          "state": 2,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 25.25881,
+          "state": 1,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 35.26057,
+          "state": 2,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 45.29058,
+          "state": 1,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        },
+        {
+          "t_s": 55.29233,
+          "state": 2,
+          "remaining_s": 10.0,
+          "position": {
+            "x": -9.67,
+            "y": -20.22,
+            "z": 0.0
+          },
+          "light_id": "0"
+        }
+      ],
+      "signal_facing_published": false,
+      "ego_phase_confirmed": false
+    },
+    "exit": {
+      "lane_id": "2",
+      "entry_xy": [
+        -5.62,
+        -20.0
+      ],
+      "receiving_length_m": 6.314,
+      "occupied_object_samples": {
+        "collocated_with_light": 37
+      },
+      "first_by_published_object": [
+        {
+          "t_s": 13.2839212,
+          "id": -1,
+          "type": "STATIC",
+          "position_xy": [
+            -9.67,
+            -20.22
+          ],
+          "velocity_xy": [
+            0.0,
+            0.0
+          ],
+          "footprint_clearance_m": -0.4200000000000017
+        }
+      ],
+      "positive_clearance_verified": false
+    },
+    "crossing": {
+      "entry_xy": [
+        -5.59,
+        20.000000000000004
+      ],
+      "exit_xy": [
+        -5.62,
+        -20.0
+      ],
+      "participant_snapshots_in_junction_box": 1,
+      "participant_overlap_samples_in_route_corridor": 0,
+      "participant_motion_samples": 0,
+      "nearest_seen": {
+        "t_s": 0.0,
+        "id": -1615960,
+        "type": "CAR",
+        "position_xy": [
+          9.06,
+          -6.39
+        ],
+        "velocity_xy": [
+          0.0,
+          0.0
+        ],
+        "footprint_clearance_m": 10.792333539071025,
+        "in_junction": true
+      },
+      "nearest_seen_while_in_junction_box": {
+        "t_s": 0.0,
+        "id": -1615960,
+        "type": "CAR",
+        "position_xy": [
+          9.06,
+          -6.39
+        ],
+        "velocity_xy": [
+          0.0,
+          0.0
+        ],
+        "footprint_clearance_m": 10.792333539071025
+      },
+      "future_clearance_verified": false
+    },
+    "stationary_camera_images": 5,
+    "scope": "Observed samples and known footprints only. No sensor coverage guarantee; no actor-gap or green-release decision."
+  },
+  "14_observed_pass": {
+    "run": "120211_zuocechedaochaoche_r1",
+    "official_score": null,
+    "observed_pass_clear": true,
+    "observed_stable_return": false,
+    "nominal_return_space": {
+      "checkpoint_m": 77.49,
+      "min_return_motion_m": 20.0,
+      "retained_target_lead_m": 15.0,
+      "latest_ego_pass_clear_s_m": 57.49,
+      "latest_target_s_m": 42.49,
+      "first_target_past_cutoff": {
+        "t_s": 4.578,
+        "ego_s_m": 14.61,
+        "target_s_m": 42.52,
+        "target_id": "-344300",
+        "target_track": "1",
+        "previous_observed_target_t_s": 4.544
+      },
+      "scope": "Optimistic geometry using the existing nominal lane-change distance. Ignores extra stable-return travel and is conditional on the recorded lead track."
+    },
+    "states": [
+      {
+        "state": "FOLLOW",
+        "t_s": 0.0,
+        "s_m": 0.0,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 28.8,
+        "reason": ""
+      },
+      {
+        "state": "CHECK_GAP",
+        "t_s": 6.219,
+        "s_m": 22.46,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 24.97,
+        "reason": ""
+      },
+      {
+        "state": "CHANGE_LANE",
+        "t_s": 6.52,
+        "s_m": 23.9,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 24.46,
+        "reason": ""
+      },
+      {
+        "state": "PASS",
+        "t_s": 10.733,
+        "s_m": 43.6,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": 17.38,
+        "reason": ""
+      },
+      {
+        "state": "CHECK_RETURN",
+        "t_s": 20.197,
+        "s_m": 87.54,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": -15.11,
+        "reason": ""
+      },
+      {
+        "state": "RETURN",
+        "t_s": 20.231,
+        "s_m": 87.7,
+        "target_id": -344300,
+        "target_track": 1,
+        "gap_m": -15.27,
+        "reason": ""
+      }
+    ]
+  },
+  "15_no_archived_success": {
+    "runs_with_transitions_reviewed": [
+      "120325_fuzalukuangchaoche_r1",
+      "121227_fuzalukuangchaoche_r1",
+      "133112_fuzalukuangchaoche_r1",
+      "152833_fuzalukuangchaoche_r1"
+    ],
+    "official_score": null,
+    "observed_clear_passes": 0,
+    "timing_run": "133112_fuzalukuangchaoche_r1",
+    "first_left_unavailable": {
+      "t_s": 7.294,
+      "ego_s_m": 27.613,
+      "ego_speed_mps": 4.784,
+      "reported_conflicting_tracks": [
+        [
+          -344300,
+          2
+        ]
+      ]
+    },
+    "left_restored": {
+      "t_s": 24.818,
+      "ego_s_m": 76.592,
+      "ego_speed_mps": -0.059,
+      "sdk_time_left_s": 5.182
+    },
+    "optimistic_both_changes_plus_stability_s": 9.297
+  },
+  "scope": "Public archived SDK data and local candidate constants. This is evidence for independent team review. No control, clearance threshold, or completion rule is changed."
+}

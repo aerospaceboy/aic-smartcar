@@ -6,9 +6,11 @@ from metacar import GearMode, ObstacleType, VehicleControl
 import pytest
 
 from aic.continuous import (
-    L1_PARK_AUDIT_KEY, L1_PARK_SLOW_KEY, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask, plan_route,
+    L1_PARK_AUDIT_KEY, L1_PARK_SLOW_KEY, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask,
+    ContinuousTerminalSkipProbe, plan_route,
 )
 from aic.continuous_parking import L1VerticalParkTask
+from aic.continuous_recovery import ContinuousSkipRetryProbe
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.params import SceneParams
@@ -428,3 +430,79 @@ def test_recovery_propagates_request_errors_for_session_logging():
     with pytest.raises(OSError, match="SDK request failed"):
         frame(0.2, 15.2)
     assert calls == ["retry"] and probe.evidence["state"] == "requesting"
+
+
+def test_l2_terminal_skip_waits_parked_for_code5_without_claiming_a_score():
+    final = Data(name="平行车道泊车", start_point=point(12, 0), end_point=point(40, 0))
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(12, 0))
+    task = Data(observed_index=1, elements=[first, final], elements_completed={0},
+                parking_profile=L2_PARK_AUDIT_KEY, _distance=ContinuousTask._distance,
+                parking_tasks={1: Data(acceptance={"stationary_search": {
+                    "park_confirmed": {"gear_feedback": "PARKING"}, "outcome": "sweep rejected"}})})
+    state = VehicleState(25, 0, 0, 0, 0, 0, 25, 0, 15, 30)
+    msg = packet(25, 0, 15, final.name, final.end_point, speed=0)
+    msg.main_vehicle = Data(gear=GearMode.PARKING, brake=1, throttle=0)
+    normal = TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="sweep rejected")
+    calls = []
+    api = Data(skip_level=lambda: calls.append("skip"))
+    probe = ContinuousTerminalSkipProbe()
+    assert not probe.step(api, task, msg, state, normal, now=0.0, sdk_running=True).failure
+    assert not calls
+    assert not probe.step(api, task, msg, state, normal, now=0.2, sdk_running=True).failure
+    assert calls == ["skip"]
+    probe.record_control_sent()
+    probe.record_stream_end("platform_end")
+    assert probe.evidence["state"] == "terminal_platform_end_observed"
+    assert probe.evidence["official_score"] is None
+
+    task.elements_completed.clear()
+    refusal = ContinuousTerminalSkipProbe()
+    refusal.step(api, task, msg, state, normal, now=0.0, sdk_running=True)
+    assert refusal.step(api, task, msg, state, normal, now=0.2, sdk_running=True).failure
+    assert calls == ["skip"]
+
+
+@pytest.mark.parametrize("teleported_by_skip", [False, True])
+def test_skip_retry_requires_persistent_position_mismatch_and_records_public_route(teleported_by_skip):
+    points = [(i, 0) for i in range(41)]
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(20, 0))
+    second = Data(name="bend", start_point=point(20, 0), end_point=point(40, 0))
+    static = scene(points, elements=[first, second])
+    task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=static)
+    task.observed_index = 0
+    calls = []
+    api = Data(skip_level=lambda: calls.append("skip"), retry_level=lambda: calls.append("retry"),
+               get_scene_static_data=lambda: static)
+    probe = ContinuousSkipRetryProbe()
+
+    def step(now, raw, x, element, gear=GearMode.PARKING):
+        msg = packet(x, 0, raw, element.name, element.end_point, speed=0)
+        msg.main_vehicle = Data(gear=gear, brake=1, throttle=0)
+        msg.trajectory = [Data(x=i, y=0, z=0) for i in range(20, 40)]
+        st = VehicleState(x, 0, 0, 0, 0, 0, x, 0, 15, 100 + now)
+        normal = TaskOutput(VehicleControl(gear=GearMode.DRIVE), failure="timeout")
+        return probe.step(api, task, msg, st, normal, now=now, sdk_running=True)
+
+    step(0, 1, 3, first)
+    step(0.2, 1.2, 3, first)
+    assert calls == ["skip"]
+    new_x = 20 if teleported_by_skip else 3
+    step(0.3, 0.03, new_x, second)
+    step(0.6, 0.35, new_x, second)
+    before = step(0.95, 0.70, new_x, second)
+    assert before.vc.gear is GearMode.PARKING and not before.failure
+    if teleported_by_skip:
+        stopped = step(3.0, 2.8, new_x, second)
+        assert stopped.failure and calls == ["skip"]
+    else:
+        assert calls == ["skip", "retry"]
+        probe.record_control_sent()
+        assert not step(1.0, 0.04, 3, second).failure  # Clock alone is insufficient.
+        assert not step(1.2, 0.08, 20, second).failure
+        assert step(1.4, 0.10, 20, second).failure
+        assert probe.evidence["state"] == "retry_confirmed_parked"
+        assert probe.evidence["retry_confirmation"]["xy_m"] == [20, 0]
+        assert probe.evidence["retry_frame_send_completed"]
+    assert probe.evidence["route_samples"][0]["trajectory_point_count"] == 20
+    assert len(probe.evidence["trajectory_snapshots"]) == 1
+    assert not probe.evidence["driving_resumed"]
