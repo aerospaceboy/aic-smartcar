@@ -1,0 +1,215 @@
+"""VLA 离线候选链路单测：图像预处理 / 指令解析 / 违规结果 / OCR 后端。
+
+运行：``python -m pytest tests/test_vla.py -q``（conda 环境 aic2026）。
+全部为离线单测，不启动仿真器、不联网、不依赖 OCR 引擎。
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+from metacar import FunctionZoneResult, ParkingResult, VLATextOutput
+
+from aic.vla import (
+    OCRBackend,
+    PreprocessedImage,
+    StubOCR,
+    TesseractOCR,
+    TextInstruction,
+    parse_function_zone_rules,
+    parse_instruction,
+    parse_parking_violations,
+    read_frames,
+    to_vla_output,
+)
+
+
+class _CameraFrame:
+    """按 SDK ``CameraFrame`` 形状构造的最小替身（只需 id/frame 两个字段）。"""
+
+    def __init__(self, frame: np.ndarray | None) -> None:
+        self.id = "cam0"
+        self.frame = frame
+
+
+def _frame(h: int = 48, w: int = 96) -> np.ndarray:
+    """灰底黑字的前视相机示意图（BGR uint8）。"""
+    img = np.full((h, w, 3), 210, np.uint8)
+    cv2.putText(img, "B", (10, h - 12), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+    return img
+
+
+# ---------------------------------------------------------------- 图像预处理
+
+
+def test_read_frames_from_camera_frames() -> None:
+    out = read_frames([_CameraFrame(_frame())])
+    assert out is not None
+    assert out.ndim == 2 and out.dtype == np.uint8
+    assert set(np.unique(out)).issubset({0, 255})
+
+
+def test_read_frames_accepts_raw_ndarray_and_skips_invalid() -> None:
+    assert read_frames([_frame()]) is not None
+    assert read_frames([]) is None
+    assert read_frames(None) is None
+    assert read_frames([_CameraFrame(None), _CameraFrame(np.zeros((0, 0, 3), np.uint8))]) is None
+    # 第一帧有效即返回，后续帧不再处理
+    assert read_frames([_CameraFrame(_frame()), _CameraFrame(None)]) is not None
+
+
+def test_deskew_ordered_and_shuffled_corners(tmp_path: Path) -> None:
+    img = np.zeros((60, 100, 3), np.uint8)
+    cv2.rectangle(img, (20, 10), (80, 50), (255, 255, 255), -1)
+
+    ordered = PreprocessedImage.deskew(img, [(20, 10), (80, 10), (80, 50), (20, 50)])
+    assert ordered.shape[:2] == (40, 60)
+
+    shuffled = PreprocessedImage.deskew(img, [(80, 10), (20, 50), (20, 10), (80, 50)])
+    assert shuffled.shape[:2] == (40, 60)
+
+    with pytest.raises(ValueError):
+        PreprocessedImage.deskew(img, [(0, 0), (1, 1)])
+
+
+def test_save_debug_chinese_path(tmp_path: Path) -> None:
+    img = _frame()
+    p = PreprocessedImage.save_debug(tmp_path / "调试图.png", img)
+    assert isinstance(p, Path) and p.exists() and p.stat().st_size > 0
+    back = cv2.imdecode(np.fromfile(str(p), dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+    assert back is not None and back.shape == img.shape
+
+
+# ---------------------------------------------------------------- 指令解析
+
+
+@pytest.mark.parametrize(
+    ("text", "seconds", "action", "location", "time_phrase"),
+    [
+        ("请在100秒内前往B栋一单元门口", 100.0, "前往", "B栋一单元门口", "在100秒内"),
+        ("2分钟内驶向3号仓库", 120.0, "驶向", "3号仓库", "2分钟内"),
+        ("半分钟内停到C区", 30.0, "停到", "C区", "半分钟内"),
+        ("在100秒内到达B栋一单元门口", 100.0, "到达", "B栋一单元门口", "在100秒内"),
+        ("停在C区5号车位", None, "停在", "C区5号车位", ""),
+        ("去到B栋一单元门口，100秒内", 100.0, "去到", "B栋一单元门口", "100秒内"),
+        ("前往：B栋一单元门口。", None, "前往", "B栋一单元门口", ""),
+        ("1.5分钟内抵达3号仓库", 90.0, "抵达", "3号仓库", "1.5分钟内"),
+        ("两分钟内开往3号仓库", 120.0, "开往", "3号仓库", "两分钟内"),
+        ("一秒钟内驶向C区", 1.0, "驶向", "C区", "一秒钟内"),
+    ],
+)
+def test_parse_instruction_fields(
+    text: str, seconds: float | None, action: str, location: str, time_phrase: str
+) -> None:
+    inst = parse_instruction(text)
+    assert isinstance(inst, TextInstruction)
+    assert inst.raw_text == text
+    assert inst.time_seconds == seconds
+    assert inst.action_phrase == action
+    assert inst.location_phrase == location
+    assert inst.time_phrase == time_phrase
+
+
+def test_parse_instruction_ocr_spaces_and_empty() -> None:
+    inst = parse_instruction("在 100 秒内 前往 B 栋 一 单元 门口")
+    assert inst.time_seconds == 100.0
+    assert inst.action_phrase == "前往"
+    assert inst.location_phrase == "B栋一单元门口"
+
+    empty = parse_instruction("")
+    assert empty.raw_text == "" and empty.time_phrase == ""
+    assert empty.location_phrase == "" and empty.action_phrase == ""
+    assert empty.time_seconds is None
+
+    no_action = parse_instruction("B栋一单元门口")
+    assert no_action.action_phrase == "" and no_action.location_phrase == ""
+
+
+def test_to_vla_output_fields_and_aliases() -> None:
+    inst = parse_instruction("在100秒内到达B栋一单元门口")
+    out = to_vla_output(inst)
+    assert isinstance(out, VLATextOutput)
+    assert out.ocr_text == "在100秒内到达B栋一单元门口"
+    assert out.time_phrase == "在100秒内"
+    assert out.location_phrase == "B栋一单元门口"
+    assert out.action_phrase == "到达"
+    dumped = out.model_dump(by_alias=True)
+    assert dumped == {
+        "OcrText": "在100秒内到达B栋一单元门口",
+        "TimeText": "在100秒内",
+        "LocationText": "B栋一单元门口",
+        "ActionText": "到达",
+    }
+
+
+# ---------------------------------------------------------------- 违规结果
+
+
+def test_parse_parking_violations_text_dedupe_keeps_order() -> None:
+    res = parse_parking_violations("违规贴纸：B-02、B-01；B-02\nA-03")
+    assert isinstance(res, ParkingResult)
+    # 稳定去重：保留首次出现顺序
+    assert res.violating_sticker_ids == ["B-02", "B-01", "A-03"]
+
+
+def test_parse_parking_violations_iterable_sort_and_empty() -> None:
+    assert parse_parking_violations(["b-01", "B-02", "b-01"]).violating_sticker_ids == [
+        "B-01",
+        "B-02",
+    ]
+    assert parse_parking_violations("B-02,B-01", sort=True).violating_sticker_ids == [
+        "B-01",
+        "B-02",
+    ]
+    assert parse_parking_violations("无违规").violating_sticker_ids == []
+    assert parse_parking_violations(None).violating_sticker_ids == []
+
+
+def test_parse_function_zone_rules() -> None:
+    res = parse_function_zone_rules("R01:C-02;C-01,C-03\nR02:C-05, C-05;c-06")
+    assert isinstance(res, FunctionZoneResult)
+    assert [(v.rule_code, v.sticker_ids) for v in res.violations] == [
+        ("R01", ["C-02", "C-01", "C-03"]),
+        ("R02", ["C-05", "C-06"]),
+    ]
+    # 单行多规则（分号分隔）也能识别
+    single = parse_function_zone_rules("R01:C-02,C-03;R02:C-01")
+    assert [(v.rule_code, v.sticker_ids) for v in single.violations] == [
+        ("R01", ["C-02", "C-03"]),
+        ("R02", ["C-01"]),
+    ]
+    assert parse_function_zone_rules("").violations == []
+
+
+# ---------------------------------------------------------------- OCR 后端
+
+
+def test_stub_ocr_chain() -> None:
+    ocr = StubOCR()
+    assert isinstance(ocr, OCRBackend)
+    text = ocr.read_text(read_frames([_CameraFrame(_frame())]))
+    assert text == ""
+    inst = parse_instruction(text)
+    out = to_vla_output(inst)
+    assert out.ocr_text == "" and out.time_phrase == ""
+    assert out.location_phrase == "" and out.action_phrase == ""
+
+
+def test_stub_ocr_injected_text_chain() -> None:
+    inst = parse_instruction(StubOCR("在100秒内前往B栋一单元门口").read_text(None))
+    assert inst.time_seconds == 100.0
+    assert inst.action_phrase == "前往"
+    assert inst.location_phrase == "B栋一单元门口"
+
+
+def test_tesseract_backend_import_error_when_missing() -> None:
+    try:
+        import pytesseract  # noqa: F401
+    except ImportError:
+        with pytest.raises(ImportError, match="pytesseract"):
+            TesseractOCR()
+    else:  # 已装 pytesseract：至少保证可构造（识别还需本机 tesseract 引擎）
+        assert isinstance(TesseractOCR(), OCRBackend)
