@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T13:59:40",
+  "updated": "2026-12-05T14:04:07",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
-    "HISTORICAL_TELEMETRY": 16,
-    "REAL_FAILED": 3,
+    "HISTORICAL_TELEMETRY": 11,
+    "REAL_FAILED": 5,
     "FAILED": 1,
-    "REAL_PARTIAL": 4
+    "REAL_PARTIAL": 7
   },
   "tasks": [
     {
@@ -155,8 +155,8 @@
       "name": "丁字路口通行",
       "max": 210,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "REAL_PARTIAL",
+      "verification": "135834位置到达；SIDE_LINE 60帧；路口规则未完整核验；无分数"
     },
     {
       "id": "18",
@@ -164,8 +164,8 @@
       "name": "十字路口通行",
       "max": 210,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "REAL_PARTIAL",
+      "verification": "135917位置到达；记录绿灯与停止线；交通规则未完整核验；无分数"
     },
     {
       "id": "19",
@@ -173,8 +173,8 @@
       "name": "无保护左转",
       "max": 210,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "REAL_FAILED",
+      "verification": "140012未到达；记录180个车辆轮廓样本；无分数"
     },
     {
       "id": "20",
@@ -182,8 +182,8 @@
       "name": "有行人右转",
       "max": 210,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "REAL_PARTIAL",
+      "verification": "140117位置到达；未有邻近行人样本可验证礼让；无分数"
     },
     {
       "id": "21",
@@ -227,8 +227,8 @@
       "name": "绿灯禁行",
       "max": 210,
       "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "status": "REAL_FAILED",
+      "verification": "140212未到达；记录红灯停止线重叠；未确认红灯停稳或出口净空；无分数"
     },
     {
       "id": "26",
@@ -502,9 +502,13 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "ring-lookahead-8"
+        "official-evidence-17",
+        "official-evidence-18",
+        "official-evidence-19",
+        "official-evidence-20",
+        "official-evidence-25"
       ],
-      "current": "08及基础场景批量取证"
+      "current": "logs/runs/140309_lianxu5_r1/"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -513,46 +517,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "dingzilukoutongxing",
-        "tag": "official-evidence-17",
-        "opts": [
-          "--timeout",
-          "65"
-        ]
-      },
-      {
-        "scene": "shizilukoutongxing",
-        "tag": "official-evidence-18",
-        "opts": [
-          "--timeout",
-          "70"
-        ]
-      },
-      {
-        "scene": "wubaohuzuozhuan",
-        "tag": "official-evidence-19",
-        "opts": [
-          "--timeout",
-          "85"
-        ]
-      },
-      {
-        "scene": "youxingrenyouzhuan",
-        "tag": "official-evidence-20",
-        "opts": [
-          "--timeout",
-          "85"
-        ]
-      },
-      {
-        "scene": "lvdengjinxing",
-        "tag": "official-evidence-25",
-        "opts": [
-          "--timeout",
-          "75"
-        ]
-      },
       {
         "scene": "lianxu5",
         "tag": "continuous-l5-evidence",
@@ -594,5 +558,32 @@
     "projected_distance_m": 392.909,
     "time_s": 99.967,
     "official_score": null
+  },
+  "junction_score_trials": {
+    "17": {
+      "evidence": "logs/runs/135834_dingzilukoutongxing_r1/summary.json",
+      "status": "REAL_PARTIAL",
+      "official_score": null
+    },
+    "18": {
+      "evidence": "logs/runs/135917_shizilukoutongxing_r1/summary.json",
+      "status": "REAL_PARTIAL",
+      "official_score": null
+    },
+    "19": {
+      "evidence": "logs/runs/140012_wubaohuzuozhuan_r1/summary.json",
+      "status": "REAL_FAILED",
+      "official_score": null
+    },
+    "20": {
+      "evidence": "logs/runs/140117_youxingrenyouzhuan_r1/summary.json",
+      "status": "REAL_PARTIAL",
+      "official_score": null
+    },
+    "25": {
+      "evidence": "logs/runs/140212_lvdengjinxing_r1/summary.json",
+      "status": "REAL_FAILED",
+      "official_score": null
+    }
   }
 }

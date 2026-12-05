@@ -870,10 +870,68 @@
         "max_kmh": 17.81,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\100506_dingzilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T14:04:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "official-evidence-17",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 431,
+          "footprint_frames": 545,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 60
+          },
+          "first_line_overlap": {
+            "SIDE_LINE": {
+              "sim_t": 14.4470034,
+              "vehicle_xy": [
+                11.948,
+                -5.859
+              ],
+              "line_segment_xy": [
+                13.9,
+                -7.5,
+                18.8,
+                -7.5
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "9",
+                  "lane": "18",
+                  "side": "right",
+                  "type": "SIDE_LINE"
+                }
+              ]
+            }
+          },
+          "required_traffic_evidence": "junction_clearance",
+          "traffic_rules_verified": false,
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 18.191,
+        "arrived": true,
+        "a_over_5": 13,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.97,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\135834_dingzilukoutongxing_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 23 帧；压线 21 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 13 帧；车身线框重叠 SIDE_LINE 60帧"
   },
   "shizilukoutongxing": {
     "runs": [
@@ -900,10 +958,57 @@
         "max_kmh": 16.48,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\012400_shizilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T14:04:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "official-evidence-18",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 707,
+          "footprint_frames": 897,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "signal_and_junction_clearance",
+          "traffic_rules_verified": false,
+          "straight_signal_stop_line_overlaps": {
+            "GREEN": 31
+          },
+          "straight_signal_approach_observations": {
+            "matched_phase_frames": {
+              "GREEN": 16
+            },
+            "ambiguous_match_frames": 0,
+            "front_crossings_by_unchanged_phase": {},
+            "red_stationary_0_to_3m_frames": 0,
+            "longest_red_stationary_0_to_3m_s": 0.0,
+            "first_red_stationary_0_to_3m_observation": null
+          },
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 30.05,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.92,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\135917_shizilukoutongxing_r1"
       }
     ],
     "status": "",
-    "loss_reason": "无"
+    "loss_reason": "场景专用完成条件待验证"
   },
   "chelianghuiru": {
     "runs": [
@@ -1022,10 +1127,60 @@
         "max_kmh": 16.35,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\003434_wubaohuzuozhuan_r1"
+      },
+      {
+        "ts": "2026-12-05T14:04:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "official-evidence-19",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "positional_arrival": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 878,
+          "footprint_frames": 1182,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "yield_to_oncoming_traffic",
+          "traffic_rules_verified": false,
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {
+              "CAR": 180
+            },
+            "footprint_samples_by_type": {
+              "CAR": 180
+            },
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {
+              "CAR": {
+                "sim_t": 7.194553,
+                "id": -1615960,
+                "center_gap_m": 7.922,
+                "position_xy": [
+                  5.78,
+                  48.07
+                ],
+                "ego_speed_mps": 0.597,
+                "footprint_clearance_m": 5.743
+              }
+            },
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 39.509,
+        "arrived": false,
+        "a_over_5": 3,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.98,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\140012_wubaohuzuozhuan_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 4 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 3 帧"
   },
   "youxingrenyouzhuan": {
     "runs": [
@@ -1040,10 +1195,44 @@
         "max_kmh": 13.62,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\003547_youxingrenyouzhuan_r1"
+      },
+      {
+        "ts": "2026-12-05T14:04:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "official-evidence-20",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 744,
+          "footprint_frames": 904,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "yield_to_pedestrian",
+          "traffic_rules_verified": false,
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 30.197,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.61,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\140117_youxingrenyouzhuan_r1"
       }
     ],
     "status": "",
-    "loss_reason": "无"
+    "loss_reason": "场景专用完成条件待验证"
   },
   "lvdengjinxing": {
     "runs": [
@@ -1058,10 +1247,58 @@
         "max_kmh": 16.53,
         "end_reason": "场景终点触发，平台已结算（连接正常结束）",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\003654_lvdengjinxing_r1"
+      },
+      {
+        "ts": "2026-12-05T14:04:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "official-evidence-25",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "positional_arrival": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 701,
+          "footprint_frames": 927,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "signal_specific_stop",
+          "traffic_rules_verified": false,
+          "straight_signal_stop_line_overlaps": {
+            "RED": 36
+          },
+          "straight_signal_approach_observations": {
+            "matched_phase_frames": {
+              "RED": 18
+            },
+            "ambiguous_match_frames": 0,
+            "front_crossings_by_unchanged_phase": {},
+            "red_stationary_0_to_3m_frames": 0,
+            "longest_red_stationary_0_to_3m_s": 0.0,
+            "first_red_stationary_0_to_3m_observation": null
+          },
+          "exit_blockage_associated": false,
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 30.986,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1"
       }
     ],
     "status": "",
-    "loss_reason": "无"
+    "loss_reason": "场景专用完成条件待验证"
   },
   "zuocechedaochaoche": {
     "runs": [
