@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T20:26:45+08:00",
+  "updated": "2026-12-05T20:48:24",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -64,8 +64,8 @@
       "max": 110,
       "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "193457_uxingwan_r1"
+      "verification": "204056_uxingwan_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "204056_uxingwan_r1"
     },
     {
       "id": "07",
@@ -133,8 +133,8 @@
       "max": 110,
       "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "evidence": "200026_huandaoshirushichu_r1",
-      "verification": "200026_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定"
+      "evidence": "203546_huandaoshirushichu_r1",
+      "verification": "203546_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定"
     },
     {
       "id": "14",
@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "本轮已获真实训练授权；按13、06、16顺序串行。实体Esc后停止相关操作。",
+    "paused_work": "已完成13、06对照与16坡道交接定位；依授权续跑后续场景。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1099,6 +1099,69 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "c5074715e8a4615649c1f53730ffa8150ddbe6772327f28fc2a0041eb34b20bf",
       "participant_reply": "已核对，分别为 80 分和 100 分"
+    },
+    "203252_huandaoshirushichu_r1": {
+      "run": "203252_huandaoshirushichu_r1",
+      "scene": "huandaoshirushichu",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "a4a84573d5805a6ef6ab59530ae2cc1bd80ba6d577bf760e9e19949052587733",
+      "participant_reply": "已核对，两轮均为 100 分"
+    },
+    "203546_huandaoshirushichu_r1": {
+      "run": "203546_huandaoshirushichu_r1",
+      "scene": "huandaoshirushichu",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "d8f87f5a207f9cbb8bb59604e15f60057cbf9db7f8043a3d2baf1cc94c79e7f1",
+      "participant_reply": "已核对，两轮均为 100 分"
+    },
+    "203924_uxingwan_r1": {
+      "run": "203924_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "6df6c9ffab6f762b601e4bea38c46b6fc48f80cb2ec6731ebc2428bc1d193182",
+      "participant_reply": "已核对，五轮分数与所列一致"
+    },
+    "204056_uxingwan_r1": {
+      "run": "204056_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "fd479ccaf968ad86cd282b5d28e7183347585212ad125118af22bb60b5bd0bde",
+      "participant_reply": "已核对，五轮分数与所列一致"
+    },
+    "204221_uxingwan_r1": {
+      "run": "204221_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "e05eaf582433cad759be4d6c8eeb89030ff597f224a6dbe87c827c76821d92b5",
+      "participant_reply": "已核对，五轮分数与所列一致"
+    },
+    "204342_uxingwan_r1": {
+      "run": "204342_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "b3728ba290f5c648555453f4b1c835478ed5cad2cc388c59ec56e729f502bc87",
+      "participant_reply": "已核对，五轮分数与所列一致"
+    },
+    "204504_uxingwan_r1": {
+      "run": "204504_uxingwan_r1",
+      "scene": "uxingwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "a31018ec1e4b7c27228645ca2f6bcf3f050a2212f288a457d5900ce61f7a7600",
+      "participant_reply": "已核对，五轮分数与所列一致"
     }
   },
   "sprint_vla": [
@@ -1663,7 +1726,7 @@
     "confirmed_basic_delta": 40.0,
     "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
     "offline_repeat_audit": "logs/precision-repeat-evidence.json",
-    "next_scene": "06",
+    "next_scene": "07",
     "live_training_authorized": true
   },
   "training_log_confirmations": {
@@ -1706,6 +1769,14 @@
       "score": 200.0,
       "source": "Player.log 解析（第 1 条结算记录）",
       "log_sha256": "18d7cfa96cda8ead2b654180a797718c7524cc0234ed041945c98a2e7ed090aa"
+    },
+    "204628_shangxiapotingche_r1": {
+      "run": "204628_shangxiapotingche_r1",
+      "scene": "shangxiapotingche",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "Player.log 解析（第 1 条结算记录）",
+      "log_sha256": "217e8114c7e3e38ed4db81980974c1feb0d657fd68c87fff6e7104dcf425bd21"
     }
   }
 }

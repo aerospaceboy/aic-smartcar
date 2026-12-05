@@ -1,0 +1,9 @@
+{
+  "run": "203252_huandaoshirushichu_r1",
+  "scene": "huandaoshirushichu",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "score": 100.0,
+  "source": "参赛者人工确认训练结束界面",
+  "ui_sha256": "a4a84573d5805a6ef6ab59530ae2cc1bd80ba6d577bf760e9e19949052587733",
+  "participant_reply": "已核对，两轮均为 100 分"
+}

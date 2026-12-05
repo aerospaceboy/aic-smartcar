@@ -119,7 +119,7 @@
           }
         }
       },
-      "hold_time_s": null,
+      "hold": null,
       "windows": 7
     },
     {
@@ -153,9 +153,9 @@
       },
       "trace_sha256": "957e3a59ff25763779d2af33d02999022b55f7670564b083f22f8625ec18331c",
       "target_source": "controller input",
-      "score": null,
-      "score_evidence": "无本轮可核实官方分",
-      "score_hash": "",
+      "score": 100.0,
+      "score_evidence": "ui_confirmation.json＋result.jpg",
+      "score_hash": "a4a84573d5805a6ef6ab59530ae2cc1bd80ba6d577bf760e9e19949052587733",
       "route_completion": true,
       "sdk_end": "platform_end",
       "footprint_overlaps": {},
@@ -308,7 +308,7 @@
           }
         }
       },
-      "hold_time_s": null,
+      "hold": null,
       "windows": 8
     },
     {
@@ -342,9 +342,9 @@
       },
       "trace_sha256": "4a7a4e2cee25b7611db64e0968960f237292d20b3a428acbf359b014e3cba792",
       "target_source": "controller input",
-      "score": null,
-      "score_evidence": "无本轮可核实官方分",
-      "score_hash": "",
+      "score": 100.0,
+      "score_evidence": "ui_confirmation.json＋result.jpg",
+      "score_hash": "d8f87f5a207f9cbb8bb59604e15f60057cbf9db7f8043a3d2baf1cc94c79e7f1",
       "route_completion": true,
       "sdk_end": "platform_end",
       "footprint_overlaps": {},
@@ -469,7 +469,7 @@
           }
         }
       },
-      "hold_time_s": null,
+      "hold": null,
       "windows": 2
     }
   ]

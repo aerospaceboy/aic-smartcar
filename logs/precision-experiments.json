@@ -133,8 +133,8 @@
     "regression": "仅限当前场景调用参数。"
   },
   "16": {
-    "analysis": "A及三次复测210/200/200/200，均到点。B值0.65取得200，制动最低-4.15，最大正加速度5.46，交接速度0.53m/s。B没有得分收益。",
-    "next_experiment": "保留原参数。下一步由队员评估坡道低速接合及制动交接。",
+    "analysis": "Player.log确认200。交接前0.172s超限+5.145m/s²，交接速度1.240m/s。实测刹车指令从0.0285跳至0.08，下一帧反馈0.08，之后两帧低于−5、最小−6.18。",
+    "next_experiment": "冻结原坡道保护，待参赛队的速度恢复与无扰切换方案。需要同时覆盖交接前尖峰、制动输出连续性和P档后防溜。",
     "trials": [
       {
         "run": "194512_shangxiapotingche_r1",
@@ -165,10 +165,16 @@
         "label": "B-taper",
         "purpose": "降低现有末段减速目标0.90→0.65 m/s²，比较驻车冲击及真实得分。",
         "command_log": "logs/precision-16-B-taper.log"
+      },
+      {
+        "run": "204628_shangxiapotingche_r1",
+        "label": "R1-hold-trace",
+        "purpose": "复现原驻车配置，保留交接前后两秒的实际踏板、PID与驻车反馈。",
+        "command_log": "logs/precision-16-R1-hold-trace.log"
       }
     ],
     "regression": "本轮驾驶源码沿用5ec458a。",
-    "blocker": "同参数末段接合冲击具有轮间差异，只有A首轮满分。平台未输出逐项分。"
+    "blocker": "无队员提供的无扰切换实现，单独放松制动或压低交接速度的既有证据不足以改善两端。"
   },
   "17": {
     "analysis": "真实UI两轮均200。A侧线26帧，B为{\"SIDE_LINE\":8}，最大横偏0.771→0.732m，局部加速度超限21→20帧。",
