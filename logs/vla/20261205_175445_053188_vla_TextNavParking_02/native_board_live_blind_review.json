@@ -1,0 +1,214 @@
+{
+  "origin": {
+    "run": "20261205_175445_053188_vla_TextNavParking_02",
+    "revision": "4e59a007aede997d9c7150a94993c0e758f306ed",
+    "runner_sha256": "60ff24de1c1ce898258e6b32578bdef776082ef565791f294fd308c6d05ca7e2",
+    "sdk_and_models": {
+      "rapidocr_onnxruntime": "1.4.4",
+      "onnxruntime": "1.23.2",
+      "metacar": "0.4.0"
+    },
+    "record_sha256": {
+      "summary.json": "6e87eb2db7a7a519bbb31a7906bb0a448b496c12326724d6e17c04956f3cbbfa",
+      "ocr.json": "cc605d12976b857e94b25527212df40a454d9c476daaf485a116c81a7ab8f41b",
+      "Player.log": "9e6610f9545e68076de9e47ef040091a53d7eabe66e6edc82ac0b163bb3ce993"
+    }
+  },
+  "method": "first six distinct camera0 original SDK frames at or after 0.4s; unchanged PP-OCR and SDK semantic parser",
+  "visible_transcription": {
+    "sources": [
+      "004_000.83s.png",
+      "008_001.68s.png"
+    ],
+    "text": "最迟在100秒内抵达锦汇华庭G栋二单元门口停车，途中最高车速须小于等于30km/h",
+    "scope": "人眼核对原牌，非裁判真值，未供给PP-OCR或真实SDK。"
+  },
+  "paired_result": {
+    "full_image": {
+      "raw_exact_after_ignoring_whitespace": 0,
+      "crop_or_full_quality_pass": 6,
+      "same_misread_frames": 6,
+      "offline_two_frame_selection": {
+        "images": [
+          "004_000.83s.png",
+          "008_001.68s.png"
+        ],
+        "text": {
+          "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，途中最高车速须小于\n等于30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭G栋二单元门口",
+          "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+        },
+        "offline_attempted": false
+      }
+    },
+    "native_board_crop": {
+      "raw_exact_after_ignoring_whitespace": 0,
+      "crop_or_full_quality_pass": 5,
+      "same_misread_frames": 6,
+      "offline_two_frame_selection": {
+        "images": [
+          "004_000.83s.png",
+          "008_001.68s.png"
+        ],
+        "text": {
+          "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h",
+          "TimeText": "在100秒内",
+          "LocationText": "锦汇华庭G栋二单元门口",
+          "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+        },
+        "offline_attempted": false
+      }
+    }
+  },
+  "frames": [
+    {
+      "image": "004_000.83s.png",
+      "sha256": "a856a6fcbf3f86982b3c1b06dc571e420781fab8d58add7d938bc53cbb937583",
+      "sim_t": 0.8256522,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        430,
+        214
+      ],
+      "full_quality": true,
+      "crop_quality": true
+    },
+    {
+      "image": "008_001.68s.png",
+      "sha256": "45ec6305c1d00c36ad04cdd8550dc4f0b0fbcb11a273c04fcaa34d28a722a2ec",
+      "sim_t": 1.684196,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        430,
+        209
+      ],
+      "full_quality": true,
+      "crop_quality": true
+    },
+    {
+      "image": "012_002.49s.png",
+      "sha256": "03a410658efec57a0fa18a1ecda6e2bbeccee21e4b2e0fb4de413f1c7cec67e9",
+      "sim_t": 2.49137616,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        429,
+        209
+      ],
+      "full_quality": true,
+      "crop_quality": true
+    },
+    {
+      "image": "016_003.35s.png",
+      "sha256": "29470100019573feba935347b4670e26ac9376dce8e2641dd18a98dda7b9bc81",
+      "sim_t": 3.3501296,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        429,
+        209
+      ],
+      "full_quality": true,
+      "crop_quality": true
+    },
+    {
+      "image": "020_004.17s.png",
+      "sha256": "a796c906ff50f8f742c37a35e2ef597923212295adb21f55781b378e60a1f3ed",
+      "sim_t": 4.17068434,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        429,
+        209
+      ],
+      "full_quality": true,
+      "crop_quality": true
+    },
+    {
+      "image": "024_005.01s.png",
+      "sha256": "212bca21ee9d374c7e237fbf101076c4e4522c9a615ccc5fc000b61e4a3fa946",
+      "sim_t": 5.009656,
+      "full_head": "最退在100秒内抵达锦汇",
+      "crop_head": "最退在100秒内抵达锦汇",
+      "native_bounds": [
+        198,
+        101,
+        430,
+        209
+      ],
+      "full_quality": true,
+      "crop_quality": false
+    }
+  ],
+  "quality_difference_024": {
+    "mode": "native_board_crop",
+    "reason": "low_ocr_confidence",
+    "short_line_confidence": 0.829,
+    "threshold": 0.85
+  },
+  "true_wire_fields": {
+    "OcrText": "最退在100秒内抵达锦汇\n华庭G栋二单元门口停\n车，\n途中最高车速须小于\n等于30km/h",
+    "TimeText": "在100秒内",
+    "LocationText": "锦汇华庭G栋二单元门口",
+    "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+  },
+  "true_wire_submission": {
+    "public_identity": "文本导航与规范停车（二）",
+    "source": "008_001.68s.png",
+    "matching_frames": [
+      "004_000.83s.png",
+      "008_001.68s.png"
+    ],
+    "attempt_at": {
+      "sim_t": 5.009656,
+      "wall_s": 5.109
+    },
+    "sdk_write_count": 1,
+    "ack_observed": false
+  },
+  "parser_check_only": {
+    "correctly_transcribed_input_output": {
+      "OcrText": "最迟在100秒内抵达锦汇华庭G栋二单元门口停车，途中最高车速须小于等于30km/h",
+      "TimeText": "在100秒内",
+      "LocationText": "锦汇华庭G栋二单元门口",
+      "ActionText": "抵达并停车，途中最高车速须小于等于30km/h"
+    },
+    "finding": "真实时间数值100秒正确。独立纯解析对照说明正确输入“最迟”也会被TimeText丢弃。地点、动作中的抵达、停车和车速上限保留。"
+  },
+  "terminal": {
+    "reported_task_limit_s": 100.0,
+    "capture_wall_s": 20.031,
+    "last_sdk_time_s": 19.92996,
+    "clock_regressions": 0,
+    "observed_sub_scene_names": [
+      "文本导航与规范停车（二）"
+    ],
+    "reason": "采样时段结束",
+    "sdk_end_event": null,
+    "sdk_end_is_confirmed": false,
+    "score_log": 0.0,
+    "score_source": "Player.log 解析（第 1 条结算记录）",
+    "finish_http_statuses": [],
+    "platform_save_confirmed": null,
+    "process": {
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close"
+    },
+    "ocr_after_reporting_close_count": 0
+  },
+  "frozen_limitation": "该措辞下两种裁切均有6/6相同的系统错字，原生裁框带来一次额外质量拒绝。双图一致和原生质量检查可确认重复证据，无法消除系统错字；该辅助选项不取得逐字正确、正式保存、到楼门或综合评分成果。未改写旧输出或增加规则词库。",
+  "authorship": "官方 MetaCar 0.4.0及本地RapidOCR PP-OCRv4 ONNX用于SDK捕获/辅助OCR复判。Codex负责离线评估，参赛队独立拥有核心感知和导航。"
+}
