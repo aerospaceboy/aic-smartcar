@@ -24,6 +24,7 @@ def freeze(output):
     for pattern in ["sprint-extension-5ec458a-*.log", "sprint-extension-5ec458a-*.py",
                     "sprint-extension-5ec458a-*.json", "sprint-final-5ec458a-launch.*"]:
         files.update(LOGS.glob(pattern))
+    files.add(LOGS / "historical-launch-recovery.json")
     for row in roster["scenes"]:
         for evidence in row["historical"]["roster_original_proof"]["original_evidence"]:
             path = ROOT / evidence["file"]

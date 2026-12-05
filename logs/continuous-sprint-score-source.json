@@ -8,10 +8,19 @@
     "launch_head_matches_source": false,
     "receipt_sha256": "f81a923f21d30c44abdefe85587174aa779bba352c2c924599e5e88cf149ae25",
     "ui_sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700",
-    "verified_exact_bytes_archive": "logs/training-source-165245.zip",
-    "verified_files": 29,
-    "missing_exact_file": "run_scene.py",
-    "archive_sha256": "ccd4346058757dc9879a964100b7c75a5298b806b938b4f07c2d46b932d3c80e"
+    "verified_exact_bytes_archive": "logs/training-source-165245-complete.zip",
+    "verified_files": 30,
+    "missing_exact_file": null,
+    "archive_sha256": "31ccce1a885a8867ecaf0b7309987696a8dc9109795e4bbd53347693c0118f92",
+    "prior_partial_recovery": {
+      "verified_exact_bytes_archive": "logs/training-source-165245.zip",
+      "verified_files": 29,
+      "missing_exact_file": "run_scene.py",
+      "archive_sha256": "ccd4346058757dc9879a964100b7c75a5298b806b938b4f07c2d46b932d3c80e"
+    },
+    "source_proof": "logs/training-source-165245-recovery.json",
+    "argv_evidence": "logs/historical-launch-recovery.json",
+    "offline_cli_check": "logs/historical-cli-offline-check.json"
   },
   "174404_lianxu3_r1": {
     "actual_source_manifest_sha256": "ee2fe85a0e4ac18a1ee88879ea541d29c5e5cb59046a3d410af85b1b51aa1a2b",

@@ -55,6 +55,7 @@ def freeze(revision, archive, manifest):
     with zipfile.ZipFile(archive, "w") as z:
         for digest, data in sorted(contents.items()):
             info = zipfile.ZipInfo(digest, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 0  # Preserve the original Windows ZIP member headers.
             z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(archive) as z:
         for digest in z.namelist():
@@ -90,4 +91,11 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("manifest", type=Path)
     args = parser.parse_args()
-    freeze(args.revision, args.archive, args.manifest)
+    # Validate the entire bundle before publishing either output file.
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=args.archive.parent) as staging:
+        package = Path(staging) / "archive.zip"
+        index = Path(staging) / "manifest.json"
+        freeze(args.revision, package, index)
+        package.replace(args.archive)
+        index.replace(args.manifest)
