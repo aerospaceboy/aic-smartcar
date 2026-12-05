@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:32:26+08:00",
+  "updated": "2026-12-05T21:33:25+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -1877,7 +1877,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "25 补齐公开近线观测",
+    "next": "等待核心实现或平台字段新证据",
     "runs": [
       {
         "id": "25",
@@ -1990,6 +1990,15 @@
         "displayed_ui_score": 100,
         "result_sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058",
         "analysis": "99秒内到点 99.203s，整车标线0。结算图100待确认。"
+      },
+      {
+        "id": "25",
+        "run": "213132_lvdengjinxing_r1",
+        "driver": "dff917c",
+        "status": "protected_wait",
+        "training_score": null,
+        "evidence": "logs/runs/213132_lvdengjinxing_r1/observability_recheck.json",
+        "analysis": "将首个远距采集窗从仪表观测不可达的10–12m修正为8–10m。真实采到9.901/6.996/2.741m三处原生图，线前1.594m安全停稳，仍无直接进向灯关联，无平台得分。"
       }
     ],
     "vla_pending": {
@@ -2001,31 +2010,36 @@
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/211929_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending"
+        "status": "participant_confirmation_pending",
+        "sha256": "fc4ef220b7670fa88a8e3328df3d803739b25a4ab894cc0e765e42a17712de78"
       },
       "08_212201": {
         "scene": "08",
         "value_shown": 110,
         "result": "logs/runs/212201_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending"
+        "status": "participant_confirmation_pending",
+        "sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26"
       },
       "08_212430": {
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/212430_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending"
+        "status": "participant_confirmation_pending",
+        "sha256": "a27998a90a39188353cefdfcb24bcd43ef10de0c678f0cc944f887b1e6228adf"
       },
       "08_212647": {
         "scene": "08",
         "value_shown": 110,
         "result": "logs/runs/212647_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending"
+        "status": "participant_confirmation_pending",
+        "sha256": "1f83616064a16f511b995a92d08bcb96d069eb68741eba0ac54318ff7a437446"
       },
       "08_212904": {
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/212904_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending"
+        "status": "participant_confirmation_pending",
+        "sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058"
       }
     },
     "08_repeated_completion": {
@@ -2046,6 +2060,16 @@
       "hard_line_overlap_frames": 0,
       "training_candidate_code": "5ec458a039e68b5093179276a15b13e151eaa172",
       "generalization": "logs/ring08-generalization-offline.json"
-    }
+    },
+    "phase": "first_round_finished_available_tests_done",
+    "running": false,
+    "blocked_by": [
+      "08 训练UI待核分；五轮均完成但未稳定110",
+      "25/L5 进向灯与出口/冲突条件需新公开证据",
+      "23需官方标线语义及队员轨迹",
+      "14/15缺满足安全时空条件的可测候选",
+      "L4需要队员环岛安全通行实现",
+      "VLA需要队员导航与巡检实现"
+    ]
   }
 }

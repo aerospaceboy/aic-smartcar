@@ -1,0 +1,225 @@
+{
+  "run": "213132_lvdengjinxing_r1",
+  "samples": 1255,
+  "sample_time_s": [
+    0.0,
+    42.0082245
+  ],
+  "dense_public_sdk_trace": true,
+  "maximum_sample_interval_s": 0.03726199999999835,
+  "signal": {
+    "approach_road_id": "0",
+    "samples_with_unique_approach_light": 0,
+    "receiving_road_id": "1",
+    "samples_with_unique_receiving_light": 1255,
+    "receiving_light_state_samples": {
+      "2": 657,
+      "1": 598
+    },
+    "receiving_light_transitions": [
+      {
+        "t_s": 0.0,
+        "state": 2,
+        "remaining_s": 5.200466,
+        "position": {
+          "x": -9.67,
+          "y": -20.22,
+          "z": 0.0
+        },
+        "light_id": "0"
+      },
+      {
+        "t_s": 5.2152667,
+        "state": 1,
+        "remaining_s": 10.0,
+        "position": {
+          "x": -9.67,
+          "y": -20.22,
+          "z": 0.0
+        },
+        "light_id": "0"
+      },
+      {
+        "t_s": 15.2299747,
+        "state": 2,
+        "remaining_s": 10.0,
+        "position": {
+          "x": -9.67,
+          "y": -20.22,
+          "z": 0.0
+        },
+        "light_id": "0"
+      },
+      {
+        "t_s": 25.2457962,
+        "state": 1,
+        "remaining_s": 10.0,
+        "position": {
+          "x": -9.67,
+          "y": -20.22,
+          "z": 0.0
+        },
+        "light_id": "0"
+      },
+      {
+        "t_s": 35.2758675,
+        "state": 2,
+        "remaining_s": 10.0,
+        "position": {
+          "x": -9.67,
+          "y": -20.22,
+          "z": 0.0
+        },
+        "light_id": "0"
+      }
+    ],
+    "signal_facing_published": false,
+    "ego_phase_confirmed": false
+  },
+  "exit": {
+    "lane_id": "2",
+    "entry_xy": [
+      -5.62,
+      -20.0
+    ],
+    "receiving_length_m": 6.314,
+    "occupied_object_samples": {
+      "CAR": 165,
+      "collocated_with_light": 1255
+    },
+    "first_by_published_object": [
+      {
+        "t_s": 0.0,
+        "id": -1615960,
+        "type": "CAR",
+        "position_xy": [
+          -5.7,
+          -26.0
+        ],
+        "velocity_xy": [
+          0.0,
+          0.0
+        ],
+        "footprint_clearance_m": -1.6899999999999995
+      },
+      {
+        "t_s": 0.0,
+        "id": -1,
+        "type": "STATIC",
+        "position_xy": [
+          -9.67,
+          -20.22
+        ],
+        "velocity_xy": [
+          0.0,
+          0.0
+        ],
+        "footprint_clearance_m": -0.4200000000000017
+      }
+    ],
+    "occupied_snapshot_span_by_class": {
+      "CAR": {
+        "frames": 165,
+        "first_t_s": 0.0,
+        "last_t_s": 5.482542
+      },
+      "collocated_with_light": {
+        "frames": 1255,
+        "first_t_s": 0.0,
+        "last_t_s": 42.0082245
+      }
+    },
+    "positive_clearance_verified": false
+  },
+  "crossing": {
+    "entry_xy": [
+      -5.59,
+      20.000000000000004
+    ],
+    "exit_xy": [
+      -5.62,
+      -20.0
+    ],
+    "route_strip_length_m": 40.000011249998416,
+    "optimistic_full_body_transit_s_at_approach_cap": 16.005004017856578,
+    "participant_snapshots_in_junction_box": 48,
+    "participant_overlap_samples_in_route_corridor": 0,
+    "participant_motion_samples": 330,
+    "nearest_seen": {
+      "t_s": 0.0,
+      "id": -1615960,
+      "type": "CAR",
+      "position_xy": [
+        -5.7,
+        -26.0
+      ],
+      "velocity_xy": [
+        0.0,
+        0.0
+      ],
+      "footprint_clearance_m": 3.9994251251618387,
+      "in_junction": false
+    },
+    "nearest_seen_while_in_junction_box": {
+      "t_s": 0.0,
+      "id": -1615960,
+      "type": "CAR",
+      "position_xy": [
+        9.37,
+        -6.39
+      ],
+      "velocity_xy": [
+        0.0,
+        0.0
+      ],
+      "footprint_clearance_m": 11.102333451883561
+    },
+    "future_clearance_verified": false
+  },
+  "sparse_stationary_camera_images": 1,
+  "phase_transition_cameras": [
+    {
+      "sim_t": 25.2457962,
+      "frame_id": 754,
+      "cameras": {
+        "0": {
+          "before": [
+            739,
+            746,
+            752
+          ],
+          "at_transition": false,
+          "after": [
+            760,
+            767,
+            775,
+            782
+          ],
+          "shape_at_transition": null
+        }
+      }
+    },
+    {
+      "sim_t": 35.2758675,
+      "frame_id": 1053,
+      "cameras": {
+        "0": {
+          "before": [
+            1034,
+            1041,
+            1048
+          ],
+          "at_transition": false,
+          "after": [
+            1055,
+            1062,
+            1069,
+            1077
+          ],
+          "shape_at_transition": null
+        }
+      }
+    }
+  ],
+  "scope": "Observed samples and known footprints only. No sensor coverage guarantee; no actor-gap or green-release decision."
+}
