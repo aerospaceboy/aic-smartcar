@@ -72,3 +72,19 @@ def test_velocity_envelope_brakes_before_turn_but_does_not_cap_long_approach():
     task = ContinuousTask(RoutePath(points), None, replace(SceneParams(), v_cruise=5.0), static=scene(points))
     assert task.planned_speed(0, 0) == 5.0
     assert task.planned_speed(0, 22) < 4.0
+
+def test_same_element_clock_reset_freezes_last_trusted_projection():
+    points = [(i, 0) for i in range(21)]
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(20, 0))
+    task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=scene(points, elements=[first]))
+    prev = None
+    for i in range(11):
+        frame = task.frame_state(packet(i, 0, 197.98 + 0.2 * i, "bend", first.end_point), prev)
+        prev = frame.v, frame.sim_t
+    reset = packet(0, 0, 0.0, "bend", first.end_point, speed=0.0)
+    after = task.frame_state(reset, prev)
+    assert after.s == frame.s == 10.0
+    assert task.step(reset, after, after.sim_t - frame.sim_t).failure
+    evidence = task.acceptance["pose_discontinuity"]
+    assert evidence["clock_reset"] and evidence["jump_m"] == 10.0
+    assert task.acceptance["elements_completed"] == 0

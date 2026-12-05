@@ -185,6 +185,8 @@ class SceneSession:
                     "gap": "" if out_t.gap is None else round(out_t.gap, 3),
                     "v_limit": "" if out_t.speed_limit is None else round(out_t.speed_limit, 3),
                     "note": out_t.note, "element": msg.scene_status.sub_scene_name,
+                    "element_t": round(msg.scene_status.used_time, 3),
+                    "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
 

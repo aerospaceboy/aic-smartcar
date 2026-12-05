@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:24:13",
+  "updated": "2026-12-05T12:29:55",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -302,7 +302,7 @@
       "progress_m": 1008.173,
       "elements_completed": 3,
       "elements_expected": 5,
-      "next": "L1末两个元素长测及L2候选起步平顺性",
+      "next": "用原弯速约束和4.8m/s巡航复测第4元素时间预算",
       "entries_L2_L5": {
         "2": [
           {
@@ -347,7 +347,9 @@
             "evidence": "logs/runs/121627_lianxu5_r1/summary.json"
           }
         ]
-      }
+      },
+      "deadline_reset": "logs/runs/122233_lianxu_r1/summary.json",
+      "last_trusted_before_reset_m": 1144.772
     },
     "vla": {
       "status": "REAL_PARTIAL",

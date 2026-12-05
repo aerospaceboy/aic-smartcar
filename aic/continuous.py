@@ -178,6 +178,8 @@ class ContinuousTask(TaskBase):
         self.last_pose = None
         self.previous_name = None
         self.last_heading = 0.0
+        self.last_lateral_error = 0.0
+        self.pose_discontinuity = None
         self.done = False
         self.parking_tasks: dict[int, ParkTask] = {}
 
@@ -196,6 +198,7 @@ class ContinuousTask(TaskBase):
             "time_resets": self.restarts,
             "first_anomaly": self.first_anomaly,
             "blocked": self.blocked,
+            "pose_discontinuity": self.pose_discontinuity,
             "traffic_rules_verified": False,
             "parking_elements": {str(index + 1): task.acceptance for index, task in self.parking_tasks.items()},
         }
@@ -240,7 +243,8 @@ class ContinuousTask(TaskBase):
         x, y, yaw = pose.pos_x, pose.pos_y, -math.radians(pose.ori_z)
         speed = float(msg.main_vehicle.speed)
         name = status.sub_scene_name
-        reset = self.raw_time is not None and raw + 0.01 < self.raw_time
+        previous_raw = self.raw_time
+        reset = previous_raw is not None and raw + 0.01 < previous_raw
         transitioned = (self.previous_name is not None and (name != self.previous_name or reset) and
                         not self._matches(self.element_index, name, status.end_point) and
                         self._matches(self.element_index + 1, name, status.end_point))
@@ -256,7 +260,8 @@ class ContinuousTask(TaskBase):
         self.raw_time = raw
         self.previous_name = name
 
-        if self.last_pose is not None and math.dist(self.last_pose, (x, y)) > 5.0:
+        jump = math.dist(self.last_pose, (x, y)) if self.last_pose is not None else 0.0
+        if jump > 5.0 and self.blocked is None:
             start = self.elements[self.element_index].start_point if self.elements else None
             if transitioned and self._distance(x, y, start) <= _GOAL_TOL:
                 local = project_segment(self.path, x, y, self.projection - 3.0, self.projection + 12.0)
@@ -266,20 +271,27 @@ class ContinuousTask(TaskBase):
                     self.blocked = "SDK 切换后的起点未与已验证路线衔接"
             else:
                 self.blocked = "检测到非连续位姿，停止自动前进"
+            if self.blocked is not None:
+                self.pose_discontinuity = {
+                    "element": name, "jump_m": round(jump, 3), "trusted_s_m": round(self.projection, 3),
+                    "previous_element_time_s": previous_raw, "new_element_time_s": raw,
+                    "clock_reset": reset, "total_elapsed_s": round(self.elapsed, 3),
+                }
         self.last_pose = x, y
 
-        # 不回退全局搜索，以免跨相邻车道或掉头段跳到之后的元素。
-        local = project_segment(self.path, x, y, self.projection - 2.0, self.projection + 4.0)
-        e = math.dist((x, y), self.path.pts[0])
-        if local is not None:
-            self.projection, e, self.last_heading = local
+        # 位姿跳变后保留最后可信投影，原始 GNSS 仍逐帧记录。
+        if self.blocked is None:
+            local = project_segment(self.path, x, y, self.projection - 2.0, self.projection + 4.0)
+            if local is not None:
+                self.projection, self.last_lateral_error, self.last_heading = local
+        e = self.last_lateral_error
         active_goal = status.end_point
         if active_goal is None and self.element_index < len(self.elements):
             active_goal = self.elements[self.element_index].end_point
         remain = self._distance(x, y, active_goal)
         if remain == math.inf:
             remain = self.path.length - self.projection
-        if (active_goal is not None and remain <= _GOAL_TOL and
+        if (self.blocked is None and active_goal is not None and remain <= _GOAL_TOL and
                 "泊车" not in name and self._matches(self.element_index, name, active_goal)):
             self.elements_completed.add(self.element_index)
         acceleration = (speed - prev[0]) / dt if prev and comparable and dt > 1e-3 else 0.0
