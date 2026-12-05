@@ -42,6 +42,7 @@ def main() -> int:
                     help="SDK 结束后等待自发退出的秒数")
     ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip"),
                     help="连续道路训练诊断，停稳后验证一次公开SDK请求，保持停车退出")
+    ap.add_argument("--signal25-diagnostics", action="store_true", help="保存场景25的公开灯态、障碍和停稳后相机图像")
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
     ap.add_argument("--launch-mode", choices=("pulse", "plain"), help="单次运行的起步策略")
     ap.add_argument("--launch-throttle", type=float, help="plain 起步油门已标定候选值")
@@ -61,6 +62,10 @@ def main() -> int:
         if a.scene not in CONTINUOUS_KEYS or a.task not in ("", a.scene) or a.rounds != 1:
             ap.error("恢复诊断仅用于原始连续场景且只运行一轮")
         a.no_record = True
+    if a.signal25_diagnostics:
+        if a.scene != "lvdengjinxing" or a.task != "signal-wait-25" or a.rounds != 1:
+            ap.error("停止线诊断仅用于场景25停车等待候选，且只运行一轮")
+        a.no_record = True
 
     # 清理上一轮残留的仿真进程（每轮单独拉起，避免端口/凭据冲突）
     subprocess.run(["taskkill", "/IM", "SmartCar.exe", "/F"], capture_output=True)
@@ -77,7 +82,7 @@ def main() -> int:
         for i in range(a.rounds):
             sess = SceneSession(scene_key=a.scene, task_key=a.task, sp=sp,
                                 auto_launch=not a.no_launch, timeout=a.timeout, tag=a.tag, settlement_wait=a.settlement_wait,
-                                continuous_recovery=a.continuous_recovery_probe)
+                                continuous_recovery=a.continuous_recovery_probe, signal25_diagnostics=a.signal25_diagnostics)
             res = sess.run(rnd=i + 1)
             if not a.no_record:
                 report.record(res)

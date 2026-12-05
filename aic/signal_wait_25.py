@@ -66,6 +66,7 @@ class SignalWait25Task(StopTask):
         self._downstream = None
         self._exit_status_counts = Counter()
         self._phase_counts = Counter()
+        self.signal_context = (None, None)
         self._stopped_duration = Counter()
         self._last_wait = None
         self._first_observed_stop = {}
@@ -186,6 +187,7 @@ class SignalWait25Task(StopTask):
 
         stop_s, road_id = self._site
         distance = self._observer._approach_distance(st, car, road_id)
+        self.signal_context = road_id, distance
         front_s = stop_s - st.s - car.length / 2
         lights = {light.id: light.straight_state.name for group in msg.traffic_light_groups
                   for light in group.traffic_lights if light.road_id == road_id}

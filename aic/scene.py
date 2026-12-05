@@ -165,6 +165,7 @@ class SceneSession:
     tag: str = ""
     settlement_wait: float = 8.0
     continuous_recovery: str | None = None
+    signal25_diagnostics: bool = False
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
         from .continuous import CONTINUOUS_KEYS, L2_PARK_AUDIT_KEY, ContinuousRecoveryProbe, ContinuousTask
@@ -172,6 +173,8 @@ class SceneSession:
         l2_park_audit = self.task_key == L2_PARK_AUDIT_KEY
         if l2_park_audit and self.scene_key != "lianxu2":
             raise ValueError("连续平行泊车驻车搜弧候选仅用于 lianxu2")
+        if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
+            raise ValueError("停止线诊断仅用于场景25的停车等待候选")
         recovery = None
         if self.continuous_recovery is not None:
             if self.scene_key not in CONTINUOUS_KEYS or self.task_key not in ("", self.scene_key):
@@ -212,6 +215,11 @@ class SceneSession:
         if frame_state or hasattr(task, "maneuver"):
             geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
+        signal_diag = None
+        if self.signal25_diagnostics:
+            from .signal_diagnostics_25 import Signal25Diagnostics
+
+            signal_diag = Signal25Diagnostics(out / "signal25_diagnostics", _sdk_geometry(static), save_jpg)
         route_length = getattr(task, "travel_length", path.length)
         result_audit = os.environ.get("AIC_RESULT_AUDIT") == "1"
         road_observer = RoadObservations(static, task_key) if manages_completion or task_key in REQUIRED or result_audit else None
@@ -275,6 +283,11 @@ class SceneSession:
                 api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
+                if signal_diag is not None and signal_diag.first_error is None:
+                    try:
+                        signal_diag.observe(msg, st, frames, task.signal_context)
+                    except (OSError, TypeError, ValueError, cv2.error) as exc:
+                        signal_diag.first_error = f"{type(exc).__name__}: {exc}"
 
                 rows.append({
                     "sim_t": round(st.sim_t, 3), "wall_s": round(now - t0, 3),
@@ -365,6 +378,8 @@ class SceneSession:
         if recovery is not None:
             recovery.record_stream_end(finish.get("sdk_event"))
             acceptance["continuous_recovery_probe"] = recovery.evidence
+        if signal_diag is not None:
+            acceptance["signal25_diagnostics"] = signal_diag.evidence
         if overtake:
             acceptance.update(task.maneuver_evidence())
             acceptance["maneuver_complete"] = task.maneuver_complete
@@ -401,6 +416,8 @@ class SceneSession:
         }
         if geometry_path is not None:
             summary["artifacts"]["sdk_geometry"] = str(geometry_path)
+        if signal_diag is not None:
+            summary["artifacts"]["signal25_diagnostics"] = str(signal_diag.directory)
         if rows:
             with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
