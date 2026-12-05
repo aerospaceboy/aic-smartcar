@@ -18,3 +18,7 @@
 {"ts": "2026-12-05T11:45:58", "work": "fleet", "status": "BLOCKED_OFFICIAL_RESOURCE", "next": "由赛方提供仿真场景"}
 {"ts": "2026-12-05T11:47:53", "work": "vla_live_ocr_transport", "images": 20, "outputs_written": 200, "official_score": 0, "evidence": "logs/vla/20261205_114456_894768_vla_TextNavParking/summary.json"}
 {"ts": "2026-12-05T11:49:26", "work": "continuous_l1", "status": "REAL_PARTIAL", "s_m": 272.872, "elements_completed": 2, "evidence": "logs/runs/114613_lianxu_r1/summary.json"}
+{"ts": "2026-12-05T11:54:07", "scene_id": "21", "evidence": "logs/runs/114754_chunzhichedaoboche_r1/summary.json", "conclusion": "第二轮到预对齐位置误差0.04m，航向残差15.05°，未入位"}
+{"ts": "2026-12-05T11:54:07", "scene_id": "14", "evidence": "logs/runs/114941_zuocechedaochaoche_r1/summary.json", "conclusion": "第二轮未超越；合法轨迹显示前车约3m/s，但输入速度发布为0"}
+{"ts": "2026-12-05T11:54:07", "scene_id": "15", "evidence": "logs/runs/115052_fuzalukuangchaoche_r1/summary.json", "conclusion": "首轮未超越；原道与左道两辆车共用一个SDK ID"}
+{"ts": "2026-12-05T11:54:07", "work": "reverse_gear_feedback", "evidence": "logs/calib_reverse/gear_feedback/summary.json", "gear_feedback_latency_s": 0.033}

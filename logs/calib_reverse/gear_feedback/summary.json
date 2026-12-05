@@ -1,0 +1,45 @@
+{
+  "scene": "straight",
+  "rounds_requested": 1,
+  "rounds_done": 1,
+  "thr": 0.015,
+  "fwd_thr": 0.014,
+  "steering": 0.6,
+  "brake": 0.1,
+  "abort": null,
+  "frames": 118,
+  "per_round": [
+    {
+      "round": 0,
+      "rev_dv_dt_mps2": -0.314,
+      "rev_speed_mean": 0.356,
+      "rev_speed_end": -0.767,
+      "rev_a_mean": -0.52,
+      "reverse_distance_m": 0.541,
+      "steering": 0.6,
+      "signed_curvature_per_m": -0.1532,
+      "radius_m": 6.53,
+      "brake_duration_s": 0.334,
+      "speed_after_brake_mps": 0.0,
+      "gear_latency_frames": 15,
+      "gear_latency_s": 0.5,
+      "gear_feedback_latency_s": 0.033,
+      "rev_brake_dv_dt_mps2": 2.294,
+      "rev_brake_a_mean": 2.17,
+      "fwd_moved_forward": false,
+      "throttle_inverted": true,
+      "brake_inverted": false
+    }
+  ],
+  "aggregate": {
+    "rev_dv_dt_mps2": -0.314,
+    "rev_speed_end": -0.767,
+    "gear_latency_frames": 15.0,
+    "gear_latency_s": 0.5,
+    "rev_brake_dv_dt_mps2": 2.294,
+    "signed_curvature_per_m": -0.153,
+    "radius_m": 6.53,
+    "throttle_inverted_all": true,
+    "brake_inverted_all": false
+  }
+}

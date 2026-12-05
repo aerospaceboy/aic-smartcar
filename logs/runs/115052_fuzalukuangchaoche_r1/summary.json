@@ -1,0 +1,101 @@
+{
+  "scene": "fuzalukuangchaoche",
+  "task": "14/15 左侧车道超车候选",
+  "round": 1,
+  "tag": "overtake-15-first",
+  "end_reason": "脚本时限 52s 到达，任务未验证",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 148.0,
+  "acceptance": {
+    "complete": false,
+    "home_lane": "0",
+    "left_lane": "1",
+    "topology": "confirmed",
+    "lanes": {
+      "home": {
+        "id": "0",
+        "width_m": 3.5,
+        "left_neighbor": "1",
+        "right_neighbor": "-1",
+        "left_border": "DASH_LINE",
+        "right_border": "SOLID_LINE"
+      },
+      "left": {
+        "id": "1",
+        "width_m": 3.5,
+        "left_neighbor": "2",
+        "right_neighbor": "0",
+        "left_border": "DASH_LINE",
+        "right_border": "DASH_LINE"
+      }
+    },
+    "initial_traffic": [
+      {
+        "id": -344300,
+        "relative_s_m": 30.37,
+        "offset_m": -0.02,
+        "speed_along_mps": 0.0
+      },
+      {
+        "id": -344300,
+        "relative_s_m": 34.14,
+        "offset_m": 3.5,
+        "speed_along_mps": 0.0
+      }
+    ],
+    "target_id": -344300,
+    "states": [
+      {
+        "state": "FOLLOW",
+        "t_s": 0.0,
+        "s_m": 0.0,
+        "target_id": -344300,
+        "gap_m": 30.37,
+        "reason": ""
+      },
+      {
+        "state": "CHECK_GAP",
+        "t_s": 7.096,
+        "s_m": 26.66,
+        "target_id": -344300,
+        "gap_m": 24.99,
+        "reason": ""
+      }
+    ],
+    "observed_left_lane": false,
+    "observed_pass_clear": false,
+    "observed_return": false,
+    "observed_overlap": false,
+    "observed_outside_lane_pair": false,
+    "min_projected_clearance_m": 1.505,
+    "full_footprint_lane_geometry_available": true,
+    "full_footprint_line_overlap_frames": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 74.353,
+  "min_dist_to_goal_m": 73.64,
+  "arrived": false,
+  "task_time_s": 52.018,
+  "frames": 1557,
+  "max_speed_mps": 5.004,
+  "max_speed_kmh": 18.01,
+  "a_max": 14.76,
+  "a_min": -5.82,
+  "a_over_5": 136,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.005,
+  "min_gap_m": 10.565,
+  "final_speed_mps": -0.097,
+  "scene_exited": true,
+  "scene_log_bytes": 16266,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\115052_fuzalukuangchaoche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\115052_fuzalukuangchaoche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\115052_fuzalukuangchaoche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\115052_fuzalukuangchaoche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\115052_fuzalukuangchaoche_r1\\03_mid_50pct.jpg"
+    }
+  }
+}

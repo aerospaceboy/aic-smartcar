@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T11:49:26",
+  "updated": "2026-12-05T11:54:07",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -130,7 +130,7 @@
       "max": 110,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "左侧邻接和目标已验证，变道/超越/返回未完成"
+      "verification": "第二轮未超越；合法轨迹显示前车约3m/s，但输入速度发布为0"
     },
     {
       "id": "15",
@@ -138,7 +138,8 @@
       "name": "复杂路况超车",
       "max": 210,
       "official": null,
-      "status": "FAILED"
+      "status": "FAILED",
+      "verification": "首轮未超越；原道与左道两辆车共用一个SDK ID"
     },
     {
       "id": "16",
@@ -191,7 +192,7 @@
       "max": 210,
       "official": null,
       "status": "REAL_PARTIAL",
-      "verification": "历史0.26m、航向26°；预对齐候选净空停车"
+      "verification": "第二轮到预对齐位置误差0.04m，航向残差15.05°，未入位"
     },
     {
       "id": "22",
@@ -268,17 +269,19 @@
   },
   "work_items": {
     "reverse_calibration": {
-      "status": "REAL_PARTIAL",
-      "evidence": "logs/calib_reverse/steer_0/summary.json",
-      "next": "单轮采集档位反馈"
+      "status": "REAL_COMPLETE",
+      "evidence": "logs/calib_reverse/gear_feedback/summary.json",
+      "details": "R反馈0.033s、有效运动0.500s、停车约0.334s、GNSS满舵半径3.61m"
     },
     "parking": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/114103_chunzhichedaoboche_r1/summary.json"
+      "evidence": "logs/runs/114754_chunzhichedaoboche_r1/summary.json",
+      "next": "用实测后轴代理与段间重规划复测"
     },
     "overtake": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/114301_zuocechedaochaoche_r1/summary.json"
+      "evidence": "logs/runs/114941_zuocechedaochaoche_r1/summary.json",
+      "next": "以合法位置差分及重复ID轨迹关联复跑14/15"
     },
     "continuous": {
       "status": "REAL_PARTIAL",

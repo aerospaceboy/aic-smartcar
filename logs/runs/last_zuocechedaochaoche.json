@@ -3,7 +3,7 @@
     "scene": "zuocechedaochaoche",
     "task": "14/15 左侧车道超车候选",
     "round": 1,
-    "tag": "overtake-first",
+    "tag": "overtake-v2",
     "end_reason": "脚本时限 45s 到达，任务未验证",
     "official_score": null,
     "score_source": "未找到结算记录",
@@ -34,7 +34,7 @@
       "initial_traffic": [
         {
           "id": -344300,
-          "relative_s_m": 28.49,
+          "relative_s_m": 30.3,
           "offset_m": 0.0,
           "speed_along_mps": 0.0
         }
@@ -46,23 +46,23 @@
           "t_s": 0.0,
           "s_m": 0.0,
           "target_id": -344300,
-          "gap_m": 28.49,
+          "gap_m": 30.3,
           "reason": ""
         },
         {
           "state": "CHECK_GAP",
-          "t_s": 7.46,
-          "s_m": 25.91,
+          "t_s": 7.089,
+          "s_m": 26.6,
           "target_id": -344300,
-          "gap_m": 24.95,
+          "gap_m": 24.96,
           "reason": ""
         },
         {
           "state": "CHANGE_LANE",
-          "t_s": 14.988,
-          "s_m": 57.25,
+          "t_s": 14.386,
+          "s_m": 57.91,
           "target_id": -344300,
-          "gap_m": 15.18,
+          "gap_m": 14.52,
           "reason": ""
         }
       ],
@@ -70,34 +70,36 @@
       "observed_pass_clear": false,
       "observed_return": false,
       "observed_overlap": false,
-      "observed_outside_lane_pair": true,
-      "min_projected_clearance_m": 5.561,
+      "observed_outside_lane_pair": false,
+      "min_projected_clearance_m": 5.358,
+      "full_footprint_lane_geometry_available": true,
+      "full_footprint_line_overlap_frames": {},
       "requires_scenario_evidence": true
     },
-    "progress_end_m": 62.274,
-    "min_dist_to_goal_m": 17.83,
+    "progress_end_m": 62.442,
+    "min_dist_to_goal_m": 17.6,
     "arrived": false,
-    "task_time_s": 45.019,
+    "task_time_s": 45.01,
     "frames": 1346,
-    "max_speed_mps": 4.985,
-    "max_speed_kmh": 17.95,
-    "a_max": 10.5,
-    "a_min": -6.15,
-    "a_over_5": 11,
-    "lane_cross_frames": 944,
-    "max_abs_e_m": 2.016,
-    "min_gap_m": 10.15,
-    "final_speed_mps": 0.0,
+    "max_speed_mps": 5.011,
+    "max_speed_kmh": 18.04,
+    "a_max": 13.83,
+    "a_min": -6.03,
+    "a_over_5": 73,
+    "lane_cross_frames": 838,
+    "max_abs_e_m": 1.203,
+    "min_gap_m": 9.987,
+    "final_speed_mps": 0.032,
     "scene_exited": true,
-    "scene_log_bytes": 16263,
+    "scene_log_bytes": 16400,
     "artifacts": {
-      "dir": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1",
-      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1\\frames.csv",
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1\\frames.csv",
       "snapshots": {
-        "01_start": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1\\01_start_00pct.jpg",
-        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1\\02_q1_25pct.jpg",
-        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1\\03_mid_51pct.jpg",
-        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\114301_zuocechedaochaoche_r1\\04_q3_75pct.jpg"
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1\\01_start_00pct.jpg",
+        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1\\02_q1_25pct.jpg",
+        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1\\03_mid_51pct.jpg",
+        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\114941_zuocechedaochaoche_r1\\04_q3_75pct.jpg"
       }
     }
   }

@@ -51,10 +51,10 @@ class RoadObservations:
         for road in static.roads:
             for lane in road.lanes:
                 for border in (lane.left_border, lane.right_border):
-                    key = border.type.name
-                    if key in HARD_LINES:
+                    kind = border.type.name
+                    if kind in HARD_LINES:
                         for segment in _lines(border.path_points):
-                            by_segment[segment] = key
+                            by_segment[segment] = kind
             if self.signal_checks and len(road.stop_line) >= 2:
                 self.stops[road.id] = _lines(road.stop_line)
         self.lines = np.array(list(by_segment), dtype=float).reshape((-1, 4))
@@ -62,6 +62,7 @@ class RoadObservations:
         self.counts = Counter()
         self.signal_observations = Counter()
         self.frames = 0
+        self.geometry_near_frames = 0
 
     def observe(self, msg, st):
         car = msg.main_vehicle
@@ -81,6 +82,7 @@ class RoadObservations:
             x0, y0, x1, y1 = self.lines.T
             near = ((np.minimum(x0, x1) <= st.x + bounds) & (np.maximum(x0, x1) >= st.x - bounds)
                     & (np.minimum(y0, y1) <= st.y + bounds) & (np.maximum(y0, y1) >= st.y - bounds))
+            self.geometry_near_frames += bool(near.any())
             self.counts.update({self.kinds[i] for i in np.flatnonzero(near) if intersects(self.lines[i])})
         if self.signal_checks:
             for group in msg.traffic_light_groups:
@@ -91,6 +93,8 @@ class RoadObservations:
     def evidence(self):
         result = {
             "full_footprint_lane_geometry_available": bool(len(self.lines) and self.frames),
+            "frames_with_nearby_lane_geometry": self.geometry_near_frames,
+            "footprint_frames": self.frames,
             "full_footprint_line_overlap_frames": dict(self.counts),
         }
         if self.required:
