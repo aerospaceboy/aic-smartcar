@@ -883,6 +883,21 @@
       "evidence": "logs/runs/155929_lianxu_r1/summary.json",
       "state": "CANDIDATE_FAILED",
       "note": "两轮标线候选在泊位前70.6/66.2m因侧方小障物触发驻车，无新检查点。保留153130。"
+    },
+    "161137": {
+      "evidence": "logs/runs/161137_dingzilukoutongxing_r1/summary.json",
+      "state": "UI_PENDING",
+      "note": "转向增益4.5，SIDE重叠19帧，UI200较180改善20分"
+    },
+    "160824": {
+      "evidence": "logs/runs/160824_chunzhichedaoboche_r1/summary.json",
+      "state": "REPRODUCED",
+      "note": "重复全车入位，0.052m/0.04°，标线零重叠，无有效结束图"
+    },
+    "160954": {
+      "evidence": "logs/runs/160954_pingxingchedaoboche_r1/summary.json",
+      "state": "REPRODUCED_LIMITED",
+      "note": "重复全车入位，边距0.015m、邻车净距0.178m低于规划余量0.002m，无有效结束图"
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",

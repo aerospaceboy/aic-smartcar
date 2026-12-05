@@ -1,0 +1,1 @@
+Invalid capture, no training result. Omitted non-result image. SHA-256 126766D71162C677710EE50D6DBC1E74DC531151F45A229AC6B0FF3FB584C3ED

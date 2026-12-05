@@ -3,7 +3,7 @@
     "scene": "pingxingchedaoboche",
     "task": "平行泊车同向多段调整候选",
     "round": 1,
-    "tag": "sprint-reverse",
+    "tag": "sprint-repeat",
     "launch": {
       "mode": "plain",
       "plain_throttle": 0.0165
@@ -11,12 +11,13 @@
     "end_reason": "SDK 平台结束事件",
     "official_score": null,
     "score_source": "未找到结算记录",
-    "code_revision": "c63615383738a2c8478eaf575496452182c84ed0",
+    "code_revision": "fb053d94c260811d05267d0b4f015f4828180fc1",
     "code_file_sha256": {
-      "run_scene.py": "394278e0c8b9193942d9edecff2910454b338971792a4ff43575348a2b342ba8",
+      "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
       "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
       "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
-      "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+      "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+      "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
       "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
       "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
       "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
@@ -28,31 +29,31 @@
       "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
       "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
       "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
-      "aic/parking_maneuver.py": "baa75a5efaae53cd1d9fca12e7f880b229099578d334810d7c8276e960c1893c",
+      "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
       "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
-      "aic/parking_parallel.py": "5a7e0b9f9a2087ab5e7ab402ad999fcab14764a6b7f77fc9e8e2c79cf46ffcd1",
+      "aic/parking_parallel.py": "4fcdccedcbf4eeb2c8e080212cbd730340484b9561cbab2fca4781a900332549",
       "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
       "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
       "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
       "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
-      "aic/scene.py": "8a2272f59bfe4dc493d391dcda03e58ba0c08c8a8059b39a65990d62d1f94398",
+      "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
       "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
       "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
-      "aic/tasks.py": "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb",
-      "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+      "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+      "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
       "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
       "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
     },
     "settlement": {
       "sdk_event": "platform_end",
       "local_break": null,
-      "stream_end_wall_s": 72.783,
+      "stream_end_wall_s": 73.252,
       "process_running_at_stream_end": true,
       "score_visible_before_process_cleanup": null,
       "natural_exit_wait_s": 10.0,
       "process_returncode": 0,
       "process_exit": "gentle_window_close",
-      "process_cleanup_wall_s": 83.552,
+      "process_cleanup_wall_s": 83.936,
       "finish_request_http_statuses": []
     },
     "route_length_m": 33.306,
@@ -99,85 +100,85 @@
         ]
       },
       "stationary_search": {
-        "brake_start_s": 26.089,
-        "brake_start_speed_mps": 1.146,
-        "brake_start_goal_distance_m": 13.049,
-        "brake_lead_estimate_m": 1.399,
-        "brake_frames_commanded": 13,
-        "staging_lead_estimate_m": 0.402,
+        "brake_start_s": 25.928,
+        "brake_start_speed_mps": 1.278,
+        "brake_start_goal_distance_m": 13.163,
+        "brake_lead_estimate_m": 1.637,
+        "brake_frames_commanded": 14,
+        "staging_lead_estimate_m": 0.486,
         "staging_target_past_slot_m": 4.5,
-        "predicted_past_slot_at_stop_m": -11.94,
+        "predicted_past_slot_at_stop_m": -11.977,
         "slot_lane_s_m": 35.11,
         "search_attempts": 1,
         "sweep_checks": 2,
         "last_feedback": {
-          "t_s": 26.891,
+          "t_s": 26.765,
           "pose": [
             -5.543,
-            9.153,
-            -1.5693651568082614
+            9.286,
+            -1.5693477035157413
           ],
-          "speed_mps": 0.005,
+          "speed_mps": 0.004,
           "gear_feedback": "PARKING",
           "brake_feedback": 1.0,
           "throttle_feedback": 0.0,
-          "goal_distance_m": 12.719,
-          "closest_obstacle_m": 2.44
+          "goal_distance_m": 12.845,
+          "closest_obstacle_m": 2.495
         },
         "first_brake_feedback": {
-          "t_s": 26.123,
+          "t_s": 25.961,
           "pose": [
-            -5.543,
-            9.461,
-            -1.5693651568082614
+            -5.544,
+            9.579,
+            -1.5693477035157413
           ],
-          "speed_mps": 1.263,
+          "speed_mps": 1.329,
           "gear_feedback": "DRIVE",
           "brake_feedback": 0.1,
           "throttle_feedback": 0.0,
-          "goal_distance_m": 13.01,
-          "closest_obstacle_m": 2.576
+          "goal_distance_m": 13.122,
+          "closest_obstacle_m": 2.635
         },
         "park_confirmed": {
-          "t_s": 26.891,
+          "t_s": 26.765,
           "pose": [
             -5.543,
-            9.153,
-            -1.5693651568082614
+            9.286,
+            -1.5693477035157413
           ],
-          "speed_mps": 0.005,
+          "speed_mps": 0.004,
           "gear_feedback": "PARKING",
           "brake_feedback": 1.0,
           "throttle_feedback": 0.0,
-          "goal_distance_m": 12.719,
-          "closest_obstacle_m": 2.44
+          "goal_distance_m": 12.845,
+          "closest_obstacle_m": 2.495
         },
-        "actual_past_slot_at_stop_m": -11.993,
-        "checked_lead_m": 16.493000000000002,
+        "actual_past_slot_at_stop_m": -12.126,
+        "checked_lead_m": 16.625999999999998,
         "original_center": [
           -5.543,
-          9.153,
-          -1.5693651568082614
+          9.286,
+          -1.5693477035157413
         ],
         "staged_center": [
-          -5.519395721468328,
-          -7.339983109129625,
-          -1.5693651568082614
+          -5.518915197784462,
+          -7.339982555094368,
+          -1.5693477035157413
         ],
-        "search_wall_s": 0.266,
+        "search_wall_s": 0.36,
         "outcome": "驻车搜弧已取得候选"
       },
-      "position_error_m": 0.151,
-      "heading_error_deg": 0.54,
-      "footprint_margin_m": 0.01,
-      "min_obstacle_clearance_m": 0.182,
-      "hold_s": 4.011,
+      "position_error_m": 0.14,
+      "heading_error_deg": 0.49,
+      "footprint_margin_m": 0.015,
+      "min_obstacle_clearance_m": 0.178,
+      "hold_s": 4.213,
       "complete": false,
       "last_planning_geometry": {
         "center_xy_yaw": [
-          -5.519395721468328,
-          -7.339983109129625,
-          -1.5693651568082614
+          -5.518915197784462,
+          -7.339982555094368,
+          -1.5693477035157413
         ],
         "body_length_m": 4.814,
         "body_width_m": 2.18,
@@ -249,17 +250,17 @@
         {
           "gear": "D",
           "radius_m": null,
-          "length_m": 16.493000000000002,
+          "length_m": 16.625999999999998,
           "curvature_per_m": 0.0,
           "start_pose": [
-            -5.545075195772202,
-            10.602998515020793,
-            -1.5693651568082614
+            -5.545100503020121,
+            10.735998478580948,
+            -1.5693477035157413
           ],
           "end_pose": [
-            -5.52147091724053,
-            -5.889984594108831,
-            -1.5693651568082614
+            -5.5210157008045835,
+            -5.889984076513421,
+            -1.5693477035157413
           ]
         },
         {
@@ -268,41 +269,41 @@
           "length_m": 3.5,
           "curvature_per_m": 0.0,
           "start_pose": [
-            -5.52147091724053,
-            -5.889984594108831,
-            -1.5693651568082614
+            -5.5210157008045835,
+            -5.889984076513421,
+            -1.5693477035157413
           ],
           "end_pose": [
-            -5.516461823997284,
-            -9.389981009676264,
-            -1.5693651568082614
+            -5.515945521100844,
+            -9.389980404122603,
+            -1.5693477035157413
           ]
         },
         {
           "gear": "R",
           "radius_m": 4.14,
-          "length_m": 3.279,
+          "length_m": 3.28,
           "curvature_per_m": -0.24154589371980678,
           "start_pose": [
-            -5.516461823997284,
-            -9.389981009676264,
-            -1.5693651568082614
+            -5.515945521100844,
+            -9.389980404122603,
+            -1.5693477035157413
           ],
           "end_pose": [
-            -6.752970058850815,
-            -6.444743536291119,
-            -0.7772552452437576
+            -6.752701435180088,
+            -6.444571427346279,
+            -0.7771712874699745
           ]
         },
         {
           "gear": "R",
-          "radius_m": 9.686,
+          "radius_m": 9.685,
           "length_m": 7.686,
-          "curvature_per_m": 0.10323934313813095,
+          "curvature_per_m": 0.10325044413542601,
           "start_pose": [
-            -6.752970058850815,
-            -6.444743536291119,
-            -0.7772552452437576
+            -6.752701435180088,
+            -6.444571427346279,
+            -0.7771712874699745
           ],
           "end_pose": [
             -9.645999999999999,
@@ -330,55 +331,55 @@
       "last_gear_feedback_wait": {
         "requested": "DRIVE",
         "observed": "REVERSE",
-        "simulation_s": 0.201,
-        "wall_s": 0.25,
+        "simulation_s": 0.202,
+        "wall_s": 0.234,
         "confirmed": true
       },
       "joined_forward_lead": {
-        "t_s": 42.8525925,
-        "speed_mps": 0.864,
-        "joint_error_m": 0.17098417692926177
+        "t_s": 43.28882,
+        "speed_mps": 0.225,
+        "joint_error_m": 0.17298257588090143
       },
       "joined_reverse_arcs": {
-        "t_s": 53.1157265,
-        "speed_mps": -0.319,
-        "joint_error_m": 0.037750740714033997,
-        "observed_clearance_m": 0.8712982122812438
+        "t_s": 53.4513245,
+        "speed_mps": -0.307,
+        "joint_error_m": 0.022131768848628268,
+        "observed_clearance_m": 0.8635575506527347
       },
       "full_footprint_lane_geometry_available": true,
-      "frames_with_nearby_lane_geometry": 614,
-      "footprint_frames": 2174,
+      "frames_with_nearby_lane_geometry": 618,
+      "footprint_frames": 2188,
       "full_footprint_line_overlap_frames": {},
       "first_line_overlap": {},
       "requires_scenario_evidence": true
     },
     "progress_end_m": 33.306,
-    "min_dist_to_goal_m": 0.15,
+    "min_dist_to_goal_m": 0.14,
     "arrived": false,
-    "task_time_s": 72.681,
-    "frames": 2174,
-    "max_speed_mps": 2.148,
-    "max_speed_kmh": 7.73,
-    "a_max": 14.27,
-    "a_min": -10.85,
-    "a_over_5": 84,
-    "lane_cross_frames": 1726,
-    "max_abs_e_m": 9.164,
+    "task_time_s": 73.155,
+    "frames": 2188,
+    "max_speed_mps": 2.151,
+    "max_speed_kmh": 7.74,
+    "a_max": 11.88,
+    "a_min": -13.2,
+    "a_over_5": 87,
+    "lane_cross_frames": 1733,
+    "max_abs_e_m": 9.158,
     "min_gap_m": null,
     "final_speed_mps": 0.0,
     "scene_exited": true,
-    "scene_log_bytes": 16272,
+    "scene_log_bytes": 16269,
     "artifacts": {
-      "dir": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1",
-      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\frames.csv",
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\frames.csv",
       "snapshots": {
-        "01_start": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\01_start_00pct.jpg",
-        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\02_q1_25pct.jpg",
-        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\03_mid_50pct.jpg",
-        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\04_q3_75pct.jpg",
-        "05_final": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\05_final_100pct.jpg"
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\01_start_00pct.jpg",
+        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\02_q1_25pct.jpg",
+        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\03_mid_50pct.jpg",
+        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\04_q3_75pct.jpg",
+        "05_final": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\05_final_100pct.jpg"
       },
-      "sdk_geometry": "F:\\aic智能驾驶\\logs\\runs\\152949_pingxingchedaoboche_r1\\parking_geometry.json"
+      "sdk_geometry": "F:\\aic智能驾驶\\logs\\runs\\160954_pingxingchedaoboche_r1\\parking_geometry.json"
     }
   }
 ]
