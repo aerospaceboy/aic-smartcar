@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T13:49:35",
+  "updated": "2026-12-05T13:52:19",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -449,21 +449,24 @@
   "runtime_regression": {
     "01": {
       "official_score": 110.0,
-      "time_s": 26.512,
-      "final_speed_mps": 2.91,
-      "evidence": "logs/runs/115943_straight_r1/summary.json"
+      "time_s": 26.82,
+      "final_speed_mps": 2.896,
+      "code_revision": "0c01a667242d7463f08c152fca9ac08d4a659296",
+      "evidence": "logs/runs/134815_straight_r1/summary.json"
     },
     "02": {
       "official_score": null,
-      "time_s": 19.491,
+      "time_s": 19.454,
       "final_speed_mps": 0.0,
-      "evidence": "logs/runs/120028_stop_r1/summary.json"
+      "code_revision": "0c01a667242d7463f08c152fca9ac08d4a659296",
+      "evidence": "logs/runs/134901_stop_r1/summary.json"
     },
     "16": {
       "official_score": 200.0,
-      "time_s": 38.557,
+      "time_s": 41.062,
       "final_speed_mps": -0.003,
-      "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"
+      "code_revision": "20e81bdf9c713372b0bd153e433216569d6d97df",
+      "evidence": "logs/runs/134945_shangxiapotingche_r1/summary.json"
     }
   },
   "latest_local_verification": {
@@ -488,8 +491,9 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "park23-stationary-audit",
-        "park24-slope-cusp-hold"
+        "aic-current-regression-01",
+        "aic-current-regression-02",
+        "aic-current-regression-16"
       ]
     },
     "pending": [
@@ -499,36 +503,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "straight",
-        "tag": "aic-current-regression-01",
-        "opts": [
-          "--v-cruise",
-          "4",
-          "--timeout",
-          "55"
-        ]
-      },
-      {
-        "scene": "stop",
-        "tag": "aic-current-regression-02",
-        "opts": [
-          "--v-cruise",
-          "4",
-          "--timeout",
-          "55"
-        ]
-      },
-      {
-        "scene": "shangxiapotingche",
-        "tag": "aic-current-regression-16",
-        "opts": [
-          "--v-cruise",
-          "4",
-          "--timeout",
-          "65"
-        ]
-      },
       {
         "kind": "vla-capture",
         "scene": "vla_IllegalParkingDetection",
@@ -639,5 +613,25 @@
       }
     ],
     "active_runner": "Windows unified shell session 36940, serial SmartCar ports 5061/5063 during this chat"
+  },
+  "historical_runtime_regression": {
+    "01": {
+      "official_score": 110.0,
+      "time_s": 26.512,
+      "final_speed_mps": 2.91,
+      "evidence": "logs/runs/115943_straight_r1/summary.json"
+    },
+    "02": {
+      "official_score": null,
+      "time_s": 19.491,
+      "final_speed_mps": 0.0,
+      "evidence": "logs/runs/120028_stop_r1/summary.json"
+    },
+    "16": {
+      "official_score": 200.0,
+      "time_s": 38.557,
+      "final_speed_mps": -0.003,
+      "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"
+    }
   }
 }

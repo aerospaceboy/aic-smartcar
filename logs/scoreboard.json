@@ -79,6 +79,25 @@
         "max_kmh": 14.71,
         "end_reason": "SDK 数据流结束",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\115943_straight_r1"
+      },
+      {
+        "ts": "2026-12-05T13:52:19",
+        "score": 110.0,
+        "score_source": "Player.log 解析（第 1 条结算记录）",
+        "tag": "aic-current-regression-01",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "requires_scenario_evidence": false
+        },
+        "time_s": 26.82,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.66,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\134815_straight_r1"
       }
     ],
     "status": "",
@@ -237,10 +256,29 @@
         "max_kmh": 14.69,
         "end_reason": "SDK 数据流结束",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\120028_stop_r1"
+      },
+      {
+        "ts": "2026-12-05T13:52:19",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "aic-current-regression-02",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "requires_scenario_evidence": false
+        },
+        "time_s": 19.454,
+        "arrived": true,
+        "a_over_5": 6,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.76,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\134901_stop_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 4 帧"
+    "loss_reason": "加速度超限 6 帧"
   },
   "xiansuxingshi": {
     "runs": [
@@ -928,10 +966,29 @@
         "max_kmh": 14.66,
         "end_reason": "SDK 数据流结束",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\120113_shangxiapotingche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:52:19",
+        "score": 200.0,
+        "score_source": "Player.log 解析（第 1 条结算记录）",
+        "tag": "aic-current-regression-16",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "requires_scenario_evidence": false
+        },
+        "time_s": 41.062,
+        "arrived": true,
+        "a_over_5": 1,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 14.63,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\134945_shangxiapotingche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 2 帧"
+    "loss_reason": "加速度超限 1 帧"
   },
   "wubaohuzuozhuan": {
     "runs": [

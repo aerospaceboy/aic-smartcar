@@ -1,6 +1,6 @@
 编号,scene,名称,理论满分,官方得分,状态,用时s,路长m,压线,a>5,a_min,验收说明
-01,straight,车辆直行,110,110.0,OFFICIAL_PASS,27.123,50.0,0,0,-1.6,本轮日志确认 110 分
-02,stop,车辆停止,110,110.0,OFFICIAL_PASS,19.515,50.0,0,6,-4.3,历史 UI 110；本轮遥测复跑，官方分未取证
+01,straight,车辆直行,110,110.0,OFFICIAL_PASS,26.820,50.0,0,0,-1.64,134815日志重新确认110分
+02,stop,车辆停止,110,110.0,OFFICIAL_PASS,19.454,50.0,0,6,-4.05,保留历史UI 110；134901本轮已停稳但无分数行
 03,follow,车辆跟随,110,,HISTORICAL_TELEMETRY,17.899,80.0,0,5,-1.1,历史遥测，场景专用完整验收未确认
 04,emergencystop,车辆紧急停止,110,,HISTORICAL_TELEMETRY,22.468,70.0,0,6,-4.3,历史遥测，场景专用完整验收未确认
 05,rightangleturn,直角转弯,110,,HISTORICAL_TELEMETRY,30.954,75.124,0,4,-1.8,历史遥测，场景专用完整验收未确认
@@ -14,7 +14,7 @@
 13,huandaoshirushichu,环岛驶入驶出,110,,FAILED,146.403,443.743,73,19,-5.4,
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,45.027,80.0,0,162,-7.89,本轮132201整套动作需127.35m而仅余55.48m；未变道；保留历史超越及77.49m停车证据
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_FAILED,60.007,148.0,0,212,-8.19,133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成
-16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,36.517,80.0,0,1,-6.2,本轮日志确认 200 分
+16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,41.062,80.0,0,1,-5.57,134945日志重新确认200分
 17,dingzilukoutongxing,丁字路口通行,210,,HISTORICAL_TELEMETRY,20.385,53.871,21,23,-6.1,历史遥测，场景专用完整验收未确认
 18,shizilukoutongxing,十字路口通行,210,,HISTORICAL_TELEMETRY,28.194,70.0,0,0,-1.7,历史遥测，场景专用完整验收未确认
 19,wubaohuzuozhuan,无保护左转,210,,HISTORICAL_TELEMETRY,47.711,85.296,0,4,-3.5,历史遥测，场景专用完整验收未确认
