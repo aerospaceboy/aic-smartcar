@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T20:52:44",
+  "updated": "2026-12-05T20:55:10+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -64,8 +64,8 @@
       "max": 110,
       "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "204056_uxingwan_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "204056_uxingwan_r1"
+      "verification": "193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "193457_uxingwan_r1"
     },
     {
       "id": "07",
@@ -113,8 +113,8 @@
       "max": 110,
       "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "204951_cheliangbiandao_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "204951_cheliangbiandao_r1"
+      "verification": "194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "194409_cheliangbiandao_r1"
     },
     {
       "id": "12",
@@ -133,8 +133,8 @@
       "max": 110,
       "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "evidence": "203546_huandaoshirushichu_r1",
-      "verification": "203546_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定"
+      "evidence": "200026_huandaoshirushichu_r1",
+      "verification": "200026_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定"
     },
     {
       "id": "14",
@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "已完成13、06对照与16坡道交接定位；依授权续跑后续场景。",
+    "paused_work": "用户按下实体Esc。21运行205313正常结束后温和退出，成绩留空；桌面和训练暂停。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1753,8 +1753,9 @@
     "confirmed_basic_delta": 40.0,
     "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
     "offline_repeat_audit": "logs/precision-repeat-evidence.json",
-    "next_scene": "07",
-    "live_training_authorized": true
+    "next_scene": "24",
+    "live_training_authorized": false,
+    "interrupted_run": "205313_chunzhichedaoboche_r1"
   },
   "training_log_confirmations": {
     "194512_shangxiapotingche_r1": {

@@ -286,8 +286,8 @@
     "trials": []
   },
   "21": {
-    "analysis": "基线入位边距0.129m、航向0.31°、全程最小障碍净距0.215m、超限55帧，B入位边距0.13m、航向0.21°、最小障碍净距0.217m、超限63帧，进场超限18→17。A无可核分图，B图显示200。",
-    "next_experiment": "保留原有200分配置；未消除低速冲击，不推广进场变更。",
+    "analysis": "205313收到正常平台结束，温和关窗，入位边距0.131m、位置0.064m、航偏0.24°、最小障碍净距0.213m、标线重叠0、记录保持4.146s。未取得可核成绩，保留200分已确认历史候选。",
+    "next_experiment": "实体Esc后暂停。恢复需用户明确授权，下一轮按顺序24，再22。",
     "trials": [
       {
         "run": "200643_chunzhichedaoboche_r1",
@@ -300,6 +300,12 @@
         "label": "B-approach",
         "purpose": "仅改变SDK车道进场段巡航1.1→1.3m/s，检查进场冲击、边距和碰撞净距。",
         "command_log": "logs/precision-21-B-approach.log"
+      },
+      {
+        "run": "205313_chunzhichedaoboche_r1",
+        "label": "R1-original",
+        "purpose": "按既有200分候选复测，查看全车边距及低速超限；实体Esc停止界面取证。",
+        "command_log": "logs/precision-21-R1-original.log"
       }
     ],
     "generalization": "两轮实测终姿回放，单独施加±2cm横移、±0.5°航偏或车位宽缩小4cm后，两轮最小入位边距仍分别0.108/0.109m，见logs/precision-21-parking-sensitivity.json。仅静态几何复算。"
