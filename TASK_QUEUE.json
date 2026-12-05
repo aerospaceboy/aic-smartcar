@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T14:08:49",
+  "updated": "2026-12-05T14:11:48",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
     "HISTORICAL_TELEMETRY": 11,
-    "REAL_FAILED": 5,
+    "REAL_FAILED": 4,
     "FAILED": 1,
-    "REAL_PARTIAL": 7
+    "REAL_PARTIAL": 8
   },
   "tasks": [
     {
@@ -209,8 +209,8 @@
       "name": "异形车道泊车",
       "max": 210,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "133019未找到可执行弧族；同步搜索期间制动反馈延迟且出现负轮廓净空；未取得分数"
+      "status": "REAL_PARTIAL",
+      "verification": "140933静止获得三段路径；D反馈等待受缓存积压影响"
     },
     {
       "id": "24",
@@ -421,7 +421,9 @@
       "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹",
       "marking_trial_21": "logs/runs/134340_chunzhichedaoboche_r1/summary.json",
       "oblique_23_stationary": "logs/runs/134527_yixingchedaoboche_r1/summary.json",
-      "incline_24_cusp": "logs/runs/134613_xiepoboche_r1/summary.json"
+      "incline_24_cusp": "logs/runs/134613_xiepoboche_r1/summary.json",
+      "marking_track_21": "logs/runs/140804_chunzhichedaoboche_r1/summary.json",
+      "oblique_23_calibrated": "logs/runs/140933_yixingchedaoboche_r1/summary.json"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -511,9 +513,10 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_140803/",
       "latest_completed": [
-        "continuous-l5-evidence"
+        "park21-lane-launch-b",
+        "park23-calibrated-stop"
       ],
-      "current": "park21-lane-launch-b"
+      "current": "continuous-l5-48-recovery"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -522,30 +525,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "chunzhichedaoboche",
-        "tag": "park21-lane-launch-b",
-        "opts": [
-          "--task",
-          "park-marking-audit",
-          "--v-cruise",
-          "3.2",
-          "--timeout",
-          "80"
-        ]
-      },
-      {
-        "scene": "yixingchedaoboche",
-        "tag": "park23-calibrated-stop",
-        "opts": [
-          "--task",
-          "park-stationary-audit",
-          "--v-cruise",
-          "3",
-          "--timeout",
-          "85"
-        ]
-      },
       {
         "scene": "lianxu5",
         "tag": "continuous-l5-48-recovery",
