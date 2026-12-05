@@ -398,6 +398,8 @@
       "transport_frames": 333,
       "illegal_parking_evidence": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
       "zone_compliance_evidence": "logs/vla/20261205_131646_345251_vla_ZoneComplianceCheck/summary.json",
+      "target_path_audit": "logs/vla/20261205_131728_793731_vla_TextNavParking/target_path_audit.json",
+      "candidate_text_format": "--structured-phrases",
       "next": "核对A.4文本输出格式；基于公开建筑车位几何和视觉通道建立路线；两类巡检采集清晰车贴"
     },
     "fleet": {

@@ -54,14 +54,16 @@ class BoardApproach:
         self.start_clearance = None
         self.distance = 0.0
         self.max_speed = 0.0
+        self.max_abs_acceleration = 0.0
         self.phase = "wait_visual"
         self.reason = ""
         self.visual = None
         self.last_frame = -math.inf
         self.valid_frames = 0
-        self.creep = PulseCreep(on=3)
+        self.creep = PulseCreep(on=2)
         self.stopper = HoldStop(hold_sec=0.7)
         self.last_t = None
+        self.last_speed = None
 
     def stop(self, reason: str) -> None:
         if self.phase not in {"stopping", "parked"}:
@@ -73,6 +75,9 @@ class BoardApproach:
         speed = abs(main.speed)
         self.max_speed = max(speed, self.max_speed)
         dt = 1 / 30 if self.last_t is None else max(0.0, now - self.last_t)
+        if self.last_speed is not None and dt >= 0.015:
+            self.max_abs_acceleration = max(self.max_abs_acceleration, abs(main.speed - self.last_speed) / dt)
+        self.last_speed = main.speed
         self.last_t = now
         image = next((frame.frame for frame in frames if str(frame.id) == "0" and frame.frame is not None
                       and min(frame.frame.shape[:2]) >= 64), None)
@@ -101,14 +106,18 @@ class BoardApproach:
             cross = -dx * math.sin(yaw0) + dy * math.cos(yaw0)
             yaw_error = abs(math.atan2(math.sin(yaw - yaw0), math.cos(yaw - yaw0)))
         if self.phase == "approach":
-            if speed > 0.9 or abs(cross) > 0.22 or yaw_error > math.radians(4):
-                self.stop("位姿或车速超出观测窗口")
+            if speed > 0.9:
+                self.stop("车速超出观测窗口")
+            elif abs(cross) > 0.22 or yaw_error > math.radians(4):
+                self.stop("位姿超出观测窗口")
+            elif self.max_abs_acceleration > 5.0:
+                self.stop("帧间速度变化超出加速度观测窗口")
             elif now - self.last_frame > 0.45 or not self.visual["clear"] or not self.visual["board_px"]:
                 self.stop("相机失新、疑似近地遮挡或说明牌失去观测")
             elif self.distance >= self.travel_limit - 0.25:
                 self.stop("达到接近采样距离")
             else:
-                if speed > 0.50:
+                if speed > 0.40:
                     return VehicleControl(gear=GearMode.DRIVE, brake=0.06, throttle=0.0, steering=0.0)
                 return self.creep.step()
 
@@ -123,4 +132,5 @@ class BoardApproach:
         return {"phase": self.phase, "reason": self.reason, "requested_m": self.requested,
                 "travel_limit_m": round(self.travel_limit, 3), "distance_m": round(self.distance, 3),
                 "start_region_clearance_m": self.start_clearance, "max_speed_mps": round(self.max_speed, 3),
+                "max_frame_speed_derivative_mps2": round(self.max_abs_acceleration, 3),
                 "last_visual": self.visual}
