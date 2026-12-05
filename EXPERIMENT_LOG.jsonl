@@ -33,3 +33,4 @@
 {"ts": "2026-12-05T12:06:28", "scene_id": "14", "evidence": "logs/runs/120211_zuocechedaochaoche_r1/summary.json", "conclusion": "已真实左变道并超越；s87.7才开始返回，终点s80，未完整通过"}
 {"ts": "2026-12-05T12:06:28", "scene_id": "15", "evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json", "conclusion": "左道真实冲突，t7.501中止并返回原道，未完成超车"}
 {"ts": "2026-12-05T12:06:28", "work": "vla_live_public_inputs", "official_score": 0, "outputs_written": 203, "evidence": "logs/vla/20261205_120451_636181_vla_TextNavParking/navigation_inputs.json"}
+{"ts": "2026-12-05T12:11:10", "work": "continuous_908", "status": "REAL_PARTIAL", "s_m": 1008.173, "e_at_908_m": 0.057, "elements_completed": 3, "evidence": "logs/runs/120523_lianxu_r1/summary.json"}

@@ -2080,6 +2080,45 @@
         "max_kmh": 16.48,
         "end_reason": "脚本时限 75s 到达，任务未验证",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\114613_lianxu_r1"
+      },
+      {
+        "ts": "2026-12-05T12:11:10",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "continuous-908",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "status": "incomplete",
+          "route_length_m": 1339.577,
+          "route_sections": 1,
+          "verified_lane_bridges": 0,
+          "unverified_gaps_m": [],
+          "elements_expected": 5,
+          "elements_completed": 3,
+          "elements_observed": [
+            "直角转弯",
+            "车辆变道",
+            "车辆直行",
+            "连续转弯"
+          ],
+          "time_resets": 3,
+          "first_anomaly": null,
+          "blocked": null,
+          "traffic_rules_verified": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 7256,
+          "footprint_frames": 7474,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 250.033,
+        "arrived": false,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 16.98,
+        "end_reason": "脚本时限 250s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\120523_lianxu_r1"
       }
     ],
     "status": "",

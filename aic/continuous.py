@@ -294,6 +294,9 @@ class ContinuousTask(TaskBase):
                                   "e": round(st.e, 3), "speed": round(st.v, 3),
                                   "element": msg.scene_status.sub_scene_name}
         if self.blocked is not None:
+            if abs(st.v) < 0.06:
+                return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=self.blocked,
+                                  failure=self.blocked)
             return TaskOutput(self.ctrl.brake_cmd(0.13), note=self.blocked)
 
         tools = self.geometry[0]

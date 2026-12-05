@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:06:28",
+  "updated": "2026-12-05T12:11:10",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -289,8 +289,11 @@
     },
     "continuous": {
       "status": "REAL_PARTIAL",
-      "evidence": "logs/runs/114613_lianxu_r1/summary.json",
-      "next": "延长 L1 验证 908m，逐级核对元素"
+      "evidence": "logs/runs/120523_lianxu_r1/summary.json",
+      "progress_m": 1008.173,
+      "elements_completed": 3,
+      "elements_expected": 5,
+      "next": "验证最后两个元素及L2–L5各入口"
     },
     "vla": {
       "status": "REAL_PARTIAL",
