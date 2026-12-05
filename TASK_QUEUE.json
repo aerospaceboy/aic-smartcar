@@ -412,6 +412,7 @@
       "paired_diagnosis": "logs/runs/131007_lianxu_r1/diagnosis.json",
       "extended_21_wait_evidence": "logs/runs/131834_chunzhichedaoboche_r1/summary.json",
       "parallel_22_evidence": "logs/runs/132039_pingxingchedaoboche_r1/summary.json",
+      "oblique_23_evidence": "logs/runs/133019_yixingchedaoboche_r1/summary.json",
       "next": "平台停稳口径与得分可见性人工核对；审查避开实际双黄线的可执行轨迹"
     },
     "overtake_window_trials": {

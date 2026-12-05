@@ -3,126 +3,212 @@
     "scene": "yixingchedaoboche",
     "task": "泊车任务",
     "round": 1,
-    "tag": "park-early-23",
+    "tag": "safe-geometry-23",
     "launch": {
       "mode": "pulse",
       "plain_throttle": 0.013
     },
-    "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.10m; approach clearance=0.10m; approach clearance=0.11m; approach clearance=0.12m; 第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m",
+    "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=-0.25m; no checked arc family with reserved swept-body clearance",
     "official_score": null,
     "score_source": "未找到结算记录",
+    "code_revision": "f703049692cd6ec422695001ce0906fd11ca000f",
+    "code_file_sha256": {
+      "run_scene.py": "513a774193b0aa75cad16faea3aa5a34a69666db822f460638390dccc00a0857",
+      "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "2e113bc4063c9dcc10a358cf3e9497b903b86dbabff780f4ab8f3a0c7518a6fb",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+      "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+      "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+      "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+      "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+      "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+      "aic/overtake_task.py": "42917ad3a89af7777d86bc2b66ee6976229fbeeeb99408102af420a7a5143f0b",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+      "aic/parking_maneuver.py": "15f6dbb24758918fb46312f7cbb74c500e6538ea12d1ff839f8818f66a7f7dc6",
+      "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+      "aic/parking_plan.py": "91daf3960ce91722d2d6c4ad7959dc56c84a83c4f45e63d703c9d434e5122b5a",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+      "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+      "aic/scene.py": "679634cce4bea4bbe6b8240239054c46ce381c5fefa96799a806ca125a8146ed",
+      "aic/tasks.py": "49b28faec08679b4d017ac86e6f5830af3b1b1ae57577622b1e7b10e8bb5c6c3",
+      "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+      "aic/vla_observe.py": "9474ffb2e8eadcde8bcb009effd3cb09b53f8b868111dddd177b64d922643c72"
+    },
+    "settlement": {
+      "sdk_event": null,
+      "local_break": "task_failure",
+      "stream_end_wall_s": 27.165,
+      "process_running_at_stream_end": true,
+      "score_visible_before_process_cleanup": null,
+      "natural_exit_wait_s": 8.0,
+      "process_returncode": 0,
+      "process_exit": "gentle_window_close",
+      "process_cleanup_wall_s": 35.838
+    },
     "route_length_m": 32.514,
     "acceptance": {
-      "position_error_m": 6.479,
-      "heading_error_deg": 73.4,
-      "footprint_margin_m": -7.41,
-      "min_obstacle_clearance_m": 0.097,
+      "position_error_m": 6.088,
+      "heading_error_deg": 72.37,
+      "footprint_margin_m": -7.071,
+      "min_obstacle_clearance_m": -0.256,
       "hold_s": 0.0,
       "complete": false,
+      "last_planning_geometry": {
+        "center_xy_yaw": [
+          -8.405,
+          4.666,
+          -1.635233882778527
+        ],
+        "body_length_m": 4.814,
+        "body_width_m": 2.18,
+        "slot_corners": [
+          [
+            -5.463698753249848,
+            -1.8759061583925958
+          ],
+          [
+            -6.373046285857336,
+            -4.204658413343877
+          ],
+          [
+            -11.496301246750152,
+            -2.2040938416074045
+          ],
+          [
+            -10.586953714142664,
+            0.1246584133438764
+          ]
+        ],
+        "obstacle_corners": [
+          [
+            [
+              -6.309638730017645,
+              -4.550359763912457
+            ],
+            [
+              -6.924357662060307,
+              -6.124596288259523
+            ],
+            [
+              -10.650361269982355,
+              -4.6696402360875435
+            ],
+            [
+              -10.035642337939695,
+              -3.0954037117404773
+            ]
+          ],
+          [
+            [
+              -6.2878143892350655,
+              0.6755302902063738
+            ],
+            [
+              -6.946182002842886,
+              -1.0104863423783534
+            ],
+            [
+              -10.672185610764936,
+              0.4444697097936263
+            ],
+            [
+              -10.013817997157114,
+              2.1304863423783535
+            ]
+          ]
+        ]
+      },
       "attempts": [
         {
           "s": 22.14,
-          "t": 20.48,
-          "distance_m": 9.982,
-          "reason": "第 1 段 s=3.59 m 处与障碍物 1 净距 0.11 m < 0.12 m"
+          "t": 22.93,
+          "distance_m": 9.984,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 22.47,
-          "t": 20.88,
-          "distance_m": 9.646,
-          "reason": "第 1 段 s=3.28 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+          "s": 22.44,
+          "t": 23.34,
+          "distance_m": 9.679,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 22.93,
-          "t": 21.28,
-          "distance_m": 9.19,
-          "reason": "第 1 段 s=2.83 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+          "s": 23.15,
+          "t": 23.74,
+          "distance_m": 8.97,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 23.22,
-          "t": 21.68,
-          "distance_m": 8.902,
-          "reason": "第 1 段 s=2.53 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+          "s": 23.82,
+          "t": 24.14,
+          "distance_m": 8.304,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 23.68,
-          "t": 22.08,
-          "distance_m": 8.443,
-          "reason": "第 1 段 s=2.09 m 处与障碍物 1 净距 0.01 m < 0.12 m"
+          "s": 24.08,
+          "t": 24.54,
+          "distance_m": 8.046,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 24.01,
-          "t": 22.48,
-          "distance_m": 8.111,
-          "reason": "第 1 段 s=1.64 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+          "s": 24.08,
+          "t": 24.94,
+          "distance_m": 8.046,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 24.28,
-          "t": 22.88,
-          "distance_m": 7.841,
-          "reason": "第 1 段 s=1.50 m 处与障碍物 1 净距 -0.01 m < 0.12 m"
+          "s": 24.09,
+          "t": 25.34,
+          "distance_m": 8.035,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 24.63,
-          "t": 23.29,
-          "distance_m": 7.496,
-          "reason": "第 1 段 s=1.04 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+          "s": 24.59,
+          "t": 25.74,
+          "distance_m": 7.533,
+          "reason": "no checked arc family with reserved swept-body clearance"
         },
         {
-          "s": 24.92,
-          "t": 23.69,
-          "distance_m": 7.208,
-          "reason": "第 1 段 s=0.75 m 处与障碍物 1 净距 0.09 m < 0.12 m"
-        },
-        {
-          "s": 25.36,
-          "t": 24.09,
-          "distance_m": 6.767,
-          "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m"
-        },
-        {
-          "s": 25.4,
-          "t": 24.49,
-          "distance_m": 6.724,
-          "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.05 m < 0.12 m"
-        },
-        {
-          "s": 25.63,
-          "t": 24.89,
-          "distance_m": 6.502,
-          "reason": "第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+          "s": 25.42,
+          "t": 26.14,
+          "distance_m": 6.706,
+          "reason": "no checked arc family with reserved swept-body clearance"
         }
       ],
       "full_footprint_lane_geometry_available": true,
-      "frames_with_nearby_lane_geometry": 748,
-      "footprint_frames": 748,
+      "frames_with_nearby_lane_geometry": 792,
+      "footprint_frames": 792,
       "full_footprint_line_overlap_frames": {},
+      "first_line_overlap": {},
       "requires_scenario_evidence": true
     },
-    "progress_end_m": 25.648,
-    "min_dist_to_goal_m": 6.48,
+    "progress_end_m": 26.034,
+    "min_dist_to_goal_m": 6.09,
     "arrived": false,
-    "task_time_s": 24.991,
-    "frames": 748,
-    "max_speed_mps": 3.091,
-    "max_speed_kmh": 11.13,
-    "a_max": 10.47,
-    "a_min": -5.52,
-    "a_over_5": 9,
+    "task_time_s": 26.444,
+    "frames": 792,
+    "max_speed_mps": 3.082,
+    "max_speed_kmh": 11.1,
+    "a_max": 8.4,
+    "a_min": -76.38,
+    "a_over_5": 10,
     "lane_cross_frames": 0,
-    "max_abs_e_m": 0.046,
+    "max_abs_e_m": 0.084,
     "min_gap_m": null,
-    "final_speed_mps": 0.05,
+    "final_speed_mps": 0.012,
     "scene_exited": true,
-    "scene_log_bytes": 16197,
+    "scene_log_bytes": 16298,
     "artifacts": {
-      "dir": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1",
-      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\frames.csv",
+      "dir": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1",
+      "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1\\frames.csv",
       "snapshots": {
-        "01_start": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\01_start_00pct.jpg",
-        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\02_q1_25pct.jpg",
-        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\03_mid_51pct.jpg",
-        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\04_q3_75pct.jpg"
+        "01_start": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1\\01_start_00pct.jpg",
+        "02_q1": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1\\02_q1_25pct.jpg",
+        "03_mid": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1\\03_mid_50pct.jpg",
+        "04_q3": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1\\04_q3_76pct.jpg"
       }
     }
   }

@@ -296,3 +296,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 14 轮次132201提前到6.048秒进入间隙评估。首个有实测速度的整套动作估计需127.35m，可用55.48m，候选保持原车道，未超越或通过任务。复现 `python run_scene.py --scene zuocechedaochaoche --v-cruise 6 --timeout 45 --tag overtake-full-window-14 --no-record`。
 - VLA 文本格式候选用 `tools/run_vla.py --structured-phrases` 显式启用。实际归档离线重放补齐时间前缀、停车及限速。`python tools/vla_target_audit.py <运行目录>` 检查观察到的目标语义及公开建筑包络。131728楼门任务唯一匹配B栋，车到建筑中心的示意直线穿过D栋，尚未定位单元门或验证通行路线。
 - L2 完整长度轮次132311运行402.979s至1,544.752m，SDK推进前6/7个检查点，未重开，最后平行泊车碰撞模型预估0.04m净空，安全拒绝。复现用 `python run_scene.py --scene lianxu2 --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 435 --tag continuous-l2-evidence --no-record`。
+- 23 轮次133019重复同步搜索未找到轨迹，记录约0.4s墙钟停顿、其间多帧制动反馈为0及负轮廓净空。该试验无分数。后续只在车辆停稳并反馈确认后搜索。

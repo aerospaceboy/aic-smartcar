@@ -3164,10 +3164,160 @@
         "max_kmh": 11.13,
         "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.10m; approach clearance=0.10m; approach clearance=0.11m; approach clearance=0.12m; 第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:32:57",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "safe-geometry-23",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 6.088,
+          "heading_error_deg": 72.37,
+          "footprint_margin_m": -7.071,
+          "min_obstacle_clearance_m": -0.256,
+          "hold_s": 0.0,
+          "complete": false,
+          "last_planning_geometry": {
+            "center_xy_yaw": [
+              -8.405,
+              4.666,
+              -1.635233882778527
+            ],
+            "body_length_m": 4.814,
+            "body_width_m": 2.18,
+            "slot_corners": [
+              [
+                -5.463698753249848,
+                -1.8759061583925958
+              ],
+              [
+                -6.373046285857336,
+                -4.204658413343877
+              ],
+              [
+                -11.496301246750152,
+                -2.2040938416074045
+              ],
+              [
+                -10.586953714142664,
+                0.1246584133438764
+              ]
+            ],
+            "obstacle_corners": [
+              [
+                [
+                  -6.309638730017645,
+                  -4.550359763912457
+                ],
+                [
+                  -6.924357662060307,
+                  -6.124596288259523
+                ],
+                [
+                  -10.650361269982355,
+                  -4.6696402360875435
+                ],
+                [
+                  -10.035642337939695,
+                  -3.0954037117404773
+                ]
+              ],
+              [
+                [
+                  -6.2878143892350655,
+                  0.6755302902063738
+                ],
+                [
+                  -6.946182002842886,
+                  -1.0104863423783534
+                ],
+                [
+                  -10.672185610764936,
+                  0.4444697097936263
+                ],
+                [
+                  -10.013817997157114,
+                  2.1304863423783535
+                ]
+              ]
+            ]
+          },
+          "attempts": [
+            {
+              "s": 22.14,
+              "t": 22.93,
+              "distance_m": 9.984,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 22.44,
+              "t": 23.34,
+              "distance_m": 9.679,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 23.15,
+              "t": 23.74,
+              "distance_m": 8.97,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 23.82,
+              "t": 24.14,
+              "distance_m": 8.304,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 24.08,
+              "t": 24.54,
+              "distance_m": 8.046,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 24.08,
+              "t": 24.94,
+              "distance_m": 8.046,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 24.09,
+              "t": 25.34,
+              "distance_m": 8.035,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 24.59,
+              "t": 25.74,
+              "distance_m": 7.533,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 25.42,
+              "t": 26.14,
+              "distance_m": 6.706,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 792,
+          "footprint_frames": 792,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 26.444,
+        "arrived": false,
+        "a_over_5": 10,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 11.1,
+        "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=-0.25m; no checked arc family with reserved swept-body clearance",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\133019_yixingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 9 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 10 帧"
   },
   "lianxu": {
     "runs": [
