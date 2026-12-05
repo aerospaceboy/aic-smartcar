@@ -57,7 +57,7 @@ class SceneParams:
     a_lat_max: float = 1.8     # 允许横向加速度 m/s²
     k_k: float = 0.6           # 自适应前视曲率项 L_d = k_v*v + k_k/|κ|
     smooth_window: float = 2.0 # 曲率估计窗口 m（短弧需小于弧长）
-    k_steer: float = 9.0       # 曲率->转向增益（待实车标定）
+    k_steer: float = 9.0       # 曲率->转向增益（保留经验值；实测 κ≈0.25·steer 对应 4.0，A/B 见 CALIB_STEER.md）
     turn_lookahead: float = 14.0  # 弯前预判距离 m
     lane_half: float = LANE_HALF_FREE
     stop_tol: float = 0.10     # 精准停车容差 m（规则容错 0.2 m）
