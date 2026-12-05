@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:14:03",
+  "updated": "2026-12-05T14:18:39",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -423,7 +423,9 @@
       "oblique_23_stationary": "logs/runs/134527_yixingchedaoboche_r1/summary.json",
       "incline_24_cusp": "logs/runs/134613_xiepoboche_r1/summary.json",
       "marking_track_21": "logs/runs/140804_chunzhichedaoboche_r1/summary.json",
-      "oblique_23_calibrated": "logs/runs/140933_yixingchedaoboche_r1/summary.json"
+      "oblique_23_calibrated": "logs/runs/140933_yixingchedaoboche_r1/summary.json",
+      "marking_stationary_21": "logs/runs/141446_chunzhichedaoboche_r1/summary.json",
+      "oblique_23_ack": "logs/runs/141536_yixingchedaoboche_r1/summary.json"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -512,7 +514,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 123,
+    "unit_tests": 127,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
   },
@@ -531,11 +533,12 @@
       "VLA三类真图"
     ],
     "running_at_checkpoint": {
-      "batch_evidence": "logs/workflow_20261205_140803/",
+      "batch_evidence": "logs/workflow_20261205_141445/",
       "latest_completed": [
-        "continuous-l5-48-recovery"
+        "park21-marking-stationary",
+        "park23-ack-wall"
       ],
-      "current": null
+      "current": "logs/runs/141735_lianxu5_r1/"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -543,8 +546,37 @@
       "01/02/16回归，08、17/18/19/20/25取证",
       "L4/L5完整长度实跑"
     ],
-    "pending_runs": [],
-    "active_runner": null
+    "pending_runs": [
+      {
+        "scene": "lianxu5",
+        "tag": "continuous-l5-48-plain",
+        "opts": [
+          "--v-cruise",
+          "4.8",
+          "--a-lat",
+          "1.5",
+          "--launch-mode",
+          "plain",
+          "--launch-throttle",
+          "0.0165",
+          "--timeout",
+          "1900"
+        ]
+      },
+      {
+        "scene": "chunzhichedaoboche",
+        "tag": "park21-stationary-2mps",
+        "opts": [
+          "--task",
+          "park-marking-stationary",
+          "--v-cruise",
+          "2.0",
+          "--timeout",
+          "90"
+        ]
+      }
+    ],
+    "active_runner": "Windows unified shell session 13122, serial SmartCar ports 5061/5063 during this chat"
   },
   "historical_runtime_regression": {
     "01": {

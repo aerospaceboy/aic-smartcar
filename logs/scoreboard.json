@@ -3240,10 +3240,185 @@
         "max_kmh": 18.08,
         "end_reason": "候选任务未完成：实测车身或预测制动包络越出已核验标线范围",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\140804_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T14:18:39",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park21-marking-stationary",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "marking_audit": {
+            "source": "SDK current directed lane chain",
+            "road_lane_ids": [
+              [
+                "14",
+                "32"
+              ],
+              [
+                "13",
+                "29"
+              ],
+              [
+                "12",
+                "26"
+              ],
+              [
+                "11",
+                "23"
+              ]
+            ],
+            "middle_segments": 23,
+            "solid_segments": 0,
+            "path_checks": 22,
+            "line_safe_paths": 15
+          },
+          "stationary_search": {
+            "brake_start_s": 21.244,
+            "brake_start_speed_mps": 3.209,
+            "brake_start_goal_distance_m": 15.003,
+            "brake_lead_estimate_m": 6.927,
+            "brake_frames_commanded": 28,
+            "staging_lead_estimate_m": 2.629,
+            "predicted_goal_distance_at_stop_m": 12.63,
+            "search_attempts": 1,
+            "sweep_checks": 15,
+            "last_feedback": {
+              "t_s": 22.551,
+              "pose": [
+                -1.891,
+                11.892,
+                -1.569452423270861
+              ],
+              "speed_mps": 0.003,
+              "gear_feedback": "PARKING",
+              "brake_feedback": 1.0,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 13.387,
+              "closest_obstacle_m": 6.503
+            },
+            "first_brake_feedback": {
+              "t_s": 21.278,
+              "pose": [
+                -1.893,
+                13.563,
+                -1.569434969978341
+              ],
+              "speed_mps": 3.235,
+              "gear_feedback": "DRIVE",
+              "brake_feedback": 0.1,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 14.904,
+              "closest_obstacle_m": 7.976
+            },
+            "park_confirmed": {
+              "t_s": 22.551,
+              "pose": [
+                -1.891,
+                11.892,
+                -1.569452423270861
+              ],
+              "speed_mps": 0.003,
+              "gear_feedback": "PARKING",
+              "brake_feedback": 1.0,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 13.387,
+              "closest_obstacle_m": 6.503
+            },
+            "first_sweep_rejection": "第 2 段 s=4.50 m 处与障碍物 0 净距 0.174 m < 0.180 m",
+            "search_wall_s": 0.672,
+            "outcome": "驻车单次搜弧失败，当前车身净空 6.503m；第 2 段 s=4.50 m 处与障碍物 0 净距 0.174 m < 0.180 m"
+          },
+          "position_error_m": 13.387,
+          "heading_error_deg": 89.92,
+          "footprint_margin_m": -13.17,
+          "min_obstacle_clearance_m": 6.502,
+          "hold_s": 0.0,
+          "complete": false,
+          "last_planning_geometry": {
+            "center_xy_yaw": [
+              -1.891,
+              11.892,
+              -1.569452423270861
+            ],
+            "body_length_m": 4.814,
+            "body_width_m": 2.18,
+            "slot_corners": [
+              [
+                -5.05,
+                1.13
+              ],
+              [
+                -5.05,
+                -1.37
+              ],
+              [
+                -10.55,
+                -1.37
+              ],
+              [
+                -10.55,
+                1.13
+              ]
+            ],
+            "obstacle_corners": [
+              [
+                [
+                  -6.369999999999999,
+                  3.9349999999999996
+                ],
+                [
+                  -6.369999999999999,
+                  2.125
+                ],
+                [
+                  -10.37,
+                  2.125
+                ],
+                [
+                  -10.37,
+                  3.9349999999999996
+                ]
+              ],
+              [
+                [
+                  -6.369999999999999,
+                  -2.205
+                ],
+                [
+                  -6.369999999999999,
+                  -3.8949999999999996
+                ],
+                [
+                  -10.37,
+                  -3.8949999999999996
+                ],
+                [
+                  -10.37,
+                  -2.205
+                ]
+              ]
+            ]
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 675,
+          "footprint_frames": 675,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 22.551,
+        "arrived": false,
+        "a_over_5": 4,
+        "lane": 98,
+        "min_gap": null,
+        "max_kmh": 11.66,
+        "end_reason": "候选任务未完成：驻车单次搜弧失败，当前车身净空 6.503m；第 2 段 s=4.50 m 处与障碍物 0 净距 0.174 m < 0.180 m",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\141446_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 10 帧；车身线框重叠 SIDE_LINE 86帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 4 帧"
   },
   "pingxingchedaoboche": {
     "runs": [
@@ -4757,10 +4932,248 @@
         "max_kmh": 10.81,
         "end_reason": "候选任务未完成：gear feedback not confirmed: DRIVE",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\140933_yixingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T14:18:39",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park23-ack-wall",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "stationary_search": {
+            "brake_start_s": 18.383,
+            "brake_start_speed_mps": 3.012,
+            "brake_start_goal_distance_m": 17.215,
+            "brake_lead_estimate_m": 6.232,
+            "brake_frames_commanded": 26,
+            "staging_lead_estimate_m": 2.333,
+            "predicted_goal_distance_at_stop_m": 14.882,
+            "search_attempts": 1,
+            "sweep_checks": 2,
+            "last_feedback": {
+              "t_s": 19.621,
+              "pose": [
+                -7.703,
+                13.639,
+                -1.654048532115026
+              ],
+              "speed_mps": 0.004,
+              "gear_feedback": "PARKING",
+              "brake_feedback": 1.0,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 15.698,
+              "closest_obstacle_m": 9.257
+            },
+            "first_brake_feedback": {
+              "t_s": 18.416,
+              "pose": [
+                -7.586,
+                15.051,
+                -1.654083438700066
+              ],
+              "speed_mps": 3.013,
+              "gear_feedback": "DRIVE",
+              "brake_feedback": 0.1,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 17.114,
+              "closest_obstacle_m": 10.674
+            },
+            "park_confirmed": {
+              "t_s": 19.621,
+              "pose": [
+                -7.703,
+                13.639,
+                -1.654048532115026
+              ],
+              "speed_mps": 0.004,
+              "gear_feedback": "PARKING",
+              "brake_feedback": 1.0,
+              "throttle_feedback": 0.0,
+              "goal_distance_m": 15.698,
+              "closest_obstacle_m": 9.257
+            },
+            "first_sweep_rejection": "第 2 段 s=12.57 m 处与障碍物 1 净距 0.172 m < 0.180 m",
+            "search_wall_s": 0.14,
+            "outcome": "驻车搜弧已取得候选"
+          },
+          "position_error_m": 6.035,
+          "heading_error_deg": 73.02,
+          "footprint_margin_m": -4.811,
+          "min_obstacle_clearance_m": 0.276,
+          "hold_s": 0.0,
+          "complete": false,
+          "last_planning_geometry": {
+            "center_xy_yaw": [
+              -7.703,
+              13.639,
+              -1.654048532115026
+            ],
+            "body_length_m": 4.814,
+            "body_width_m": 2.18,
+            "slot_corners": [
+              [
+                -5.463698753249848,
+                -1.8759061583925958
+              ],
+              [
+                -6.373046285857336,
+                -4.204658413343877
+              ],
+              [
+                -11.496301246750152,
+                -2.2040938416074045
+              ],
+              [
+                -10.586953714142664,
+                0.1246584133438764
+              ]
+            ],
+            "obstacle_corners": [
+              [
+                [
+                  -6.309638730017645,
+                  -4.550359763912457
+                ],
+                [
+                  -6.924357662060307,
+                  -6.124596288259523
+                ],
+                [
+                  -10.650361269982355,
+                  -4.6696402360875435
+                ],
+                [
+                  -10.035642337939695,
+                  -3.0954037117404773
+                ]
+              ],
+              [
+                [
+                  -6.2878143892350655,
+                  0.6755302902063738
+                ],
+                [
+                  -6.946182002842886,
+                  -1.0104863423783534
+                ],
+                [
+                  -10.672185610764936,
+                  0.4444697097936263
+                ],
+                [
+                  -10.013817997157114,
+                  2.1304863423783535
+                ]
+              ]
+            ]
+          },
+          "plan": "pre-align",
+          "pre_align": [
+            -12.159,
+            -0.603,
+            2.769
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 28.78,
+              "length_m": 19.178,
+              "curvature_per_m": -0.03474635163307853,
+              "start_pose": [
+                -7.582423699305065,
+                15.083977977586759,
+                -1.654048532115026
+              ],
+              "end_pose": [
+                -15.19747744153674,
+                -2.1325556079141457,
+                -2.320426068330727
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": 4.005,
+              "length_m": 4.78,
+              "curvature_per_m": 0.24965796847485483,
+              "start_pose": [
+                -15.19747744153674,
+                -2.1325556079141457,
+                -2.320426068330727
+              ],
+              "end_pose": [
+                -10.808752254951282,
+                -1.1306524673925127,
+                2.7693139241394027
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": null,
+              "length_m": 3.95,
+              "curvature_per_m": 0.0,
+              "start_pose": [
+                -10.808752254951282,
+                -1.1306524673925127,
+                2.7693139241394027
+              ],
+              "end_pose": [
+                -7.129323692128258,
+                -2.5674215689123425,
+                2.7693139241394027
+              ]
+            }
+          ],
+          "last_gear_feedback_wait": {
+            "requested": "DRIVE",
+            "observed": "PARKING",
+            "simulation_s": 0.134,
+            "wall_s": 0.063,
+            "confirmed": true
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2538,
+          "footprint_frames": 2538,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 246
+          },
+          "first_line_overlap": {
+            "SIDE_LINE": {
+              "sim_t": 26.3126316,
+              "vehicle_xy": [
+                -9.216,
+                7.52
+              ],
+              "line_segment_xy": [
+                -10.96,
+                6.05,
+                -10.96,
+                2.95
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "11",
+                  "lane": "24",
+                  "side": "right",
+                  "type": "SIDE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 85.026,
+        "arrived": false,
+        "a_over_5": 25,
+        "lane": 1779,
+        "min_gap": null,
+        "max_kmh": 10.86,
+        "end_reason": "脚本时限 85s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\141536_yixingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 4 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 25 帧；车身线框重叠 SIDE_LINE 246帧"
   },
   "lianxu": {
     "runs": [
