@@ -1275,7 +1275,8 @@
         "matched_own_phase": false,
         "training_score": null,
         "sdk_end": null,
-        "evidence": "logs/runs/175536_lianxu5_r1/summary.json"
+        "evidence": "logs/runs/175536_lianxu5_r1/summary.json",
+        "dynamic_evidence": "logs/l5-junction-live-evidence-175536.json"
       },
       "20261205_180705_851499_vla_ZoneComplianceCheck": {
         "scene": "vla_ZoneComplianceCheck",
@@ -1285,7 +1286,8 @@
         "training_log_score": 0.0,
         "result_writes": 0,
         "perception_task_completed": false,
-        "evidence": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/summary.json"
+        "evidence": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/summary.json",
+        "paired_review": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/stationary_light_paired_review.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
@@ -1322,18 +1324,22 @@
         "scene": "lianxu5",
         "run": "175536_lianxu5_r1",
         "purpose": "第6项延迟复位后按动态证据接近停止线",
-        "stop": "第6项确认P或出现道路/定位/车身拒绝"
+        "stop": "第6项确认P或出现道路/定位/车身拒绝",
+        "status": "archived"
       },
       {
         "scene": "vla_ZoneComplianceCheck",
         "purpose": "四路相机同位姿和实际前灯反馈OFF/ON/OFF对照",
-        "stop": "11.5秒或停稳/反馈失证"
+        "stop": "11.5秒或停稳/反馈失证",
+        "status": "archived"
       },
       {
         "scene": "lianxu2",
         "task": "continuous-l2-park-fresh",
         "purpose": "末项触发障碍与P后1.2s新鲜轮廓和车位复核",
-        "stop": "末项完成或原保护拒绝，无主动跳关"
+        "stop": "末项完成或原保护拒绝，无主动跳关",
+        "status": "running",
+        "run": "180746_lianxu2_r1"
       },
       {
         "scenes": [
