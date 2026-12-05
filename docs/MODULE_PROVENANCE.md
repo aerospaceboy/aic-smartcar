@@ -14,3 +14,5 @@
 环境实测及发行包许可记录见 `docs/training-dependencies.json`、`requirements.txt` 和 `requirements_vla.txt`。MetaCar 0.4.0 发行包声明 MIT；RapidOCR 1.4.4 包元数据声明 Apache-2.0；ONNX Runtime 1.23.2 声明 MIT。三份 OCR 权重已按本机文件逐字节计算 SHA-256。SDK 包许可与赛事数据授权分别核对；RapidOCR 的封装许可也不能替代权重上游、转换来源和再分发条款。正式打包前应由队员逐项核对上游许可并保留通知文件。未向外上传代码、图像或权重。
 
 本轮连续时限与VLA地面视野复算由Codex编写，输入为本机训练公开报文和相机原图；均不向车辆或评分端写入。
+
+L3/L5调度适配0452f0d、4e59a00与L2驻车观察79735b2由专项Agent辅助实现。L3的固定元素序列、L5指定元素与驻车检测门仅属具名训练候选；源码与证据保留供队员独立设计正式版本。VLA裁框5551255与前灯对照5ec458a由Agent实现，PP-OCR沿用上述第三方模型。

@@ -601,7 +601,7 @@
     "base": "992e04a",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/training_ui.html",
-    "paused_work": "L3现场试验174404及其他专项状态以逐轮档案与最新交接记录为准。"
+    "paused_work": "在同一会话按 sprint_992e04a.remaining_serial_runs 串行执行；如从中断恢复，先核查SmartCar PID、逐轮summary与原图，避开已完成轮次。"
   },
   "historical_runtime_regression": {
     "01": {
@@ -1284,7 +1284,39 @@
       ],
       "lianxu3": "updated; SDK handshake 172342",
       "lianxu4": "updated; post-update SDK handshake 173907; geometry matches 155119"
-    }
+    },
+    "remaining_serial_runs": [
+      {
+        "scene": "lianxu5",
+        "run": "175536_lianxu5_r1",
+        "purpose": "第6项延迟复位后按动态证据接近停止线",
+        "stop": "第6项确认P或出现道路/定位/车身拒绝"
+      },
+      {
+        "scene": "vla_ZoneComplianceCheck",
+        "purpose": "四路相机同位姿和实际前灯反馈OFF/ON/OFF对照",
+        "stop": "11.5秒或停稳/反馈失证"
+      },
+      {
+        "scene": "lianxu2",
+        "task": "continuous-l2-park-fresh",
+        "purpose": "末项触发障碍与P后1.2s新鲜轮廓和车位复核",
+        "stop": "末项完成或原保护拒绝，无主动跳关"
+      },
+      {
+        "scenes": [
+          "01",
+          "02",
+          "16",
+          "21",
+          "22",
+          "24"
+        ],
+        "purpose": "公共泊车驻车诊断钩子变更后的控制与得分复现",
+        "source_candidate": "5ec458a",
+        "stop": "各轮独立训练结束或原有保护退出"
+      }
+    ]
   },
   "verification_at_992e04a": {
     "unit_tests": 151,
