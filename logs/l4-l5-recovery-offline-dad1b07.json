@@ -1,0 +1,852 @@
+{
+  "revision_used_for_offline_replay": "b2c4de63fa6101309dcb955f53f2591ec042f3fc",
+  "scope": "Read-only public SDK archive review. Command parsing was intercepted in memory before OS launch or scene initialization.",
+  "installed_sdk": {
+    "version": "0.4.0",
+    "source_file": "D:\\anaconda\\anaco\\envs\\aic2026\\Lib\\site-packages\\metacar\\sceneapi.py",
+    "source_file_sha256": "94b2fbe99eb47b545e5b0502b9cb248ff96ff92d987b99da6be57846b5f52bb8",
+    "recovery_write_api": [
+      "SceneAPI.skip_level",
+      "SceneAPI.retry_level",
+      "SceneAPI.set_vehicle_control"
+    ],
+    "write_semantics": "Each skip or retry increments only its own counter. The next public control send carries the counters. SDK acknowledgement is verified from subsequent public scene status and pose.",
+    "public_model_fields": {
+      "SceneStaticData": [
+        "route",
+        "roads",
+        "sub_scenes",
+        "vla_extension"
+      ],
+      "SimCarMsg": [
+        "trajectory",
+        "pose_gnss",
+        "main_vehicle",
+        "sensor",
+        "obstacles",
+        "traffic_light_groups",
+        "scene_status"
+      ],
+      "SceneStatus": [
+        "sub_scene_name",
+        "used_time",
+        "time_limit",
+        "end_point"
+      ],
+      "VehicleControl": [
+        "throttle",
+        "brake",
+        "steering",
+        "gear",
+        "left_blinker_on",
+        "right_blinker_on",
+        "hazard_lights_on",
+        "headlights_on"
+      ],
+      "MainVehicleInfo": [
+        "id",
+        "speed",
+        "gear",
+        "throttle",
+        "brake",
+        "steering",
+        "length",
+        "width",
+        "height",
+        "left_blinker_on",
+        "right_blinker_on",
+        "hazard_lights_on",
+        "brake_lights_on",
+        "headlights_on"
+      ],
+      "TrafficLightGroupInfo": [
+        "id",
+        "traffic_lights"
+      ],
+      "TrafficLightInfo": [
+        "id",
+        "road_id",
+        "position",
+        "left_state",
+        "left_remaining_time",
+        "right_state",
+        "right_remaining_time",
+        "straight_state",
+        "straight_remaining_time"
+      ]
+    },
+    "static_data_accessor_source": "return self._scene_static_data",
+    "static_map_limit": "The same cached SDK object establishes consistency with the exported map. Fresh route evidence came from subsequent trajectory fields."
+  },
+  "cli_allowlist_checks": [
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu4",
+        "--rounds",
+        "1"
+      ],
+      "accepted": true,
+      "mode": null
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "1"
+      ],
+      "accepted": true,
+      "mode": null
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu4",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "skip-retry-route"
+      ],
+      "accepted": true,
+      "mode": "skip-retry-route"
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "skip-retry-route"
+      ],
+      "accepted": true,
+      "mode": "skip-retry-route"
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu4",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "l5-junction-survey"
+      ],
+      "accepted": false,
+      "exit_code": 2
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "l5-junction-survey"
+      ],
+      "accepted": true,
+      "mode": "l5-junction-survey"
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "l5-junction-survey",
+        "--task",
+        "park-marking-lead"
+      ],
+      "accepted": false,
+      "exit_code": 2
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "2",
+        "--continuous-recovery-probe",
+        "l5-junction-survey"
+      ],
+      "accepted": false,
+      "exit_code": 2
+    },
+    {
+      "argv": [
+        "run_scene.py",
+        "--scene",
+        "lianxu5",
+        "--rounds",
+        "1",
+        "--continuous-recovery-probe",
+        "l3-guarded-recovery"
+      ],
+      "accepted": false,
+      "exit_code": 2
+    }
+  ],
+  "rule_basis": {
+    "reference_in_prior_archive": "https://www.aicomp.cn/tracks/6181.html",
+    "section_in_prior_review": "附件二 1.4",
+    "observed_skip_element_points": 0,
+    "whole_scenario_time_bonus_eligible_after_skip": false,
+    "scope": "This offline replay applies the rule previously verified in project records."
+  },
+  "earlier_failures": {
+    "L4": {
+      "run": "runs/135214_lianxu4_r1",
+      "first_timeout_element": {
+        "index": 2,
+        "sdk_name": "连续转弯",
+        "deadline_s": 200
+      },
+      "previous_checkpoints": 1,
+      "trusted_duration_s": 199.975,
+      "remaining_checkpoint_straight_lower_bound_m": 140.311,
+      "trusted_hard_line_overlap_frames": {}
+    },
+    "L5": {
+      "run": "runs/141735_lianxu5_r1",
+      "first_timeout_element": {
+        "index": 5,
+        "sdk_name": "环形转弯",
+        "deadline_s": 200
+      },
+      "previous_checkpoints": 4,
+      "trusted_duration_s": 199.993,
+      "remaining_checkpoint_straight_lower_bound_m": 139.005,
+      "trusted_hard_line_overlap_frames": {
+        "SIDE_LINE": 1848
+      }
+    }
+  },
+  "l4": {
+    "archive": "173907_lianxu4_r1",
+    "unchanged_exported_road_geometry_vs_155119": true,
+    "first_timeout": {
+      "element": {
+        "name": "连续转弯",
+        "checkpoint_xy": [
+          -3395.0,
+          -889.0
+        ]
+      },
+      "trusted_samples": 5970,
+      "trusted_total_clock_s": [
+        28.543,
+        228.524
+      ],
+      "element_clock_s": 199.981,
+      "time_remaining_s": 0.019,
+      "route_progress_m": 907.822,
+      "progress_source": "continuous_route_s",
+      "remaining_straight_lower_bound_m": 98.85,
+      "eta_s_at_observed_mean_before_curves_or_yield": 21.775,
+      "hard_line_overlap_frames": 0,
+      "automatic_timeout_reset": {
+        "observed_near_deadline": true,
+        "source_t_s": 228.524,
+        "new_t_s": 228.557,
+        "clock_before_after_s": [
+          199.981,
+          0.0
+        ],
+        "pose_jump_m": 644.622
+      }
+    },
+    "first_post_skip_ring": {
+      "scene": "lianxu4",
+      "probe_state": "skip_confirmed_no_retry",
+      "sdk_request_count": 1,
+      "driving_resumed": false,
+      "evidence_scope": "stationary geometry only; dynamic right of way and driving acceptance require separate evidence",
+      "stationary_reentry_supported": true,
+      "checks": {
+        "first_verified_route_section": true,
+        "inside_sdk_start_window": true,
+        "directed_route_pose": true,
+        "park_feedback": true,
+        "footprint_inside_sdk_lane": true
+      },
+      "footprint": {
+        "two_boundary_lane_matches": [
+          {
+            "road": "64",
+            "lane": "154",
+            "min_clearance_m": 0.41
+          }
+        ],
+        "hard_line_reserve_hits": [],
+        "footprint_m": [
+          4.814,
+          2.18
+        ],
+        "footprint_source": "configured vehicle dimensions"
+      },
+      "parked_sample": {
+        "sdk_element": "环岛驶入、驶出",
+        "sdk_checkpoint_xy": [
+          -3019.0,
+          -889.0
+        ],
+        "sdk_element_time_s": 0.973,
+        "elapsed_s": 231.407,
+        "xy_m": [
+          -3391.858,
+          -889.0
+        ],
+        "speed_mps": 0.017,
+        "gear_feedback": "PARKING",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 1.0,
+        "label": "observe_after_skip",
+        "start_distance_m": 2.142,
+        "yaw_deg": 0.0,
+        "acceleration_mps2": -0.03,
+        "trajectory_point_count": 20,
+        "next_route_distance_m": 0.03,
+        "next_route_s_m": 1086.258,
+        "next_route_heading_error_deg": 0.0,
+        "trajectory_sha256": "d8de0e11e759078b13a15cf187e83e1635c2d821b9bc97d5ba36b079688f1e5b",
+        "trajectory_bounds_xyz": [
+          [
+            -3392.13,
+            -888.97,
+            0.0
+          ],
+          [
+            -3373.18,
+            -888.97,
+            0.0
+          ]
+        ],
+        "trajectory_max_step_m": 1.03
+      },
+      "directed_sdk_route_section": {
+        "section": 1,
+        "start_s_m": 1084.116,
+        "end_s_m": 1582.972
+      },
+      "stationary_raw_duration_s": 1.542,
+      "transition_basis": "delayed relocation after one skip, checked against raw P feedback",
+      "live_trajectory_present": true,
+      "live_trajectory_record_verified": true,
+      "live_trajectory_prefix": {
+        "first_point_distance_m": 0.274,
+        "max_distance_to_sdk_route_m": 0.0,
+        "forward_progress_m": 18.95,
+        "backward_projection_steps": 0,
+        "prefix_heading_error_deg": 0.0
+      },
+      "continuous_route_only_handler_in_scope": false
+    },
+    "resume_proposal_replay": {
+      "input": {
+        "action": "resume",
+        "t_s": 231.407,
+        "element": {
+          "name": "环岛驶入、驶出",
+          "checkpoint_xy": [
+            -3019.0,
+            -889.0
+          ]
+        }
+      },
+      "recorded_sdk_request": false,
+      "checks": {
+        "active_public_element": true,
+        "fresh_route_after_reentry": true,
+        "verified_entry_footprint": false
+      },
+      "traffic_observation": null,
+      "evidence_review_passed": false
+    },
+    "safe_candidate_scope": "Opt-in parked skip and relocation diagnostic only, with at most one subsequent retry for a verified sustained mismatch. No such mismatch was observed. The roundabout handoff lacks a verified full-body route corridor and moving-traffic conflict checks."
+  },
+  "l5": {
+    "route_probe_archive": "171218_lianxu5_r1",
+    "survey_archive": "175536_lianxu5_r1",
+    "first_timeout": {
+      "element": {
+        "name": "环形转弯",
+        "checkpoint_xy": [
+          1740.0,
+          -6.0
+        ]
+      },
+      "trusted_samples": 5943,
+      "trusted_total_clock_s": [
+        318.654,
+        518.622
+      ],
+      "element_clock_s": 199.968,
+      "time_remaining_s": 0.032,
+      "route_progress_m": 683.182,
+      "progress_source": "continuous_route_s",
+      "remaining_straight_lower_bound_m": 130.183,
+      "eta_s_at_observed_mean_before_curves_or_yield": 38.105,
+      "hard_line_overlap_frames": 1633,
+      "automatic_timeout_reset": {
+        "observed_near_deadline": true,
+        "source_t_s": 518.622,
+        "new_t_s": 518.656,
+        "clock_before_after_s": [
+          199.968,
+          0.0
+        ],
+        "pose_jump_m": 459.019
+      }
+    },
+    "first_four_checkpoint_hard_line_overlap_frames": [
+      0,
+      0,
+      378,
+      11
+    ],
+    "post_skip_static_check": {
+      "scene": "lianxu5",
+      "probe_state": "skip_confirmed_no_retry",
+      "sdk_request_count": 1,
+      "driving_resumed": false,
+      "evidence_scope": "stationary geometry only; dynamic right of way and driving acceptance require separate evidence",
+      "stationary_reentry_supported": true,
+      "checks": {
+        "first_verified_route_section": true,
+        "inside_sdk_start_window": true,
+        "directed_route_pose": true,
+        "park_feedback": true,
+        "footprint_inside_sdk_lane": true
+      },
+      "footprint": {
+        "two_boundary_lane_matches": [
+          {
+            "road": "73",
+            "lane": "160",
+            "min_clearance_m": 0.432
+          }
+        ],
+        "hard_line_reserve_hits": [],
+        "footprint_m": [
+          4.814,
+          2.18
+        ],
+        "footprint_source": "configured vehicle dimensions"
+      },
+      "parked_sample": {
+        "sdk_element": "绿灯禁行",
+        "sdk_checkpoint_xy": [
+          2113.0,
+          -6.0
+        ],
+        "sdk_element_time_s": 1.01,
+        "elapsed_s": 523.029,
+        "xy_m": [
+          1743.139,
+          -6.0
+        ],
+        "speed_mps": 0.014,
+        "gear_feedback": "PARKING",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 1.0,
+        "label": "observe_after_skip",
+        "start_distance_m": 2.139,
+        "yaw_deg": 0.0,
+        "acceleration_mps2": -0.089,
+        "trajectory_point_count": 20,
+        "next_route_distance_m": 0.02,
+        "next_route_s_m": 2739.574,
+        "next_route_heading_error_deg": 0.0,
+        "trajectory_sha256": "ec5cee1ec26484dac68e9bacde82d8172fe71eb9916231b28463d8562c492e4b",
+        "trajectory_bounds_xyz": [
+          [
+            1742.84,
+            -6.02,
+            0.0
+          ],
+          [
+            1762.31,
+            -6.02,
+            0.0
+          ]
+        ],
+        "trajectory_max_step_m": 1.06
+      },
+      "directed_sdk_route_section": {
+        "section": 1,
+        "start_s_m": 2737.435,
+        "end_s_m": 3109.435
+      },
+      "stationary_raw_duration_s": 1.508,
+      "transition_basis": "delayed relocation after one skip, checked against raw P feedback",
+      "live_trajectory_present": true,
+      "live_trajectory_record_verified": true,
+      "live_trajectory_prefix": {
+        "first_point_distance_m": 0.3,
+        "max_distance_to_sdk_route_m": 0.0,
+        "forward_progress_m": 19.47,
+        "backward_projection_steps": 0,
+        "prefix_heading_error_deg": 0.0
+      },
+      "continuous_route_only_handler_in_scope": false
+    },
+    "approach_proposal_replay": {
+      "input": {
+        "action": "approach_stop_line",
+        "t_s": 521.742,
+        "element": {
+          "name": "绿灯禁行",
+          "checkpoint_xy": [
+            2113.0,
+            -6.0
+          ]
+        }
+      },
+      "recorded_sdk_request": false,
+      "checks": {
+        "active_public_element": true,
+        "fresh_route_after_reentry": true,
+        "verified_entry_footprint": true,
+        "bounded_stop_line_approach": true
+      },
+      "traffic_observation": null,
+      "evidence_review_passed": true
+    },
+    "enter_junction_proposal_replay": {
+      "input": {
+        "action": "enter_junction",
+        "t_s": 607.9508985799769,
+        "element": {
+          "name": "绿灯禁行",
+          "checkpoint_xy": [
+            2113.0,
+            -6.0
+          ]
+        }
+      },
+      "recorded_sdk_request": false,
+      "checks": {
+        "active_public_element": true,
+        "fresh_route_after_reentry": true,
+        "verified_entry_footprint": true,
+        "ego_signal_binding_verified": false,
+        "fresh_own_straight_green": false,
+        "fresh_positive_exit_clearance": false,
+        "fresh_positive_crossing_clearance": false
+      },
+      "traffic_observation": {
+        "frame_id": 2528,
+        "public_frame_sha256": "5bfc92cbb7b4b0f58ba9f08fe6d7d2d1d684376bacc0e25533c5c502a1f550b3",
+        "approach_road_id": "96",
+        "same_road_candidates": [],
+        "bound_signal": null,
+        "binding_status": "unverified",
+        "binding_evidence_source": null
+      },
+      "evidence_review_passed": false
+    },
+    "near_line_phase_association": {
+      "run": "175536_lianxu5_r1",
+      "approach": "96",
+      "receiving": "97",
+      "opposite_receiving_candidates": [
+        "100"
+      ],
+      "near_line_observations": {
+        "near_line_frames": 784,
+        "unique_approach_road_state_present": 0,
+        "same_axis_states_available": 784,
+        "same_axis_disagree": 350
+      },
+      "direct_facing_or_control_assignment_in_sdk": false
+    },
+    "stop_line": {
+      "binding": {
+        "s_m": 239.0002,
+        "xy": [
+          1980.0000009550154,
+          -6.06
+        ],
+        "road_id": "96",
+        "receiving_road_lane": [
+          "97",
+          "220"
+        ]
+      },
+      "first_bumper_in_10m_zone": {
+        "t_s": 603.5524938799782,
+        "matched_phase": "UNVERIFIED",
+        "front_to_line_m": 9.926,
+        "speed_mps": 2.791
+      },
+      "first_accepted_stop_observation": {
+        "t_s": 607.9508985799769,
+        "matched_phase": "UNVERIFIED",
+        "front_to_line_m": 1.599,
+        "speed_mps": 0.001
+      },
+      "min_independent_full_body_signed_clearance_m": 1.598981,
+      "min_independent_clearance_sim_t": 607.435839,
+      "independent_full_body_crossing_samples": 0,
+      "park_ack_stop_window_frames": 746,
+      "park_ack_window_s": [
+        607.478809,
+        632.840107
+      ],
+      "longest_candidate_0_to_3m_stop_s": 25.133,
+      "max_abs_measured_speed_after_reentry_mps": 3.03,
+      "hard_marking_overlap_frames_in_element": 0
+    },
+    "recorded_traffic_samples": {
+      "total_public_sdk_samples": 3260,
+      "receiving_zone_occupied_samples": {
+        "CAR": 914
+      },
+      "crossing_corridor_overlap_samples": 29
+    },
+    "safe_candidate_scope": "The existing stop-line approach is validated for observation after the guarded L5 handoff. Prior route elements included hard-line overlap. No full-scene safety or junction traversal is established.",
+    "earliest_archived_timeout_at_previous_launch_profile": {
+      "run": "140309_lianxu5_r1",
+      "recorded_launch_configuration": {
+        "mode": "pulse",
+        "plain_throttle": 0.013
+      },
+      "sdk_element": "连续转弯",
+      "sdk_time_limit_s": 200.0,
+      "timeout_observed": true,
+      "reset_record": {
+        "pose": {
+          "elapsed_s": 200.025,
+          "sdk_element_time_s": 0.0,
+          "xy_m": [
+            268.201,
+            -9.552
+          ],
+          "yaw_deg": 333.235,
+          "route_s_m": 756.056,
+          "route_lateral_error_m": 0.003,
+          "speed_mps": 8.333,
+          "checkpoint_distance_m": 484.812
+        },
+        "sdk_time_before_s": 199.991333,
+        "reason": "sdk_timeout_near_deadline"
+      },
+      "subsequent_4_8_plain_runs": "The first four checkpoints were observed before the element 5 timeout."
+    }
+  },
+  "observed_requests": [
+    {
+      "run": "173907_lianxu4_r1",
+      "request": {
+        "input": {
+          "t_s": 230.401,
+          "action": "skip",
+          "element": {
+            "name": "连续转弯",
+            "checkpoint_xy": [
+              -3395.0,
+              -889.0
+            ]
+          },
+          "target": {
+            "name": "环岛驶入、驶出",
+            "checkpoint_xy": [
+              -3019.0,
+              -889.0
+            ]
+          }
+        },
+        "recorded_sdk_request": true,
+        "checks": {
+          "active_public_element": true,
+          "park_feedback": true,
+          "expected_public_destination": true,
+          "distinct_from_deadline": true,
+          "observed_matching_ack": true
+        },
+        "traffic_observation": null,
+        "evidence_review_passed": true
+      },
+      "sdk_call_count": 1,
+      "active_retry_count": 0,
+      "training_rule_effect": {
+        "observed_skipped_element_points": 0,
+        "whole_scenario_time_bonus_eligible": false
+      },
+      "public_ack_at_sim_s": 230.435,
+      "first_frames_after_sdk_ack": [
+        {
+          "after_ack_s": 0.0,
+          "distance_to_next_sdk_start_m": 704.876,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.033,
+          "distance_to_next_sdk_start_m": 0.27,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.066,
+          "distance_to_next_sdk_start_m": 0.529,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.1,
+          "distance_to_next_sdk_start_m": 0.769,
+          "gear_feedback": "PARKING"
+        }
+      ]
+    },
+    {
+      "run": "171218_lianxu5_r1",
+      "request": {
+        "input": {
+          "t_s": 521.986,
+          "action": "skip",
+          "element": {
+            "name": "环形转弯",
+            "checkpoint_xy": [
+              1740.0,
+              -6.0
+            ]
+          },
+          "target": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          }
+        },
+        "recorded_sdk_request": true,
+        "checks": {
+          "active_public_element": true,
+          "park_feedback": true,
+          "expected_public_destination": true,
+          "distinct_from_deadline": true,
+          "observed_matching_ack": true
+        },
+        "traffic_observation": null,
+        "evidence_review_passed": true
+      },
+      "sdk_call_count": 1,
+      "active_retry_count": 0,
+      "training_rule_effect": {
+        "observed_skipped_element_points": 0,
+        "whole_scenario_time_bonus_eligible": false
+      },
+      "public_ack_at_sim_s": 522.019,
+      "first_frames_after_sdk_ack": [
+        {
+          "after_ack_s": 0.0,
+          "distance_to_next_sdk_start_m": 583.58,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.034,
+          "distance_to_next_sdk_start_m": 0.27,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.067,
+          "distance_to_next_sdk_start_m": 0.529,
+          "gear_feedback": "PARKING"
+        }
+      ]
+    },
+    {
+      "run": "175536_lianxu5_r1",
+      "request": {
+        "input": {
+          "t_s": 520.505,
+          "action": "skip",
+          "element": {
+            "name": "环形转弯",
+            "checkpoint_xy": [
+              1740.0,
+              -6.0
+            ]
+          },
+          "target": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          }
+        },
+        "recorded_sdk_request": true,
+        "checks": {
+          "active_public_element": true,
+          "park_feedback": true,
+          "expected_public_destination": true,
+          "distinct_from_deadline": true,
+          "observed_matching_ack": true
+        },
+        "traffic_observation": null,
+        "evidence_review_passed": true
+      },
+      "sdk_call_count": 1,
+      "active_retry_count": 0,
+      "training_rule_effect": {
+        "observed_skipped_element_points": 0,
+        "whole_scenario_time_bonus_eligible": false
+      },
+      "public_ack_at_sim_s": 520.538,
+      "first_frames_after_sdk_ack": [
+        {
+          "after_ack_s": 0.0,
+          "distance_to_next_sdk_start_m": 584.076,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.034,
+          "distance_to_next_sdk_start_m": 0.254,
+          "gear_feedback": "PARKING"
+        },
+        {
+          "after_ack_s": 0.067,
+          "distance_to_next_sdk_start_m": 0.514,
+          "gear_feedback": "PARKING"
+        }
+      ]
+    }
+  ],
+  "reproduction": [
+    "python tools/review_continuous_reentry.py logs/runs/173907_lianxu4_r1",
+    "python tools/review_continuous_reentry.py logs/runs/171218_lianxu5_r1",
+    "python tools/review_continuous_dispatch.py logs/runs/173907_lianxu4_r1 logs/runs/171218_lianxu5_r1 logs/runs/175536_lianxu5_r1 --signal-run logs/runs/175536_lianxu5_r1",
+    "python -m pytest tests/test_continuous.py tests/test_l5_junction_survey.py tests/test_review_continuous_dispatch.py -q"
+  ],
+  "existing_focused_tests_passed": 32,
+  "file_sha256": {
+    "logs/continuous-l3-l5-first-timeout.json": "ee9f7c7460fead1b2331bd4d5d5b5428b6c1b371dc28ebe2c23483877dfbdc60",
+    "logs/l5-junction-live-evidence-175536.json": "20585b8a02672259c94cc575cc4c66c29a2ecdc1c78411542853732964a9ea17",
+    "logs/runs/155119_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+    "logs/runs/173907_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+    "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+    "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+    "aic/continuous_recovery.py": "6c80e80efdf197e6b8149f45e97dba1d5ba10aef7be5c24636aa511ebcaa4e5e",
+    "aic/l5_junction_survey.py": "ad0915654e1b3063ea242958f9584c3995881a329033b2ad2bef15cc4ead942b",
+    "tools/review_continuous_reentry.py": "02b0a237c52b8a9be0777a32b71472394ad0481ad7517727acfc0abff9aba5e5",
+    "tools/review_continuous_dispatch.py": "f7d7fe54a13f649470ef8051eab012802d297652d84dd3141e7b8339c6477009",
+    "logs/runs/173907_lianxu4_r1/summary.json": "99430a642b23bac9286730509a0c931a5c038e365fc79a845722dd355f00d58a",
+    "logs/runs/173907_lianxu4_r1/frames.csv": "f9eef64bfca71482826ab19c34d7d3a1870a8b4a122ac059fb58572517f1aebe",
+    "logs/runs/171218_lianxu5_r1/summary.json": "94b0ad25a5fd5f89802fda570b87111aada48712a354cd92bac3f916d09d657e",
+    "logs/runs/171218_lianxu5_r1/frames.csv": "e8ccac0e75cd0f2f3b52a752566f1bb230c05b0c66389db9f7c3cf1d7bd89621",
+    "logs/runs/175536_lianxu5_r1/summary.json": "406409e3b0aa3678e6069b78b2699a1556f163945a8467ec3702de44d96bc770",
+    "logs/runs/175536_lianxu5_r1/frames.csv": "5486571712b8833dd41876edbdd306b5dbeaccd7823335775012c8cafa048a7a",
+    "logs/runs/175536_lianxu5_r1/signal25_diagnostics/geometry.json": "6a5b947b677e76242721c241636366cb6732745c36eedfd63386c126f8a25814",
+    "logs/runs/175536_lianxu5_r1/signal25_diagnostics/phase_capture/frames.jsonl": "bf8ac5b4082ef272532540fc698c2a99fe1b8310fe9c3aec9c23ebc6025435d7",
+    "logs/runs/140309_lianxu5_r1/summary.json": "ac6ee4ec5047f1dce896b682defd90403f6eb35cb638a295ff8d903d31667d68"
+  }
+}
