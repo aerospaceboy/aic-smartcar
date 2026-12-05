@@ -1182,10 +1182,59 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\194159_lianxuzhuanwan_r1",
         "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T20:52:42",
+        "score": 80.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-07",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1745,
+          "footprint_frames": 1745,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 34
+          },
+          "first_line_overlap": {
+            "SIDE_LINE": {
+              "sim_t": 40.6589546,
+              "vehicle_xy": [
+                -55.512,
+                9.167
+              ],
+              "line_segment_xy": [
+                -53.36,
+                11.42,
+                -57.77,
+                10.65
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "4",
+                  "lane": "8",
+                  "side": "right",
+                  "type": "SIDE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": false
+        },
+        "time_s": 58.359,
+        "arrived": true,
+        "a_over_5": 20,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 15.66,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\204806_lianxuzhuanwan_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 12 帧"
+    "loss_reason": "加速度超限 20 帧；车身线框重叠 SIDE_LINE 34帧"
   },
   "huanxingzhuanwan": {
     "runs": [
@@ -1445,10 +1494,37 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\194409_cheliangbiandao_r1",
         "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T20:52:43",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-11",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 361,
+          "footprint_frames": 361,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "safe_lane_change",
+          "traffic_rules_verified": false,
+          "requires_scenario_evidence": true
+        },
+        "time_s": 12.044,
+        "arrived": true,
+        "a_over_5": 11,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.74,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\204951_cheliangbiandao_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 5 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 11 帧"
   },
   "fulushirushichu": {
     "runs": [
@@ -2097,10 +2173,45 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\195328_dingzilukoutongxing_r1",
         "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-05T20:52:44",
+        "score": 200.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "extension-5ec458a-17",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 711,
+          "footprint_frames": 830,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "junction_clearance",
+          "traffic_rules_verified": false,
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 27.735,
+        "arrived": true,
+        "a_over_5": 20,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 9.71,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\205050_dingzilukoutongxing_r1",
+        "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 20 帧；车身线框重叠 SIDE_LINE 8帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 20 帧"
   },
   "shizilukoutongxing": {
     "runs": [

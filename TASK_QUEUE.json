@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T20:48:24",
+  "updated": "2026-12-05T20:52:44",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -113,8 +113,8 @@
       "max": 110,
       "official": 100.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "194409_cheliangbiandao_r1"
+      "verification": "204951_cheliangbiandao_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "204951_cheliangbiandao_r1"
     },
     {
       "id": "12",
@@ -173,8 +173,8 @@
       "max": 210,
       "official": 200.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "195328_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "195328_dingzilukoutongxing_r1",
+      "verification": "205050_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "205050_dingzilukoutongxing_r1",
       "extension_review": "5ec458a 184617 到点并收到SDK正常结束；无结算图/总分，侧线重叠13帧。"
     },
     {
@@ -1162,6 +1162,33 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "a31018ec1e4b7c27228645ca2f6bcf3f050a2212f288a457d5900ce61f7a7600",
       "participant_reply": "已核对，五轮分数与所列一致"
+    },
+    "204806_lianxuzhuanwan_r1": {
+      "run": "204806_lianxuzhuanwan_r1",
+      "scene": "lianxuzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 80.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "bbf266de6ff7b88549e15b9b0e3e9033ad0f31051d1aa8ff1b17bf07d27f352b",
+      "participant_reply": "已核对，三轮分别为80、100、200"
+    },
+    "204951_cheliangbiandao_r1": {
+      "run": "204951_cheliangbiandao_r1",
+      "scene": "cheliangbiandao",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "4fdfa368f1efa95618ef11147a6219a32ea729387bf1057653de29785778a1fa",
+      "participant_reply": "已核对，三轮分别为80、100、200"
+    },
+    "205050_dingzilukoutongxing_r1": {
+      "run": "205050_dingzilukoutongxing_r1",
+      "scene": "dingzilukoutongxing",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 200.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "001df673e9ca11c5f8d3943167856ce81ac18d64a7fbad21b8241c60b85c78f0",
+      "participant_reply": "已核对，三轮分别为80、100、200"
     }
   },
   "sprint_vla": [

@@ -9,13 +9,13 @@
 08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,12.044,49.99,0,11,-1.14,204951_cheliangbiandao_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
 12,fulushirushichu,辅路驶入驶出,110,110,OFFICIAL_SCORED,109.662,444.923,0,0,-1.5,150315_fulushirushichu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 13,huandaoshirushichu,环岛驶入驶出,110,100.0,OFFICIAL_SCORED,124.133,443.743,0,2,-3.03,203546_huandaoshirushichu_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
 16,shangxiapotingche,上下坡驻车,210,210.0,OFFICIAL_SCORED,39.06,80.0,0,0,-4.29,194512_shangxiapotingche_r1 Player.log 解析（第 1 条结算记录）；动作与交通证据见逐轮档案，未判稳定
-17,dingzilukoutongxing,丁字路口通行,210,200.0,OFFICIAL_SCORED,25.966,53.871,8,20,-3.18,195328_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
+17,dingzilukoutongxing,丁字路口通行,210,200.0,OFFICIAL_SCORED,27.735,53.871,0,20,-3.21,205050_dingzilukoutongxing_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定
 18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_SCORED,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；绿灯停止线重叠；未完整核验路口 5ec458a 候选目录184429在SDK握手前出现HTTP 400；本次无成绩。
 19,wubaohuzuozhuan,无保护左转,210,200,OFFICIAL_SCORED,48.534,85.296,0,7,-3.6,150917_wubaohuzuozhuan_r1 参赛者核对训练UI；最近终点4.10m，未满足本地到达门
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_SCORED,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据

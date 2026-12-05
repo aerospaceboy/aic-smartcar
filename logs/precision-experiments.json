@@ -189,9 +189,9 @@
     "blocker": "无队员提供的无扰切换实现，单独放松制动或压低交接速度的既有证据不足以改善两端。"
   },
   "17": {
-    "analysis": "真实UI两轮均200。A侧线26帧，B为{\"SIDE_LINE\":8}，最大横偏0.771→0.732m，局部加速度超限21→20帧。",
+    "analysis": "三轮3.2/2.7/2.4m/s的本地侧线重叠26/8/0帧，2.4轮横偏0.684m、加速度超限20帧，训练UI200待核。平台分与交通独立验收分别保留。",
     "blocker": "TurnTask 在纵向控制调用后才标注边界限速。平台200分不能证明交叉口冲突判断和安全通行已全部验收。",
-    "next_experiment": "队员独立复核边界限速到执行器的接线及转出轨迹；保留基线和实测对照。",
+    "next_experiment": "保存2.4m/s参数作为标线候选；后续需复现无交叠并由队员补足让行事件。",
     "regression": "参数仅作用于17本轮启动。",
     "trials": [
       {
@@ -205,8 +205,15 @@
         "label": "B-speed",
         "purpose": "仅降低巡航至2.7m/s，检查37m附近的整车侧线交叠和弯中速度。",
         "command_log": "logs/precision-17-B-speed.log"
+      },
+      {
+        "run": "205050_dingzilukoutongxing_r1",
+        "label": "R1-speed24",
+        "purpose": "延续2.7m/s对照的转向配置，单独降巡航到2.4m/s，复核37m附近侧线。",
+        "command_log": "logs/precision-17-R1-speed24.log"
       }
-    ]
+    ],
+    "reproduce": "python run_scene.py --scene dingzilukoutongxing --v-cruise 2.4 --k-steer 4.5 --timeout 70 --settlement-wait 22 --no-record"
   },
   "19": {
     "launch_attempts": [

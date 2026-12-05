@@ -1,0 +1,9 @@
+{
+  "run": "205050_dingzilukoutongxing_r1",
+  "scene": "dingzilukoutongxing",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "score": 200.0,
+  "source": "参赛者人工确认训练结束界面",
+  "ui_sha256": "001df673e9ca11c5f8d3943167856ce81ac18d64a7fbad21b8241c60b85c78f0",
+  "participant_reply": "已核对，三轮分别为80、100、200"
+}
