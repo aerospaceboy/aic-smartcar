@@ -4,11 +4,7 @@
 油门、刹车、转向仍由 `aic.controller.VehicleController` 产生，本模块不 import 仿真器、
 不碰 socket，可脱离场景单测（tests/test_overtake.py）。
 
-接入方式（主代理，3 行）：
-    dec = machine.step(ego, leader, graph, left_clear, rear_ttc, dt)
-    path = shifted_route(base_pts, dec.target_offset_m)   # 参考折线每点沿法线左移 off m
-    vc = VehicleController(path).compute(st, dt, dec.v_target_mps)
-底层 VehicleController / PurePursuit 与其它场景完全一致，只有「参考折线 + 目标车速」不同。
+仿真接入见 `aic.overtake_task`，该模块提供车道线型、目标跟踪和换道冲突判据。
 
 坐标/符号约定：
   * gap     = leader.s − ego.s，前车在自车前方为正（沿车道弧长差，单位 m）。
@@ -97,6 +93,9 @@ class LaneGraph:
                     "right_id": ln.right_lane_id or None,
                     "road_id": road.id,
                     "width": float(ln.width),
+                    "left_border": getattr(getattr(ln, "left_border", None), "type", None),
+                    "right_border": getattr(getattr(ln, "right_border", None), "type", None),
+                    "driving_type": getattr(road, "driving_type", None),
                 }
         return cls(lanes)
 
@@ -121,6 +120,9 @@ class LaneGraph:
         """车道中心线上弧长 s 处的点 (x, y)；车道不存在返回 None。"""
         path = self._paths.get(lane_id) if lane_id else None
         return None if path is None else path.point_at(s)
+
+    def lane_path(self, lane_id: str | None) -> RoutePath | None:
+        return self._paths.get(lane_id) if lane_id else None
 
 
 @dataclass
@@ -172,6 +174,9 @@ class OvertakeMachine:
         left_lane_clear: bool = True,
         left_lane_rear_ttc: float = math.inf,
         dt: float = 0.05,
+        *,
+        return_lane_clear: bool = True,
+        left_offset_m: float | None = None,
     ) -> Decision:
         """推进一帧。ego 至少含 "s"（弧长）与 "v"（车速），可选 "lane_id"、"e"（实测横向偏差）。"""
         v = float(ego["v"])
@@ -189,6 +194,8 @@ class OvertakeMachine:
                 self._abort("rear_ttc", v)
             elif leader.rel_speed < REL_SPEED_ABORT:
                 self._abort("rel_speed_reversed", v)
+            elif not left_lane_clear:
+                self._abort("left_lane_conflict", v)
 
         st = self.state
         v_cmd = self.v_cruise
@@ -196,18 +203,28 @@ class OvertakeMachine:
 
         # ---------- 状态迁移 ----------
         if st is OvertakeState.ABORT:
-            self._tick(dt)
+            if return_lane_clear:
+                self._tick(dt)
             v_cmd = min(self.v_cruise, v)          # 让行期间不加速
-            if self._t_change >= self._dur and left_lane_rear_ttc >= REAR_TTC_GO:
+            if not return_lane_clear:
+                v_cmd = 0.0
+            if (return_lane_clear and self._t_change >= self._dur
+                    and left_lane_rear_ttc >= REAR_TTC_GO
+                    and abs(float(ego.get("e", self.offset))) < LANE_TOL):
                 self.state = OvertakeState.CRUISE  # 已回正且侧后方恢复安全
                 self.offset = 0.0
 
         elif st is OvertakeState.RETURN:
-            self._tick(dt)
+            if return_lane_clear:
+                self._tick(dt)
             v_cmd = self.v_cruise if leader is not None else min(self.v_cruise, v)
+            if not return_lane_clear:
+                v_cmd = 0.0
             # 回正判据优先用实测横向偏差 st.e（命令值会领先于车，单独用会提前判完成）
             e_now = abs(float(ego.get("e", self.offset)))
-            self._t_stable = self._t_stable + dt if e_now < LANE_TOL else 0.0
+            stable = (return_lane_clear and self._t_change >= self._dur and e_now < LANE_TOL
+                      and bool(ego.get("return_aligned", True)))
+            self._t_stable = self._t_stable + dt if stable else 0.0
             if self._t_stable >= RETURN_STABLE_SEC:   # 回正稳定 1 s -> 巡航
                 self.state = OvertakeState.CRUISE
                 self.offset = 0.0
@@ -221,7 +238,7 @@ class OvertakeMachine:
         elif st is OvertakeState.CHECK_RETURN:
             self.offset = self._to
             v_cmd = self.v_cruise
-            if self.leader_s is not None and s - self.leader_s > PASS_CLEAR:
+            if return_lane_clear and self.leader_s is not None and s - self.leader_s > PASS_CLEAR:
                 self.state = OvertakeState.RETURN
                 self._t_stable = 0.0
                 self._start_change(0.0, v)
@@ -232,7 +249,9 @@ class OvertakeMachine:
             # 不能一边变道一边全速撞上去；间距足够时该律等于巡航车速，不拖慢超车。
             v_cmd = self._follow_speed(lead, v)
             blinker = True
-            if self._t_change >= self._dur:
+            e_now = float(ego.get("e", self.offset))
+            if (self._t_change >= self._dur and abs(e_now - self._to) < LANE_TOL
+                    and bool(ego.get("left_aligned", True))):
                 self.state = OvertakeState.PASS
 
         elif st is OvertakeState.CHECK_GAP:
@@ -254,7 +273,8 @@ class OvertakeMachine:
                 self._t_conf = self._t_conf + dt if ok else 0.0
                 if self._t_conf >= GAP_CONFIRM_SEC:  # 判据稳定满足 -> 打灯变道
                     self.abort_reason = None
-                    self._start_change(self._target_offset(lane_graph), v)
+                    offset = self._target_offset(lane_graph) if left_offset_m is None else left_offset_m
+                    self._start_change(offset, v)
                     self.state = OvertakeState.CHANGE_LANE
                     blinker = True
 
@@ -289,6 +309,15 @@ class OvertakeMachine:
             want_blinker_left=blinker,
             abort_reason=self.abort_reason,
         )
+
+    def offset_ahead(self, seconds: float, *, return_lane_clear: bool = True) -> float:
+        """换道轨迹的未来横向位置，供前视控制使用。未确认回道时保持当前偏移。"""
+        if self.state is OvertakeState.CHANGE_LANE or (
+            self.state in (OvertakeState.RETURN, OvertakeState.ABORT) and return_lane_clear
+        ):
+            elapsed = self._t_change + max(seconds, 0.0)
+            return self._from + lane_change_offset(elapsed / self._dur, self._to - self._from)
+        return self.offset
 
     # ------------------------------------------------------------------ 内部
     def _follow_speed(self, lead: LeaderObservation | None, v: float) -> float:

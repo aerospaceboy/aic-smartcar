@@ -1,0 +1,44 @@
+{
+  "scene": "straight",
+  "rounds_requested": 2,
+  "rounds_done": 1,
+  "thr": 0.015,
+  "fwd_thr": 0.014,
+  "steering": 0.6,
+  "brake": 0.1,
+  "abort": "车速 +1.51 m/s 异常（>1.5 m/s），安全终止",
+  "frames": 149,
+  "per_round": [
+    {
+      "round": 0,
+      "rev_dv_dt_mps2": -0.23,
+      "rev_speed_mean": 0.358,
+      "rev_speed_end": -0.759,
+      "rev_a_mean": -0.506,
+      "reverse_distance_m": 0.543,
+      "steering": 0.6,
+      "signed_curvature_per_m": -0.1529,
+      "radius_m": 6.54,
+      "brake_duration_s": 0.335,
+      "speed_after_brake_mps": 0.0,
+      "gear_latency_frames": 2,
+      "gear_latency_s": 0.067,
+      "rev_brake_dv_dt_mps2": 2.263,
+      "rev_brake_a_mean": 2.169,
+      "fwd_moved_forward": false,
+      "throttle_inverted": true,
+      "brake_inverted": false
+    }
+  ],
+  "aggregate": {
+    "rev_dv_dt_mps2": -0.23,
+    "rev_speed_end": -0.759,
+    "gear_latency_frames": 2.0,
+    "gear_latency_s": 0.067,
+    "rev_brake_dv_dt_mps2": 2.263,
+    "signed_curvature_per_m": -0.153,
+    "radius_m": 6.54,
+    "throttle_inverted_all": true,
+    "brake_inverted_all": false
+  }
+}

@@ -1,0 +1,560 @@
+Mono path[0] = 'C:/Users/Administrator/AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes/vla_TextNavParking/SmartCar_Data/Managed'
+Mono config path = 'C:/Users/Administrator/AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes/vla_TextNavParking/MonoBleedingEdge/etc'
+Initialize engine version: 2022.1.3f1c1 (5ce2db50fa3b)
+[Subsystems] Discovering subsystems at path C:/Users/Administrator/AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes/vla_TextNavParking/SmartCar_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1; jobified=1
+d3d12: loaded!
+Direct3D:
+    Version:         Direct3D 12 [level 12.1]
+    Renderer:        NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:          NVIDIA
+    VRAM:            7956 MB
+    App VRAM Budget: 7188 MB
+    Driver:          32.0.16.1656
+Begin MonoManager ReloadAssembly
+- Completed reload, in  0.176 seconds
+<RI> Initializing input.
+New input system (experimental) initialized
+<RI> Input initialized.
+<RI> Initialized touch support.
+Couldn't create a Convex Mesh from source mesh "body" within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh.
+UnloadTime: 0.970600 ms
+[AVProMovieCapture] Init version: 4.7.11 (plugin v4.7.7) with GPU NVIDIA GeForce RTX 4060 Laptop GPU Direct3D 12 [level 12.1] OS: Windows 10  (10.0.19045) 64bit
+127.0.0.1:5063imageclient连接打开
+127.0.0.1:5063link
+127.0.0.1:5061client连接打开
+将要发送的 CodeOneMessage JSON 内容如下:
+{
+  "code": 1,
+  "MapInfo": {
+    "path": "C:/Users/Administrator/AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes/vla_TextNavParking/SmartCar_Data/StreamingAssets/mapfile",
+    "route": "route",
+    "map": "mapd",
+    "SubSceneInfo": [
+      {
+        "SubSceneName": "文本导航与规范停车",
+        "StartPoint": null,
+        "EndPoint": null
+      }
+    ]
+  },
+  "VLAExtension": {
+    "BuildingInfos": [
+      {
+        "id": "18348",
+        "displayName": "锦汇华庭D栋",
+        "posX": 606.2,
+        "posY": 35.66,
+        "posZ": 9.75,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "19354",
+        "displayName": "锦汇华庭A栋",
+        "posX": 554.2,
+        "posY": 35.66,
+        "posZ": 9.75,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "17736",
+        "displayName": "锦汇华庭F栋",
+        "posX": 668.81,
+        "posY": 71.87,
+        "posZ": 9.71,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "19288",
+        "displayName": "锦汇华庭C栋",
+        "posX": 605.61,
+        "posY": 71.87,
+        "posZ": 9.71,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "19350",
+        "displayName": "锦汇华庭E栋",
+        "posX": 668.7,
+        "posY": 35.66,
+        "posZ": 9.75,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "19380",
+        "displayName": "锦汇华庭B栋",
+        "posX": 553.41,
+        "posY": 72.99,
+        "posZ": 9.71,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 16.0,
+        "height": 21.0
+      },
+      {
+        "id": "19352",
+        "displayName": "锦汇华庭G栋",
+        "posX": 720.21,
+        "posY": 71.87,
+        "posZ": 9.71,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      },
+      {
+        "id": "19356",
+        "displayName": "锦汇华庭H栋",
+        "posX": 720.7,
+        "posY": 35.66,
+        "posZ": 9.75,
+        "oriX": 90.0,
+        "oriY": 0.0,
+        "oriZ": 0.0,
+        "length": 49.4,
+        "width": 18.23,
+        "height": 21.0
+      }
+    ],
+    "Regions": []
+  }
+}
+127.0.0.1:5061link
+System.Net.Sockets.SocketException (0x80004005): 你的主机中的软件中止了一个已建立的连接。
+Quit
+【结束场景请求】解析成功，总分: 0.00
+Quit
+Setting up 14 worker threads for Enlighten.
+System.Net.Sockets.SocketException (0x80004005): 你的主机中的软件中止了一个已建立的连接。
+Curl error 42: Callback aborted
+Memory Statistics:
+[ALLOC_TEMP_TLS] TLS Allocator
+  StackAllocators : 
+    [ALLOC_TEMP_MAIN]
+      Peak usage frame count: [16.0 KB-32.0 KB]: 668 frames, [128.0 KB-256.0 KB]: 1 frames, [4.0 MB-8.0 MB]: 1 frames
+      Initial Block Size 4.0 MB
+      Current Block Size 4.4 MB
+      Peak Allocated Bytes 4.4 MB
+      Overflow Count 1
+    [ALLOC_TEMP_Job.Worker 18]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.PreloadManager]
+      Initial Block Size 256.0 KB
+      Current Block Size 508.0 KB
+      Peak Allocated Bytes 336.0 KB
+      Overflow Count 16
+    [ALLOC_TEMP_Background Job.Worker 8]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 67 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 10]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 0.6 KB
+      Overflow Count 1
+    [ALLOC_TEMP_Job.Worker 16]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 6]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 67 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 4]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 17]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 14]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 3]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 12]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 1.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 1]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_AssetGarbageCollectorHelper] x 27
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 5]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 67 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 13]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 11]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 2]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 25.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 3]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 2.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 0]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 20]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_HIDInput]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 10.8 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 11]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 25.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_D3D12 Submission Thread]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 4]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_BatchDeleteObjects]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 6]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 0]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 109.1 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 21]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 26]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 5]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 9]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 2.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 25]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 117.1 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 14]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_ReadCacheIndex]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 0.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 13]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_EnlightenWorker] x 14
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 15]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 2]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 7]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 22]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 91.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_UnityGfxDeviceWorker]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 2.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 9]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 8]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.8 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 7]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 23]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 1]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 10]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 29.3 KB
+      Overflow Count 0
+    [ALLOC_TEMP_CloudJob.Worker 0] x 2
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 2.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 24]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 15]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 19]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 12]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 28.8 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.AsyncRead]
+      Initial Block Size 64.0 KB
+      Current Block Size 96.0 KB
+      Peak Allocated Bytes 94.6 KB
+      Overflow Count 0
+[ALLOC_DEFAULT] Dual Thread Allocator
+  Peak main deferred allocation count 964
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 10 Subsections = 10240 buckets. Failed count: 778287
+        32B: 40 Subsections = 20480 buckets. Failed count: 323041
+        48B: 69 Subsections = 23552 buckets. Failed count: 343070
+        64B: 40 Subsections = 10240 buckets. Failed count: 11169
+        80B: 38 Subsections = 7782 buckets. Failed count: 10607
+        96B: 7 Subsections = 1194 buckets. Failed count: 211316
+        112B: 44 Subsections = 6436 buckets. Failed count: 11122
+        128B: 8 Subsections = 1024 buckets. Failed count: 10388
+    [ALLOC_DEFAULT_MAIN]
+      Peak usage frame count: [32.0 MB-64.0 MB]: 669 frames, [64.0 MB-128.0 MB]: 1 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 4
+      Peak Allocated memory 82.5 MB
+      Peak Large allocation bytes 24.2 MB
+    [ALLOC_DEFAULT_THREAD]
+      Peak usage frame count: [32.0 MB-64.0 MB]: 664 frames, [64.0 MB-128.0 MB]: 6 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 2
+      Peak Allocated memory 84.4 MB
+      Peak Large allocation bytes 64.0 MB
+[ALLOC_TEMP_JOB_1_FRAME]
+  Initial Block Size 2.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_2_FRAMES]
+  Initial Block Size 2.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_4_FRAMES (JobTemp)]
+  Initial Block Size 2.0 MB
+  Used Block Count 7
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_ASYNC (Background)]
+  Initial Block Size 1.0 MB
+  Used Block Count 6
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_GFX] Dual Thread Allocator
+  Peak main deferred allocation count 16
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 10 Subsections = 10240 buckets. Failed count: 778287
+        32B: 40 Subsections = 20480 buckets. Failed count: 323041
+        48B: 69 Subsections = 23552 buckets. Failed count: 343070
+        64B: 40 Subsections = 10240 buckets. Failed count: 11169
+        80B: 38 Subsections = 7782 buckets. Failed count: 10607
+        96B: 7 Subsections = 1194 buckets. Failed count: 211316
+        112B: 44 Subsections = 6436 buckets. Failed count: 11122
+        128B: 8 Subsections = 1024 buckets. Failed count: 10388
+    [ALLOC_GFX_MAIN]
+      Peak usage frame count: [8.0 MB-16.0 MB]: 670 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 2
+      Peak Allocated memory 11.9 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_GFX_THREAD]
+      Peak usage frame count: [1.0 MB-2.0 MB]: 670 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 1.6 MB
+      Peak Large allocation bytes 0 B
+[ALLOC_CACHEOBJECTS] Dual Thread Allocator
+  Peak main deferred allocation count 56
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 10 Subsections = 10240 buckets. Failed count: 778287
+        32B: 40 Subsections = 20480 buckets. Failed count: 323041
+        48B: 69 Subsections = 23552 buckets. Failed count: 343070
+        64B: 40 Subsections = 10240 buckets. Failed count: 11169
+        80B: 38 Subsections = 7782 buckets. Failed count: 10607
+        96B: 7 Subsections = 1194 buckets. Failed count: 211316
+        112B: 44 Subsections = 6436 buckets. Failed count: 11122
+        128B: 8 Subsections = 1024 buckets. Failed count: 10388
+    [ALLOC_CACHEOBJECTS_MAIN]
+      Peak usage frame count: [128.0 MB-256.0 MB]: 670 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 47
+      Peak Allocated memory 183.2 MB
+      Peak Large allocation bytes 32.2 MB
+    [ALLOC_CACHEOBJECTS_THREAD]
+      Peak usage frame count: [8.0 MB-16.0 MB]: 6 frames, [16.0 MB-32.0 MB]: 663 frames, [32.0 MB-64.0 MB]: 1 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 8
+      Peak Allocated memory 33.2 MB
+      Peak Large allocation bytes 4.5 MB
+[ALLOC_TYPETREE] Dual Thread Allocator
+  Peak main deferred allocation count 0
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 4.0 MB
+      Failed Allocations. Bucket layout:
+        16B: 10 Subsections = 10240 buckets. Failed count: 778287
+        32B: 40 Subsections = 20480 buckets. Failed count: 323041
+        48B: 69 Subsections = 23552 buckets. Failed count: 343070
+        64B: 40 Subsections = 10240 buckets. Failed count: 11169
+        80B: 38 Subsections = 7782 buckets. Failed count: 10607
+        96B: 7 Subsections = 1194 buckets. Failed count: 211316
+        112B: 44 Subsections = 6436 buckets. Failed count: 11122
+        128B: 8 Subsections = 1024 buckets. Failed count: 10388
+    [ALLOC_TYPETREE_MAIN]
+      Peak usage frame count: [128.0 KB-256.0 KB]: 670 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 157.0 KB
+      Peak Large allocation bytes 0 B
+    [ALLOC_TYPETREE_THREAD]
+      Peak usage frame count: [32.0 KB-64.0 KB]: 7 frames, [256.0 KB-0.5 MB]: 663 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 393.5 KB
+      Peak Large allocation bytes 0 B

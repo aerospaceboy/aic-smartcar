@@ -1,0 +1,192 @@
+"""Training adapter from the geometric parking planner to SDK controls."""
+
+from __future__ import annotations
+
+import math
+
+from metacar import GearMode, ObstacleType, VehicleControl
+
+from . import params
+from .parking_plan import GeometricPlanner, Slot, VehicleFootprint, iter_poses, to_local, wrap
+
+
+NON_SOLID = {
+    ObstacleType.PARKING_SLOT, ObstacleType.ROAD_MARK, ObstacleType.TRAFFIC_SIGN,
+    ObstacleType.TRAFFIC_LIGHT, ObstacleType.SPEED_LIMIT_SIGN,
+}
+
+
+def observed_slot(msg, goal):
+    slots = [o for o in msg.obstacles if o.type == ObstacleType.PARKING_SLOT and
+             o.length > 0 and o.width > 0]
+    if not slots:
+        return None
+    x, y = (goal.x, goal.y) if goal is not None else (msg.pose_gnss.pos_x, msg.pose_gnss.pos_y)
+    o = min(slots, key=lambda o: math.hypot(o.pos_x - x, o.pos_y - y))
+    return Slot(o.pos_x, o.pos_y, -math.radians(o.ori_z), o.length, o.width)
+
+
+def obstacle_shapes(msg, pose):
+    return [VehicleFootprint(o.length, o.width).corners(o.pos_x, o.pos_y, -math.radians(o.ori_z))
+            for o in msg.obstacles if o.type not in NON_SOLID and o.length > 0 and o.width > 0
+            and math.hypot(o.pos_x - pose[0], o.pos_y - pose[1]) < 24.0]
+
+
+def slot_margin(slot, footprint, pose):
+    vertices = to_local((slot.x, slot.y, slot.psi), footprint.corners(*pose))
+    return min(min(slot.length / 2 - abs(x), slot.width / 2 - abs(y)) for x, y in vertices)
+
+
+class ParkingManeuver:
+    # Candidates use a 4.0 m radius floor. The response mapping is local to
+    # low-speed parking and leaves the frozen road controller untouched.
+    min_radius = 4.0
+    hold_sec = 5.0
+
+    def __init__(self):
+        self.planner = GeometricPlanner(min_clearance=0.12)
+        self.slot = None
+        self.plan = None
+        self.samples = []
+        self.index = 0
+        self.hold = 0.0
+        self.settle = 0.0
+        self.blocked = 0.0
+        self.next_attempt = 0.0
+        self.note = ""
+        self.failure = ""
+        self.acceptance = {}
+        self.min_clearance = None
+        self.endpoint = None
+
+    def _choose_plan(self, pose, obstacles, footprint):
+        slot = self.slot
+        pre = self.planner.pre_align_pose(slot, pose)
+        target = (slot.x, slot.y, pre[2])
+        # Check both orientations. The direct candidate can also finish by
+        # driving forward into a slot whose entry geometry allows it.
+        direct = [self.planner.plan_two_arc(pose, (slot.x, slot.y, yaw), self.min_radius)
+                  for yaw in (target[2], wrap(target[2] + math.pi))]
+        pre_path = self.planner.plan_two_arc(pose, pre, self.min_radius)
+        separate = self.planner.plan_two_arc(pre, target, self.min_radius)
+        parallel = self.planner.plan_parallel(pose, slot, self.min_radius, allow_lead_in=True)
+        candidates = [("pre-align", pre_path + separate if pre_path and separate else None),
+                      ("parallel", parallel), ("direct", direct[0]), ("direct", direct[1])]
+        viable = []
+        last_reason = "no nearby bounded-radius solution"
+        for label, path in candidates:
+            if not path or sum(s.arc_len for s in path) > 36.0:
+                continue
+            # Only reject occupied geometry that actually crosses a swept
+            # footprint, including intermediate gear changes.
+            ok, reason = self.planner.path_collision_free(path, obstacles, footprint, step=0.15)
+            last_reason = reason
+            if ok and slot_margin(slot, footprint, path[-1].end_pose) >= 0.025:
+                length = sum(s.arc_len for s in path)
+                viable.append((length + (0.0 if label == "pre-align" else 3.0), label, path))
+        if not viable:
+            self.note = last_reason
+            return False
+        _, label, self.plan = min(viable, key=lambda item: item[0])
+        self.endpoint = self.plan[-1].end_pose
+        for i, s, p in iter_poses(self.plan, step=0.06):
+            if i == len(self.samples):
+                self.samples.append([])
+            self.samples[i].append((s, p))
+        self.acceptance["plan"] = label
+        self.acceptance["pre_align"] = [round(x, 3) for x in pre]
+        self.acceptance["segments"] = [
+            {"gear": s.gear, "radius_m": None if math.isinf(s.radius) else round(s.radius, 3),
+             "length_m": round(s.arc_len, 3)} for s in self.plan
+        ]
+        return True
+
+    def _measure(self, st, footprint, pose, clearance):
+        position = math.hypot(self.slot.x - st.x, self.slot.y - st.y)
+        heading = abs(wrap(st.yaw - self.slot.psi))
+        heading = min(heading, math.pi - heading)
+        margin = slot_margin(self.slot, footprint, pose)
+        if math.isfinite(clearance):
+            self.min_clearance = clearance if self.min_clearance is None else min(self.min_clearance, clearance)
+        self.acceptance.update(position_error_m=round(position, 3),
+                               heading_error_deg=round(math.degrees(heading), 2),
+                               footprint_margin_m=round(margin, 3),
+                               min_obstacle_clearance_m=None if self.min_clearance is None else round(self.min_clearance, 3),
+                               hold_s=round(self.hold, 3), complete=False)
+        return position <= 0.20 and heading <= math.radians(5) and margin >= 0.0 and clearance >= 0.05
+
+    def _track(self, st, segment, pose):
+        # Project to this segment only. Using global route projection during a
+        # reverse arc can select another section at the same coordinates.
+        progress, _ = min(self.samples[self.index], key=lambda point: math.dist(pose[:2], point[1][:2]))
+        distance = math.dist(pose[:2], segment.end_pose[:2])
+        remaining = max(segment.arc_len - progress, distance)
+        gear = GearMode.REVERSE if segment.gear == "R" else GearMode.DRIVE
+        direction = -1.0 if segment.gear == "R" else 1.0
+        motion_yaw = st.yaw + (math.pi if direction < 0 else 0.0)
+        look = segment.pose_at(progress + 0.80)
+        dx, dy = look[0] - st.x, look[1] - st.y
+        chord = math.hypot(dx, dy)
+        tracking_curvature = direction * 2 * math.sin(math.atan2(dy, dx) - motion_yaw) / max(chord, 0.4)
+        curvature = tracking_curvature if chord > 0.24 else segment.curvature
+        steering = max(-1.0, min(1.0, -4.0 * curvature))
+        speed = abs(st.v)
+        end = remaining <= max(0.10, speed * 0.13 + speed**2 / 4.0) or progress >= segment.arc_len - 0.04
+        if end:
+            return VehicleControl(gear=gear, brake=0.10, steering=steering), True
+        cap = min(1.05, max(0.27, math.sqrt(1.4 * max(0.0, remaining - 0.10))))
+        if speed > cap + 0.12:
+            return VehicleControl(gear=gear, brake=0.045, steering=steering), False
+        throttle = max(0.0, params.THR_DEAD + (1.25 * (cap - speed) + 0.04) / params.K_THR)
+        return VehicleControl(gear=gear, throttle=min(0.019, throttle), steering=steering), False
+
+    def step(self, msg, st, dt, goal):
+        pose = (st.x, st.y, st.yaw)
+        if self.slot is None:
+            self.slot = observed_slot(msg, goal)
+        if self.slot is None:
+            self.note = "parking slot not published"
+            return None, False
+        footprint = VehicleFootprint(msg.main_vehicle.length or params.VEH_LEN,
+                                     msg.main_vehicle.width or params.VEH_W)
+        obstacles = obstacle_shapes(msg, pose)
+        clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
+        inside = self._measure(st, footprint, pose, clearance)
+        if inside and abs(st.v) <= 0.045:
+            self.hold = self.hold + dt if abs(st.a) <= 0.12 else 0.0
+            done = self.hold >= self.hold_sec
+            self.acceptance.update(hold_s=round(self.hold, 3), complete=done)
+            self.note = f"park hold {self.hold:.2f}s"
+            return VehicleControl(gear=GearMode.PARKING), done
+        self.hold = 0.0
+        if self.plan is None and math.hypot(st.x - self.slot.x, st.y - self.slot.y) < 10.0:
+            if st.sim_t >= self.next_attempt:
+                self._choose_plan(pose, obstacles, footprint)
+                self.next_attempt = st.sim_t + 0.4
+        if self.plan is None:
+            if self.acceptance["position_error_m"] < 3.0 or clearance < 0.11:
+                self.failure = f"no safe parking trajectory: {self.note}"
+                return VehicleControl(gear=GearMode.DRIVE, brake=0.10), False
+            return None, False
+
+        segment = self.plan[self.index]
+        gear = GearMode.REVERSE if segment.gear == "R" else GearMode.DRIVE
+        if clearance < 0.075:
+            self.blocked += dt
+            if self.blocked > 2.0:
+                self.failure = "remaining measured obstacle clearance below 0.075 m"
+            return VehicleControl(gear=gear, brake=0.12), False
+        self.blocked = 0.0
+        control, at_end = self._track(st, segment, pose)
+        self.note = f"park {self.index + 1}/{len(self.plan)} {segment.gear}"
+        if at_end and abs(st.v) <= 0.06:
+            self.settle += dt
+            if self.settle >= 0.18:
+                self.settle = 0.0
+                if self.index + 1 < len(self.plan):
+                    self.index += 1
+                else:
+                    self.failure = "plan exhausted before full parking pose acceptance"
+            return VehicleControl(gear=GearMode.PARKING), False
+        self.settle = 0.0
+        return control, False

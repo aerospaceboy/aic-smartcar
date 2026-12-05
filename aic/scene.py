@@ -42,9 +42,12 @@ def save_jpg(path: Path, frame: np.ndarray) -> None:
         path.write_bytes(buf.tobytes())
 
 
-def parse_score(since: float) -> tuple[float | None, str]:
+def parse_score(since: float, before: os.stat_result | None = None) -> tuple[float | None, str]:
     """从仿真器 Player.log 解析官方结算总分（服务端评分结果）。"""
-    if not PLAYER_LOG.exists() or PLAYER_LOG.stat().st_mtime < since - 1:
+    if not PLAYER_LOG.exists():
+        return None, "Player.log 未更新"
+    current = PLAYER_LOG.stat()
+    if current.st_mtime < since or (before is not None and current.st_mtime_ns == before.st_mtime_ns):
         return None, "Player.log 未更新"
     txt = PLAYER_LOG.read_text(encoding="utf-8", errors="ignore")
     hits = re.findall(r"总分:\s*([0-9.]+)", txt)
@@ -95,6 +98,7 @@ class SceneSession:
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
         out.mkdir(parents=True, exist_ok=True)
         started = time.time()
+        before_log = PLAYER_LOG.stat() if PLAYER_LOG.exists() else None
         proc = launch_scene(self.scene_key) if self.auto_launch else None
 
         api = SceneAPI()
@@ -113,14 +117,22 @@ class SceneSession:
         sub = static.sub_scenes[0]
         goal = sub.end_point
         path = build_path(static, goal)
-        task: TaskBase = build_task(self.task_key or self.scene_key, path, goal, self.sp)
+        task_key = self.task_key or self.scene_key
+        task: TaskBase = build_task(task_key, path, goal, self.sp, static=static)
+        frame_state = getattr(task, "frame_state", None)
+        overtake = hasattr(task, "maneuver_evidence")
+        manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
+        if frame_state:
+            path = task.path
+        route_length = getattr(task, "travel_length", path.length)
         time_limit = float(getattr(sub, "time_limit", 0.0) or 0.0) or 60.0
         # 官方规则时限：05–08 弯道 100s、09–14 匝道/变道/辅路 200s；场景报文 TimeLimit 常为 60s，
-        # 因此取两者的较大值再留 5s 余量，避免脚本把长路线场景提前截断。
+        # 取两者较大值，等待平台结算或可验证的结束。
         official_limit = 200.0 if (self.scene_key in {
             "xiansuxingshi", "zadaoxingshi", "cheliangbiandao", "fulushirushichu",
-            "huandaoshirushichu", "zuocechedaochaoche", "fuzalukuangchaoche"} ) else 100.0
-        timeout = self.timeout or max(10.0, max(time_limit, official_limit) - 5.0)
+            "huandaoshirushichu", "zuocechedaochaoche", "fuzalukuangchaoche",
+            "chunzhichedaoboche", "pingxingchedaoboche", "yixingchedaoboche", "xiepoboche"} ) else 100.0
+        timeout = self.timeout or max(time_limit, official_limit)
         print(f"[{self.scene_key} r{rnd}] {task.title} | 路线 {len(static.route)} 点/{path.length:.2f} m | "
               f"终点 ({goal.x:.2f},{goal.y:.2f}) | 时限 {time_limit:.0f}s | 障碍物 {len(static.roads)} 条道路",
               flush=True)
@@ -135,12 +147,12 @@ class SceneSession:
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
-                st = parse_state(msg, path, goal, prev)
+                st = frame_state(msg, prev) if frame_state else parse_state(msg, path, goal, prev)
                 dt = 1.0 / 30 if prev is None else max(1e-3, st.sim_t - prev[1])
                 prev = (st.v, st.sim_t)
                 out_t: TaskOutput = task.step(msg, st, dt)
                 vc = out_t.vc
-                prog = 0.0 if path.length <= 0 else st.s / path.length
+                prog = 0.0 if route_length <= 0 else st.s / route_length
 
                 for mark, name in list(marks.items()):
                     if prog >= mark and name not in shots:
@@ -151,7 +163,7 @@ class SceneSession:
                             shots[name] = str(p)
 
                 # 会话级安全兜底：已到点且完全停住 -> 驻车（防止带速挂 P 档造成冲击）
-                if st.d_goal <= 0.25 and st.v < 0.05:
+                if not manages_completion and st.d_goal <= 0.25 and abs(st.v) < 0.05:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
                 api.set_vehicle_control(vc)
@@ -165,7 +177,7 @@ class SceneSession:
                     "gear": vc.gear.name, "v_target": round(out_t.v_target, 3),
                     "gap": "" if out_t.gap is None else round(out_t.gap, 3),
                     "v_limit": "" if out_t.speed_limit is None else round(out_t.speed_limit, 3),
-                    "note": out_t.note,
+                    "note": out_t.note, "element": msg.scene_status.sub_scene_name,
                 })
 
                 if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":
@@ -173,24 +185,27 @@ class SceneSession:
                             round(math.hypot(o.vel_x, o.vel_y), 1), o.extra_info) for o in msg.obstacles]
                     print(f"  [dbg obs] t={st.sim_t:.1f} n={len(obs)} {obs[:6]}", flush=True)
 
-                if len(rows) % 60 == 0:
+                if len(rows) % 60 == 0 and os.environ.get("AIC_PROGRESS") == "1":
                     print(f"  t={st.sim_t:5.2f}s 进度={prog * 100:5.1f}% v={st.v:5.2f} a={st.a:+5.2f} "
                           f"e={st.e:+5.2f} 距终点={st.d_goal:6.2f} gap={out_t.gap if out_t.gap is None else round(out_t.gap, 2)} "
                           f"thr={vc.throttle:.3f} brk={vc.brake:.3f} {out_t.note}", flush=True)
+                if out_t.failure:
+                    end_reason = f"候选任务未完成：{out_t.failure}"
+                    break
                 if out_t.done:
-                    end_reason = "任务状态机完成（驻车保持结束）"
+                    end_reason = "通过本地任务完成判据"
                     done = True
                     break
-                if st.sim_t > timeout:
-                    end_reason = f"超时 {timeout:.0f}s 强制退出"
+                if st.sim_t > timeout or now - t0 > 2 * timeout + 25:
+                    end_reason = f"脚本时限 {timeout:.0f}s 到达，任务未验证"
                     break
         except Exception as exc:  # noqa: BLE001
             end_reason = f"异常退出 {type(exc).__name__}: {exc}"
         else:
-            # 只有「循环自然结束」才算场景结算；超时 break 或任务完成 break 不得被覆盖
             if not done and end_reason == "未知":
-                end_reason = "场景终点触发，平台已结算（连接正常结束）"
-                arrived = True
+                end_reason = "SDK 数据流结束"
+                if not manages_completion and rows:
+                    arrived = arrived or (rows[-1]["remain"] <= 2.5 and rows[-1]["prog"] >= 0.93)
         finally:
             api._model_socket.close()
             api._streaming_socket.close()
@@ -200,7 +215,7 @@ class SceneSession:
         scene_exited = _graceful_close(proc)
         score, score_src = None, "未找到结算记录"
         for _ in range(6):
-            score, score_src = parse_score(started)
+            score, score_src = parse_score(started, before_log)
             if score is not None:
                 break
             time.sleep(1.0)
@@ -209,13 +224,24 @@ class SceneSession:
         amax = max((r["a"] for r in rows), default=0.0)
         amin = min((r["a"] for r in rows), default=0.0)
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
+        acceptance = dict(getattr(task, "acceptance", {}))
+        if overtake:
+            acceptance.update(task.maneuver_evidence())
+            acceptance["complete"] = task.maneuver_complete
+        if not manages_completion:
+            acceptance["positional_arrival"] = bool(arrived or done)
+        acceptance["requires_scenario_evidence"] = manages_completion or task_key in {
+            "cheliangbiandao", "huandaoshirushichu", "dingzilukoutongxing", "shizilukoutongxing",
+            "wubaohuzuozhuan", "youxingrenyouzhuan", "lvdengjinxing", "chelianghuiru", "cheliangqiechu",
+        }
         summary = {
             "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
-            "route_length_m": round(path.length, 3),
+            "route_length_m": round(route_length, 3),
+            "acceptance": acceptance,
             "progress_end_m": round(rows[-1]["s"], 3) if rows else 0.0,
             "min_dist_to_goal_m": round(min((r["remain"] for r in rows), default=99.0), 2),
-            "arrived": bool(arrived or done),
+            "arrived": bool(acceptance.get("complete")) if manages_completion else bool(arrived or done),
             "task_time_s": rows[-1]["sim_t"] if rows else 0.0,
             "frames": len(rows),
             "max_speed_mps": round(vmax, 3), "max_speed_kmh": round(vmax * 3.6, 2),
@@ -229,10 +255,11 @@ class SceneSession:
             "scene_log_bytes": PLAYER_LOG.stat().st_size if PLAYER_LOG.exists() else None,
             "artifacts": {"dir": str(out), "frames_csv": str(out / "frames.csv"), "snapshots": shots},
         }
-        with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
-            w.writeheader()
-            w.writerows(rows)
+        if rows:
+            with (out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
         (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         if PLAYER_LOG.exists():
             shutil.copy2(PLAYER_LOG, out / "Player.log")

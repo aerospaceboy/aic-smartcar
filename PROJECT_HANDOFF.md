@@ -247,3 +247,19 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 4. 不要重读历史报告（`PHASE*_REPORT.md`、`HANDOFF*.md`、`ALGORITHM_STRAIGHT.md` 仅作背景）；以代码和 `logs/runs` 证据为准。
 5. 每完成一项：更新 `SCOREBOARD.csv`/`PROGRESS.md`/`EXPERIMENT_LOG.jsonl` → `git add -A && git commit`。
 6. 官方得分人工确认清单在 `HUMAN_ACTIONS.md`，不要因为缺少 UI 分而停开发。
+
+---
+
+## 18. 追加：11:40 并行协作会话的新增（已随本提交入库）
+
+在 Agent 2 完成交接文档后，工作区出现了另一并行会话提交的未提交改动，经 `pytest` 验证（**80 passed**）与导入检查（`aic.tasks/scene/report/overtake` 均可导入）后一并入库：
+
+| 文件 | 作用 |
+|---|---|
+| `aic/overtake_task.py` ※新增 | 超车任务执行层：车道线型判据、目标跟踪、换道冲突检查（把 `overtake.py` 的决策接到 `VehicleController`） |
+| `aic/parking_maneuver.py` ※新增 | 泊车机动执行层（预对齐/倒车段落执行候选） |
+| `aic/continuous.py` ※新增 | 连续道路协调器候选（元素识别与行为切换） |
+| `aic/tasks.py`/`aic/scene.py`/`aic/report.py` ※修改 | 与之配套的注册、记录与验收判据调整 |
+| `logs/calib_reverse/`、`logs/vla/`、`logs/runs/114103_*` | 倒车标定、VLA 帧样本与一次真实运行证据 |
+
+**状态**：单测 80 passed；这些模块尚未完成真机复测，属于「已实现、待真实仿真验证」，不要视为已通过。

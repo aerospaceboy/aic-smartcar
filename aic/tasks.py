@@ -19,8 +19,6 @@ from . import params as P
 from .controller import VehicleController, VehicleState
 from .geometry import RoutePath
 from .launch_stop import HoldStop, PrecisionStop
-from .parking import dock_command as _dock
-from .parking import wrap as _wrap
 
 VEHICLE_TYPES = {
     ObstacleType.CAR, ObstacleType.TRUCK, ObstacleType.BUS,
@@ -36,6 +34,7 @@ class TaskOutput:
     v_target: float = 0.0
     gap: float | None = None
     speed_limit: float | None = None
+    failure: str = ""
 
 
 def find_leader(msg: SimCarMsg, path: RoutePath, s_self: float, lane_half: float = 1.9):
@@ -324,77 +323,36 @@ class RingTurnTask(TurnTask):
 
 
 class ParkTask(TurnTask):
-    """21/22/23/24 泊车：沿参考路线进近 -> 末段降速贴入 -> 位姿容差判定 -> 驻车保持。
-
-    车位几何来自 `PARKING_SLOT`（合法字段），不含任何固定坐标或固定动作序列；
-    接近容差后由 `ParkPlanner` 判定完成，并做与相邻车辆的包围盒净空保护。
-    """
+    """Approach on the published route and execute a checked parking trajectory."""
 
     key = "park"
     title = "泊车任务"
-    a_lat_max = 1.2            # 泊车区低速，横向加速度更保守
     v_cruise_hint = 3.0
+    manages_completion = True
 
-    def __init__(self, *a, **kw):
-        super().__init__(*a, **kw)
-        from .parking import ParkPlanner, car_clearance, find_slot
+    def __init__(self, path, goal, sp):
+        super().__init__(path, goal, sp)
+        from .parking_maneuver import ParkingManeuver
 
-        self._find_slot = find_slot
-        self._clearance = car_clearance
-        from .launch_stop import PulseCreep
+        self.maneuver = ParkingManeuver()
 
-        self.planner = ParkPlanner()
-        self.slot = None
-        self.note = ""
-        self._creep = PulseCreep(thr=0.020, on=2)
-        self._t_insert = 0.0
+    @property
+    def acceptance(self):
+        return self.maneuver.acceptance
 
     def step(self, msg, st, dt):
-        if self.slot is None:
-            self.slot = self._find_slot(msg, st.d_goal)
-        if self.slot is None:                     # 场景未发布车位 -> 退化为精停（记录原因）
-            self.note = "未发现 PARKING_SLOT，退化为终点精停"
-            return super().step(msg, st, dt)
-
-        v_curve = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, self.sp.a_lat_max,
-                                                 self.sp.turn_lookahead)
-        v_cap = min(self.ctrl.taper_speed(st.d_goal), v_curve)
-        clear = self._clearance(msg)
-        phase, v_lim, brake, done = self.planner.step(
-            self.slot, st.d_goal, st.yaw, st.v, clear, dt, v_cap)
-        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
-        self.note = self.planner.note
-
-        if phase == "INSERT":
-            self._t_insert += dt
-            if clear < 0.30:                                   # 贴车保护
-                vc = self.ctrl.brake_cmd(0.18, steer)
-            elif st.d_goal > 0.22:                              # 仍在外侧：低速入位 P 控制（前进贴入）
-                tgt_yaw = self.planner.target_heading(self.slot, st.yaw)
-                d_steer, v_t, d_brake, arrived = _dock(st.x, st.y, st.yaw, self.slot, tgt_yaw, st.v)
-                if d_brake > 0:
-                    vc = self.ctrl.brake_cmd(d_brake, d_steer)
-                else:
-                    vc = self.ctrl.compute(st, dt, v_t)
-                    vc.steering = d_steer
-            elif st.v > 0.05:                                   # 已到位置：收速
-                vc = self.ctrl.brake_cmd(0.08, steer)
-            else:                                               # 静止且到位 -> 驻车保持
-                vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=steer)
-                self.planner.hold_t += dt
-                if self.planner.hold_t >= self.planner.hold_sec:
-                    self.planner.done = True
-                    done = True
-            if self._t_insert > 16.0 and not done:              # 入位超时兜底：驻车结束并记录原因
-                self.planner.done = True
-                done = True
-                self.note += " | 入位超时，按当前位置驻车"
-        elif brake > 0:
-            vc = self.ctrl.brake_cmd(brake, steer)
-        else:
-            vc = self.ctrl.compute(st, dt, max(0.0, v_lim))
-            vc.steering = steer
-        return TaskOutput(vc, done, note=f"[{phase}] {self.note} hd={math.degrees(abs(_wrap(self.planner.target_heading(self.slot, st.yaw) - st.yaw))):.0f}°", v_target=v_lim)
+        control, done = self.maneuver.step(msg, st, dt, self.goal)
+        if control is not None:
+            failure = self.maneuver.failure if abs(st.v) < 0.06 else ""
+            return TaskOutput(control, done, note=self.maneuver.note, failure=failure)
+        cap = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, 1.2,
+                                             self.sp.turn_lookahead)
+        v_target = min(cap, self.ctrl.taper_speed(st.d_goal))
+        if st.d_goal < 12.0:
+            v_target = min(v_target, 1.1)
+        vc = self._drive(st, dt, v_target)
+        vc.steering = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
+        return TaskOutput(vc, v_target=v_target, note=f"park approach {self.maneuver.note}")
 
 
 class SpeedLimitTask(TaskBase):
@@ -450,6 +408,15 @@ REGISTRY: dict[str, type[TaskBase]] = {
 }
 
 
-def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams) -> TaskBase:
+def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams, *, static=None) -> TaskBase:
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
+    if static is not None:
+        if key in {"zuocechedaochaoche", "fuzalukuangchaoche"}:
+            from .overtake_task import OvertakeTask
+
+            return OvertakeTask(path, goal, sp, static=static)
+        from .continuous import CONTINUOUS_KEYS, ContinuousTask
+
+        if key in CONTINUOUS_KEYS:
+            return ContinuousTask(path, goal, sp, static=static)
     return REGISTRY.get(key, StraightTask)(path, goal, sp)

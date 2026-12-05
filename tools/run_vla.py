@@ -1,0 +1,205 @@
+"""Capture real SDK camera frames and verify text reporting in a VLA scene."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import shutil
+import subprocess
+import sys
+import time
+from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import datetime
+from importlib.metadata import version
+from pathlib import Path
+
+import cv2
+import numpy as np
+from metacar import GearMode, SceneAPI, VehicleControl, VLAExtensionOutput
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from aic.scene import PLAYER_LOG, ROOT, SCENES_ROOT, _graceful_close, launch_scene, parse_score
+from aic.vla import parse_instruction, save_debug, to_vla_output
+
+TEXT_SCENES = {"vla_TextNavParking", "vla_TextNavParking_02"}
+VLA_SCENES = sorted(TEXT_SCENES | {"vla_IllegalParkingDetection", "vla_ZoneComplianceCheck"})
+
+
+class LocalOCR:
+    """Use the detector and Chinese/English recognizer bundled in the installed wheel."""
+
+    def __init__(self) -> None:
+        from rapidocr_onnxruntime import RapidOCR
+
+        self.engine = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+
+    def recognize(self, image: np.ndarray) -> list[dict]:
+        result, _ = self.engine(image)
+        return [
+            {"box": box, "text": text, "confidence": float(confidence)}
+            for box, text, confidence in result or []
+        ]
+
+    def recognize_views(self, images: list[tuple[str, np.ndarray]]) -> list[tuple[str, list[dict]]]:
+        return [(name, self.recognize(image)) for name, image in images]
+
+
+def extract_instruction(detections: list[dict]) -> tuple[str, VLAExtensionOutput | None]:
+    text = "\n".join(detection["text"] for detection in detections if detection["confidence"] >= 0.55)
+    # Use adjacent lines in the same frame, since the time and destination can wrap.
+    inst = parse_instruction(text)
+    if inst.time_phrase and inst.location_phrase and inst.action_phrase:
+        return text, VLAExtensionOutput(text_info=to_vla_output(inst))
+    return text, None
+
+
+def save_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def recognize_file(ocr: LocalOCR, path: Path) -> int:
+    image = cv2.imdecode(np.frombuffer(path.read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError(f"无法读取图像 {path}")
+    detections = ocr.recognize(image)
+    text, extension = extract_instruction(detections)
+    print(json.dumps({"text": text, "detections": detections,
+                      "output": extension.model_dump(by_alias=True) if extension else None},
+                     ensure_ascii=False, indent=2))
+    return 0 if detections else 1
+
+
+def run_live(args, ocr: LocalOCR | None) -> int:
+    exe = SCENES_ROOT / args.scene / "SmartCar.exe"
+    if not exe.is_file():
+        raise FileNotFoundError(f"仿真场景未安装 {exe}")
+    out = ROOT / "logs" / "vla" / f"{datetime.now():%Y%m%d_%H%M%S_%f}_{args.scene}"
+    out.mkdir(parents=True)
+    summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": True,
+               "transport_sent": 0, "outputs": [], "images": [], "reason": "", "official_score": None}
+    if ocr is not None:
+        summary["ocr_engine"] = {
+            "rapidocr_onnxruntime": version("rapidocr_onnxruntime"),
+            "onnxruntime": version("onnxruntime"),
+        }
+    sampled_at: dict[str, float] = {}
+    detections_log: list[dict] = []
+    pending: Future | None = None
+    current_output = None
+    api = None
+    proc = None
+    loop = None
+    started = time.time()
+
+    def collect() -> None:
+        nonlocal current_output, pending
+        completed = pending.result()
+        pending = None
+        for image_name, detections in completed:
+            text, extension = extract_instruction(detections)
+            event = {"image": image_name, "text": text, "detections": detections,
+                     "extension": extension.model_dump(by_alias=True) if extension else None}
+            detections_log.append(event)
+            if extension is not None and current_output is None:
+                current_output = extension
+                summary["outputs"].append({"image": image_name, "extension": event["extension"]})
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        try:
+            # Serialized by the parent runner. Binding before launch avoids a missed handshake.
+            subprocess.run(["taskkill", "/IM", "SmartCar.exe", "/F"], capture_output=True, check=False)
+            api = SceneAPI()
+            channels = (api._model_socket, api._streaming_socket)
+            for channel in channels:
+                channel._raw_socket._sock.settimeout(25.0)
+            proc = launch_scene(args.scene)
+            print(f"VLA 等待场景接入，证据目录 {out}", flush=True)
+            api.connect()
+            for channel in channels:
+                channel._raw_socket._conn.settimeout(10.0)
+            static = api.get_scene_static_data()
+            if static.vla_extension is None:
+                raise RuntimeError("SDK 未报告 VLA 扩展")
+            summary["static"] = {
+                "sub_scenes": [scene.name for scene in static.sub_scenes],
+                "building_count": len(static.vla_extension.buildings),
+                "region_count": len(static.vla_extension.regions),
+            }
+            control = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
+            deadline = time.monotonic() + args.secs
+            loop = api.main_loop()
+            for message, frames in loop:
+                if pending is not None and pending.done():
+                    collect()
+                api.set_vehicle_control(control, vla_extension=current_output)
+                if current_output is not None:
+                    summary["transport_sent"] += 1
+
+                sim_t = float(message.scene_status.used_time)
+                ocr_views = []
+                for frame in frames:
+                    image = frame.frame
+                    if image is None or min(image.shape[:2]) < 64:
+                        continue
+                    camera = str(frame.id)
+                    if sim_t - sampled_at.get(camera, -10.0) < 0.8:
+                        continue
+                    sampled_at[camera] = sim_t
+                    if len(summary["images"]) >= args.max_images:
+                        continue
+                    name = f"{len(summary['images']):03d}_{sim_t:06.2f}s.png"
+                    save_debug(out / name, image)
+                    summary["images"].append({"file": name, "camera": camera, "sim_t": sim_t,
+                                              "shape": list(image.shape)})
+                    if ocr is not None and pending is None and current_output is None:
+                        ocr_views.append((name, image.copy()))
+                if ocr_views:
+                    pending = worker.submit(ocr.recognize_views, ocr_views)
+                if time.monotonic() >= deadline:
+                    summary["reason"] = "采样时段结束"
+                    break
+            else:
+                summary["reason"] = "SDK 数据流结束"
+            if pending is not None:
+                collect()  # Persist late detections without recording an SDK send.
+        except (OSError, RuntimeError, ValueError) as exc:
+            summary["reason"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            if loop is not None:
+                loop.close()
+            if api is not None:
+                api._model_socket.close()
+                api._streaming_socket.close()
+            summary["scene_exited"] = _graceful_close(proc)
+            summary["official_score"], summary["score_source"] = parse_score(started)
+            if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
+                shutil.copy2(PLAYER_LOG, out / "Player.log")
+            save_json(out / "ocr.json", detections_log)
+            save_json(out / "summary.json", summary)
+    print(f"VLA {args.scene}：图像 {len(summary['images'])}，OCR {len(detections_log)}，"
+          f"上报帧 {summary['transport_sent']}，官方分 {summary['official_score']}，{summary['reason']}", flush=True)
+    if summary["outputs"]:
+        print(json.dumps(summary["outputs"][0], ensure_ascii=False), flush=True)
+    return int(not (summary["images"] if ocr is None else summary["transport_sent"]))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scene", choices=VLA_SCENES, default="vla_TextNavParking")
+    parser.add_argument("--capture-only", action="store_true", help="采集合法 SDK 画面并保持驻车")
+    parser.add_argument("--image", type=Path, help="对单张本地图像做离线 OCR，完全不启动仿真器")
+    parser.add_argument("--secs", type=float, default=16.0)
+    parser.add_argument("--max-images", type=int, default=30)
+    args = parser.parse_args()
+    if args.secs <= 0 or args.max_images < 1:
+        parser.error("--secs 和 --max-images 必须为正数")
+    if args.image is None and not args.capture_only and args.scene not in TEXT_SCENES:
+        parser.error("非文本导航场景目前仅支持 --capture-only")
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    ocr = LocalOCR() if args.image or not args.capture_only else None
+    return recognize_file(ocr, args.image) if args.image else run_live(args, ocr)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

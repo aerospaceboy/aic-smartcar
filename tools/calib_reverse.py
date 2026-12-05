@@ -1,10 +1,10 @@
-"""R 档低速标定脚本骨架（**由主代理执行**，本文件不自行启动仿真器）。
+"""在独占仿真端口的条件下测量 R 档低速起步、制动与转向响应。
 
 场景：01 车辆直行（长直道，安全且与转向标定同一合法入口）。
 流程（重复 rounds 轮）：
     PARKING 静置 -> DRIVE 前进 fwd_sec -> 刹停 -> REVERSE + throttle 保持 rev_sec
     -> 刹停 -> PARKING 静置
-每 0.05 s（sim 时间）记录 pose/speed/yaw/accel 等到 logs/calib_reverse/frames.csv，并测量：
+逐 SDK 帧记录 pose/speed/yaw/accel 等到 logs/calib_reverse/frames.csv，并测量：
   1. 倒车速度响应 Δv/Δt（R 档油门段位姿差分速度的线性拟合斜率）；
   2. throttle/brake 语义是否反转（R 档油门是否使车沿车头反方向加速；刹车是否让倒车更快）；
   3. 换挡后速度开始变化的延迟帧数（REVERSE 指令帧 -> 首次 |v| 超阈值帧）；
@@ -69,12 +69,17 @@ def analyse(rows: list[dict], rounds: int) -> dict:
         latency_frames, latency_s = None, None
         loop0 = rev[0]["loop"]
         for r in rev:
-            if abs(r["v_geo"]) >= 0.03 or abs(r["a"]) >= 0.10:
+            if r["v_geo"] <= -0.05:
                 latency_frames = r["loop"] - loop0
                 latency_s = round(r["sim_t"] - rev[0]["sim_t"], 3)
                 break
         # 4) 倒车制动减速度：STOP2 段 v_geo 斜率（>0 表示倒车被刹住）
         stop_dv_dt = _slope([r["sim_t"] for r in stop], [r["v_geo"] for r in stop])
+        moving = [r for r in rev if r["v_geo"] <= -0.08]
+        ds = sum(math.hypot(b["x"] - a["x"], b["y"] - a["y"])
+                 for a, b in zip(moving, moving[1:]))
+        yaw_delta = (moving[-1]["yaw"] - moving[0]["yaw"] + math.pi) % (2 * math.pi) - math.pi if moving else 0
+        curvature = -yaw_delta / ds if ds >= 0.12 else None
         a_rev = _mean([r["a"] for r in rev])
         a_stop = _mean([r["a"] for r in stop])
         per_round.append({
@@ -83,8 +88,16 @@ def analyse(rows: list[dict], rounds: int) -> dict:
             "rev_speed_mean": round(_mean([abs(r["v_geo"]) for r in rev]) or 0.0, 3),
             "rev_speed_end": round(rev[-1]["v_geo"], 3),
             "rev_a_mean": round(a_rev or 0.0, 3),
+            "reverse_distance_m": round(ds, 3),
+            "steering": rev[0]["steer"],
+            "signed_curvature_per_m": round(curvature, 4) if curvature is not None else None,
+            "radius_m": round(1 / abs(curvature), 2) if curvature is not None and abs(curvature) > 0.001 else None,
+            "brake_duration_s": round(stop[-1]["sim_t"] - stop[0]["sim_t"], 3) if stop else None,
+            "speed_after_brake_mps": stop[-1]["v_geo"] if stop else None,
             "gear_latency_frames": latency_frames,
             "gear_latency_s": latency_s,
+            "gear_feedback_latency_s": next((round(r["sim_t"] - t0, 3) for r in rev
+                                             if r.get("gear_reported") == "REVERSE"), None),
             "rev_brake_dv_dt_mps2": round(stop_dv_dt, 3),       # >0 = 倒车被刹住
             "rev_brake_a_mean": round(a_stop or 0.0, 3),
             "fwd_moved_forward": bool(fwd and fwd[-1]["s"] > fwd[0]["s"] + 0.05),
@@ -103,6 +116,8 @@ def analyse(rows: list[dict], rounds: int) -> dict:
             "gear_latency_frames": avg("gear_latency_frames"),
             "gear_latency_s": avg("gear_latency_s"),
             "rev_brake_dv_dt_mps2": avg("rev_brake_dv_dt_mps2"),
+            "signed_curvature_per_m": avg("signed_curvature_per_m"),
+            "radius_m": avg("radius_m"),
             "throttle_inverted_all": all(r["throttle_inverted"] for r in per_round),
             "brake_inverted_all": all(r["brake_inverted"] for r in per_round),
         }
@@ -119,8 +134,13 @@ def main() -> int:
     ap.add_argument("--brk", type=float, default=0.10, help="刹停制动量")
     ap.add_argument("--max-e", type=float, default=1.2, help="横向偏差安全边界 m")
     ap.add_argument("--max-t", type=float, default=40.0, help="仿真时长安全边界 s")
+    ap.add_argument("--fwd-thr", type=float, default=0.014, help="短距离前进油门")
+    ap.add_argument("--steer", type=float, default=0.0, help="仅倒车加速段施加的转向指令")
+    ap.add_argument("--out", type=Path, default=OUT, help="独立证据目录")
     a = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    if not -1 <= a.steer <= 1 or not 0 <= a.fwd_thr <= 0.025 or not 0 <= a.thr <= 0.025:
+        ap.error("转向必须在 [-1,1] 内，标定油门必须在 [0,0.025] 内")
+    a.out.mkdir(parents=True, exist_ok=True)
 
     exe = SCENES_ROOT / a.scene / "SmartCar.exe"
     proc = subprocess.Popen([str(exe), "--token", TOKEN], cwd=str(exe.parent),
@@ -136,7 +156,6 @@ def main() -> int:
     phase = "PARK0"
     phase_t0 = 0.0
     loop = 0
-    last_log = -1.0
     stop_frames = 0                 # 安全终止后的制动保持帧计数
     prev = None                     # (v, sim_t) for parse_state
     prev_pose = None                # (x, y, sim_t) for v_geo
@@ -162,13 +181,14 @@ def main() -> int:
             # ---- 阶段机：PARK0 -> FWD -> STOP1 -> REV -> STOP2 -> PARK1 -> 下一轮
             #      用 if/elif 保证每帧只执行当前阶段：换挡发生在下一帧，dt 总是新阶段的
             #      真实时长（否则 STOP1 耗时较长时会带着旧 dt 把 REV 段直接跳过）。
+            command_phase = phase
             vc = control(GearMode.PARKING)
             if phase == "PARK0":
                 vc = control(GearMode.PARKING)
                 if dt >= 0.4:
                     phase, phase_t0 = "FWD", now
             elif phase == "FWD":
-                vc = control(GearMode.DRIVE, thr=0.020)
+                vc = control(GearMode.DRIVE, thr=a.fwd_thr)
                 if dt >= a.fwd_sec:
                     phase, phase_t0 = "STOP1", now
             elif phase == "STOP1":
@@ -176,7 +196,7 @@ def main() -> int:
                 if abs(st.v) < 0.05 or dt > 2.0:
                     phase, phase_t0 = "REV", now
             elif phase == "REV":
-                vc = control(GearMode.REVERSE, thr=a.thr)
+                vc = control(GearMode.REVERSE, thr=a.thr, steer=a.steer)
                 if dt >= a.rev_sec:
                     phase, phase_t0 = "STOP2", now
             elif phase == "STOP2":
@@ -201,24 +221,24 @@ def main() -> int:
                     abort = f"车速 {st.v:+.2f} m/s 异常（>1.5 m/s），安全终止"
             if abort is not None:
                 stop_frames += 1
-                api.set_vehicle_control(control(GearMode.PARKING, brk=0.22, steer=0.0))
+                stop_gear = GearMode.REVERSE if v_geo < -0.03 else GearMode.DRIVE
+                api.set_vehicle_control(control(stop_gear, brk=0.22))
                 if stop_frames >= 30 or abs(st.v) < 0.03:
                     break
                 continue
 
             api.set_vehicle_control(vc)
 
-            # ---- 每 0.05 s（sim 时间）采一帧
-            if now - last_log >= 0.05 - 1e-6:
-                last_log = now
-                rows.append({
-                    "wall_s": round(time.time(), 3), "sim_t": round(now, 4), "loop": loop,
-                    "round": round_idx, "phase": phase,
-                    "gear": vc.gear.name, "thr": round(vc.throttle, 4), "brk": round(vc.brake, 4),
-                    "steer": round(vc.steering, 4), "x": round(st.x, 3), "y": round(st.y, 3),
-                    "yaw": round(st.yaw, 4), "v": round(st.v, 4), "v_geo": round(v_geo, 4),
-                    "a": round(st.a, 3), "e": round(st.e, 3),
-                })
+            # 每 SDK 帧记录已发送指令，避免在换挡边沿误标阶段。
+            rows.append({
+                "wall_s": round(time.time(), 3), "sim_t": round(now, 4), "loop": loop,
+                "round": round_idx, "phase": command_phase,
+                "gear": vc.gear.name, "gear_reported": msg.main_vehicle.gear.name,
+                "thr": round(vc.throttle, 4), "brk": round(vc.brake, 4),
+                "steer": round(vc.steering, 4), "x": round(st.x, 5), "y": round(st.y, 5),
+                "yaw": round(st.yaw, 6), "v": round(st.v, 4), "v_geo": round(v_geo, 4),
+                "a": round(st.a, 3), "s": round(st.s, 4), "e": round(st.e, 3),
+            })
     except Exception as exc:  # noqa: BLE001
         abort = f"异常 {type(exc).__name__}: {exc}"
     finally:
@@ -231,17 +251,17 @@ def main() -> int:
 
     _graceful_close(proc)
 
-    summary = {
-        "scene": a.scene, "rounds_requested": a.rounds, "rounds_done": round_idx,
-        "thr": a.thr, "brake": a.brk, "abort": abort,
-        "frames": len(rows), **analyse(rows, a.rounds),
-    }
     if rows:
-        with (OUT / "frames.csv").open("w", encoding="utf-8", newline="") as f:
+        with (a.out / "frames.csv").open("w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = {
+        "scene": a.scene, "rounds_requested": a.rounds, "rounds_done": round_idx,
+        "thr": a.thr, "fwd_thr": a.fwd_thr, "steering": a.steer, "brake": a.brk, "abort": abort,
+        "frames": len(rows), **analyse(rows, a.rounds),
+    }
+    (a.out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"R 档标定：{round_idx}/{a.rounds} 轮 | 帧 {len(rows)} | abort={abort}")
     print(f"{'round':>5}{'dv/dt':>9}{'v_end':>8}{'lat_f':>7}{'lat_s':>7}{'brk_dv/dt':>11}{'thr_inv':>8}{'brk_inv':>8}")
@@ -250,8 +270,8 @@ def main() -> int:
               f"{str(r['gear_latency_frames']):>7}{str(r['gear_latency_s']):>7}"
               f"{r['rev_brake_dv_dt_mps2']:>11.3f}{str(r['throttle_inverted']):>8}{str(r['brake_inverted']):>8}")
     print(f"汇总：{summary['aggregate']}")
-    print(f"输出：{OUT / 'frames.csv'} / {OUT / 'summary.json'}")
-    return 0
+    print(f"输出：{a.out / 'frames.csv'} / {a.out / 'summary.json'}")
+    return 0 if round_idx == a.rounds and abort is None else 1
 
 
 if __name__ == "__main__":

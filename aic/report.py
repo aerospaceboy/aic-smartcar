@@ -53,6 +53,17 @@ def _save(data: dict) -> None:
     BOARD.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def telemetry_status(summary: dict) -> str:
+    evidence = summary.get("acceptance") or {}
+    if evidence.get("complete") is True and evidence.get("requires_scenario_evidence"):
+        return "REAL_COMPLETE"
+    if evidence.get("status") == "geometric_sequence_complete" or evidence.get("elements_completed", 0):
+        return "REAL_PARTIAL"
+    if summary.get("arrived") or evidence.get("position_error_m", float("inf")) <= 0.50:
+        return "REAL_PARTIAL"
+    return "REAL_FAILED" if summary.get("frames", 0) else "UNVERIFIED"
+
+
 def record(summary: dict) -> dict:
     """把一轮真实运行结果写入计分板。"""
     data = _load()
@@ -61,6 +72,10 @@ def record(summary: dict) -> dict:
     ent["runs"].append({
         "ts": datetime.now().isoformat(timespec="seconds"),
         "score": summary.get("official_score"),
+        "score_source": summary.get("score_source"),
+        "tag": summary.get("tag"),
+        "telemetry_status": telemetry_status(summary),
+        "acceptance": summary.get("acceptance", {}),
         "time_s": summary.get("task_time_s"),
         "arrived": summary.get("arrived"),
         "a_over_5": summary.get("a_over_5"),
@@ -71,8 +86,11 @@ def record(summary: dict) -> dict:
         "dir": summary.get("artifacts", {}).get("dir"),
     })
     reasons = []
-    if not summary.get("arrived"):
-        reasons.append("未到达终点")
+    evidence = summary.get("acceptance") or {}
+    if evidence.get("requires_scenario_evidence") and not evidence.get("complete"):
+        reasons.append("场景专用完成条件待验证")
+    elif not summary.get("arrived"):
+        reasons.append("未证实到达")
     if summary.get("a_over_5"):
         reasons.append(f"加速度超限 {summary['a_over_5']} 帧")
     if summary.get("lane_cross_frames"):
@@ -86,17 +104,20 @@ def record(summary: dict) -> dict:
 
 
 def _stat(key: str, ent: dict) -> dict:
-    runs = [r for r in ent.get("runs", []) if r.get("score") is not None]
+    all_runs = ent.get("runs", [])
+    runs = [r for r in all_runs if r.get("score") is not None]
+    top = next((base + SMOOTH_BONUS for _, scene, _, base in SCENES if scene == key), float("inf"))
     if not runs:
-        return {"best": None, "avg": None, "streak": 0, "n": 0}
+        return {"best": None, "avg": None, "streak": 0, "n": len(all_runs)}
     scores = [r["score"] for r in runs]
     streak = 0
-    for s in reversed(scores):
-        if s >= max(scores):
+    for run in reversed(all_runs):
+        score = run.get("score")
+        if score is not None and score >= top:
             streak += 1
         else:
             break
-    return {"best": max(scores), "avg": round(sum(scores) / len(scores), 1), "streak": streak, "n": len(scores)}
+    return {"best": max(scores), "avg": round(sum(scores) / len(scores), 1), "streak": streak, "n": len(all_runs)}
 
 
 def render_markdown() -> str:
@@ -111,7 +132,13 @@ def render_markdown() -> str:
         st = _stat(key, data.get(key, {})) if key else {"best": None, "avg": None, "streak": 0, "n": 0}
         ent = data.get(key, {}) if key else {}
         if st["best"] is None:
-            status = "未开始" if key else "未下载"
+            latest = next(iter(reversed(ent.get("runs", []))), {})
+            status = {
+                "REAL_COMPLETE": "真实完成，官方待确认",
+                "REAL_PARTIAL": "真实部分完成",
+                "REAL_FAILED": "真实未完成",
+                "UNVERIFIED": "未取得遥测",
+            }.get(latest.get("telemetry_status"), "历史遥测待核验" if st["n"] else ("未开始" if key else "未下载"))
             best_s = avg_s = "-"
             streak = "-"
         else:

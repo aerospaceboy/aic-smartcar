@@ -1,9 +1,4 @@
-# VLA 模块（aic/vla.py）的可选 OCR 依赖清单。
-#
-# 默认链路（StubOCR + 规则解析 + 结果构造）不需要安装任何新包，本轮单元测试全绿。
-# 只有「真实相机图片 OCR」才需要下面这个 pip 包；此外还需要系统级 Tesseract-OCR
-# 引擎与 chi_sim 语言包（不是 pip 包）。离线装法：
-#   有网机器: pip download pytesseract -d wheels
-#   本机:     pip install --no-index --find-links=wheels pytesseract
-# 本仓库不会自动安装，也不会联网下载模型。
-pytesseract
+# tools/run_vla.py 的离线中英文 OCR 依赖。仅安装到独立 VLA venv。
+# RapidOCR 的 wheel 内含 PP-OCRv4 检测、识别和文字方向 ONNX 权重。
+rapidocr_onnxruntime==1.4.4
+onnxruntime==1.23.2

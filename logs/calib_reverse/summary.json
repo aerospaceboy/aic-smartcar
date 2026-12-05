@@ -1,0 +1,11 @@
+{
+  "scene": "straight",
+  "rounds_requested": 3,
+  "rounds_done": 0,
+  "thr": 0.02,
+  "brake": 0.1,
+  "abort": "车速 +1.52 m/s 异常（>1.5 m/s），安全终止",
+  "frames": 20,
+  "per_round": [],
+  "aggregate": {}
+}
