@@ -1,0 +1,268 @@
+[
+  {
+    "image": "004_000.80s.png",
+    "camera": "0",
+    "sim_t": 0.8032179,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "在100秒内到达锦汇华庭\nG栋二单元门口停车，并\n且全程不得超过30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            406.0,
+            115.0
+          ],
+          [
+            406.0,
+            130.0
+          ],
+          [
+            224.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒内到达锦汇华庭",
+        "confidence": 0.9850187549988428
+      },
+      {
+        "box": [
+          [
+            224.0,
+            132.0
+          ],
+          [
+            405.0,
+            132.0
+          ],
+          [
+            405.0,
+            149.0
+          ],
+          [
+            224.0,
+            149.0
+          ]
+        ],
+        "text": "G栋二单元门口停车，并",
+        "confidence": 0.9868986877528104
+      },
+      {
+        "box": [
+          [
+            224.0,
+            151.0
+          ],
+          [
+            406.0,
+            151.0
+          ],
+          [
+            406.0,
+            166.0
+          ],
+          [
+            224.0,
+            166.0
+          ]
+        ],
+        "text": "且全程不得超过30km/h",
+        "confidence": 0.9624600731409513
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.985,
+          "line_height_px": 15.0,
+          "contrast": 90.0,
+          "edge_variance": 3221.57,
+          "reasons": []
+        },
+        {
+          "confidence": 0.987,
+          "line_height_px": 17.0,
+          "contrast": 84.5,
+          "edge_variance": 2164.51,
+          "reasons": []
+        },
+        {
+          "confidence": 0.962,
+          "line_height_px": 15.0,
+          "contrast": 94.0,
+          "edge_variance": 4033.39,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒内到达锦汇华庭\nG栋二单元门口停车，并\n且全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭G栋二单元门口",
+        "ActionText": "到达并停车，并且全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "005_000.80s.png",
+    "camera": "1",
+    "sim_t": 0.8032179,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "006_000.80s.png",
+    "camera": "2",
+    "sim_t": 0.8032179,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "007_000.80s.png",
+    "camera": "3",
+    "sim_t": 0.8032179,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "008_001.63s.png",
+    "camera": "0",
+    "sim_t": 1.627113,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "在100秒内到达锦汇华庭\nG栋二单元门口停车，并\n且全程不得超过30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            406.0,
+            115.0
+          ],
+          [
+            406.0,
+            130.0
+          ],
+          [
+            224.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒内到达锦汇华庭",
+        "confidence": 0.9892599185307821
+      },
+      {
+        "box": [
+          [
+            224.0,
+            132.0
+          ],
+          [
+            405.0,
+            132.0
+          ],
+          [
+            405.0,
+            149.0
+          ],
+          [
+            224.0,
+            149.0
+          ]
+        ],
+        "text": "G栋二单元门口停车，并",
+        "confidence": 0.9735278649763628
+      },
+      {
+        "box": [
+          [
+            223.0,
+            150.0
+          ],
+          [
+            406.0,
+            150.0
+          ],
+          [
+            406.0,
+            167.0
+          ],
+          [
+            223.0,
+            167.0
+          ]
+        ],
+        "text": "且全程不得超过30km/h",
+        "confidence": 0.981385010939378
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.989,
+          "line_height_px": 15.0,
+          "contrast": 91.0,
+          "edge_variance": 3271.41,
+          "reasons": []
+        },
+        {
+          "confidence": 0.974,
+          "line_height_px": 17.0,
+          "contrast": 88.0,
+          "edge_variance": 2280.51,
+          "reasons": []
+        },
+        {
+          "confidence": 0.981,
+          "line_height_px": 17.0,
+          "contrast": 95.0,
+          "edge_variance": 3514.41,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒内到达锦汇华庭\nG栋二单元门口停车，并\n且全程不得超过30km/h",
+        "TimeText": "在100秒内",
+        "LocationText": "锦汇华庭G栋二单元门口",
+        "ActionText": "到达并停车，并且全程不得超过30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  }
+]

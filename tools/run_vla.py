@@ -110,7 +110,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     sampled_at: dict[str, float] = {}
     detections_log: list[dict] = []
     navigation_inputs = None
-    parking_slots: dict[int, dict] = {}
+    parking_slots: dict[tuple, dict] = {}
     approach = None
     standstill_started = None
     ocr_views: deque[tuple[dict, np.ndarray]] = deque()
@@ -192,6 +192,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 peak = clock["max_s"]
                 clock["max_s"] = sim_t if peak is None else max(peak, sim_t)
                 previous = summary.get("last_sim_t")
+                name = message.scene_status.sub_scene_name
                 if previous is not None and sim_t < previous - 0.5:
                     clock["regressions"] += 1
                     sampled_at.clear()
@@ -202,7 +203,11 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     standstill_started = None
                     if clock["first_regression"] is None:
                         clock["first_regression"] = {"previous_s": previous, "new_s": sim_t,
-                                                     "capture_wall_s": round(wall_elapsed, 3)}
+                                                     "capture_wall_s": round(wall_elapsed, 3),
+                                                     "previous_scene_name": summary.get("last_public_name"),
+                                                     "new_scene_name": name,
+                                                     "submission_already_attempted": submission.attempted}
+                summary["last_public_name"] = name
                 summary["capture_wall_s"] = round(wall_elapsed, 3)
                 summary["last_sim_t"] = sim_t
                 if pending is not None and pending.done():
@@ -226,9 +231,17 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     ]
                 if len(parking_slots) < MAX_NAV_GEOMETRY:
                     for obstacle in message.obstacles:
-                        if obstacle.type is not ObstacleType.PARKING_SLOT or obstacle.id in parking_slots:
+                        if obstacle.type is not ObstacleType.PARKING_SLOT:
                             continue
-                        parking_slots[obstacle.id] = {**published_geometry(obstacle), "first_seen_sim_t": sim_t}
+                        # Several published slots can share ID -1. Retain distinct
+                        # published geometry, not a semantic number or occupancy label.
+                        key = (clock["regressions"], obstacle.id, round(obstacle.pos_x, 2),
+                               round(obstacle.pos_y, 2), round(obstacle.length, 2),
+                               round(obstacle.width, 2), round(obstacle.ori_z, 1))
+                        if key in parking_slots:
+                            continue
+                        parking_slots[key] = {**published_geometry(obstacle), "first_seen_sim_t": sim_t,
+                                              "clock_epoch": clock["regressions"]}
                         if len(parking_slots) >= MAX_NAV_GEOMETRY:
                             break
                 for frame in frames:
@@ -236,6 +249,10 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if image is None or min(image.shape[:2]) < 64:
                         continue
                     camera = str(frame.id)
+                    event = clock["first_regression"]
+                    if event and camera == "0" and 0.5 <= sim_t <= 2 and "front_after_reset" not in event:
+                        save_debug(out / "front_after_reset.png", image)
+                        event["front_after_reset"] = "front_after_reset.png"
                     interval = 0.8
                     if approach is not None and approach.phase == "approach" and camera != "0":
                         if not (args.gentle_approach or args.feedback_approach) or camera not in {"1", "2"}:

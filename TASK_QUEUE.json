@@ -433,7 +433,9 @@
       "structured_format_live": "logs/vla/20261205_134124_900173_vla_TextNavParking/diagnosis.json",
       "platform_save_confirmed": null,
       "illegal_parking_scout": "logs/vla/20261205_135046_342342_vla_IllegalParkingDetection/summary.json",
-      "zone_compliance_scout": "logs/vla/20261205_135127_253651_vla_ZoneComplianceCheck/summary.json"
+      "zone_compliance_scout": "logs/vla/20261205_135127_253651_vla_ZoneComplianceCheck/summary.json",
+      "confirmed_clock_regression": "logs/vla/20261205_162748_081432_vla_TextNavParking/summary.json",
+      "latest_text_result": "一次SDK写入；先后同一任务名同一牌面；100秒复位时不重投；日志0且HTTP400四次"
     },
     "fleet": {
       "status": "BLOCKED_OFFICIAL_RESOURCE",
@@ -565,7 +567,8 @@
     "worktree": "F:\\aic智能驾驶",
     "base": "ba4b021",
     "latest": "git log -1 --oneline",
-    "evidence_index": "logs/training_ui.html"
+    "evidence_index": "logs/training_ui.html",
+    "paused_work": "共享仿真串行已退出；无后台任务。下轮从本地分支HEAD及逐轮档案恢复。"
   },
   "historical_runtime_regression": {
     "01": {
