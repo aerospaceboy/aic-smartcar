@@ -1,0 +1,335 @@
+{
+  "baseline": {
+    "route_length_m": 452.85636787410374,
+    "cap_mps": 4.997,
+    "model_time_s": 106.18225038343061,
+    "deadline_margin_model_s": -6.182250383430613,
+    "needed_reference_average_mps": 4.528563678741038,
+    "speed_cap_only_lower_bound_s": 90.62564896419927,
+    "longitudinal_envelope_lower_bound_without_curvature_s": 93.49347100742521,
+    "max_abs_curvature_per_m": 0.1814786451323772,
+    "peak_curvature_station_m": 81.9740003657318,
+    "curvature_capped_distance_m": 240.92358644074835,
+    "lateral_demand_against_2m_comparator_mps2": 3.7174074069492726
+  },
+  "independent_perturbations": {
+    "rotation": {
+      "route_length_m": 452.85636787410334,
+      "cap_mps": 4.997,
+      "model_time_s": 106.18225038342973,
+      "deadline_margin_model_s": -6.182250383429732,
+      "needed_reference_average_mps": 4.528563678741033,
+      "speed_cap_only_lower_bound_s": 90.62564896419919,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 93.49347100742513,
+      "max_abs_curvature_per_m": 0.18147864513238496,
+      "peak_curvature_station_m": 81.97400036573173,
+      "curvature_capped_distance_m": 240.92358644074812,
+      "lateral_demand_against_2m_comparator_mps2": 3.7174074069493463,
+      "axis_scale_xy": [
+        1.0,
+        1.0
+      ],
+      "rotation_deg": 37.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": -8.810729923425242e-13,
+      "matched_station_signed_curvature_residual_per_m": 3.719941021884665e-14
+    },
+    "translation": {
+      "route_length_m": 452.85636787410306,
+      "cap_mps": 4.997,
+      "model_time_s": 106.18225038343138,
+      "deadline_margin_model_s": -6.182250383431381,
+      "needed_reference_average_mps": 4.528563678741031,
+      "speed_cap_only_lower_bound_s": 90.62564896419913,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 93.49347100742507,
+      "max_abs_curvature_per_m": 0.18147864513242376,
+      "peak_curvature_station_m": 81.97400036573168,
+      "curvature_capped_distance_m": 240.92358644074798,
+      "lateral_demand_against_2m_comparator_mps2": 3.71740740694886,
+      "axis_scale_xy": [
+        1.0,
+        1.0
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        431.25,
+        -283.75
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": 7.673861546209082e-13,
+      "matched_station_signed_curvature_residual_per_m": 8.744394097703889e-14
+    },
+    "rotation_and_translation": {
+      "route_length_m": 452.85636787410476,
+      "cap_mps": 4.997,
+      "model_time_s": 106.18225038344708,
+      "deadline_margin_model_s": -6.182250383447084,
+      "needed_reference_average_mps": 4.5285636787410475,
+      "speed_cap_only_lower_bound_s": 90.62564896419947,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 93.49347100742541,
+      "max_abs_curvature_per_m": 0.18147864513239187,
+      "peak_curvature_station_m": 81.97400036573198,
+      "curvature_capped_distance_m": 240.9235864407489,
+      "lateral_demand_against_2m_comparator_mps2": 3.7174074069570087,
+      "axis_scale_xy": [
+        1.0,
+        1.0
+      ],
+      "rotation_deg": 137.0,
+      "translation_xy_m": [
+        -8120.0,
+        3180.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": 1.6470380614919122e-11,
+      "matched_station_signed_curvature_residual_per_m": 9.687806112879116e-13
+    },
+    "scale_both_minus_5pct": {
+      "route_length_m": 430.2135494803988,
+      "cap_mps": 4.997,
+      "model_time_s": 100.44312232995927,
+      "deadline_margin_model_s": -0.4431223299592659,
+      "needed_reference_average_mps": 4.302135494803988,
+      "speed_cap_only_lower_bound_s": 86.09436651598935,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 88.96218855921529,
+      "max_abs_curvature_per_m": 0.17550449332966608,
+      "peak_curvature_station_m": 77.94809955742417,
+      "curvature_capped_distance_m": 241.33930824510176,
+      "lateral_demand_against_2m_comparator_mps2": 3.560464138466536,
+      "axis_scale_xy": [
+        0.95,
+        0.95
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": -5.739128053471347,
+      "matched_station_signed_curvature_residual_per_m": 3.3217786160610885e-14
+    },
+    "scale_both_plus_5pct": {
+      "route_length_m": 475.49918626780885,
+      "cap_mps": 4.997,
+      "model_time_s": 109.17386372107161,
+      "deadline_margin_model_s": -9.173863721071612,
+      "needed_reference_average_mps": 4.7549918626780885,
+      "speed_cap_only_lower_bound_s": 95.15693141240922,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 98.02475345563516,
+      "max_abs_curvature_per_m": 0.18334902287610005,
+      "peak_curvature_station_m": 85.9998528265648,
+      "curvature_capped_distance_m": 241.49958671645814,
+      "lateral_demand_against_2m_comparator_mps2": 3.5206514482496334,
+      "axis_scale_xy": [
+        1.05,
+        1.05
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": 2.991613337640999,
+      "matched_station_signed_curvature_residual_per_m": 3.0992569621801636e-14
+    },
+    "scale_x_minus_5pct": {
+      "route_length_m": 438.50910855971284,
+      "cap_mps": 4.997,
+      "model_time_s": 102.3827487423455,
+      "deadline_margin_model_s": -2.3827487423454983,
+      "needed_reference_average_mps": 4.385091085597129,
+      "speed_cap_only_lower_bound_s": 87.75447439658052,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 90.62229643980646,
+      "max_abs_curvature_per_m": 0.18685042781330527,
+      "peak_curvature_station_m": 79.91054370108662,
+      "curvature_capped_distance_m": 231.7405767331512,
+      "lateral_demand_against_2m_comparator_mps2": 3.5551249656250135,
+      "axis_scale_xy": [
+        0.95,
+        1.0
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": -3.799501641085115
+    },
+    "scale_x_plus_5pct": {
+      "route_length_m": 467.32852964323735,
+      "cap_mps": 4.997,
+      "model_time_s": 107.2359240428774,
+      "deadline_margin_model_s": -7.2359240428774,
+      "needed_reference_average_mps": 4.673285296432374,
+      "speed_cap_only_lower_bound_s": 93.52181902005951,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 96.38964106328545,
+      "max_abs_curvature_per_m": 0.16945174482503633,
+      "peak_curvature_station_m": 83.96919035300948,
+      "curvature_capped_distance_m": 241.9112388741464,
+      "lateral_demand_against_2m_comparator_mps2": 3.5249318435652883,
+      "axis_scale_xy": [
+        1.05,
+        1.0
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": 1.0536736594467868
+    },
+    "scale_y_minus_5pct": {
+      "route_length_m": 444.6888140280881,
+      "cap_mps": 4.997,
+      "model_time_s": 102.99316068205567,
+      "deadline_margin_model_s": -2.9931606820556738,
+      "needed_reference_average_mps": 4.446888140280881,
+      "speed_cap_only_lower_bound_s": 88.9911575001177,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 91.85897954334364,
+      "max_abs_curvature_per_m": 0.17484234078938865,
+      "peak_curvature_station_m": 79.94405645448774,
+      "curvature_capped_distance_m": 239.8321693634632,
+      "lateral_demand_against_2m_comparator_mps2": 3.4963472667397393,
+      "axis_scale_xy": [
+        1.0,
+        0.95
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": -3.1890897013749395
+    },
+    "scale_y_plus_5pct": {
+      "route_length_m": 461.1487848077679,
+      "cap_mps": 4.997,
+      "model_time_s": 107.10438335959144,
+      "deadline_margin_model_s": -7.104383359591438,
+      "needed_reference_average_mps": 4.6114878480776795,
+      "speed_cap_only_lower_bound_s": 92.28512803837661,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 95.15295008160255,
+      "max_abs_curvature_per_m": 0.19258190252283197,
+      "peak_curvature_station_m": 83.93607350780607,
+      "curvature_capped_distance_m": 233.32229957229427,
+      "lateral_demand_against_2m_comparator_mps2": 3.47239705375159,
+      "axis_scale_xy": [
+        1.0,
+        1.05
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.0,
+      "time_delta_s": 0.9221329761608246
+    },
+    "cap_minus_5pct": {
+      "route_length_m": 452.85636787410357,
+      "cap_mps": 4.7471499999999995,
+      "model_time_s": 107.50464378385502,
+      "deadline_margin_model_s": -7.504643783855016,
+      "needed_reference_average_mps": 4.528563678741036,
+      "speed_cap_only_lower_bound_s": 95.39541996231499,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 98.08217408676335,
+      "max_abs_curvature_per_m": 0.18147864513238052,
+      "peak_curvature_station_m": 81.97400036573177,
+      "curvature_capped_distance_m": 224.42881807447296,
+      "lateral_demand_against_2m_comparator_mps2": 3.7174074069492726,
+      "axis_scale_xy": [
+        1.0,
+        1.0
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 0.95,
+      "time_delta_s": 1.322393400424403,
+      "matched_station_signed_curvature_residual_per_m": 2.168404344971009e-14
+    },
+    "cap_plus_5pct": {
+      "route_length_m": 452.85636787410357,
+      "cap_mps": 5.24685,
+      "model_time_s": 105.28943439505119,
+      "deadline_margin_model_s": -5.289434395051188,
+      "needed_reference_average_mps": 4.528563678741036,
+      "speed_cap_only_lower_bound_s": 86.31014187066593,
+      "longitudinal_envelope_lower_bound_without_curvature_s": 89.35963369754776,
+      "max_abs_curvature_per_m": 0.18147864513238052,
+      "peak_curvature_station_m": 81.97400036573177,
+      "curvature_capped_distance_m": 245.92200109719533,
+      "lateral_demand_against_2m_comparator_mps2": 3.7174074069492726,
+      "axis_scale_xy": [
+        1.0,
+        1.0
+      ],
+      "rotation_deg": 0.0,
+      "translation_xy_m": [
+        0.0,
+        0.0
+      ],
+      "speed_cap_scale": 1.05,
+      "time_delta_s": -0.8928159883794251,
+      "matched_station_signed_curvature_residual_per_m": 2.168404344971009e-14
+    }
+  },
+  "assumptions": {
+    "geometry_deadline_s": 100.0,
+    "smoothing_m": 4.0,
+    "forward_curvature_preview_m": 8.0,
+    "lateral_envelope_mps2": 1.8,
+    "longitudinal_acceleration_mps2": 1.5,
+    "longitudinal_deceleration_mps2": 1.2,
+    "final_speed_cap_mps": 1.2,
+    "published_reference_points": 454
+  },
+  "observed_unchanged_geometry_runs": [
+    {
+      "run": "211929_huanxingzhuanwan_r1",
+      "sdk_event": "platform_end",
+      "task_time_s": 99.217,
+      "peak_vehicle_speed_mps": 4.994,
+      "observed_margin_to_100_s": 0.7830000000000013,
+      "nominal_model_minus_observed_s": 6.9652503834306145
+    },
+    {
+      "run": "212201_huanxingzhuanwan_r1",
+      "sdk_event": "platform_end",
+      "task_time_s": 99.186,
+      "peak_vehicle_speed_mps": 4.996,
+      "observed_margin_to_100_s": 0.813999999999993,
+      "nominal_model_minus_observed_s": 6.996250383430606
+    }
+  ],
+  "archived_static_road_signs": [
+    "NO_SIGN"
+  ],
+  "scope": [
+    "Only the public planar reference and checkpoints are transformed using positive scales. No simulator map, lane widths, obstacle observations or vehicle dimensions are altered.",
+    "All cases vary geometry or the speed cap independently. The +5% cap is a counterfactual above the measured baseline, and achievable speed and live limit compliance were not tested.",
+    "The modeled curvature envelope and terminal speed are different from an observed platform finish. Use the results for sensitivity and conditional time bounds.",
+    "The 2 m curvature comparison is a diagnostic of smoothing sensitivity. It is not measured vehicle lateral acceleration."
+  ],
+  "input_sha256": {
+    "logs/ring08-public-geometry.json": "2ee1851b22db4f8aa03c5ffe0564f79b241036be6d619277603792d29da37e09",
+    "tools/audit_ring08_generalization.py": "2f0c52a5a079d950334099664c9564ddea961616783252461837543c553cb52b",
+    "tools/audit_ring_geometry_budget.py": "dc97aa7b8225a3d4592eb87b0ac26a06eb3677ecbe2c1942603e323989876863",
+    "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+    "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+    "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+    "logs/runs/211929_huanxingzhuanwan_r1/summary.json": "e50cc83b5f34c18178c446b2d23b2642153d41b7fa66e763f9e1cba7984d1873",
+    "logs/runs/212201_huanxingzhuanwan_r1/summary.json": "63dc19923d1e9ecbe9b7b9cc6e0e6a2cb3d25e96e39de419863df09f7deffafa"
+  }
+}
