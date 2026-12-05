@@ -25,8 +25,20 @@
         "e": 0.003,
         "thr": 0.0,
         "brk": 0.0295,
+        "steer": -0.0069,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.013
+        "brake_feedback": 0.013,
+        "frame_index": 765,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.003 margin=+0.78m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 25.565,
+          "v": 1.142,
+          "thr": 0.0,
+          "brk": 0.0133
+        }
       },
       {
         "sim_t": 29.213,
@@ -37,8 +49,20 @@
         "e": -0.381,
         "thr": 0.0151,
         "brk": 0.0,
+        "steer": 1.0,
         "throttle_feedback": 0.017,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 873,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.623 margin=+0.40m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 29.18,
+          "v": 0.813,
+          "thr": 0.017,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 50.622,
@@ -49,8 +73,20 @@
         "e": -0.525,
         "thr": 0.012,
         "brk": 0.0,
+        "steer": -1.0,
         "throttle_feedback": 0.009,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 1513,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.000 margin=+0.26m",
+        "overlap": "SIDE_LINE",
+        "prior_frame": {
+          "sim_t": 50.589,
+          "v": 3.746,
+          "thr": 0.009,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 80.183,
@@ -61,8 +97,20 @@
         "e": 0.649,
         "thr": 0.0255,
         "brk": 0.0,
+        "steer": 1.0,
         "throttle_feedback": 0.025,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 2396,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.003 margin=+0.14m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 80.15,
+          "v": 4.39,
+          "thr": 0.0255,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 87.573,
@@ -73,8 +121,20 @@
         "e": -0.86,
         "thr": 0.023,
         "brk": 0.0,
+        "steer": -1.0,
         "throttle_feedback": 0.02,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 2617,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.007 margin=-0.07m \u8fb9\u754c\u9650\u901f",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 87.54,
+          "v": 4.507,
+          "thr": 0.0205,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 116.633,
@@ -85,8 +145,20 @@
         "e": -0.623,
         "thr": 0.003,
         "brk": 0.0,
+        "steer": -1.0,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.012
+        "brake_feedback": 0.012,
+        "frame_index": 3485,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.044 margin=+0.16m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 116.599,
+          "v": 3.122,
+          "thr": 0.0,
+          "brk": 0.0119
+        }
       },
       {
         "sim_t": 118.573,
@@ -97,8 +169,20 @@
         "e": 0.01,
         "thr": 0.0,
         "brk": 0.0,
+        "steer": 0.5561,
         "throttle_feedback": 0.013,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3543,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.009 margin=+0.77m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 118.54,
+          "v": 1.564,
+          "thr": 0.013,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 119.508,
@@ -109,8 +193,20 @@
         "e": 0.041,
         "thr": 0.0,
         "brk": 0.0101,
+        "steer": -0.2632,
         "throttle_feedback": 0.013,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3571,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.005 margin=+0.74m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 119.475,
+          "v": 1.437,
+          "thr": 0.013,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 119.542,
@@ -121,8 +217,20 @@
         "e": 0.053,
         "thr": 0.0,
         "brk": 0.0249,
+        "steer": -0.1798,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.01
+        "brake_feedback": 0.01,
+        "frame_index": 3572,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.005 margin=+0.73m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 119.508,
+          "v": 1.609,
+          "thr": 0.0,
+          "brk": 0.0101
+        }
       },
       {
         "sim_t": 122.853,
@@ -133,8 +241,20 @@
         "e": -0.171,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": 0.3512,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3671,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.170 margin=+0.61m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 122.82,
+          "v": 1.41,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 133.262,
@@ -145,8 +265,20 @@
         "e": -0.614,
         "thr": 0.003,
         "brk": 0.0,
+        "steer": -1.0,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.016
+        "brake_feedback": 0.016,
+        "frame_index": 3982,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.000 margin=+0.17m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 133.228,
+          "v": 4.239,
+          "thr": 0.0,
+          "brk": 0.0159
+        }
       }
     ]
   },
@@ -174,8 +306,20 @@
         "e": 0.002,
         "thr": 0.0,
         "brk": 0.0303,
+        "steer": -0.0104,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.013
+        "brake_feedback": 0.013,
+        "frame_index": 821,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.003 margin=+0.78m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 27.434,
+          "v": 1.13,
+          "thr": 0.0,
+          "brk": 0.0132
+        }
       },
       {
         "sim_t": 31.478,
@@ -186,8 +330,20 @@
         "e": -0.009,
         "thr": 0.017,
         "brk": 0.0,
+        "steer": 1.0,
         "throttle_feedback": 0.017,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 941,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.007 margin=+0.78m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 31.444,
+          "v": 0.956,
+          "thr": 0.017,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 114.986,
@@ -198,8 +354,20 @@
         "e": 0.023,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": -0.0325,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3436,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.006 margin=+0.76m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 114.953,
+          "v": 1.361,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 118.866,
@@ -210,8 +378,20 @@
         "e": 0.006,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": -0.0069,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3552,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.001 margin=+0.78m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 118.833,
+          "v": 1.238,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 120.136,
@@ -222,8 +402,20 @@
         "e": -0.142,
         "thr": 0.0,
         "brk": 0.0136,
+        "steer": 0.357,
         "throttle_feedback": 0.013,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3590,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.170 margin=+0.64m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 120.103,
+          "v": 1.176,
+          "thr": 0.0128,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 121.376,
@@ -234,8 +426,20 @@
         "e": -0.182,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": 0.2279,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3627,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.030 margin=+0.60m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 121.343,
+          "v": 1.307,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 122.579,
@@ -246,8 +450,20 @@
         "e": -0.103,
         "thr": 0.0,
         "brk": 0.0103,
+        "steer": 0.1173,
         "throttle_feedback": 0.013,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3663,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.006 margin=+0.68m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 122.546,
+          "v": 1.272,
+          "thr": 0.0129,
+          "brk": 0.0
+        }
       }
     ]
   },
@@ -275,8 +491,20 @@
         "e": -0.013,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": 0.0511,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 769,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.015 margin=+0.77m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 25.765,
+          "v": 1.109,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 109.994,
@@ -287,8 +515,20 @@
         "e": 0.009,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": -0.0098,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3285,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=+0.010 margin=+0.78m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 109.961,
+          "v": 1.339,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       },
       {
         "sim_t": 111.263,
@@ -299,8 +539,20 @@
         "e": -0.014,
         "thr": 0.0,
         "brk": 0.02,
+        "steer": 0.3097,
         "throttle_feedback": 0.0,
-        "brake_feedback": 0.0
+        "brake_feedback": 0.0,
+        "frame_index": 3323,
+        "element": "\u73af\u5c9b\u9a76\u5165\u3001\u9a76\u51fa",
+        "gear_feedback": "DRIVE",
+        "note": "kappa=-0.000 margin=+0.77m",
+        "overlap": "",
+        "prior_frame": {
+          "sim_t": 111.23,
+          "v": 1.342,
+          "thr": 0.0,
+          "brk": 0.0
+        }
       }
     ]
   }

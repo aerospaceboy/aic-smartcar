@@ -22,10 +22,18 @@ def summarize(folder):
         if abs(steer) >= .8 and (not signs or signs[-1][0] != (steer > 0)):
             signs.append((steer > 0, float(row["sim_t"])))
     errors = np.array([float(row["e"]) for row in moving])
-    event_fields = ("sim_t", "s", "v", "a", "v_target", "e", "thr", "brk",
+    event_fields = ("sim_t", "s", "v", "a", "v_target", "e", "thr", "brk", "steer",
                     "throttle_feedback", "brake_feedback")
-    accel_events = [{k: float(row[k]) if row[k] else None for k in event_fields}
-                    for row in rows if abs(float(row["a"])) > 5]
+    accel_events = []
+    for i, row in enumerate(rows):
+        if abs(float(row["a"])) <= 5:
+            continue
+        event = {k: float(row[k]) if row[k] else None for k in event_fields}
+        event.update(frame_index=i, element=row["element"], gear_feedback=row["gear_feedback"],
+                     note=row["note"], overlap=row["boundary_overlap"])
+        if i:
+            event["prior_frame"] = {k: float(rows[i - 1][k]) for k in ("sim_t", "v", "thr", "brk")}
+        accel_events.append(event)
     return {
         "run": folder.name, "revision": summary.get("code_revision"),
         "csv_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "moving_frames": len(moving),

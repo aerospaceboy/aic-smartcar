@@ -1,0 +1,3 @@
+# Preserve the recorded Windows evidence byte-for-byte on checkout.
+logs/runs/201042_xiepoboche_r1/* -text
+logs/runs/201306_xiepoboche_r1/* -text

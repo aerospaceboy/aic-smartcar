@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T20:11:15+08:00",
+  "updated": "2026-12-05T20:26:45+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "本轮执行状态见precision_training与逐场景档案。",
+    "paused_work": "仅离线核查；桌面操作与真实仿真须等待用户明确恢复授权。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1660,7 +1660,11 @@
     "candidate": "5ec458a",
     "report": "logs/basic-precision.json",
     "historical_base_training": 3100,
-    "confirmed_basic_delta": 40.0
+    "confirmed_basic_delta": 40.0,
+    "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
+    "offline_repeat_audit": "logs/precision-repeat-evidence.json",
+    "next_scene": "13",
+    "live_training_authorized": false
   },
   "training_log_confirmations": {
     "194512_shangxiapotingche_r1": {
