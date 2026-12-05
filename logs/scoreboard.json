@@ -1081,10 +1081,70 @@
         "max_kmh": 16.39,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\004512_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T09:54:32",
+        "score": null,
+        "time_s": 95.007,
+        "arrived": false,
+        "a_over_5": 190,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 8.32,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\095233_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T09:55:59",
+        "score": null,
+        "time_s": 45.127,
+        "arrived": true,
+        "a_over_5": 87,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 10.88,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T09:57:29",
+        "score": null,
+        "time_s": 45.164,
+        "arrived": true,
+        "a_over_5": 11,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 10.86,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\095613_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T09:59:22",
+        "score": null,
+        "time_s": 75.01,
+        "arrived": true,
+        "a_over_5": 73,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 8.57,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\095742_chunzhichedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T10:03:11",
+        "score": null,
+        "time_s": 56.04,
+        "arrived": true,
+        "a_over_5": 16,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 8.32,
+        "end_reason": "任务状态机完成（驻车保持结束）",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\100142_chunzhichedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 2 帧；压线 2064 帧"
+    "loss_reason": "加速度超限 16 帧"
   },
   "pingxingchedaoboche": {
     "runs": [
@@ -1099,10 +1159,22 @@
         "max_kmh": 16.31,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\004714_pingxingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T10:01:32",
+        "score": null,
+        "time_s": 95.002,
+        "arrived": false,
+        "a_over_5": 507,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 11.07,
+        "end_reason": "超时 95s 强制退出",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\095925_pingxingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 3 帧"
+    "loss_reason": "未到达终点；加速度超限 507 帧"
   },
   "xiepoboche": {
     "runs": [

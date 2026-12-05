@@ -1,0 +1,37 @@
+{
+  "scene": "chunzhichedaoboche",
+  "task": "泊车任务",
+  "round": 1,
+  "tag": "",
+  "end_reason": "任务状态机完成（驻车保持结束）",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 34.261,
+  "progress_end_m": 33.139,
+  "min_dist_to_goal_m": 0.96,
+  "arrived": true,
+  "task_time_s": 45.127,
+  "frames": 1350,
+  "max_speed_mps": 3.022,
+  "max_speed_kmh": 10.88,
+  "a_max": 6.84,
+  "a_min": -6.91,
+  "a_over_5": 87,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.547,
+  "min_gap_m": null,
+  "final_speed_mps": -0.044,
+  "scene_exited": true,
+  "scene_log_bytes": 16264,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\03_mid_51pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\04_q3_75pct.jpg",
+      "05_final": "F:\\aic智能驾驶\\logs\\runs\\095443_chunzhichedaoboche_r1\\05_final_95pct.jpg"
+    }
+  }
+}

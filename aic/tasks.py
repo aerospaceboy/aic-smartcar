@@ -19,6 +19,8 @@ from . import params as P
 from .controller import VehicleController, VehicleState
 from .geometry import RoutePath
 from .launch_stop import HoldStop, PrecisionStop
+from .parking import dock_command as _dock
+from .parking import wrap as _wrap
 
 VEHICLE_TYPES = {
     ObstacleType.CAR, ObstacleType.TRUCK, ObstacleType.BUS,
@@ -320,6 +322,81 @@ class RingTurnTask(TurnTask):
     a_lat_max = 1.6
 
 
+
+class ParkTask(TurnTask):
+    """21/22/23/24 泊车：沿参考路线进近 -> 末段降速贴入 -> 位姿容差判定 -> 驻车保持。
+
+    车位几何来自 `PARKING_SLOT`（合法字段），不含任何固定坐标或固定动作序列；
+    接近容差后由 `ParkPlanner` 判定完成，并做与相邻车辆的包围盒净空保护。
+    """
+
+    key = "park"
+    title = "泊车任务"
+    a_lat_max = 1.2            # 泊车区低速，横向加速度更保守
+    v_cruise_hint = 3.0
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        from .parking import ParkPlanner, car_clearance, find_slot
+
+        self._find_slot = find_slot
+        self._clearance = car_clearance
+        from .launch_stop import PulseCreep
+
+        self.planner = ParkPlanner()
+        self.slot = None
+        self.note = ""
+        self._creep = PulseCreep(thr=0.020, on=2)
+        self._t_insert = 0.0
+
+    def step(self, msg, st, dt):
+        if self.slot is None:
+            self.slot = self._find_slot(msg, st.d_goal)
+        if self.slot is None:                     # 场景未发布车位 -> 退化为精停（记录原因）
+            self.note = "未发现 PARKING_SLOT，退化为终点精停"
+            return super().step(msg, st, dt)
+
+        v_curve = self.tools.speed_for_curvature(st.s, self.ctrl.lon.v_cruise, self.sp.a_lat_max,
+                                                 self.sp.turn_lookahead)
+        v_cap = min(self.ctrl.taper_speed(st.d_goal), v_curve)
+        clear = self._clearance(msg)
+        phase, v_lim, brake, done = self.planner.step(
+            self.slot, st.d_goal, st.yaw, st.v, clear, dt, v_cap)
+        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
+        self.note = self.planner.note
+
+        if phase == "INSERT":
+            self._t_insert += dt
+            if clear < 0.30:                                   # 贴车保护
+                vc = self.ctrl.brake_cmd(0.18, steer)
+            elif st.d_goal > 0.22:                              # 仍在外侧：低速入位 P 控制（前进贴入）
+                tgt_yaw = self.planner.target_heading(self.slot, st.yaw)
+                d_steer, v_t, d_brake, arrived = _dock(st.x, st.y, st.yaw, self.slot, tgt_yaw, st.v)
+                if d_brake > 0:
+                    vc = self.ctrl.brake_cmd(d_brake, d_steer)
+                else:
+                    vc = self.ctrl.compute(st, dt, v_t)
+                    vc.steering = d_steer
+            elif st.v > 0.05:                                   # 已到位置：收速
+                vc = self.ctrl.brake_cmd(0.08, steer)
+            else:                                               # 静止且到位 -> 驻车保持
+                vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=steer)
+                self.planner.hold_t += dt
+                if self.planner.hold_t >= self.planner.hold_sec:
+                    self.planner.done = True
+                    done = True
+            if self._t_insert > 16.0 and not done:              # 入位超时兜底：驻车结束并记录原因
+                self.planner.done = True
+                done = True
+                self.note += " | 入位超时，按当前位置驻车"
+        elif brake > 0:
+            vc = self.ctrl.brake_cmd(brake, steer)
+        else:
+            vc = self.ctrl.compute(st, dt, max(0.0, v_lim))
+            vc.steering = steer
+        return TaskOutput(vc, done, note=f"[{phase}] {self.note} hd={math.degrees(abs(_wrap(self.planner.target_heading(self.slot, st.yaw) - st.yaw))):.0f}°", v_target=v_lim)
+
+
 class SpeedLimitTask(TaskBase):
     """09 限速行驶：按限速标志规定速度行驶，全程不超限。"""
 
@@ -366,10 +443,10 @@ REGISTRY: dict[str, type[TaskBase]] = {
     "wubaohuzuozhuan": TurnTask,       # 19 无保护左转
     "youxingrenyouzhuan": TurnTask,    # 20 有行人右转
     "lvdengjinxing": StopTask,         # 25 绿灯禁行
-    "chunzhichedaoboche": StopTask,    # 21 垂直泊车
-    "pingxingchedaoboche": StopTask,   # 22 平行泊车
-    "yixingchedaoboche": StopTask,     # 23 异形泊车
-    "xiepoboche": StopTask,            # 24 斜坡泊车
+    "chunzhichedaoboche": ParkTask,    # 21 垂直泊车
+    "pingxingchedaoboche": ParkTask,   # 22 平行泊车
+    "yixingchedaoboche": ParkTask,     # 23 异形泊车
+    "xiepoboche": ParkTask,            # 24 斜坡泊车
 }
 
 

@@ -1,0 +1,36 @@
+{
+  "scene": "chunzhichedaoboche",
+  "task": "02 车辆停止",
+  "round": 1,
+  "tag": "",
+  "end_reason": "超时 95s 强制退出",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 34.261,
+  "progress_end_m": 27.805,
+  "min_dist_to_goal_m": 5.76,
+  "arrived": false,
+  "task_time_s": 95.022,
+  "frames": 2843,
+  "max_speed_mps": 2.301,
+  "max_speed_kmh": 8.28,
+  "a_max": 3.69,
+  "a_min": -57.48,
+  "a_over_5": 1,
+  "lane_cross_frames": 1955,
+  "max_abs_e_m": 2.294,
+  "min_gap_m": null,
+  "final_speed_mps": 0.0,
+  "scene_exited": true,
+  "scene_log_bytes": 16337,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1\\03_mid_50pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\094916_chunzhichedaoboche_r1\\04_q3_76pct.jpg"
+    }
+  }
+}
