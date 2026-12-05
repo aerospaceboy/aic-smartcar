@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:35:27",
+  "updated": "2026-12-05T14:37:56",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -427,7 +427,9 @@
       "marking_stationary_21": "logs/runs/141446_chunzhichedaoboche_r1/summary.json",
       "oblique_23_ack": "logs/runs/141536_yixingchedaoboche_r1/summary.json",
       "marking_low_speed_21": "logs/runs/142752_chunzhichedaoboche_r1/summary.json",
-      "marking_staging_adjust_21": "logs/runs/143041_chunzhichedaoboche_r1/summary.json"
+      "marking_staging_adjust_21": "logs/runs/143041_chunzhichedaoboche_r1/summary.json",
+      "incline_24_last_traction": "logs/runs/143329_xiepoboche_r1/summary.json",
+      "retained_candidate": "已证坡顶P挡保持及换R，保留0.180m现有扫掠余量；低收益R脉冲已回退"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -518,9 +520,10 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 128,
+    "unit_tests": 127,
     "baseline_official_total": 420.0,
-    "branch": "aerospaceboy"
+    "branch": "aerospaceboy",
+    "official_score_delta": 0
   },
   "checkpoint": {
     "branch": "aerospaceboy",
@@ -539,32 +542,18 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_141445/",
       "latest_completed": [
-        "park21-stationary-2mps",
-        "park21-stationary-calibrated"
+        "park24-reverse-traction"
       ],
-      "current": "logs/runs/143329_xiepoboche_r1/"
+      "current": null
     },
     "pending": [
-      "21标线候选、23静止规划、24坡道换段复测",
-      "VLA字段自然结束及两类近拍",
-      "01/02/16回归，08、17/18/19/20/25取证",
-      "L4/L5完整长度实跑"
+      "平台核对缺分轮次及VLA结束请求HTTP 400",
+      "参赛队审查合法泊车、完整超车、连续道路时限及VLA视觉导航核心候选",
+      "确认官方多车协仿真资源"
     ],
-    "pending_runs": [
-      {
-        "scene": "xiepoboche",
-        "tag": "park24-reverse-traction",
-        "opts": [
-          "--task",
-          "park-slope-probe",
-          "--v-cruise",
-          "3",
-          "--timeout",
-          "110"
-        ]
-      }
-    ],
-    "active_runner": "Windows unified shell session 11633, serial SmartCar ports 5061/5063 during this chat"
+    "pending_runs": [],
+    "active_runner": null,
+    "latest_commit_command": "git log -1 --oneline"
   },
   "historical_runtime_regression": {
     "01": {

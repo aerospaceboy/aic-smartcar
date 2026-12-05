@@ -4630,10 +4630,212 @@
         "max_kmh": 10.92,
         "end_reason": "脚本时限 90s 到达，任务未验证",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\134613_xiepoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T14:37:56",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park24-reverse-traction",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 3.243,
+          "heading_error_deg": 41.43,
+          "footprint_margin_m": -3.233,
+          "min_obstacle_clearance_m": 0.86,
+          "hold_s": 0.0,
+          "complete": false,
+          "last_planning_geometry": {
+            "center_xy_yaw": [
+              -6.535,
+              11.653,
+              -1.5668867892704292
+            ],
+            "body_length_m": 4.814,
+            "body_width_m": 2.18,
+            "slot_corners": [
+              [
+                -8.84,
+                -5.59
+              ],
+              [
+                -11.34,
+                -5.59
+              ],
+              [
+                -11.34,
+                -0.08999999999999994
+              ],
+              [
+                -8.84,
+                -0.08999999999999977
+              ]
+            ],
+            "obstacle_corners": [
+              [
+                [
+                  -8.934999999999999,
+                  -10.97
+                ],
+                [
+                  -10.625,
+                  -10.97
+                ],
+                [
+                  -10.625,
+                  -6.970000000000001
+                ],
+                [
+                  -8.934999999999999,
+                  -6.970000000000001
+                ]
+              ],
+              [
+                [
+                  -8.875,
+                  1.79
+                ],
+                [
+                  -10.684999999999999,
+                  1.79
+                ],
+                [
+                  -10.684999999999999,
+                  5.79
+                ],
+                [
+                  -8.875,
+                  5.79
+                ]
+              ]
+            ]
+          },
+          "attempts": [
+            {
+              "s": 22.33,
+              "t": 23.14,
+              "distance_m": 15.915,
+              "reason": "no checked arc family with reserved swept-body clearance"
+            },
+            {
+              "s": 23.35,
+              "t": 23.55,
+              "distance_m": 14.923,
+              "reason": "checked-arc-family"
+            }
+          ],
+          "plan": "checked-arc-family",
+          "pre_align": [
+            -7.24,
+            -6.59,
+            -1.571
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 32.0,
+              "length_m": 16.115,
+              "curvature_per_m": 0.03125,
+              "start_pose": [
+                -6.540668814969634,
+                13.102988918763465,
+                -1.5668867892704292
+              ],
+              "end_pose": [
+                -2.5077494908184157,
+                -2.3236288429498373,
+                -1.063299221328044
+              ]
+            },
+            {
+              "gear": "R",
+              "radius_m": 4.046,
+              "length_m": 10.658,
+              "curvature_per_m": -0.24715137367447035,
+              "start_pose": [
+                -2.5077494908184157,
+                -2.3236288429498373,
+                -1.063299221328044
+              ],
+              "end_pose": [
+                -10.09,
+                -4.29,
+                1.5707963267948966
+              ]
+            }
+          ],
+          "slope_cusp_transitions": [
+            {
+              "segment": 1,
+              "requested_t_s": 50.925,
+              "position_error_m": 0.03,
+              "heading_error_deg": 0.648,
+              "parking_feedback_t_s": 50.959,
+              "released_t_s": 51.126
+            }
+          ],
+          "slope_reverse_torque_check": {
+            "start_s": 63.3843842,
+            "start_xy": [
+              -8.102,
+              -0.396
+            ],
+            "start_clearance_m": 0.909502428809712,
+            "measured_throttle_before": 0.018,
+            "pulse_s": 1.013785899999995,
+            "last_s": 64.39811,
+            "last_xy": [
+              -8.146,
+              -0.423
+            ],
+            "last_speed_mps": -0.096,
+            "actual_throttle_at_last_frame": 0.021,
+            "outcome": "pulse_completed",
+            "displacement_m": 0.052
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 3284,
+          "footprint_frames": 3284,
+          "full_footprint_line_overlap_frames": {
+            "MIDDLE_LINE": 672
+          },
+          "first_line_overlap": {
+            "MIDDLE_LINE": {
+              "sim_t": 31.5148144,
+              "vehicle_xy": [
+                -5.821,
+                6.376
+              ],
+              "line_segment_xy": [
+                -4.32,
+                -0.31,
+                -4.32,
+                4.69
+              ],
+              "published_lane_borders": [
+                {
+                  "road": "1",
+                  "lane": "3",
+                  "side": "left",
+                  "type": "MIDDLE_LINE"
+                }
+              ]
+            }
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 110.026,
+        "arrived": false,
+        "a_over_5": 70,
+        "lane": 2264,
+        "min_gap": null,
+        "max_kmh": 10.96,
+        "end_reason": "脚本时限 110s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\143329_xiepoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 63 帧；车身线框重叠 MIDDLE_LINE 663帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 70 帧；车身线框重叠 MIDDLE_LINE 672帧"
   },
   "yixingchedaoboche": {
     "runs": [

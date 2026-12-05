@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from metacar import GearMode, VehicleControl
+from metacar import GearMode
 
 from aic.parking_maneuver import ParkingManeuver
 
@@ -32,23 +32,3 @@ def test_slope_cusp_keeps_p_until_acknowledged_hold_finishes():
 
     assert maneuver.slope_cusp is None
     assert maneuver.index == 1
-
-
-def test_reverse_traction_probe_releases_on_speed_and_does_not_repeat():
-    maneuver = ParkingManeuver(slope_trial=True)
-    vehicle = SimpleNamespace(gear=GearMode.REVERSE, brake=0.0, throttle=0.018)
-    msg = SimpleNamespace(main_vehicle=vehicle)
-    state = SimpleNamespace(v=0.004, a=0.0, sim_t=71.0, x=0.0, y=0.0)
-    for frame in range(12):
-        state.sim_t = 71.0 + frame * 0.1
-        base = VehicleControl(gear=GearMode.REVERSE, throttle=0.018)
-        control = maneuver._slope_reverse_torque(msg, state, 0.1, base, 0.90, 3.28)
-    assert control.throttle == 0.021
-    assert maneuver.slope_reverse_probe is not None
-
-    state.sim_t += 0.1
-    state.v = -0.26
-    base = VehicleControl(gear=GearMode.REVERSE, throttle=0.018)
-    assert maneuver._slope_reverse_torque(msg, state, 0.1, base, 0.90, 3.28).brake == 0.06
-    assert maneuver.slope_reverse_probe["outcome"] == "pulse_completed"
-    assert maneuver._slope_reverse_torque(msg, state, 0.1, base, 0.90, 3.28).throttle == 0.018
