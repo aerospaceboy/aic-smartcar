@@ -142,6 +142,10 @@ class ParkingManeuver:
                 return clear
 
             candidates = [(label, path) for label, path in candidates if path and accepted(path)]
+            if not candidates and hasattr(self, "checked_adjustment"):
+                adjustment = self.checked_adjustment(pose, footprint, accepted)
+                if adjustment and accepted(adjustment):
+                    candidates.append(("parallel-with-forward-adjustment", adjustment))
             if not candidates:
                 for yaw in (target[2], wrap(target[2] + math.pi)):
                     endpoint = _axle_pose((slot.x, slot.y, yaw), self.axle_offset)
