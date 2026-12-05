@@ -610,7 +610,7 @@
     "base": "4e1056e",
     "latest": "git log -1 --oneline",
     "evidence_index": "logs/basic-precision.json",
-    "paused_work": "仅离线核查；桌面操作与真实仿真须等待用户明确恢复授权。",
+    "paused_work": "本轮已获真实训练授权；按13、06、16顺序串行。实体Esc后停止相关操作。",
     "candidate": "5ec458a"
   },
   "historical_runtime_regression": {
@@ -1663,8 +1663,8 @@
     "confirmed_basic_delta": 40.0,
     "frozen_roundabout_run": "200026_huandaoshirushichu_r1",
     "offline_repeat_audit": "logs/precision-repeat-evidence.json",
-    "next_scene": "13",
-    "live_training_authorized": false
+    "next_scene": "06",
+    "live_training_authorized": true
   },
   "training_log_confirmations": {
     "194512_shangxiapotingche_r1": {

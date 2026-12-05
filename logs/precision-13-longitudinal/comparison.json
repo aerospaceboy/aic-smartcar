@@ -1,0 +1,476 @@
+{
+  "timing": "A command is formed after its row's feedback. Delays use positive-time rising edges within 250 ms while the command is sustained. They include SDK sampling and rounding.",
+  "legacy_limit": "For archives without the diagnostic trace, unrounded SDK timestamps, PID outputs and inverse-model targets were not recorded. Display target may differ from controller input.",
+  "runs": [
+    {
+      "run": "200026_huandaoshirushichu_r1",
+      "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "settings": {
+        "task_key": "huandaoshirushichu",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.5,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 4.5,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 198.0,
+        "settlement_wait_s": 15.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "trace_sha256": null,
+      "target_source": "archived display target",
+      "score": 100.0,
+      "score_evidence": "ui_confirmation.json＋result.jpg",
+      "score_hash": "c5074715e8a4615649c1f53730ffa8150ddbe6772327f28fc2a0041eb34b20bf",
+      "route_completion": true,
+      "sdk_end": "platform_end",
+      "footprint_overlaps": {},
+      "whole_run": {
+        "frames": 3911,
+        "entry_speed_mps": 0.0,
+        "time_s": 130.858,
+        "over_5": 7,
+        "max_abs_a_mps2": 6.93,
+        "mean_absolute_speed_error_mps": 1.0248,
+        "target_range_mps": [
+          1.023,
+          5.0
+        ],
+        "target_total_variation_mps": 432.312,
+        "pedal_mode_reversals": 117,
+        "inverse_net_at_brake_to_throttle_mps2": null,
+        "steer_at_or_above_0_98": 196,
+        "throttle_rise_delay": {
+          "matched_rises": 204,
+          "median_s": 0.033,
+          "p95_s": 0.034
+        },
+        "brake_rise_delay": {
+          "matched_rises": 117,
+          "median_s": 0.033,
+          "p95_s": 0.034
+        }
+      },
+      "regions": {
+        "42-48m": {
+          "frames": 150,
+          "entry_speed_mps": 0.924,
+          "time_s": 4.983,
+          "over_5": 2,
+          "max_abs_a_mps2": 5.539,
+          "mean_absolute_speed_error_mps": 0.4873,
+          "target_range_mps": [
+            1.023,
+            3.181
+          ],
+          "target_total_variation_mps": 4.233,
+          "pedal_mode_reversals": 6,
+          "inverse_net_at_brake_to_throttle_mps2": null,
+          "steer_at_or_above_0_98": 68,
+          "throttle_rise_delay": {
+            "matched_rises": 5,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          },
+          "brake_rise_delay": {
+            "matched_rises": 3,
+            "median_s": 0.034,
+            "p95_s": 0.034
+          }
+        },
+        "404.5-414.9m": {
+          "frames": 229,
+          "entry_speed_mps": 1.53,
+          "time_s": 7.627,
+          "over_5": 5,
+          "max_abs_a_mps2": 6.93,
+          "mean_absolute_speed_error_mps": 0.2196,
+          "target_range_mps": [
+            1.314,
+            1.549
+          ],
+          "target_total_variation_mps": 5.317,
+          "pedal_mode_reversals": 12,
+          "inverse_net_at_brake_to_throttle_mps2": null,
+          "steer_at_or_above_0_98": 0,
+          "throttle_rise_delay": {
+            "matched_rises": 8,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          },
+          "brake_rise_delay": {
+            "matched_rises": 10,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          }
+        }
+      },
+      "hold_time_s": null,
+      "windows": 7
+    },
+    {
+      "run": "203252_huandaoshirushichu_r1",
+      "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "settings": {
+        "task_key": "huandaoshirushichu",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.5,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 4.5,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 198.0,
+        "settlement_wait_s": 22.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "trace_sha256": "957e3a59ff25763779d2af33d02999022b55f7670564b083f22f8625ec18331c",
+      "target_source": "controller input",
+      "score": null,
+      "score_evidence": "无本轮可核实官方分",
+      "score_hash": "",
+      "route_completion": true,
+      "sdk_end": "platform_end",
+      "footprint_overlaps": {},
+      "whole_run": {
+        "frames": 3844,
+        "entry_speed_mps": 0.0,
+        "time_s": 128.792,
+        "over_5": 8,
+        "max_abs_a_mps2": 7.08,
+        "mean_absolute_speed_error_mps": 0.9697,
+        "target_range_mps": [
+          1.0232056853799691,
+          5.0
+        ],
+        "target_total_variation_mps": 432.6705,
+        "pedal_mode_reversals": 115,
+        "inverse_net_at_brake_to_throttle_mps2": [
+          0.04149079518900095,
+          0.09606135295501766,
+          0.05005214272732195,
+          0.11555759799963677,
+          0.11636009749310094,
+          0.1030682111268243,
+          0.11177038208762058,
+          0.16551745646902644,
+          0.12832080648432834,
+          0.13553283967528676,
+          0.11101746447888083,
+          0.10903021231448529,
+          0.12214015937217959,
+          0.10078656809745219,
+          0.14756325803201067,
+          0.1090286199892732,
+          0.1452795813711948,
+          0.15059071715054254,
+          0.005525189495712499,
+          0.0124606482542561,
+          0.11564455512149571,
+          0.12152603685961247,
+          0.04702843303031609,
+          0.008554556841215644,
+          0.14995451903520177,
+          0.1642090370512148,
+          0.12890037711709837,
+          0.1620317847460953,
+          0.14696392362034516,
+          0.1368181484413757,
+          0.10371085233727531,
+          0.15229994958987636,
+          0.16419709987451472,
+          0.1227791611814402,
+          0.12334590632637459,
+          0.12521562150846888,
+          0.1538283828277727,
+          0.15511354546800232,
+          0.17941530529066543,
+          0.14703191602023746,
+          0.14714952156505198,
+          0.14667626379338625,
+          0.18404800439903488,
+          0.1530641391916614,
+          0.16989234365554812,
+          0.16429177853538915,
+          0.10135939278134161,
+          0.11002297589917764,
+          0.15684969910603966,
+          0.08320376919476184,
+          0.06391855453720303,
+          0.05354318471443344,
+          0.09881670114808877,
+          0.10230211134538955,
+          0.08254341529382603,
+          0.08256009630967637,
+          0.09671941061031963
+        ],
+        "steer_at_or_above_0_98": 198,
+        "throttle_rise_delay": {
+          "matched_rises": 191,
+          "median_s": 0.034,
+          "p95_s": 0.034
+        },
+        "brake_rise_delay": {
+          "matched_rises": 116,
+          "median_s": 0.033,
+          "p95_s": 0.034
+        }
+      },
+      "regions": {
+        "42-48m": {
+          "frames": 149,
+          "entry_speed_mps": 0.912,
+          "time_s": 4.954,
+          "over_5": 2,
+          "max_abs_a_mps2": 7.08,
+          "mean_absolute_speed_error_mps": 0.503,
+          "target_range_mps": [
+            1.023210044351749,
+            3.163434994638314
+          ],
+          "target_total_variation_mps": 4.2514,
+          "pedal_mode_reversals": 6,
+          "inverse_net_at_brake_to_throttle_mps2": [
+            0.09606135295501766,
+            0.05005214272732195,
+            0.11555759799963677
+          ],
+          "steer_at_or_above_0_98": 68,
+          "throttle_rise_delay": {
+            "matched_rises": 4,
+            "median_s": 0.034,
+            "p95_s": 0.034
+          },
+          "brake_rise_delay": {
+            "matched_rises": 3,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          }
+        },
+        "404.5-414.9m": {
+          "frames": 228,
+          "entry_speed_mps": 1.495,
+          "time_s": 7.607,
+          "over_5": 5,
+          "max_abs_a_mps2": 5.612,
+          "mean_absolute_speed_error_mps": 0.2126,
+          "target_range_mps": [
+            1.3154151766846054,
+            1.5497648799977646
+          ],
+          "target_total_variation_mps": 5.2696,
+          "pedal_mode_reversals": 11,
+          "inverse_net_at_brake_to_throttle_mps2": [
+            0.06391855453720303,
+            0.05354318471443344,
+            0.09881670114808877,
+            0.10230211134538955,
+            0.08254341529382603,
+            0.08256009630967637
+          ],
+          "steer_at_or_above_0_98": 0,
+          "throttle_rise_delay": {
+            "matched_rises": 6,
+            "median_s": 0.034,
+            "p95_s": 0.034
+          },
+          "brake_rise_delay": {
+            "matched_rises": 10,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          }
+        }
+      },
+      "hold_time_s": null,
+      "windows": 8
+    },
+    {
+      "run": "203546_huandaoshirushichu_r1",
+      "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "settings": {
+        "task_key": "huandaoshirushichu",
+        "parameters": {
+          "v_cruise": 4.0,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.5,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 4.5,
+          "turn_lookahead": 12.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 198.0,
+        "settlement_wait_s": 22.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "trace_sha256": "4a7a4e2cee25b7611db64e0968960f237292d20b3a428acbf359b014e3cba792",
+      "target_source": "controller input",
+      "score": null,
+      "score_evidence": "无本轮可核实官方分",
+      "score_hash": "",
+      "route_completion": true,
+      "sdk_end": "platform_end",
+      "footprint_overlaps": {},
+      "whole_run": {
+        "frames": 3710,
+        "entry_speed_mps": 0.0,
+        "time_s": 124.133,
+        "over_5": 2,
+        "max_abs_a_mps2": 5.16,
+        "mean_absolute_speed_error_mps": 0.9634,
+        "target_range_mps": [
+          1.0232021782816956,
+          5.0
+        ],
+        "target_total_variation_mps": 392.5442,
+        "pedal_mode_reversals": 61,
+        "inverse_net_at_brake_to_throttle_mps2": [
+          0.13454491569650467,
+          0.07721826471934229,
+          0.1501557770005405,
+          0.14944536226440408,
+          0.12916629853286188,
+          0.1631142052034189,
+          0.06992588914136202,
+          0.18438842811886302,
+          0.1317829659311529,
+          0.14356363041823786,
+          0.150265707460838,
+          0.13850531173713887,
+          0.11676012214041576,
+          0.13481564886509811,
+          0.11051877684671702,
+          0.15418034556104648,
+          0.1598705615516653,
+          0.18521283458837906,
+          0.117380907993679,
+          0.12653726037999802,
+          0.08362440230819215,
+          0.1428024446726976,
+          0.09102862316580891,
+          0.09969486941128775,
+          0.10243628077432788,
+          0.0906569793908697,
+          0.059752248452215495,
+          0.09756028430392902,
+          0.1320137997240594,
+          0.1782835580033797
+        ],
+        "steer_at_or_above_0_98": 193,
+        "throttle_rise_delay": {
+          "matched_rises": 143,
+          "median_s": 0.033,
+          "p95_s": 0.034
+        },
+        "brake_rise_delay": {
+          "matched_rises": 106,
+          "median_s": 0.033,
+          "p95_s": 0.034
+        }
+      },
+      "regions": {
+        "42-48m": {
+          "frames": 108,
+          "entry_speed_mps": 3.115,
+          "time_s": 3.583,
+          "over_5": 1,
+          "max_abs_a_mps2": 5.033,
+          "mean_absolute_speed_error_mps": 1.0869,
+          "target_range_mps": [
+            1.0232021782816956,
+            5.0
+          ],
+          "target_total_variation_mps": 7.2432,
+          "pedal_mode_reversals": 3,
+          "inverse_net_at_brake_to_throttle_mps2": [
+            0.13454491569650467,
+            0.07721826471934229
+          ],
+          "steer_at_or_above_0_98": 65,
+          "throttle_rise_delay": {
+            "matched_rises": 2,
+            "median_s": 0.034,
+            "p95_s": 0.034
+          },
+          "brake_rise_delay": {
+            "matched_rises": 1,
+            "median_s": 0.034,
+            "p95_s": 0.034
+          }
+        },
+        "404.5-414.9m": {
+          "frames": 222,
+          "entry_speed_mps": 2.278,
+          "time_s": 7.39,
+          "over_5": 1,
+          "max_abs_a_mps2": 5.16,
+          "mean_absolute_speed_error_mps": 0.2119,
+          "target_range_mps": [
+            1.314257181139241,
+            1.6062247740102187
+          ],
+          "target_total_variation_mps": 4.8851,
+          "pedal_mode_reversals": 12,
+          "inverse_net_at_brake_to_throttle_mps2": [
+            0.09102862316580891,
+            0.09969486941128775,
+            0.10243628077432788,
+            0.0906569793908697,
+            0.059752248452215495,
+            0.09756028430392902
+          ],
+          "steer_at_or_above_0_98": 0,
+          "throttle_rise_delay": {
+            "matched_rises": 7,
+            "median_s": 0.034,
+            "p95_s": 0.035
+          },
+          "brake_rise_delay": {
+            "matched_rises": 7,
+            "median_s": 0.033,
+            "p95_s": 0.034
+          }
+        }
+      },
+      "hold_time_s": null,
+      "windows": 2
+    }
+  ]
+}

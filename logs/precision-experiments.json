@@ -174,8 +174,8 @@
     "trials": []
   },
   "13": {
-    "analysis": "A/B人工确认80/100，大幅反向83→2、侧线245→0。C正常到点，侧线0、加速度超限3帧、122.14s，但仅得到等待成绩画面，分数未知。",
-    "next_experiment": "等待授权。以200026原配置为A；B只将纵向弯速预瞄距离14m调整至12m，检验较短低速进弯阶段是否减少油刹切换。保持转向增益4.5、横向加速度参数1.5以及原保护。",
+    "analysis": "14m与12m两轮正常结束，UI均100。超限8→2，油刹交替115→61，时间128.792→124.133s；整车标线重叠均0。42m进场车速0.912→3.115m/s，411–416m近满舵5→11帧，未切换至12m。",
+    "next_experiment": "保留14m；离线核对滞环优先级及踏板响应，采用队员候选后再单变量真实验证。",
     "regression": "13启动参数对照，沿用冻结的5ec458a驾驶源码。",
     "trials": [
       {
@@ -202,9 +202,21 @@
         "ui_observations": [
           "settling.jpg为获取成绩中，结束前未捕获数值。"
         ]
+      },
+      {
+        "run": "203252_huandaoshirushichu_r1",
+        "label": "R1-14m",
+        "purpose": "复现冻结13候选，14m纵向预瞄；增加只读控制遥测。",
+        "command_log": "logs/precision-13-R1-14m.log"
+      },
+      {
+        "run": "203546_huandaoshirushichu_r1",
+        "label": "R1-12m",
+        "purpose": "仅把纵向预瞄改为12m；核对加速度、掌舵和边界。",
+        "command_log": "logs/precision-13-R1-12m.log"
       }
     ],
-    "blocker": "结束图有加速度超上限警告；公开规则对应平稳加分，实际逐项分值未归档。尚未完成110分后的三次复测。",
+    "blocker": "现代码无可独立配置的油刹滞环。14m出环刹转油的6次原逆模型净需求为+0.054至+0.102m/s²；已匹配的正沿反馈延迟约一帧。此条件需队员给出带优先制动的独立方案。",
     "generalization": "logs/precision-13-generalization.json；4.5增益/1.5弯速配置，18组半径12/30/50m、横偏及速度的坐标刚体变换对照，控制量最大差1.54e-12。开环检验，未覆盖执行器或交通时序。",
     "reproduce": "python run_scene.py --scene huandaoshirushichu --a-lat 1.5 --k-steer 4.5 --timeout 198 --settlement-wait 15 --rounds 1 --no-record"
   },
