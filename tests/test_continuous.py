@@ -44,9 +44,9 @@ def test_adjacent_lanes_do_not_bridge_without_directional_topology():
     assert len(plan_route(scene(points, [first, second]))) == 1
 
 
-def packet(x, y, t, name, end, speed=1.0):
+def packet(x, y, t, name, end, speed=1.0, time_limit=100.0):
     return Data(pose_gnss=Data(pos_x=x, pos_y=y, ori_z=0.0), main_vehicle=Data(speed=speed),
-                scene_status=Data(used_time=t, sub_scene_name=name, end_point=end),
+                scene_status=Data(used_time=t, sub_scene_name=name, end_point=end, time_limit=time_limit),
                 traffic_light_groups=(), obstacles=())
 
 
@@ -88,3 +88,55 @@ def test_same_element_clock_reset_freezes_last_trusted_projection():
     evidence = task.acceptance["pose_discontinuity"]
     assert evidence["clock_reset"] and evidence["jump_m"] == 10.0
     assert task.acceptance["elements_completed"] == 0
+
+
+def test_ordered_advance_separates_checkpoint_boundary_and_score_evidence():
+    points = [(i, 0) for i in range(11)]
+    first = Data(name="a", start_point=point(0, 0), end_point=point(4, 0))
+    second = Data(name="b", start_point=point(4, 0), end_point=point(10, 0))
+    task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=scene(points, elements=[first, second]))
+    entry = task.frame_state(packet(0, 0, 0.0, first.name, first.end_point), None)
+    task.observe_boundary((), nearby_geometry=False)
+    checkpoint = task.frame_state(packet(3, 0, 3.0, first.name, first.end_point), (entry.v, entry.sim_t))
+    task.observe_boundary(("SOLID_LINE",), nearby_geometry=True)
+    task.frame_state(packet(4, 0, 0.033, second.name, second.end_point), (checkpoint.v, checkpoint.sim_t))
+    a, b = task.acceptance["element_evidence"]
+    assert a["sdk_checkpoint_xy"] == [4, 0]
+    assert a["closest_checkpoint_pose"]["checkpoint_distance_m"] == 1.0
+    assert a["outcome"] == "sdk_advanced_after_local_completion"
+    assert a["clock_resets_in_element"] == 0 and a["exit"]["next_clock_reset"]
+    assert a["hard_line_overlap_frames"] == {"SOLID_LINE": 1} and a["official_element_score"] is None
+    assert b["hard_line_evidence"] == "unavailable" and b["hard_line_overlap_frames"] is None
+
+
+def test_near_deadline_reset_is_a_failure_even_without_position_jump():
+    points = [(i, 0) for i in range(21)]
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(20, 0))
+    task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=scene(points, elements=[first]))
+    before = task.frame_state(packet(2, 0, 99.98, first.name, first.end_point), None)
+    msg = packet(0, 0, 0.0, first.name, first.end_point, speed=0.0)
+    reset = task.frame_state(msg, (before.v, before.sim_t))
+    assert task.step(msg, reset, reset.sim_t - before.sim_t).failure
+    row = task.acceptance["element_evidence"][0]
+    assert row["outcome"] == "timeout_reset_observed"
+    assert row["first_clock_reset"]["sdk_time_before_s"] == 99.98
+    assert row["sdk_time_limit_s"] == 100.0 and row["clock_resets_in_element"] == 1
+
+
+def test_prolonged_stall_and_persistent_route_error_end_the_training_attempt():
+    points = [(i, 0) for i in range(31)]
+    first = Data(name="bend", start_point=point(0, 0), end_point=point(30, 0))
+    static = scene(points, elements=[first])
+    for y, seconds, expect in ((0.0, 21, "未取得"), (2.1, 2, "持续偏离")):
+        task = ContinuousTask(RoutePath(points), first.end_point, SceneParams(), static=static)
+        prev = None
+        for i in range(seconds * 10):
+            msg = packet(0, y, i / 10, first.name, first.end_point, speed=0.0)
+            st = task.frame_state(msg, prev)
+            out = task.step(msg, st, 0.1)
+            prev = st.v, st.sim_t
+            if out.failure:
+                break
+        assert expect in out.failure
+        assert out.vc.gear.name == "PARKING"
+        assert task.acceptance["elements_completed"] == 0

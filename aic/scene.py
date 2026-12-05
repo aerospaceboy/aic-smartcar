@@ -194,7 +194,11 @@ class SceneSession:
                 prev = (st.v, st.sim_t)
                 out_t: TaskOutput = task.step(msg, st, dt)
                 vc = out_t.vc
+                observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
+                if road_observer is not None and hasattr(task, "observe_boundary"):
+                    task.observe_boundary(boundary_overlap,
+                                          nearby_geometry=road_observer.geometry_near_frames > observed_before)
                 prog = 0.0 if route_length <= 0 else st.s / route_length
 
                 for mark, name in list(marks.items()):

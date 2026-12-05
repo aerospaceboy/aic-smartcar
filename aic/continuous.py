@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_right
-from dataclasses import dataclass, replace
+from collections import Counter
+from dataclasses import dataclass, field, replace
 
 from metacar import GearMode, SceneStaticData, SimCarMsg, Vector3, VehicleControl
 
@@ -19,6 +20,10 @@ CONTINUOUS_KEYS = frozenset(("lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5
 _ROUTE_GAP = 5.0
 _ALIGN_TOL = 1.4
 _GOAL_TOL = 2.5
+_OFF_ROUTE_LIMIT = 2.0
+_OFF_ROUTE_SECONDS = 1.5
+_STALL_SECONDS = 20.0
+_BRAKE_TIMEOUT = 4.0
 
 
 class _Path(RoutePath):
@@ -51,6 +56,65 @@ class RouteSection:
     path: RoutePath
     unverified_gap: float | None
     bridged_gaps: int
+
+
+def _coordinates(point):
+    return None if point is None else [round(point.x, 3), round(point.y, 3)]
+
+
+@dataclass
+class _ElementEvidence:
+    name: str
+    start: Vector3 | None
+    checkpoint: Vector3 | None
+    enter: dict | None = None
+    last: dict | None = None
+    nearest: dict | None = None
+    exit: dict | None = None
+    first_reset: dict | None = None
+    resets: int = 0
+    deadline_s: float | None = None
+    timeout_observed: bool = False
+    line_frames: Counter = field(default_factory=Counter)
+    line_coverage_frames: int = 0
+
+    def report(self, index: int, checkpoint_observed: bool, parking: dict | None) -> dict:
+        if self.exit is not None:
+            outcome = self.exit["outcome"]
+        elif parking and parking.get("complete"):
+            outcome = "parking_hold_observed"
+        elif checkpoint_observed:
+            outcome = "checkpoint_proximity_observed"
+        elif self.timeout_observed:
+            outcome = "timeout_reset_observed"
+        elif self.enter is not None:
+            outcome = "incomplete"
+        else:
+            outcome = "not_observed"
+        duration_s = None
+        if self.enter and self.last:
+            ending = self.exit or self.last
+            duration_s = round(ending["elapsed_s"] - self.enter["elapsed_s"], 3)
+        return {
+            "index": index + 1,
+            "sdk_name": self.name,
+            "sdk_start_xy": _coordinates(self.start),
+            "sdk_checkpoint_xy": _coordinates(self.checkpoint),
+            "entry": self.enter,
+            "last_pose": self.last,
+            "closest_checkpoint_pose": self.nearest,
+            "exit": self.exit,
+            "elapsed_s": duration_s,
+            "outcome": outcome,
+            "sdk_time_limit_s": self.deadline_s,
+            "clock_resets_in_element": self.resets,
+            "first_clock_reset": self.first_reset,
+            "timeout_observed": self.timeout_observed,
+            "hard_line_evidence": "observed" if self.line_coverage_frames else "unavailable",
+            "frames_with_nearby_lane_geometry": self.line_coverage_frames,
+            "hard_line_overlap_frames": dict(self.line_frames) if self.line_coverage_frames else None,
+            "official_element_score": None,
+        }
 
 
 @dataclass(frozen=True)
@@ -166,7 +230,10 @@ class ContinuousTask(TaskBase):
         self.pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
         self.travel_length = sum(section.path.length for section in self.sections)
         self.elements = static.sub_scenes
+        self.element_records = [_ElementEvidence(item.name, item.start_point, item.end_point)
+                                for item in self.elements]
         self.element_index = 0
+        self.observed_index: int | None = None
         self.elements_completed: set[int] = set()
         self.observed_elements: list[str] = []
         self.raw_time = None
@@ -175,6 +242,10 @@ class ContinuousTask(TaskBase):
         self.restarts = 0
         self.first_anomaly = None
         self.blocked = None
+        self.blocked_at = None
+        self.off_route_for = 0.0
+        self.no_progress_for = 0.0
+        self.progress_anchor = 0.0
         self.last_pose = None
         self.previous_name = None
         self.last_heading = 0.0
@@ -185,6 +256,7 @@ class ContinuousTask(TaskBase):
 
     @property
     def acceptance(self) -> dict:
+        parking = {str(index + 1): task.acceptance for index, task in self.parking_tasks.items()}
         return {
             "status": "geometric_sequence_complete" if self.done else "incomplete",
             "route_length_m": round(self.travel_length, 3),
@@ -200,8 +272,17 @@ class ContinuousTask(TaskBase):
             "blocked": self.blocked,
             "pose_discontinuity": self.pose_discontinuity,
             "traffic_rules_verified": False,
-            "parking_elements": {str(index + 1): task.acceptance for index, task in self.parking_tasks.items()},
+            "parking_elements": parking,
+            "element_evidence": [result.report(index, index in self.elements_completed,
+                                               parking.get(str(index + 1)))
+                                 for index, result in enumerate(self.element_records)],
         }
+
+    def observe_boundary(self, overlap, *, nearby_geometry: bool) -> None:
+        if self.observed_index is not None and nearby_geometry:
+            record = self.element_records[self.observed_index]
+            record.line_coverage_frames += 1
+            record.line_frames.update(overlap)
 
     def planned_speed(self, section: int, s: float) -> float:
         """对前方局部弯速作反向制动包络，预留达到弯速所需的减速距离。"""
@@ -235,6 +316,58 @@ class ContinuousTask(TaskBase):
         expected = self.elements[index].end_point
         return goal is None or expected is None or self._distance(goal.x, goal.y, expected) < 1.0
 
+    def _record_advance(self, name: str, reset: bool) -> None:
+        old = self.element_records[self.element_index]
+        checkpoint_observed = self.element_index in self.elements_completed
+        old.exit = {
+            "elapsed_s": round(self.elapsed, 3),
+            "next_sdk_name": name,
+            "next_clock_reset": reset,
+            "outcome": "sdk_advanced_after_local_completion" if checkpoint_observed else
+                       "sdk_advanced_without_local_completion_evidence",
+        }
+        self.element_index += 1
+        self.off_route_for = self.no_progress_for = 0.0
+        self.progress_anchor = self.projection
+
+    def _record_element(self, st: VehicleState, status, *, reset: bool, previous_raw: float | None) -> None:
+        self.observed_index = None
+        if not self._matches(self.element_index, status.sub_scene_name, status.end_point):
+            return
+        self.observed_index = self.element_index
+        record = self.element_records[self.element_index]
+        pose = {
+            "elapsed_s": round(st.sim_t, 3),
+            "sdk_element_time_s": round(float(status.used_time), 3),
+            "xy_m": [round(st.x, 3), round(st.y, 3)],
+            "yaw_deg": round(math.degrees(st.yaw) % 360, 3),
+            "route_s_m": round(st.s, 3),
+            "route_lateral_error_m": round(st.e, 3),
+            "speed_mps": round(st.v, 3),
+            "checkpoint_distance_m": round(st.d_goal, 3) if status.end_point or record.checkpoint else None,
+        }
+        if reset:
+            record.resets += 1
+            timeout = bool(record.deadline_s is not None and previous_raw is not None and
+                           previous_raw >= record.deadline_s - 0.15)
+            record.timeout_observed |= timeout
+            if record.first_reset is None:
+                record.first_reset = {"pose": pose, "sdk_time_before_s": previous_raw,
+                                      "reason": "sdk_timeout_near_deadline" if timeout else "unknown"}
+            # 平台重置同一元素时，重置前的本地证据不能作为新一轮的完成依据。
+            self.elements_completed.discard(self.element_index)
+            if timeout and self.blocked is None:
+                self.blocked = "到达 SDK 元素时限后发生同元素回退"
+        deadline = float(getattr(status, "time_limit", 0.0) or 0.0)
+        if deadline > 0:
+            record.deadline_s = deadline
+        if record.enter is None:
+            record.enter = pose
+        record.last = pose
+        if (self.blocked is None and pose["checkpoint_distance_m"] is not None and
+                (record.nearest is None or pose["checkpoint_distance_m"] < record.nearest["checkpoint_distance_m"])):
+            record.nearest = pose
+
     def frame_state(self, msg: SimCarMsg, prev: tuple[float, float] | None) -> VehicleState:
         """子场景时钟回退时保留累计时长，投影搜索受上一帧约束。"""
         status = msg.scene_status
@@ -248,8 +381,6 @@ class ContinuousTask(TaskBase):
         transitioned = (self.previous_name is not None and (name != self.previous_name or reset) and
                         not self._matches(self.element_index, name, status.end_point) and
                         self._matches(self.element_index + 1, name, status.end_point))
-        if transitioned:
-            self.element_index += 1
         if not self.observed_elements or name != self.observed_elements[-1]:
             self.observed_elements.append(name)
         if reset:
@@ -259,6 +390,8 @@ class ContinuousTask(TaskBase):
         self.elapsed += dt
         self.raw_time = raw
         self.previous_name = name
+        if transitioned:
+            self._record_advance(name, reset)
 
         jump = math.dist(self.last_pose, (x, y)) if self.last_pose is not None else 0.0
         if jump > 5.0 and self.blocked is None:
@@ -291,12 +424,44 @@ class ContinuousTask(TaskBase):
         remain = self._distance(x, y, active_goal)
         if remain == math.inf:
             remain = self.path.length - self.projection
-        if (self.blocked is None and active_goal is not None and remain <= _GOAL_TOL and
+        acceleration = (speed - prev[0]) / dt if prev and comparable and dt > 1e-3 else 0.0
+        st = VehicleState(x, y, yaw, pose.ori_z, speed, acceleration,
+                          self.projection, e, remain, self.elapsed)
+        same_element_reset = reset and not transitioned
+        self._record_element(st, status, reset=same_element_reset, previous_raw=previous_raw)
+        if (not same_element_reset and self.blocked is None and active_goal is not None and remain <= _GOAL_TOL and
                 "泊车" not in name and self._matches(self.element_index, name, active_goal)):
             self.elements_completed.add(self.element_index)
-        acceleration = (speed - prev[0]) / dt if prev and comparable and dt > 1e-3 else 0.0
-        return VehicleState(x, y, yaw, pose.ori_z, speed, acceleration,
-                            self.projection, e, remain, self.elapsed)
+        return st
+
+    def _blocked_output(self, st: VehicleState) -> TaskOutput:
+        if self.blocked_at is None:
+            self.blocked_at = st.sim_t
+        if abs(st.v) < 0.06:
+            return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=self.blocked,
+                              failure=self.blocked)
+        control = self.ctrl.brake_cmd(0.13)
+        if st.sim_t - self.blocked_at >= _BRAKE_TIMEOUT:
+            return TaskOutput(control, note=self.blocked, failure=self.blocked)
+        return TaskOutput(control, note=self.blocked)
+
+    def _check_driving_progress(self, st: VehicleState, dt: float, desired_speed: float) -> None:
+        sample = min(0.25, max(0.0, dt))
+        if abs(st.e) > _OFF_ROUTE_LIMIT:
+            self.off_route_for += sample
+        else:
+            self.off_route_for = 0.0
+        if st.s >= self.progress_anchor + 0.25:
+            self.progress_anchor = st.s
+            self.no_progress_for = 0.0
+        elif desired_speed >= 0.75 and abs(st.v) < 0.25:
+            self.no_progress_for += sample
+        else:
+            self.no_progress_for = 0.0
+        if self.off_route_for >= _OFF_ROUTE_SECONDS:
+            self.blocked = "车辆持续偏离已核验的参考路线"
+        elif self.no_progress_for >= _STALL_SECONDS:
+            self.blocked = "持续请求行驶但车辆未取得可核验进展"
 
     def step(self, msg: SimCarMsg, st: VehicleState, dt: float) -> TaskOutput:
         tail = max(0.0, self.path.length - st.s)
@@ -308,10 +473,7 @@ class ContinuousTask(TaskBase):
                                   "e": round(st.e, 3), "speed": round(st.v, 3),
                                   "element": msg.scene_status.sub_scene_name}
         if self.blocked is not None:
-            if abs(st.v) < 0.06:
-                return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=self.blocked,
-                                  failure=self.blocked)
-            return TaskOutput(self.ctrl.brake_cmd(0.13), note=self.blocked)
+            return self._blocked_output(st)
 
         name = msg.scene_status.sub_scene_name
         if "泊车" in name:
@@ -347,6 +509,9 @@ class ContinuousTask(TaskBase):
             speed = min(speed, max(0.0, lead_speed + 0.65 * (gap - self.sp.gap_target)))
             if gap < self.sp.gap_min:
                 return TaskOutput(self.ctrl.brake_cmd(0.15, steer), note="本车道前车间距不足", gap=gap)
+        self._check_driving_progress(st, dt, speed)
+        if self.blocked is not None:
+            return self._blocked_output(st)
         self.done = bool(self.elements and len(self.elements_completed) == len(self.elements) and
                          not approach_gap and tail <= _GOAL_TOL and st.d_goal <= _GOAL_TOL)
         if st.v > speed + 0.6:
