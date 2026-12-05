@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:28:38",
+  "updated": "2026-12-05T14:35:27",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -425,7 +425,9 @@
       "marking_track_21": "logs/runs/140804_chunzhichedaoboche_r1/summary.json",
       "oblique_23_calibrated": "logs/runs/140933_yixingchedaoboche_r1/summary.json",
       "marking_stationary_21": "logs/runs/141446_chunzhichedaoboche_r1/summary.json",
-      "oblique_23_ack": "logs/runs/141536_yixingchedaoboche_r1/summary.json"
+      "oblique_23_ack": "logs/runs/141536_yixingchedaoboche_r1/summary.json",
+      "marking_low_speed_21": "logs/runs/142752_chunzhichedaoboche_r1/summary.json",
+      "marking_staging_adjust_21": "logs/runs/143041_chunzhichedaoboche_r1/summary.json"
     },
     "overtake_window_trials": {
       "14": "logs/runs/132201_zuocechedaochaoche_r1/summary.json",
@@ -516,7 +518,7 @@
     }
   },
   "latest_local_verification": {
-    "unit_tests": 127,
+    "unit_tests": 128,
     "baseline_official_total": 420.0,
     "branch": "aerospaceboy"
   },
@@ -537,9 +539,10 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_141445/",
       "latest_completed": [
-        "continuous-l5-48-plain"
+        "park21-stationary-2mps",
+        "park21-stationary-calibrated"
       ],
-      "current": "park21-stationary-2mps"
+      "current": "logs/runs/143329_xiepoboche_r1/"
     },
     "pending": [
       "21标线候选、23静止规划、24坡道换段复测",
@@ -549,19 +552,19 @@
     ],
     "pending_runs": [
       {
-        "scene": "chunzhichedaoboche",
-        "tag": "park21-stationary-2mps",
+        "scene": "xiepoboche",
+        "tag": "park24-reverse-traction",
         "opts": [
           "--task",
-          "park-marking-stationary",
+          "park-slope-probe",
           "--v-cruise",
-          "2.0",
+          "3",
           "--timeout",
-          "90"
+          "110"
         ]
       }
     ],
-    "active_runner": "Windows unified shell session 55044, serial SmartCar ports 5061/5063 during this chat"
+    "active_runner": "Windows unified shell session 11633, serial SmartCar ports 5061/5063 during this chat"
   },
   "historical_runtime_regression": {
     "01": {

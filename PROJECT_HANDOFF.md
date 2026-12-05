@@ -318,3 +318,4 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 21 轮次141446用 `--task park-marking-stationary --v-cruise 3.2`，全程未观测到中线或侧线重叠，保守障碍包络在距位约15m开始制动，确认P后仍距13.387m，单次搜弧无解。低速对照保留同一安全阈值，使用 `--v-cruise 2.0`。
 - 23 轮次141536双时钟修正后已确认D挡并执行D段，最小障碍净空0.276m，最终距目标6.035m。前进末段在距换向点约2.45m处停滞，出现246帧SDK侧线重叠；图像显示路缘。尚未进入倒车或取得分数。
 - L5轮次141735用 `python run_scene.py --scene lianxu5 --v-cruise 4.8 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 1900 --tag continuous-l5-48-plain --no-record`。原首元素在185.189秒通过检查点，推进共4/14检查点、可信s2007.246m。第5环形转弯200秒重开，距检查点139.005m，无得分。
+- 21 `--task park-marking-stationary --v-cruise 2.0` 的142752及143041两轮都合法接近、P挡静止且无标线重叠，实际距离8.784/8.775m。扫掠拒绝记录0.177/0.168m，低于0.180m现有余量。保留前者定点参数，归档两个完整真测。
