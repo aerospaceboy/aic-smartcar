@@ -359,3 +359,7 @@ L1 155929 --task continuous-l1-park-slow --v-cruise 4.8 --a-lat 1.5 --timeout 48
 第五批经参赛者核图，17由180升至200，24新增200，02再次确认110。最终基础22/27项有分、3100（+2680），L1训练620单列。01/02/16的161625/161956/161758共420，重复项只取最高。24命令 `python run_scene.py --scene xiepoboche --task park-slope-parallel-adjust --v-cruise 0.8 --launch-mode plain --launch-throttle 0.0165 --timeout 135 --no-record`。162045全车入位0.155m/0.52°/边距0.077m/邻车净距0.366m，P挡保持4.264s，零硬线交叠。151项回归通过。成绩状态OFFICIAL_SCORED只表明训练分。版本以轮次源码指纹为准，最新本地提交用git log -1 --oneline查询。
 
 最终VLA真跑162748采用106秒墙钟，对同一G栋二单元任务只发1次。99.934秒回0（墙钟100.093秒），SDK名称及前摄OCR内容不变，无Code5。日志0分且4次HTTP400，训练保存未确认。匿名车位按几何与时钟轮次记录；本次两时段各只见同一组坐标。
+
+## 21. 992e04a 后的训练冲刺（aerospaceboy）
+
+本地标签 training-baseline-992e04a 指向冻结版；23 条确认记录来自 16 个代码提交。Git 原始文件哈希及逐轮源码指纹入口见 logs/training-baseline-992e04a.json。泛化报告 docs/GENERALIZATION_992e04a.md 可用 python tools/training_sensitivity.py 重算；模块来源及正式参赛边界见 docs/MODULE_PROVENANCE.md。最新提交执行 git log -1 --oneline。

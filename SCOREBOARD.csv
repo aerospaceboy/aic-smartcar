@@ -20,7 +20,7 @@
 19,wubaohuzuozhuan,无保护左转,210,200,OFFICIAL_SCORED,48.534,85.296,0,7,-3.6,150917_wubaohuzuozhuan_r1 参赛者核对训练UI；最近终点4.10m，未满足本地到达门
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_SCORED,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据
 21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_SCORED,61.13,34.261,0,53,-13.2,152344_chunzhichedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.179s；160824复现动作
-22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m
+22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m；992e04a基线离线横移2cm反例见泛化报告
 23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分
 24,xiepoboche,斜坡泊车,210,200,OFFICIAL_SCORED,95.346,40.535,0,174,-8.4,162045_xiepoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.264s；未复现
 25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路

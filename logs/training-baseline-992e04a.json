@@ -1,0 +1,328 @@
+{
+  "baseline": "992e04a826291cd450125373cdb32ce348d0e6a3",
+  "evidence_scope": "historical training maxima across revisions; SHA-256 computed on Git blobs (before checkout line-ending conversion)",
+  "basic": 3100.0,
+  "continuous": 620.0,
+  "entries": [
+    {
+      "id": "01",
+      "scene": "straight",
+      "run": "161625_straight_r1",
+      "score": 110.0,
+      "recorded_revision": "e5c5b7c1f571ddee1bd070bb75c0b7170354e712",
+      "actual_worktree_hashes": "logs/runs/161625_straight_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "a8fbf49e6b52a46e5903433ab640fc4009db891871628bb5c09317d0680f6a12",
+        "frames.csv": "14af178b8fc1fcfc5d70188f6fe24c6b98150ec114db7a2663c5bfd2003daeec",
+        "Player.log": "e848c530b9ea0838248c16adece77d4c82f2b2bccba4fc0111699963e0b8fdd0"
+      }
+    },
+    {
+      "id": "02",
+      "scene": "stop",
+      "run": "161956_stop_r1",
+      "score": 110.0,
+      "recorded_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "actual_worktree_hashes": "logs/runs/161956_stop_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "affc1b450d7252b1278b3585d255ece50c7d034720fe9a96c34406a1c2333426",
+        "frames.csv": "3c940adddfa9cc99c8e48e71c4ed525a489c2b42eab5206abfe8551731ad2e42",
+        "ui_confirmation.json": "7c09d6eb2a1dfa9a5dabff6b5806ebb34475360bf3c063aad59ec0762cfcb382",
+        "result.jpg": "6d9d4515eafc073eff1265882f30aed3db429d3c40093a1c4438deff869009de"
+      }
+    },
+    {
+      "id": "03",
+      "scene": "follow",
+      "run": "145240_follow_r1",
+      "score": 110.0,
+      "recorded_revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "actual_worktree_hashes": "logs/runs/145240_follow_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "55003dd0c2e76232a1b9f756ad995b5b0708b7c785d5fb62c953e276866f11a4",
+        "frames.csv": "c0e056907d999595a3b1501fe97a7caedea1c23ffb9ccc143da6fe03e9d0aac2",
+        "ui_confirmation.json": "06a3e4e9b04c534688fcabed9299f373f9437d3a9d7010d5d396ff1f3093c9f7",
+        "result.jpg": "5ba541d65499518220adebfec374cc709ef6fdbf6e2c5d913f701b619ab8d7d9"
+      }
+    },
+    {
+      "id": "04",
+      "scene": "emergencystop",
+      "run": "145326_emergencystop_r1",
+      "score": 110.0,
+      "recorded_revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "actual_worktree_hashes": "logs/runs/145326_emergencystop_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "8223a023e33bd83b7c6e2db55a5f65ce5f787117e654cf130321b95af98efb14",
+        "frames.csv": "398047669dfe80f9cb13e81567c1b340364e3ffc2ae20b550d01fa86b30977c1",
+        "ui_confirmation.json": "78c9d60e54a1dfb7a4a388952d8e3670299cfcdc0777bdc65d52afd3b158b71a",
+        "result.jpg": "99459cc1cb27814eb5c45246448e0c104f53432c944beeaca860e9701a87cb0c"
+      }
+    },
+    {
+      "id": "05",
+      "scene": "rightangleturn",
+      "run": "144921_rightangleturn_r1",
+      "score": 110.0,
+      "recorded_revision": "2e3eaa974a1b38f028f4e023ee0340867a614179",
+      "actual_worktree_hashes": "logs/runs/144921_rightangleturn_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "af8b73d2440b56bc178f8d1084eb2dbb58fc330dbad71d8134e01edfcbc5c575",
+        "frames.csv": "52092f985e337c020ca9a2e44e8fdf200aa422df14853a1af85768e41f7929b9",
+        "ui_confirmation.json": "497c9c811fd06e47caa6965e6f299d0746415bb5bbc5a47e3413d47faed99082",
+        "result.jpg": "44b590f39dc4436147d7805e0de672714184e4a40db0974e30044e3756f25bbb"
+      }
+    },
+    {
+      "id": "06",
+      "scene": "uxingwan",
+      "run": "145655_uxingwan_r1",
+      "score": 100.0,
+      "recorded_revision": "cdeaff44d0cd2d37df599803630fd59b5d19e278",
+      "actual_worktree_hashes": "logs/runs/145655_uxingwan_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "6923301aee750ca94d9b024488df01806c925e520f9d13a61c3f98f433827da3",
+        "frames.csv": "b8d2c708440c6da6b10fcc4298a53722620fe75f18f17ad99194752a708ab35d",
+        "ui_confirmation.json": "75597758abc63c6f2ccb7c12aaec03778c930cf804290db786940b98c7c610ff",
+        "result.jpg": "c6500322dc653f89f7902833e35f9c2711eca00bbf531811b6e8252485558978"
+      }
+    },
+    {
+      "id": "07",
+      "scene": "lianxuzhuanwan",
+      "run": "145805_lianxuzhuanwan_r1",
+      "score": 100.0,
+      "recorded_revision": "1f0bce4f5ca790d11afe7f5222dc0b4d99582367",
+      "actual_worktree_hashes": "logs/runs/145805_lianxuzhuanwan_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "36f09843cac02e2e21aab190a95eee29bfa71b71a7519e3d8ecde0158ee806e2",
+        "frames.csv": "79183775364cb1061747155328809228fb4e6a9828f2a254b6a57505d896df23",
+        "ui_confirmation.json": "df3c834b76f194952c97e0a0e93b556d8d2cdffedcc9f8494c48945db1080704",
+        "result.jpg": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0"
+      }
+    },
+    {
+      "id": "09",
+      "scene": "xiansuxingshi",
+      "run": "144505_xiansuxingshi_r1",
+      "score": 110.0,
+      "recorded_revision": "ba4b021ef242e3fdafdf77936dc6ac330d92b801",
+      "actual_worktree_hashes": "logs/runs/144505_xiansuxingshi_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "d510ed9403f6cc7ced4c5af6cf3657ec64f95e615961133c76cec283a9a4afe6",
+        "frames.csv": "92ed9e76fd245233e7e63dc566cc1fb129549223566b08f3ea5e402c17b45224",
+        "ui_confirmation.json": "25512e2bd12e6295a275ee24980fe67d3c19c82fb5453060bccc45c0e840efe3",
+        "result.jpg": "02e495680d83dd2df2382b5ce1a05646d1a9ba71ba7cd19465c65e210bb88124"
+      }
+    },
+    {
+      "id": "10",
+      "scene": "zadaoxingshi",
+      "run": "150129_zadaoxingshi_r1",
+      "score": 110.0,
+      "recorded_revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "actual_worktree_hashes": "logs/runs/150129_zadaoxingshi_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "196c564cbc6ef376769a024f8b892cf72dd71af22f354608cee91f7d2898224d",
+        "frames.csv": "2cea71468b44463fd99d6c702954a6ce1be9e0ca43ae82e2632f7f227ed71bf4",
+        "ui_confirmation.json": "ff3cd49b581e4e88a57f392bb2a0872aad24bf62716af295bd4ef03c6fa40408",
+        "result.jpg": "61368d4e81c41ce5ad787bd5b560d4fa990ba45c95d8417163dd13da0000daf4"
+      }
+    },
+    {
+      "id": "11",
+      "scene": "cheliangbiandao",
+      "run": "145012_cheliangbiandao_r1",
+      "score": 100.0,
+      "recorded_revision": "42baf75d20e56e985be93b1a69e20e70b768d2ce",
+      "actual_worktree_hashes": "logs/runs/145012_cheliangbiandao_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "f1f9f68b940d632a68fa3f2c5a085fdfe435c927fa9cdd5b7fdc361d2391eecf",
+        "frames.csv": "ef38e7e0961e8da75936679c2442442dc71250dd67a9f028ffe392a0602ec726",
+        "ui_confirmation.json": "e6d1597f909e3de76ba5063a2b5aa8d290eadc1edd2851d2927b44c16c6edc5b",
+        "result.jpg": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a"
+      }
+    },
+    {
+      "id": "12",
+      "scene": "fulushirushichu",
+      "run": "150315_fulushirushichu_r1",
+      "score": 110.0,
+      "recorded_revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "actual_worktree_hashes": "logs/runs/150315_fulushirushichu_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "d4de9175f1f58c3b6cab79c128aa272dc49e9c22c860e224e9680b883ea56379",
+        "frames.csv": "72b0e7e5fac2d4d8ed6bb38d5244cf9dffbff7601020f19093e0ad3704557fa9",
+        "ui_confirmation.json": "57d79471fd4191901fec9e84aae834e2d1fa0ce1790cac86c6c927158cfa445f",
+        "result.jpg": "8750bddd9262af14c89b7b17d0611fb5aaeccfd8ae6b20e67936e0d2bd005871"
+      }
+    },
+    {
+      "id": "13",
+      "scene": "huandaoshirushichu",
+      "run": "151417_huandaoshirushichu_r1",
+      "score": 80.0,
+      "recorded_revision": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+      "actual_worktree_hashes": "logs/runs/151417_huandaoshirushichu_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "a326af4a48e99ae00ff0fac70b5921c524c50b55b860c90b15b2c0d7007f2379",
+        "frames.csv": "6fb33776d862b0d68c6029a48c43354b1f39a71cb4f3f043ac2dfd54fa8bacfd",
+        "ui_confirmation.json": "2d06fe6aec8008501c464c65fa08fd62bc7c67fe542bec68641069d23f903239",
+        "result.jpg": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9"
+      }
+    },
+    {
+      "id": "16",
+      "scene": "shangxiapotingche",
+      "run": "161758_shangxiapotingche_r1",
+      "score": 200.0,
+      "recorded_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "actual_worktree_hashes": "logs/runs/161758_shangxiapotingche_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "69f8b9a581cf09d6e0f4d2963784bb1f6ebd1430d75374e5780db55312660af4",
+        "frames.csv": "693dbe6f3e89194fa54291f683aef102e0d5e67a0a1e739b00c801785d9ebc9a",
+        "Player.log": "c77e3527f593fe1843cab884860698f382572f2c43f8ea139575c415ee4b09ea"
+      }
+    },
+    {
+      "id": "17",
+      "scene": "dingzilukoutongxing",
+      "run": "161137_dingzilukoutongxing_r1",
+      "score": 200.0,
+      "recorded_revision": "5adfd79552fafb3908f64be35a7efc9effde4d96",
+      "actual_worktree_hashes": "logs/runs/161137_dingzilukoutongxing_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "e6f1913a11caeaa67002a612041af3dafa44902d66a2b92b44d4e98270e3e6e5",
+        "frames.csv": "5025a70013148ed7efbee8b63f5c2b7901a6cbe844505e449c2933594d75316d",
+        "ui_confirmation.json": "53291948a8a2d8a27f48ac4a339825d81a17bf29805d59ed5fe6f4d52bc2ae6d",
+        "result.jpg": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005"
+      }
+    },
+    {
+      "id": "18",
+      "scene": "shizilukoutongxing",
+      "run": "144729_shizilukoutongxing_r1",
+      "score": 210.0,
+      "recorded_revision": "2ab730cef50619cc791342fc938ee12cf9bc5a4f",
+      "actual_worktree_hashes": "logs/runs/144729_shizilukoutongxing_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "ae91dcb0d388dff67611ac90602e301bee7a3ea2a296c70a89b2e960184f6afe",
+        "frames.csv": "2bf9b42deba9ffefac92db957b5598a955913da71887ce9d9e9c8e2986419c26",
+        "ui_confirmation.json": "c8b9421790de256104a576e85f6ee43919db24096ad0839478250eae2fc10eed",
+        "result.jpg": "3f0df19dc404845adbed127794d543f1ae7feed1278a126d21bf2c757cb4a8fe"
+      }
+    },
+    {
+      "id": "19",
+      "scene": "wubaohuzuozhuan",
+      "run": "150917_wubaohuzuozhuan_r1",
+      "score": 200.0,
+      "recorded_revision": "349ed5beaeb650a6483efc6251da6189ccf5315b",
+      "actual_worktree_hashes": "logs/runs/150917_wubaohuzuozhuan_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "a0dc1298b9d2ee6bad28605923a7bb6423870253feedf5fe98ad44f040e50e54",
+        "frames.csv": "6458040542001bf1c712232bd508de29d114123719d07975184b47b567fe9868",
+        "ui_confirmation.json": "026af953f554ebcfd745f8084265446f10cba562ddf009606f5977628c71f721",
+        "result.jpg": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8"
+      }
+    },
+    {
+      "id": "20",
+      "scene": "youxingrenyouzhuan",
+      "run": "145052_youxingrenyouzhuan_r1",
+      "score": 210.0,
+      "recorded_revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "actual_worktree_hashes": "logs/runs/145052_youxingrenyouzhuan_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "8c3dbd94790d0cb00f5175fb55011bc0b132f775bf5502300122d524a528876a",
+        "frames.csv": "36cf6da7c27f3ce84dd4ff51f1cfa83eea87953d0bd84d34d03abc1136760eb0",
+        "ui_confirmation.json": "8e759a935a461e0abf7a63bbd4131844fa1f9fb8ab10d82cd6ec743aaf948580",
+        "result.jpg": "24ef18ef7fd6f5d441926e8873488601b0c8660c91c0df2a0343d85ea153572d"
+      }
+    },
+    {
+      "id": "21",
+      "scene": "chunzhichedaoboche",
+      "run": "152344_chunzhichedaoboche_r1",
+      "score": 200.0,
+      "recorded_revision": "6a74a5f94bec0d5a31ff59a8ea9b18d750380bc2",
+      "actual_worktree_hashes": "logs/runs/152344_chunzhichedaoboche_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "1df16a0232723a1011bb5b33cbdd740779954e806e5b97342db3d538a1499365",
+        "frames.csv": "9bf7012a7616bd6a9ffabb247a92a32f37d0d71b3fbe1192adb449c7773b79b3",
+        "ui_confirmation.json": "8b12cf1447919e94ccc0fb982375fce57535a2c2d0e483a54aa33a1debc752f5",
+        "result.jpg": "5f6821de09229fff1ea4afeb05c8820b71ad95d962342524fb2563d9d1cb47f1"
+      }
+    },
+    {
+      "id": "22",
+      "scene": "pingxingchedaoboche",
+      "run": "152949_pingxingchedaoboche_r1",
+      "score": 200.0,
+      "recorded_revision": "c63615383738a2c8478eaf575496452182c84ed0",
+      "actual_worktree_hashes": "logs/runs/152949_pingxingchedaoboche_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "62d7eb90e186241daded155c3cc2111b3abbcc1aa5e096bb8f7bfe9766d6e80d",
+        "frames.csv": "0278d9803c237ea8e2c4aaf4fe8f58ebd6b1101ea2c314cb5086415e2221b0dc",
+        "ui_confirmation.json": "36f79cf8af26068be6776b592e65d3603343cda3cfd9873b75e833b3b0614643",
+        "result.jpg": "64bd09bc8ceb2095212084221b106e7937654d8534f8bfa34e073ed56ab3eb51"
+      }
+    },
+    {
+      "id": "24",
+      "scene": "xiepoboche",
+      "run": "162045_xiepoboche_r1",
+      "score": 200.0,
+      "recorded_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "actual_worktree_hashes": "logs/runs/162045_xiepoboche_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "c40f54e1653fa229910f8a5501af4019972b56b1c59dd1da588019ec96342d14",
+        "frames.csv": "be9e9ccc30fac28d4a4f70cf6214977991832444aa6907ed60d95ad874069d0e",
+        "ui_confirmation.json": "e516bdf285481660fdda2084e36c18b6894a25c2998149448e3f1836ed6266de",
+        "result.jpg": "b1ef5ac3241896567a121d008fc3ef2757cb6d8749163d4fd545fcf6c1fee2b3"
+      }
+    },
+    {
+      "id": "26",
+      "scene": "chelianghuiru",
+      "run": "145932_chelianghuiru_r1",
+      "score": 110.0,
+      "recorded_revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "actual_worktree_hashes": "logs/runs/145932_chelianghuiru_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "e699fe8481d2b9147b51ef924568c34d63995490b4f60501f8c2f4ce69b894bd",
+        "frames.csv": "7364dfc73fbdf171374630b7f7236e6ee3156e7b5f40bdbb077cb39d42f601bb",
+        "ui_confirmation.json": "4cb8aed6779cf294e1f3830924c387bd7e6c8c170502745d02f62bf4109d3694",
+        "result.jpg": "989ce88df8399f3ed866cd32d5ca7385321838bfceba2e3e92db0c1d0b84f273"
+      }
+    },
+    {
+      "id": "27",
+      "scene": "cheliangqiechu",
+      "run": "150021_cheliangqiechu_r1",
+      "score": 110.0,
+      "recorded_revision": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "actual_worktree_hashes": "logs/runs/150021_cheliangqiechu_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "a48066624e291db88dc58ae23dfac300c752cb22eb496016ce8e3333dab92553",
+        "frames.csv": "fcc9e725df0a3e8ba276c4031bc964e6cbcac19d5bb9bc0902078c2cc18d0d7d",
+        "ui_confirmation.json": "b2524b4e118eaa836043524ce9a2c58c817e9e7300f071f54b4adc0e9dba412d",
+        "result.jpg": "830c6fff860dd49b13ab079a7e674f31e4752a9c48bd37070094faa096a5ac86"
+      }
+    },
+    {
+      "id": "L1",
+      "scene": "lianxu",
+      "run": "153130_lianxu_r1",
+      "score": 620.0,
+      "recorded_revision": "cef260e0b52b72613be762679f4f052324715a0a",
+      "actual_worktree_hashes": "logs/runs/153130_lianxu_r1/summary.json#code_file_sha256",
+      "frozen_git_blob_sha256": {
+        "summary.json": "31bf612cee94bf63429c11e5b15c3a0ef920bd62d82c26b9f0e796bd417ace81",
+        "frames.csv": "be6a73a48a16030125d5475ae86d7cd498fc5b623e8480033820dd33afb96021",
+        "ui_confirmation.json": "53c898732031c6d0bc03ec4b5e9d7979e8e0d3236f5aae6835bfcdc77612bdfc",
+        "result.jpg": "239d2a92641b9405781ba86baf98929da3ac1b8d02072c7d4288c4d2ced79165"
+      }
+    }
+  ]
+}

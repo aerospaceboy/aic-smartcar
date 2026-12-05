@@ -951,5 +951,13 @@
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
-  "continuous_training_total": 620.0
+  "continuous_training_total": 620.0,
+  "sprint_992e04a": {
+    "baseline_tag": "training-baseline-992e04a",
+    "scope": "historical training only",
+    "baseline_manifest": "logs/training-baseline-992e04a.json",
+    "generalization": "docs/GENERALIZATION_992e04a.md",
+    "provenance": "docs/MODULE_PROVENANCE.md",
+    "experiments": {}
+  }
 }

@@ -1,0 +1,140 @@
+{
+  "metacar": {
+    "version": "0.4.0",
+    "declared_license": [
+      "MIT"
+    ],
+    "license_files": [
+      "metacar-0.4.0.dist-info/licenses/LICENSE"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "numpy": {
+    "version": "2.4.6",
+    "declared_license": [
+      "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+    ],
+    "license_files": [
+      "numpy-2.4.6.dist-info/licenses/LICENSE.txt",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+      "numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+      "numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+      "numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "scipy": {
+    "version": "1.17.1",
+    "declared_license": [
+      "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers."
+    ],
+    "license_files": [
+      "scipy-1.17.1.dist-info/LICENSE.txt"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "opencv-python": {
+    "version": "5.1.0.95",
+    "declared_license": [
+      "Apache 2.0"
+    ],
+    "license_files": [
+      "opencv_python-5.1.0.95.dist-info/LICENSE-3RD-PARTY.txt",
+      "opencv_python-5.1.0.95.dist-info/LICENSE.txt"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "matplotlib": {
+    "version": "3.11.2",
+    "declared_license": [
+      "License agreement for matplotlib versions 1.3.0 and later"
+    ],
+    "license_files": [
+      "matplotlib-3.11.2.dist-info/LICENSE"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "pandas": {
+    "version": "3.1.2",
+    "declared_license": [
+      "BSD-3-Clause"
+    ],
+    "license_files": [
+      "pandas-3.1.2.dist-info/licenses/LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/BOTTLENECK_LICENCE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/DATEUTIL_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_MIT",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/KLIB_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/MUSL_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/NUMPY_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/PACKAGING_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/PSF_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/PYPERCLIP_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/PYUPGRADE_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/SAS7BDAT_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/STATSBASE_JL_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/ULTRAJSON_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/LICENSES/XSIMD_LICENSE",
+      "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-APACHE",
+      "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-BOOST",
+      "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-MIT"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "pytest": {
+    "version": "9.2.0",
+    "declared_license": [
+      "MIT"
+    ],
+    "license_files": [
+      "pytest-9.2.0.dist-info/licenses/LICENSE"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "pydantic": {
+    "version": "2.14.4",
+    "declared_license": [
+      "MIT"
+    ],
+    "license_files": [
+      "pydantic-2.14.4.dist-info/licenses/LICENSE"
+    ],
+    "onnx_weight_sha256": {}
+  },
+  "rapidocr-onnxruntime": {
+    "version": "1.4.4",
+    "declared_license": [
+      "Apache-2.0"
+    ],
+    "license_files": [],
+    "onnx_weight_sha256": {
+      "rapidocr_onnxruntime/models/ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+      "rapidocr_onnxruntime/models/ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+    }
+  },
+  "onnxruntime": {
+    "version": "1.23.2",
+    "declared_license": [
+      "MIT License"
+    ],
+    "license_files": [
+      "onnxruntime/LICENSE",
+      "onnxruntime/ThirdPartyNotices.txt"
+    ],
+    "onnx_weight_sha256": {}
+  }
+}
