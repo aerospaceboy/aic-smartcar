@@ -118,7 +118,7 @@ def test_approach_views_take_one_native_sample_per_band(tmp_path, monkeypatch):
     st = SimpleNamespace(sim_t=0, x=0, y=0, yaw=0, v=1.0, s=0)
     pixels = np.zeros((7, 8, 3), dtype=np.uint8)
     frame = CameraFrame(camera.id, pixels)
-    for i, distance in enumerate((11, 10.9, 10.8, 6, 2.8, 2.7, -.1)):
+    for i, distance in enumerate((9.9, 9.7, 9.5, 6, 2.8, 2.7, -.1)):
         st.sim_t = i / 30
         diag.observe(msg, st, [] if i == 0 else [frame], ("ego-road", distance))
     evidence = diag.evidence["phase_capture"]

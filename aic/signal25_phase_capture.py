@@ -31,7 +31,8 @@ class Signal25PhaseCapture:
         self._last_burst_t = float("-inf")
         self._before = deque(maxlen=PRE_TRANSITION_FRAMES)
         self._saved_frames = set()
-        self._approach_bands = [(10.0, 12.0), (5.0, 7.0), (2.2, 3.0)] if approach_views else []
+        # The stop-line observer exposes front distance only inside its 10 m window.
+        self._approach_bands = [(8.0, 10.0), (5.0, 7.0), (2.2, 3.0)] if approach_views else []
         self._approach_samples = []
 
     @staticmethod
