@@ -1,0 +1,190 @@
+{
+  "method": "Replay the unmodified 22 ParallelRoad binding and ParallelAdjustment planning from each recorded L2 P pose with its own archived full-body, slot and neighbors. The optional overrun is generated along the published L2 lane 35 geometry, not an observed pose. No signal or safety threshold is changed.",
+  "replay_revision": "2c4028dae13b145fc518e5c980debba54a588237",
+  "replay_code_sha256": {
+    "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+    "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+    "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+    "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+    "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5"
+  },
+  "limits": {
+    "plan_hard_marking_reserve_m": 0.15,
+    "rounded_full_sweep_reserve_m": 0.18,
+    "min_turn_radius_m": 4.0,
+    "max_early_staging_m": 13.0,
+    "nominal_overrun_m": 4.5
+  },
+  "runs": [
+    {
+      "run": "153759_lianxu2_r1",
+      "source_sha256": {
+        "logs/runs/153759_lianxu2_r1/summary.json": "ee3ec279938198c57cce9f7df374d183168c6a3619941c1ed4af9c294863b3cc",
+        "logs/runs/153759_lianxu2_r1/continuous_geometry.json": "1cf73fbcae34baa6a9e39f0ace74cdb744e9144c57a04ab811f1d11d4e5b3d37"
+      },
+      "live_source_revision": "332d66e74ec9beeb4d53909bf41689c69f7d1e88",
+      "official_score": null,
+      "park_confirmed_sim_s": 387.574,
+      "park_pose_xy_yaw": [
+        1568.99,
+        0.318,
+        -0.14482742133048945
+      ],
+      "vehicle_x_extent_m": [
+        1566.450889,
+        1571.529111
+      ],
+      "goal_distance_m": 16.531,
+      "longitudinal_before_slot_center_m": 16.01,
+      "slot_heading_error_deg": 8.298,
+      "archived_neighbors": 2,
+      "planning_frame_consistency": null,
+      "live_sweep_checks": 26,
+      "first_live_sweep_rejection": "第 1 段 s=17.69 m 处与障碍物 0 净距 0.163 m < 0.180 m",
+      "live_pose_adapter_replay": {
+        "bound": false,
+        "directed_chain": [
+          [
+            "16",
+            "37"
+          ],
+          [
+            "15",
+            "35"
+          ]
+        ],
+        "reason": "平行泊车同向道路缺中线或外侧边线",
+        "candidate": false
+      },
+      "hypothetical_l2_lane_35_overrun_replay": {
+        "bound": true,
+        "directed_chain": [
+          [
+            "15",
+            "35"
+          ]
+        ],
+        "candidate": false,
+        "reason": "无弧族同时满足车身标线和邻车净空",
+        "hard_line_path_checks": 32,
+        "hard_line_safe_paths": 0,
+        "pose_xy_yaw": [
+          1589.5,
+          0.46,
+          0.0
+        ]
+      }
+    },
+    {
+      "run": "165245_lianxu2_r1",
+      "source_sha256": {
+        "logs/runs/165245_lianxu2_r1/summary.json": "658b496a4cb58a4afdf8a6d74ac98b22f213c74d2b50b4584a0bb474284e2e5d",
+        "logs/runs/165245_lianxu2_r1/continuous_geometry.json": "1cf73fbcae34baa6a9e39f0ace74cdb744e9144c57a04ab811f1d11d4e5b3d37"
+      },
+      "live_source_revision": "992e04a826291cd450125373cdb32ce348d0e6a3",
+      "official_score": null,
+      "park_confirmed_sim_s": 370.21,
+      "park_pose_xy_yaw": [
+        1516.182,
+        2.138,
+        -5.981487692679846
+      ],
+      "vehicle_x_extent_m": [
+        1513.559832,
+        1518.804168
+      ],
+      "goal_distance_m": 69.074,
+      "longitudinal_before_slot_center_m": 68.818,
+      "slot_heading_error_deg": 17.286,
+      "archived_neighbors": 0,
+      "planning_frame_consistency": null,
+      "live_sweep_checks": 0,
+      "first_live_sweep_rejection": null,
+      "live_pose_adapter_replay": {
+        "bound": false,
+        "directed_chain": [
+          [
+            "17",
+            "39"
+          ],
+          [
+            "16",
+            "37"
+          ],
+          [
+            "15",
+            "35"
+          ]
+        ],
+        "reason": "平行泊车同向道路缺中线或外侧边线",
+        "candidate": false
+      },
+      "hypothetical_l2_lane_35_overrun_replay": null
+    },
+    {
+      "run": "180746_lianxu2_r1",
+      "source_sha256": {
+        "logs/runs/180746_lianxu2_r1/summary.json": "eaeff96d3da71ec53d562c5e771f752dd0a328a47c18c3edcb184dc6c3286909",
+        "logs/runs/180746_lianxu2_r1/continuous_geometry.json": "1cf73fbcae34baa6a9e39f0ace74cdb744e9144c57a04ab811f1d11d4e5b3d37"
+      },
+      "live_source_revision": "469314c1547dd8a961d23d80eb994604e6ef5cc0",
+      "official_score": null,
+      "park_confirmed_sim_s": 386.149,
+      "park_pose_xy_yaw": [
+        1568.875,
+        1.302,
+        -6.031002683558926
+      ],
+      "vehicle_x_extent_m": [
+        1566.272158,
+        1571.477842
+      ],
+      "goal_distance_m": 16.913,
+      "longitudinal_before_slot_center_m": 16.125,
+      "slot_heading_error_deg": 14.449,
+      "archived_neighbors": 2,
+      "planning_frame_consistency": {
+        "ego_matches": true,
+        "slot_matches": true,
+        "neighbors_match_using_position_and_shape": true,
+        "unique_reported_neighbor_ids": 1
+      },
+      "live_sweep_checks": 33,
+      "first_live_sweep_rejection": "第 2 段 s=1.59 m 处与障碍物 0 净距 0.175 m < 0.180 m",
+      "live_pose_adapter_replay": {
+        "bound": false,
+        "directed_chain": [
+          [
+            "16",
+            "37"
+          ],
+          [
+            "15",
+            "35"
+          ]
+        ],
+        "reason": "平行泊车同向道路缺中线或外侧边线",
+        "candidate": false
+      },
+      "hypothetical_l2_lane_35_overrun_replay": {
+        "bound": true,
+        "directed_chain": [
+          [
+            "15",
+            "35"
+          ]
+        ],
+        "candidate": false,
+        "reason": "无弧族同时满足车身标线和邻车净空",
+        "hard_line_path_checks": 32,
+        "hard_line_safe_paths": 0,
+        "pose_xy_yaw": [
+          1589.5,
+          0.46,
+          0.0
+        ]
+      }
+    }
+  ],
+  "disposition": "三次真实P位均无原适配器可执行候选。路16缺同向外侧边线。两份带完整邻车轮廓的归档，即使假设已经到达L2自身车道超位点，整车硬标线仍拒绝所有被检查弧。165245没有该帧邻车轮廓，不可推断净空。"
+}
