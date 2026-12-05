@@ -1,0 +1,115 @@
+--- a/aic/continuous.py
++++ b/aic/continuous.py
+@@ -7,13 +7,14 @@
+ from collections import Counter
+ from dataclasses import dataclass, field, replace
+ 
+-from metacar import GearMode, SceneStaticData, SimCarMsg, Vector3, VehicleControl
++from metacar import GearMode, ObstacleType, SceneStaticData, SimCarMsg, Vector3, VehicleControl
+ 
+ from .controller import VehicleState
+ from .geometry import RoutePath
+-from .params import SceneParams
++from .params import SceneParams, VEH_LEN, VEH_W
+ from .path_tools import AdaptivePurePursuit, PathTools, project_segment
+-from .parking_maneuver import StationaryParkingManeuver
++from .parking_maneuver import StationaryParkingManeuver, obstacle_shapes, observed_slot
++from .parking_plan import VehicleFootprint, to_local
+ from .tasks import AuditedParkTask, ParkTask, TaskBase, TaskOutput, find_leader, read_speed_limit
+ 
+ 
+@@ -21,8 +22,10 @@
+ L1_PARK_AUDIT_KEY = "continuous-l1-park-audit"
+ L1_PARK_SLOW_KEY = "continuous-l1-park-slow"
+ L2_PARK_AUDIT_KEY = "continuous-l2-park-audit"
++L2_PARK_FRESH_KEY = "continuous-l2-park-fresh"
+ CONTINUOUS_PARK_AUDIT_SCENES = {
+-    L1_PARK_AUDIT_KEY: "lianxu", L1_PARK_SLOW_KEY: "lianxu", L2_PARK_AUDIT_KEY: "lianxu2",
++    L1_PARK_AUDIT_KEY: "lianxu", L1_PARK_SLOW_KEY: "lianxu",
++    L2_PARK_AUDIT_KEY: "lianxu2", L2_PARK_FRESH_KEY: "lianxu2",
+ }
+ _VERTICAL_PARKING_NAMES = ("垂直车道泊车", "垂直泊车")
+ _PARALLEL_PARKING_NAMES = ("平行车道泊车", "平行泊车")
+@@ -245,10 +248,73 @@
+     stop_target_m = 16.0
+ 
+ 
++class _FreshStationaryParallelManeuver(_StationaryParallelManeuver):
++    def step(self, msg, st, dt, goal):
++        if self.plan is not None or self.failure:
++            return super().step(msg, st, dt, goal)
++        self.slot = None
++        pose = st.x, st.y, st.yaw
++        car = msg.main_vehicle
++        body = VehicleFootprint(car.length or VEH_LEN, car.width or VEH_W)
++        obstacles = obstacle_shapes(msg, pose)
++        clearance = min((body.aabb_overlap(to_local(pose, obj)) for obj in obstacles), default=math.inf)
++        slot = observed_slot(msg, goal)
++        slot_matches = sum(obj.type == ObstacleType.PARKING_SLOT and min(obj.length, obj.width) > 0 and
++                           math.hypot(obj.pos_x - goal.x, obj.pos_y - goal.y) <= 1.0 for obj in msg.obstacles)
++        vehicles = {ObstacleType.CAR, ObstacleType.TRUCK, ObstacleType.BUS, ObstacleType.SPECIAL_VEHICLE}
++        neighbors = sum(obj.type in vehicles and min(obj.length, obj.width) > 0 and
++                        math.hypot(obj.pos_x - st.x, obj.pos_y - st.y) < 24.0 and
++                        math.hypot(obj.pos_x - goal.x, obj.pos_y - goal.y) < 12.0 for obj in msg.obstacles)
++        self.frame_evidence = {
++            "unique_matching_slot": slot_matches == 1,
++            "matching_slot_count": slot_matches,
++            "near_slot_vehicle_count": neighbors,
++            "local_obstacle_count": len(obstacles),
++            "empty_area_coverage_verified": None,
++        }
++        started = self.stationary is None
++        output = super().step(msg, st, dt, goal)
++        if started and self.stationary is not None:
++            speed = abs(st.v)
++            threshold = 1.25 + self.feedback_delay_s * speed + speed**2 / (2.0 * self.braking_decel)
++            staging_lead = self.staging_delay_s * speed + speed**2 / (2.0 * self.staging_decel)
++            reference = slot or goal
++            stage_now, _ = self._stage_trigger(pose, reference, math.hypot(st.x - reference.x, st.y - reference.y),
++                                               staging_lead)
++            self.stationary["brake_trigger"] = {
++                "staging_window_active": stage_now,
++                "obstacle_envelope_active": clearance <= threshold,
++                "observed_clearance_m": round(clearance, 3) if math.isfinite(clearance) else None,
++                "obstacle_envelope_m": round(threshold, 3),
++            }
++        if self.stationary is not None and "park_confirmed" in self.stationary:
++            self.stationary.setdefault("planning_frame_geometry", {
++                **self.frame_evidence, "t_s": round(st.sim_t, 3), "center_xy_yaw": pose,
++                "body_length_m": body.length, "body_width_m": body.width,
++                "fresh_slot_corners": slot.slot_corners() if slot_matches == 1 and slot is not None else None,
++                "obstacle_corners": obstacles,
++            })
++        return output
++
++    def _planning_site_error(self, pose, target, distance):
++        if not self.frame_evidence["unique_matching_slot"]:
++            return "已驻车，当前SDK帧没有唯一匹配的真实平行车位，保持停车"
++        if (self.frame_evidence["near_slot_vehicle_count"] == 0 and
++                not self.frame_evidence["empty_area_coverage_verified"]):
++            return "已驻车，当前帧无车位周边车辆，亦缺少公开的空区覆盖证据，保持停车"
++        return super()._planning_site_error(pose, target, distance)
++
++
+ class _StationaryParallelParkTask(AuditedParkTask):
+     def __init__(self, path, goal, sp):
+         super().__init__(path, goal, sp)
+         self.maneuver = _StationaryParallelManeuver()
++
++
++class _FreshStationaryParallelParkTask(AuditedParkTask):
++    def __init__(self, path, goal, sp):
++        super().__init__(path, goal, sp)
++        self.maneuver = _FreshStationaryParallelManeuver()
+ 
+ 
+ class ContinuousTask(TaskBase):
+@@ -562,6 +628,8 @@
+                     self.parking_tasks[self.element_index] = L1VerticalParkTask(
+                         self.path, goal, sp, static=self.static, active_element=self.elements[self.element_index],
+                         slow_approach=self.parking_profile == L1_PARK_SLOW_KEY)
++                elif audit_final and self.parking_profile == L2_PARK_FRESH_KEY:
++                    self.parking_tasks[self.element_index] = _FreshStationaryParallelParkTask(self.path, goal, sp)
+                 else:
+                     task_type = _StationaryParallelParkTask if audit_final else ParkTask
+                     self.parking_tasks[self.element_index] = task_type(self.path, goal, sp)

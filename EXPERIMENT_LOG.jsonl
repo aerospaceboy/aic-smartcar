@@ -55,3 +55,4 @@
 {"baseline": "992e04a", "vla": ["165059", "170143"], "training_positive": false, "end": "no task completion"}
 {"sprint": "992e04a", "signal25": "170239", "parking23": "171030", "L4_preconnect_failures": ["170442", "170621"], "score_added": 0}
 {"run": "165245_lianxu2_r1", "training_score_confirmed": 520, "basic_plus_continuous": 4240, "receipt": "ui_confirmation.json"}
+{"run": "171218_lianxu5_r1", "completed": 4, "skipped": 1, "retry": 0, "score": null, "postupdate": ["lianxu3", "lianxu4"]}

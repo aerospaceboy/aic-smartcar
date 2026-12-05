@@ -1,0 +1,167 @@
+{
+  "scene": "lianxu5",
+  "probe_state": "skip_confirmed_no_retry",
+  "sdk_request_count": 1,
+  "driving_resumed": false,
+  "evidence_scope": "stationary geometry only; dynamic right of way and driving acceptance require separate evidence",
+  "stationary_reentry_supported": true,
+  "checks": {
+    "first_verified_route_section": true,
+    "inside_sdk_start_window": true,
+    "directed_route_pose": true,
+    "park_feedback": true,
+    "footprint_inside_sdk_lane": true
+  },
+  "footprint": {
+    "two_boundary_lane_matches": [
+      {
+        "road": "73",
+        "lane": "160",
+        "min_clearance_m": 0.432
+      }
+    ],
+    "hard_line_reserve_hits": [],
+    "footprint_m": [
+      4.814,
+      2.18
+    ],
+    "footprint_source": "configured vehicle dimensions"
+  },
+  "parked_sample": {
+    "sdk_element": "绿灯禁行",
+    "sdk_checkpoint_xy": [
+      2113.0,
+      -6.0
+    ],
+    "sdk_element_time_s": 1.01,
+    "elapsed_s": 523.029,
+    "xy_m": [
+      1743.139,
+      -6.0
+    ],
+    "speed_mps": 0.014,
+    "gear_feedback": "PARKING",
+    "throttle_feedback": 0.0,
+    "brake_feedback": 1.0,
+    "label": "observe_after_skip",
+    "start_distance_m": 2.139,
+    "yaw_deg": 0.0,
+    "acceleration_mps2": -0.089,
+    "trajectory_point_count": 20,
+    "next_route_distance_m": 0.02,
+    "next_route_s_m": 2739.574,
+    "next_route_heading_error_deg": 0.0,
+    "trajectory_sha256": "ec5cee1ec26484dac68e9bacde82d8172fe71eb9916231b28463d8562c492e4b",
+    "trajectory_bounds_xyz": [
+      [
+        1742.84,
+        -6.02,
+        0.0
+      ],
+      [
+        1762.31,
+        -6.02,
+        0.0
+      ]
+    ],
+    "trajectory_max_step_m": 1.06
+  },
+  "directed_sdk_route_section": {
+    "section": 1,
+    "start_s_m": 2737.435,
+    "end_s_m": 3109.435
+  },
+  "stationary_raw_duration_s": 1.508,
+  "transition_basis": "delayed relocation after one skip, checked against raw P feedback",
+  "live_trajectory_present": true,
+  "live_trajectory_record_verified": true,
+  "first_sdk_ack_pose": {
+    "sdk_element": "绿灯禁行",
+    "sdk_checkpoint_xy": [
+      2113.0,
+      -6.0
+    ],
+    "sdk_element_time_s": 0.0,
+    "elapsed_s": 522.019,
+    "xy_m": [
+      1157.42,
+      -6.0
+    ],
+    "speed_mps": 0.006,
+    "gear_feedback": "PARKING",
+    "throttle_feedback": 0.0,
+    "brake_feedback": 1.0
+  },
+  "first_reported_at_new_start": {
+    "sim_t": "522.053",
+    "wall_s": "522.135",
+    "x": "1741.27",
+    "y": "-6.0",
+    "z": "-0.005",
+    "yaw_deg": "0.0",
+    "v": "8.186",
+    "a": "245.41",
+    "s": "2051.195",
+    "e": "-0.002",
+    "remain": "371.73",
+    "prog": "0.2838",
+    "thr": "0.0",
+    "brk": "0.13",
+    "steer": "0.0",
+    "gear": "PARKING",
+    "v_target": "0.0",
+    "gear_feedback": "PARKING",
+    "throttle_feedback": "0.0",
+    "brake_feedback": "1.0",
+    "gap": "",
+    "v_limit": "",
+    "note": "已跳关，停车核对下一元素的SDK路线和位姿",
+    "element": "绿灯禁行",
+    "element_t": "0.033",
+    "element_time_limit": "200.0",
+    "boundary_overlap": ""
+  },
+  "actual_displacement_m": 583.85,
+  "skip_request_pose": {
+    "sdk_element": "环形转弯",
+    "sdk_checkpoint_xy": [
+      1740.0,
+      -6.0
+    ],
+    "sdk_element_time_s": 2.011,
+    "elapsed_s": 521.986,
+    "xy_m": [
+      1157.42,
+      -6.0
+    ],
+    "speed_mps": 0.006,
+    "gear_feedback": "PARKING",
+    "throttle_feedback": 0.0,
+    "brake_feedback": 1.0
+  },
+  "first_post_skip_trajectory": [
+    [
+      1157.04,
+      -6.23,
+      0.0
+    ],
+    [
+      1176.0,
+      -6.18,
+      0.0
+    ]
+  ],
+  "reset_transient": "The first detected relocation reported a speed and finite-difference acceleration spike while brake feedback was 1.0 and throttle was zero. It is not a controlled driving observation.",
+  "local_completed_checkpoints": 4,
+  "expected_elements": 14,
+  "official_score": null,
+  "sdk_end_event": null,
+  "live_trajectory_prefix": {
+    "first_point_distance_m": 0.3,
+    "max_distance_to_sdk_route_m": 0.0,
+    "forward_progress_m": 19.47,
+    "backward_projection_steps": 0,
+    "prefix_heading_error_deg": 0.0
+  },
+  "continuous_route_only_handler_in_scope": false
+}

@@ -1,0 +1,33 @@
+{
+  "source": "continuous task summaries and legal SDK obstacle footprints already recorded",
+  "cache_behavior": "StationaryParkingManeuver uses observed_slot(msg, goal) or self.slot; old run artifacts do not expose frame-level slot provenance.",
+  "runs": {
+    "153759_lianxu2_r1": {
+      "trigger": "nominal staging window observed; obstacle trigger same frame unknown",
+      "brake_start_s": 386.332,
+      "brake_start_goal_distance_m": 18.081,
+      "predicted_stop_goal_distance_m": 15.906,
+      "parked_goal_distance_m": 16.531,
+      "obstacle_footprints_on_search_frame": 2,
+      "fresh_slot_on_search_frame": null,
+      "search_calls": 1,
+      "sweep_checks": 26
+    },
+    "165245_lianxu2_r1": {
+      "trigger": "obstacle envelope, nominal stage false",
+      "brake_start_s": 368.307,
+      "brake_start_goal_distance_m": 72.94,
+      "predicted_stop_goal_distance_m": 67.123,
+      "parked_goal_distance_m": 69.074,
+      "braking_envelope_at_first_request_m": 15.414,
+      "clearance_on_first_brake_feedback_m": 13.562,
+      "obstacle_footprints_on_search_frame": 0,
+      "fresh_slot_on_search_frame": null,
+      "search_calls": 1,
+      "sweep_checks": 0
+    }
+  },
+  "draft_scope": "Only a new L2 opt-in trial. The default L2 and existing L2 stationary audit and authorized terminal-skip gates retain their behavior; the new probe never infers empty from an empty obstacle list.",
+  "independent_draft_cli": "--scene lianxu2 --task continuous-l2-park-fresh",
+  "coverage": "The installed SDK obstacle list and camera metadata provide no list-completeness, occlusion mask or independently verified swept-area coverage. A locally verified empty swept area can support parking when available; empty filtered rectangles alone do not. Coverage is unavailable in these rounds."
+}
