@@ -71,6 +71,7 @@ class ParkingManeuver:
         self.requested_gear = None
         self.gear_wait = 0.0
         self.slope_boost_s = 0.0
+        self.slope_cusp = None
         self.planner = GeometricPlanner(min_clearance=0.12)
         self.slot = None
         self.plan = None
@@ -229,6 +230,30 @@ class ParkingManeuver:
                                hold_s=round(self.hold, 3), complete=False)
         return position <= 0.20 and heading <= math.radians(5) and margin >= 0.0 and clearance >= 0.05
 
+    def _hold_slope_cusp(self, msg, st, dt, position_error, heading_error):
+        """Keep P requested until the slope gear change has a measured quiet hold."""
+        event = self.slope_cusp
+        parked = msg.main_vehicle.gear == GearMode.PARKING
+        within_cusp = position_error <= 0.30 and abs(heading_error) <= math.radians(7)
+        if parked:
+            event.setdefault("parking_feedback_t_s", round(st.sim_t, 3))
+        if parked and within_cusp and abs(st.v) <= 0.06:
+            self.settle += dt
+        else:
+            self.settle = 0.0
+        self.note = f"slope cusp P acknowledgment, hold={self.settle:.2f}s"
+        if self.settle >= 0.18:
+            event["released_t_s"] = round(st.sim_t, 3)
+            self.index += 1
+            self.slope_cusp = None
+            self.settle = 0.0
+        elif st.sim_t - event["requested_t_s"] >= 1.2:
+            self.failure = "坡道换段挂P后未能确认稳定停车"
+        if parked or abs(st.v) <= 0.09:
+            return VehicleControl(gear=GearMode.PARKING), False
+        gear = GearMode.REVERSE if msg.main_vehicle.gear == GearMode.REVERSE else GearMode.DRIVE
+        return VehicleControl(gear=gear, brake=0.10), False
+
     def _track(self, st, segment, pose):
         # Project to this segment only. Using global route projection during a
         # reverse arc can select another section at the same coordinates.
@@ -326,6 +351,9 @@ class ParkingManeuver:
             return VehicleControl(gear=gear, brake=0.12), False
         self.blocked = 0.0
         rear = _axle_pose(pose, self.axle_offset)
+        end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
+        if self.slope_cusp is not None:
+            return self._hold_slope_cusp(msg, st, dt, end_pos, end_yaw)
         if self.audit_variant and abs(st.v) < 0.09 and msg.main_vehicle.gear != gear:
             self.gear_wait = self.gear_wait + dt if self.requested_gear == gear else 0.0
             self.requested_gear = gear
@@ -336,7 +364,6 @@ class ParkingManeuver:
         self.gear_wait = 0.0
         self.requested_gear = gear
         control, at_end = self._track(st, segment, rear)
-        end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
                      f"clearance={clearance:.2f}m")
@@ -355,6 +382,14 @@ class ParkingManeuver:
                 self.failure = "坡道诊断驱动力已确认下发，车辆仍未有效移动"
                 self.note = self.failure
                 return VehicleControl(gear=gear, brake=0.12), False
+        if (self.slope_trial and at_end and abs(st.v) <= 0.06 and self.index + 1 < len(self.plan)
+                and segment.gear != self.plan[self.index + 1].gear and end_pos <= 0.30
+                and abs(end_yaw) <= math.radians(7)):
+            event = {"segment": self.index + 1, "requested_t_s": round(st.sim_t, 3),
+                     "position_error_m": round(end_pos, 3), "heading_error_deg": round(math.degrees(end_yaw), 3)}
+            self.acceptance.setdefault("slope_cusp_transitions", []).append(event)
+            self.slope_cusp = event
+            return self._hold_slope_cusp(msg, st, dt, end_pos, end_yaw)
         if at_end and abs(st.v) <= 0.06:
             self.settle += dt
             if self.settle >= 0.18:

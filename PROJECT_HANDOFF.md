@@ -299,3 +299,5 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 23 轮次133019重复同步搜索未找到轨迹，记录约0.4s墙钟停顿、其间多帧制动反馈为0及负轮廓净空。该试验无分数。后续只在车辆停稳并反馈确认后搜索。
 - 15 轮次133112区分两辆共用SDK ID的车辆，实际观测左道冲突并原车道等待。左道转清后，候选仍受整套动作时间预算限制，未变道。复现 `python run_scene.py --scene fuzalukuangchaoche --v-cruise 6 --timeout 60 --tag overtake-full-window-15 --no-record`。
 - 停车区远景新增有边界的取景候选 `tools/run_vla.py --scene vla_IllegalParkingDetection --capture-only --approach-parking 4 --secs 24 --max-images 54`，保持同样的近地遮挡和加速度保护。
+- 23 新候选用 `python run_scene.py --scene yixingchedaoboche --task park-stationary-audit --v-cruise 3 --timeout 85 --no-record`，制动和P档反馈后只做一次现有弧族筛选。
+- 24 轮次133243找到两段路径，D段抵达换向点误差约0.03m，后续 D/P 请求反复切换，未进入R段。坡道候选改为P档反馈且连续停稳后才换段，待同参数复测 `python run_scene.py --scene xiepoboche --task park-slope-probe --v-cruise 3 --timeout 90 --no-record`。
