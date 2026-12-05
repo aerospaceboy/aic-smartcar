@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T21:20:06+08:00",
+  "updated": "2026-12-05T21:22:37+08:00",
   "official_total": 3140.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -83,8 +83,9 @@
       "name": "环形转弯",
       "max": 110,
       "official": null,
-      "status": "REAL_FAILED",
-      "verification": "135629按100秒预算走392.909m仍余59.947m；未取得分数"
+      "status": "REAL_COMPLETE",
+      "verification": "平台结束，整车线重叠0，训练结果图100待确认。",
+      "evidence": "211929_huanxingzhuanwan_r1"
     },
     {
       "id": "09",
@@ -1876,7 +1877,7 @@
       "parking_zone_violation",
       "functional_zone_compliance"
     ],
-    "next": "08曲率对照",
+    "next": "08 同配置复测",
     "runs": [
       {
         "id": "25",
@@ -1938,11 +1939,30 @@
         "score_evidence": "Player.log 总分: 0.00",
         "status": "diagnostic_complete_task_incomplete",
         "analysis": "同名时钟99.9851456→0.0333327，SDK只写1次，原牌OCR可核，未发生400，SDK未见platform_end。驻车诊断结束，没有导航泊车行为。"
+      },
+      {
+        "id": "08",
+        "run": "211929_huanxingzhuanwan_r1",
+        "driver": "5ec458a039e68b5093179276a15b13e151eaa172",
+        "status": "platform_complete_positive_ui_awaiting_confirmation",
+        "training_score": null,
+        "displayed_ui_score": 100,
+        "result_sha256": "fc4ef220b7670fa88a8e3328df3d803739b25a4ab894cc0e765e42a17712de78",
+        "launch": "python run_scene.py --scene huanxingzhuanwan --v-cruise 5.1 --a-lat 1.8 --smooth 4.0 --turn-lookahead 8 --k-steer 4.5 --timeout 100 --settlement-wait 20 --no-record",
+        "analysis": "原完整参考路452.856m，99.217s触发平台结束，末帧沿程451.901m，离终点1.213m，全车硬线重叠0，结算图100且Player.log没有总分。"
       }
     ],
     "vla_pending": {
       "parking_zone_violation": "缺近拍可核车贴和参赛队独立巡检方案",
       "functional_zone_compliance": "缺同时覆盖牌面、车辆类型和可核车贴的参赛队独立巡检方案"
+    },
+    "pending_ui": {
+      "08_211929": {
+        "scene": "08",
+        "value_shown": 100,
+        "result": "logs/runs/211929_huanxingzhuanwan_r1/result.jpg",
+        "status": "participant_confirmation_pending"
+      }
     }
   }
 }
