@@ -641,10 +641,29 @@
         "max_kmh": 17.96,
         "end_reason": "超时 95s 强制退出",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\103111_huanxingzhuanwan_r1"
+      },
+      {
+        "ts": "2026-12-05T13:59:40",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "ring-lookahead-8",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "positional_arrival": false,
+          "requires_scenario_evidence": false
+        },
+        "time_s": 99.967,
+        "arrived": false,
+        "a_over_5": 31,
+        "lane": 116,
+        "min_gap": null,
+        "max_kmh": 18.31,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\135629_huanxingzhuanwan_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 11 帧；压线 103 帧"
+    "loss_reason": "未证实到达；加速度超限 31 帧；参考线偏差超阈 116 帧"
   },
   "zadaoxingshi": {
     "runs": [

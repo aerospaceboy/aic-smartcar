@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T13:58:39",
+  "updated": "2026-12-05T13:59:40",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -502,7 +502,7 @@
     "running_at_checkpoint": {
       "batch_evidence": "logs/workflow_20261205_134123/",
       "latest_completed": [
-        "continuous-l4-evidence"
+        "ring-lookahead-8"
       ],
       "current": "08及基础场景批量取证"
     },
@@ -513,22 +513,6 @@
       "L4/L5完整长度实跑"
     ],
     "pending_runs": [
-      {
-        "scene": "huanxingzhuanwan",
-        "tag": "ring-lookahead-8",
-        "opts": [
-          "--v-cruise",
-          "5.1",
-          "--a-lat",
-          "1.8",
-          "--smooth",
-          "2.0",
-          "--turn-lookahead",
-          "8",
-          "--timeout",
-          "100"
-        ]
-      },
       {
         "scene": "dingzilukoutongxing",
         "tag": "official-evidence-17",
@@ -603,5 +587,12 @@
       "final_speed_mps": -0.003,
       "evidence": "logs/runs/120113_shangxiapotingche_r1/summary.json"
     }
+  },
+  "ring_time_trial": {
+    "evidence": "logs/runs/135629_huanxingzhuanwan_r1/summary.json",
+    "route_m": 452.856,
+    "projected_distance_m": 392.909,
+    "time_s": 99.967,
+    "official_score": null
   }
 }

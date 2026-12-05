@@ -6,7 +6,7 @@
 05,rightangleturn,直角转弯,110,,HISTORICAL_TELEMETRY,30.954,75.124,0,4,-1.8,历史遥测，场景专用完整验收未确认
 06,uxingwan,U型弯,110,,HISTORICAL_TELEMETRY,45.671,141.873,0,7,-1.8,历史遥测，场景专用完整验收未确认
 07,lianxuzhuanwan,连续转弯,110,,HISTORICAL_TELEMETRY,55.012,152.605,0,31,-2.8,历史遥测，场景专用完整验收未确认
-08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,55.016,452.856,0,7,-1.7,约100秒两轮仍距终点105.66–128.22m，无官方分
+08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
 09,xiansuxingshi,限速行驶,110,,HISTORICAL_TELEMETRY,33.709,80.003,0,0,-1.6,历史遥测，场景专用完整验收未确认
 10,zadaoxingshi,匝道行驶,110,,HISTORICAL_TELEMETRY,77.295,286.967,0,0,-1.5,历史遥测，场景专用完整验收未确认
 11,cheliangbiandao,车辆变道,110,,HISTORICAL_TELEMETRY,12.67,49.99,0,5,-1.9,历史遥测，场景专用完整验收未确认
