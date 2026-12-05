@@ -426,6 +426,29 @@ class SlopeTorqueTest(AuditedParkTask):
     slope_trial = True
 
 
+class StationaryAuditParkTask(AuditedParkTask):
+    """Explicit irregular-parking trial with verified stationary planning."""
+
+    title = "异形泊车驻车搜弧核查候选"
+
+    def __init__(self, path, goal, sp, *, static=None):
+        super().__init__(path, goal, sp)
+        from .parking_maneuver import StationaryParkingManeuver
+
+        self.maneuver = StationaryParkingManeuver()
+        self.irregular_scene = (static is not None and
+                                [s.name for s in static.sub_scenes] == ["异形车道泊车"] and
+                                goal is not None)
+
+    def step(self, msg, st, dt):
+        if self.irregular_scene:
+            return super().step(msg, st, dt)
+        reason = "驻车搜弧候选仅接受带SDK终点的独立异形车道泊车场景"
+        self.maneuver.acceptance["stationary_audit_error"] = reason
+        control = self.maneuver._brake(msg.main_vehicle.gear)
+        return TaskOutput(control, note=reason, failure=reason if abs(st.v) < 0.06 else "")
+
+
 class SpeedLimitTask(TaskBase):
     """09 限速行驶：按限速标志规定速度行驶，全程不超限。"""
 
@@ -485,6 +508,8 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
     if key == "park-marking-audit":
         return MarkingAuditParkTask(path, goal, sp, static=static)
+    if key == "park-stationary-audit":
+        return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:
         if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15"}:
             from .overtake_task import OvertakeTask

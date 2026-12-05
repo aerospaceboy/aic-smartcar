@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 from metacar import GearMode, ObstacleType, VehicleControl
 
@@ -123,11 +124,18 @@ class ParkingManeuver:
             # the rear-reference model without changing the body footprint.
             radius = math.hypot(footprint.length / 2 + self.axle_offset, footprint.width / 2)
             swept = GeometricPlanner(min_clearance=0.12 + 0.03 * (1 + radius / self.min_radius))
+            stationary = self.acceptance.get("stationary_search")
 
             def accepted(segments):
-                return (sum(s.arc_len for s in segments) <= 33.0
-                        and (self.marking is None or self.marking.path_safe(segments, axle_body))
-                        and swept.path_collision_free(segments, obstacles, axle_body, step=0.06)[0])
+                if (sum(s.arc_len for s in segments) > 33.0 or
+                        (self.marking is not None and not self.marking.path_safe(segments, axle_body))):
+                    return False
+                clear, evidence = swept.path_collision_free(segments, obstacles, axle_body, step=0.06)
+                if stationary is not None:
+                    stationary["sweep_checks"] += 1
+                    if not clear:
+                        stationary.setdefault("first_sweep_rejection", evidence)
+                return clear
 
             candidates = [(label, path) for label, path in candidates if path and accepted(path)]
             if not candidates:
@@ -360,3 +368,103 @@ class ParkingManeuver:
             return VehicleControl(gear=GearMode.PARKING), False
         self.settle = 0.0
         return control, False
+
+
+class StationaryParkingManeuver(ParkingManeuver):
+    """Training diagnostic: request a verified stop before the bounded arc search."""
+
+    stop_target_m = 15.0
+    feedback_delay_s = 0.70
+    braking_decel = 1.10
+    brake_request = 0.10
+
+    def __init__(self):
+        super().__init__(audit_variant=True)
+        self.parked_for = 0.0
+        self.stationary = None
+
+    def _correct(self, pose, obstacles, footprint):
+        # The diagnostic permits exactly one search, with a verified park gear.
+        return False
+
+    @staticmethod
+    def _brake(gear):
+        if gear not in (GearMode.DRIVE, GearMode.REVERSE, GearMode.PARKING):
+            gear = GearMode.DRIVE
+        return VehicleControl(gear=gear, brake=StationaryParkingManeuver.brake_request)
+
+    def _park_after_failure(self, reason):
+        self.note = self.failure = reason
+        self.stationary["outcome"] = reason
+        return VehicleControl(gear=GearMode.PARKING), False
+
+    def step(self, msg, st, dt, goal):
+        if self.plan is not None:
+            return super().step(msg, st, dt, goal)
+        if self.failure:
+            return VehicleControl(gear=GearMode.PARKING), False
+
+        car = msg.main_vehicle
+        pose = st.x, st.y, st.yaw
+        footprint = VehicleFootprint(car.length or params.VEH_LEN, car.width or params.VEH_W)
+        obstacles = obstacle_shapes(msg, pose)
+        clearance = min((footprint.aabb_overlap(to_local(pose, o)) for o in obstacles), default=math.inf)
+        speed = abs(st.v)
+        lead = self.feedback_delay_s * speed + speed**2 / (2.0 * self.braking_decel)
+        self.slot = observed_slot(msg, goal) or self.slot
+        distance = math.hypot(st.x - self.slot.x, st.y - self.slot.y) if self.slot is not None else st.d_goal
+        if self.stationary is None:
+            if distance > self.stop_target_m + lead and clearance > 1.25 + lead:
+                return None, False
+            self.stationary = {
+                "brake_start_s": round(st.sim_t, 3), "brake_start_speed_mps": round(speed, 3),
+                "brake_start_goal_distance_m": round(distance, 3),
+                "brake_lead_estimate_m": round(lead, 3), "brake_frames_commanded": 0,
+                "search_attempts": 0, "sweep_checks": 0,
+            }
+            self.acceptance["stationary_search"] = self.stationary
+        evidence = self.stationary
+        sample = {
+            "t_s": round(st.sim_t, 3), "pose": pose, "speed_mps": round(speed, 3),
+            "gear_feedback": car.gear.name, "brake_feedback": round(car.brake, 3),
+            "throttle_feedback": round(car.throttle, 3), "goal_distance_m": round(distance, 3),
+            "closest_obstacle_m": round(clearance, 3) if math.isfinite(clearance) else None,
+        }
+        evidence["last_feedback"] = sample
+        if evidence["brake_frames_commanded"] and car.brake >= 0.02 and car.throttle <= 0.002:
+            evidence.setdefault("first_brake_feedback", sample)
+        if self.slot is not None:
+            self._measure(st, footprint, pose, clearance)
+
+        if speed >= 0.06 or car.throttle > 0.002:
+            self.parked_for = 0.0
+            evidence["brake_frames_commanded"] += 1
+            self.note = "停稳取证：连续发送制动，等待速度与执行器反馈"
+            return self._brake(car.gear), False
+        if car.gear != GearMode.PARKING or abs(st.a) > 0.2:
+            self.parked_for = 0.0
+        else:
+            self.parked_for += min(0.1, max(0.0, dt))
+        self.note = "停稳取证：等待实际P挡与连续静止"
+        if self.parked_for < 0.30:
+            return VehicleControl(gear=GearMode.PARKING), False
+
+        evidence["park_confirmed"] = sample
+        if evidence["brake_start_speed_mps"] >= 0.15 and "first_brake_feedback" not in evidence:
+            return self._park_after_failure("已经驻车，但SDK未确认行进中的制动反馈，跳过搜弧")
+        if self.slot is None:
+            return self._park_after_failure("安全停车后仍未收到SDK车位")
+        if clearance < 0.26:
+            return self._park_after_failure(f"停车后完整车身净空 {clearance:.3f}m < 0.26m，跳过搜弧")
+
+        evidence["search_attempts"] = 1
+        started = time.monotonic()
+        planned = self._choose_plan(pose, obstacles, footprint)
+        evidence["search_wall_s"] = round(time.monotonic() - started, 3)
+        if not planned:
+            clearance_text = f"{clearance:.3f}m" if math.isfinite(clearance) else "附近无已发布障碍物"
+            detail = evidence.get("first_sweep_rejection") or self.plan_reason
+            return self._park_after_failure(f"驻车单次搜弧失败，当前车身净空 {clearance_text}；{detail}")
+        evidence["outcome"] = "驻车搜弧已取得候选"
+        self.note = "驻车搜弧通过，下一帧按已有跟踪器执行"
+        return VehicleControl(gear=GearMode.PARKING), False
