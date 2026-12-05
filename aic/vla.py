@@ -174,7 +174,7 @@ _CN_NUM = {
 }
 _TIME_RE = re.compile(
     r"在?(?P<num>\d+(?:\.\d+)?|半|[一二两三四五六七八九十])"
-    r"(?P<unit>分钟|分|秒钟|秒)(?:以内|之内|内)?"
+    r"(?P<unit>分钟|分|秒钟|秒)(?:时间限制内|以内|之内|内)?"
 )
 _ACTION_RE = re.compile("|".join(_ACTIONS))
 _CLAUSE_END_RE = re.compile(r"[，,。.;；!?！？、\n\r:：]")

@@ -1,0 +1,14 @@
+{
+  "submitted": {
+    "OcrText": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+    "TimeText": "在100秒",
+    "LocationText": "锦汇华庭B栋一单元门口",
+    "ActionText": "到达并停车，并全程控制时速小于等于30km/h"
+  },
+  "offline_reparse_not_submitted": {
+    "OcrText": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+    "TimeText": "在100秒时间限制内",
+    "LocationText": "锦汇华庭B栋一单元门口",
+    "ActionText": "到达并停车，并全程控制时速小于等于30km/h"
+  }
+}

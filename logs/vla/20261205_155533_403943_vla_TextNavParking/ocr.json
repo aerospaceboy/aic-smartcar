@@ -1,0 +1,326 @@
+[
+  {
+    "image": "004_000.86s.png",
+    "camera": "0",
+    "sim_t": 0.8557788,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            405.0,
+            115.0
+          ],
+          [
+            405.0,
+            130.0
+          ],
+          [
+            224.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒时间限制内到达",
+        "confidence": 0.9980577478806177
+      },
+      {
+        "box": [
+          [
+            219.0,
+            133.0
+          ],
+          [
+            410.0,
+            133.0
+          ],
+          [
+            410.0,
+            148.0
+          ],
+          [
+            219.0,
+            148.0
+          ]
+        ],
+        "text": "锦汇华庭B栋一单元门口停",
+        "confidence": 0.9685347725947698
+      },
+      {
+        "box": [
+          [
+            220.0,
+            150.0
+          ],
+          [
+            407.0,
+            150.0
+          ],
+          [
+            407.0,
+            167.0
+          ],
+          [
+            220.0,
+            167.0
+          ]
+        ],
+        "text": "车，并全程控制时速小于",
+        "confidence": 0.9692084247415717
+      },
+      {
+        "box": [
+          [
+            266.0,
+            169.0
+          ],
+          [
+            363.0,
+            169.0
+          ],
+          [
+            363.0,
+            185.0
+          ],
+          [
+            266.0,
+            185.0
+          ]
+        ],
+        "text": "等于30km/h",
+        "confidence": 0.9918079525232315
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.998,
+          "line_height_px": 15.0,
+          "contrast": 90.0,
+          "edge_variance": 3314.94,
+          "reasons": []
+        },
+        {
+          "confidence": 0.969,
+          "line_height_px": 15.0,
+          "contrast": 92.0,
+          "edge_variance": 3281.74,
+          "reasons": []
+        },
+        {
+          "confidence": 0.969,
+          "line_height_px": 17.0,
+          "contrast": 98.0,
+          "edge_variance": 3549.14,
+          "reasons": []
+        },
+        {
+          "confidence": 0.992,
+          "line_height_px": 16.0,
+          "contrast": 98.0,
+          "edge_variance": 3297.05,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+        "TimeText": "在100秒",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并全程控制时速小于等于30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  },
+  {
+    "image": "005_000.86s.png",
+    "camera": "1",
+    "sim_t": 0.8557788,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "006_000.86s.png",
+    "camera": "2",
+    "sim_t": 0.8557788,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "007_000.86s.png",
+    "camera": "3",
+    "sim_t": 0.8557788,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "",
+    "detections": [],
+    "frame_quality": {
+      "accepted": false,
+      "lines": []
+    },
+    "extension": null
+  },
+  {
+    "image": "008_001.70s.png",
+    "camera": "0",
+    "sim_t": 1.70474863,
+    "clock_epoch": 0,
+    "live_epoch": true,
+    "text": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+    "detections": [
+      {
+        "box": [
+          [
+            224.0,
+            115.0
+          ],
+          [
+            405.0,
+            115.0
+          ],
+          [
+            405.0,
+            130.0
+          ],
+          [
+            224.0,
+            130.0
+          ]
+        ],
+        "text": "在100秒时间限制内到达",
+        "confidence": 0.9979013800621033
+      },
+      {
+        "box": [
+          [
+            219.0,
+            133.0
+          ],
+          [
+            410.0,
+            133.0
+          ],
+          [
+            410.0,
+            148.0
+          ],
+          [
+            219.0,
+            148.0
+          ]
+        ],
+        "text": "锦汇华庭B栋一单元门口停",
+        "confidence": 0.9557323853174845
+      },
+      {
+        "box": [
+          [
+            220.0,
+            150.0
+          ],
+          [
+            407.0,
+            150.0
+          ],
+          [
+            407.0,
+            167.0
+          ],
+          [
+            220.0,
+            167.0
+          ]
+        ],
+        "text": "车，并全程控制时速小于",
+        "confidence": 0.988329762762243
+      },
+      {
+        "box": [
+          [
+            266.0,
+            169.0
+          ],
+          [
+            363.0,
+            169.0
+          ],
+          [
+            363.0,
+            185.0
+          ],
+          [
+            266.0,
+            185.0
+          ]
+        ],
+        "text": "等于30km/h",
+        "confidence": 0.9815061464905739
+      }
+    ],
+    "frame_quality": {
+      "accepted": true,
+      "lines": [
+        {
+          "confidence": 0.998,
+          "line_height_px": 15.0,
+          "contrast": 90.0,
+          "edge_variance": 3298.6,
+          "reasons": []
+        },
+        {
+          "confidence": 0.956,
+          "line_height_px": 15.0,
+          "contrast": 91.0,
+          "edge_variance": 3284.5,
+          "reasons": []
+        },
+        {
+          "confidence": 0.988,
+          "line_height_px": 17.0,
+          "contrast": 98.0,
+          "edge_variance": 3562.03,
+          "reasons": []
+        },
+        {
+          "confidence": 0.982,
+          "line_height_px": 16.0,
+          "contrast": 99.0,
+          "edge_variance": 3315.48,
+          "reasons": []
+        }
+      ]
+    },
+    "extension": {
+      "TextInfo": {
+        "OcrText": "在100秒时间限制内到达\n锦汇华庭B栋一单元门口停\n车，并全程控制时速小于\n等于30km/h",
+        "TimeText": "在100秒",
+        "LocationText": "锦汇华庭B栋一单元门口",
+        "ActionText": "到达并停车，并全程控制时速小于等于30km/h"
+      },
+      "FunctionZoneResult": null,
+      "ParkingResult": null
+    }
+  }
+]

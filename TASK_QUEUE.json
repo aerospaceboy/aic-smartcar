@@ -873,6 +873,11 @@
       "evidence": "logs/runs/153759_lianxu2_r1/summary.json",
       "state": "REAL_PARTIAL",
       "note": "6次SDK检查点切换，末段确认P后第1段17.69m处净空0.163m，不足0.180，未完成"
+    },
+    "155119": {
+      "evidence": "logs/runs/155119_lianxu4_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "目标5.3m/s与原曲率保护，第二项199.986s距检查点98.695m后自动重开；1/12"
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",

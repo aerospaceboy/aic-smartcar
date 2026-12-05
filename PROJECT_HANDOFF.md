@@ -345,3 +345,5 @@ L1 153130 以 `python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --t
 L2 153759 首次在末段P挡完整记录实际车位与邻车。`python run_scene.py --scene lianxu2 --task continuous-l2-park-audit --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --no-record`。全程6次检查点切换，无主动重开/跳关。
 
 第二至第四批均已由参赛者检查原图确认，基础第01–27项取最高后2880分，较ba4b021增加2460。连续L1 620分单列。正式赛分、动作审计和稳定性均另计。按 `python tools/training_gallery.py` 更新原图索引，`python tools/audit_training.py` 重建17项审计。
+
+L4 155119 --v-cruise 5.3 --a-lat 1.5 第二项剩余98.695m仍超时，无重开指令。VLA 155533质量门+双帧单发，155607低加速度反馈脉冲未有效前进。日志0，均无400。新增时间限制内后缀解析，离线修正留在time_phrase_replay.json。
