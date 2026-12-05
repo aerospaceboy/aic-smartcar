@@ -580,10 +580,11 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         trial = MarkingPastParkTask(path, goal, sp, static=static)
         trial.maneuver = CheckedLeadParking()
         return trial
-    if key == "park-parallel-adjust":
-        from .parking_parallel import ParallelPastTask
+    if key in {"park-parallel-adjust", "park-slope-parallel-adjust"}:
+        from .parking_parallel import ParallelPastTask, SlopeParallelPastTask
 
-        return ParallelPastTask(path, goal, sp, static=static)
+        trial = SlopeParallelPastTask if key == "park-slope-parallel-adjust" else ParallelPastTask
+        return trial(path, goal, sp, static=static)
     if key == "park-stationary-audit":
         return StationaryAuditParkTask(path, goal, sp, static=static)
     if static is not None:

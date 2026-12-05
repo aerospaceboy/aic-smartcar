@@ -79,3 +79,8 @@ class ParallelPastTask(MarkingPastParkTask):
 
     def _bind_marking(self, pose, body):
         return ParallelRoad.bind(self.static, pose, self.goal, body)
+
+
+class SlopeParallelPastTask(ParallelPastTask):
+    title = "斜坡泊车同向多段调整候选"
+    scene_names = ("斜坡泊车",)

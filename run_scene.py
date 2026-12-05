@@ -25,7 +25,8 @@ from aic.scene import ROOT, RUNS, SceneSession
 def main() -> int:
     ap = argparse.ArgumentParser(description="AIC 场景运行器")
     ap.add_argument("--scene", default="straight", help="场景 key（= 场景目录名）")
-    park_options = "、".join(f"{key} 仅用于 {scene}" for key, scene in CONTINUOUS_PARK_AUDIT_SCENES.items())
+    parking_task_scenes = {**CONTINUOUS_PARK_AUDIT_SCENES, "park-slope-parallel-adjust": "xiepoboche"}
+    park_options = "、".join(f"{key} 仅用于 {scene}" for key, scene in parking_task_scenes.items())
     ap.add_argument("--task", default="", help=f"任务 key（默认同 scene；{park_options}）")
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--no-launch", action="store_true", help="不自动拉起场景（人工启动）")
@@ -57,7 +58,7 @@ def main() -> int:
         ap.error("--settlement-wait 必须在 0 至 120 秒")
     if a.launch_throttle is not None and (a.launch_mode != "plain" or not 0 < a.launch_throttle <= 0.025):
         ap.error("--launch-throttle 仅用于 plain 起步，范围 (0,0.025]")
-    expected_scene = CONTINUOUS_PARK_AUDIT_SCENES.get(a.task)
+    expected_scene = parking_task_scenes.get(a.task)
     if expected_scene is not None and a.scene != expected_scene:
         ap.error(f"--task {a.task} 仅用于 --scene {expected_scene}")
     if a.continuous_recovery_probe:
