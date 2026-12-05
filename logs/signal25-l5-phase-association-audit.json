@@ -1,0 +1,36 @@
+{
+  "rules": {"source": "https://www.aicomp.cn/tracks/6181.html", "sections": ["2.25", "附件五 6.2"], "scope": "红灯近线后须在车头距线0–3m停稳；绿灯不得驶入后造成阻塞。附件五公开灯位置、road_id、转向灯色和剩余时间，未定义出向道路标签与进向车道的控制映射。"},
+  "scene_25": {
+    "sources": ["runs/170239_lvdengjinxing_r1/signal25_diagnostics/geometry.json", "runs/170239_lvdengjinxing_r1/signal25_diagnostics/phase_capture/frames.jsonl", "runs/170239_lvdengjinxing_r1/phase_pixel_recheck.json"],
+    "directed_geometry": {"approach_road_lane": ["0", "0"], "approx_stop_xy": [-5.59, 20.0], "straight_successor_road_lane": ["1", "2"], "approx_exit_xy": [-5.62, -20.0], "crossing_length_m": 40.0, "inbound_roads": ["0", "2", "5", "7"], "outbound_roads": ["1", "3", "4", "6"]},
+    "signal_comparison": {
+      "samples": 2235,
+      "approach_road_signal_samples": 0,
+      "observed_road_ids": ["1", "4", "3", "6"],
+      "road_order_for_phase_patterns": ["1", "4", "3", "6"],
+      "straight_phase_counts": {"red_red_green_green": 1192, "green_green_red_red": 1043},
+      "co_located_fixture_public_yaw_deg_by_road": {"1": 0, "4": 180, "3": 90, "6": 270},
+      "receiver_mast_to_parked_host_bearing_deg": 84.729,
+      "forward_reverse_on_same_axis": "若先证明路口按道路同轴绑定灯态，沿出向解释选路1、沿对向解释选路4，归档2235帧的直行灯值完全一致。两种解释对本归档相位值无差别。",
+      "orthogonal_interpretation": "若杆朝向或绑定道路实际标的是交叉运动，路3/6轴直行灯在2235帧都与路1/4轴相反。STATIC同位、杆的形状或道路拓扑不能证明发光面法向及转向所属信号。",
+      "independent_checks": "三次实际640×480相位切换成对图像无可重复红绿像素。现场有东西向车辆运动，首个可连续测量的该车已在路口内，未见可用于校准的进向停止线穿越。绝大多数帧可同时发布相同车辆ID，不能单凭ID串起车辆。",
+      "verified_host_approach_phase": null,
+      "missing_inputs": ["明确的进向道路/车道和直行灯的官方关联或信号头正面方向及可读相位", "放行当下的出口净空及交叉运动冲突证据"]
+    }
+  },
+  "l5_element_6": {
+    "sources": ["runs/171218_lianxu5_r1/continuous_geometry.json", "runs/171218_lianxu5_r1/delayed_skip_reentry_review.json", "runs/171218_lianxu5_r1/frames.csv"],
+    "element": "绿灯禁行",
+    "sdk_start_xy": [1741.0, -6.0],
+    "sdk_checkpoint_xy": [2113.0, -6.0],
+    "relocation_delay_sim_s": 0.033,
+    "parked_sdk_element_time_s": 1.01,
+    "parked_ego_xy": [1743.139, -6.0],
+    "parked_road_lane": ["73", "160"],
+    "parked_recommended_trajectory_x_extent": [1742.84, 1762.31],
+    "verified_directed_connections": [["73", "96"], ["96", "97"]],
+    "replayed_signal_wait_25_static_binding": {"selected_stop_line_road": "96", "approach_lane": "218", "stop_line_xy": [[1980.0, 0.0], [1980.0, -8.0]], "local_route_stop_s_m": 239.0002, "receiving_road_lane": ["97", "220"], "receiving_lane_start_xy": [2020.0, -5.62], "parked_front_to_signal_stop_line_estimate_m": 234.454},
+    "scope": "已用归档SDK路线和逐段车道重放25现有几何绑定。第6段末记录没有逐帧信号组、相机图像或障碍物形状，不知道运行时是否发布这些数据。独立25的道路ID、候选灯态及障碍时序不能迁移。只支持复用静态关联与被动观测入口。"
+  },
+  "disposition": "保持相位未知和原停车防护。此次未运行仿真或改变代码。"
+}

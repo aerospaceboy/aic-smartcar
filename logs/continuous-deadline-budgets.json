@@ -35,6 +35,22 @@
       }
     },
     {
+      "run": "173907_lianxu4_r1",
+      "element": 2,
+      "task": "连续转弯",
+      "limit_s": 200.0,
+      "route_to_checkpoint_m": 1024.903,
+      "required_mean_to_checkpoint_mps": 5.125,
+      "observed_mean_progress_mps": 4.54,
+      "remaining_route_m": 117.081,
+      "actual_speed_p95_mps": 4.95,
+      "steering_at_99pct_or_more_s": 0.067,
+      "command_constraint_s": {
+        "configured_cruise": 113.11,
+        "curve_braking_envelope": 86.871
+      }
+    },
+    {
       "run": "171218_lianxu5_r1",
       "element": 5,
       "task": "环形转弯",

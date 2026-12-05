@@ -1,0 +1,22 @@
+{
+  "route_xy": {
+    "old_count": 4720,
+    "new_count": 4720,
+    "equal": true
+  },
+  "roads": {
+    "old_count": 72,
+    "new_count": 72,
+    "equal": true
+  },
+  "sub_scenes": {
+    "old_count": 12,
+    "new_count": 12,
+    "equal": true
+  },
+  "old_sdk_archive": "logs\\runs\\155119_lianxu4_r1\\continuous_geometry.json",
+  "new_sdk_archive": "logs\\runs\\173907_lianxu4_r1\\continuous_geometry.json",
+  "old_sha256": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+  "new_sha256": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+  "scope": "Equality concerns the public SDK shape. Runtime traffic and scoring behavior must be observed independently."
+}

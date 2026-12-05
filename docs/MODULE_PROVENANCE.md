@@ -12,3 +12,5 @@
 | 评分与验证 | Codex 及专项 Agent 做日志解析、Git 归档、敏感性分析和训练工具；UI 确认记录来自参赛者本人 | 分数、人工核图和学生算法贡献分别列证 |
 
 环境实测及发行包许可记录见 `docs/training-dependencies.json`、`requirements.txt` 和 `requirements_vla.txt`。MetaCar 0.4.0 发行包声明 MIT；RapidOCR 1.4.4 包元数据声明 Apache-2.0；ONNX Runtime 1.23.2 声明 MIT。三份 OCR 权重已按本机文件逐字节计算 SHA-256。SDK 包许可与赛事数据授权分别核对；RapidOCR 的封装许可也不能替代权重上游、转换来源和再分发条款。正式打包前应由队员逐项核对上游许可并保留通知文件。未向外上传代码、图像或权重。
+
+本轮连续时限与VLA地面视野复算由Codex编写，输入为本机训练公开报文和相机原图；均不向车辆或评分端写入。
