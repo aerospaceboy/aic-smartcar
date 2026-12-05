@@ -81,6 +81,8 @@ def parse_state(msg: SimCarMsg, path: RoutePath, goal: Vector3 | None, prev: tup
 def build_path(static: SceneStaticData, goal: Vector3 | None = None) -> RoutePath:
     """构建参考折线；若终点在路线末端之外，补上终点，避免末端前视点被截断导致横向失权。"""
     pts = [(p.x, p.y) for p in static.route]
-    if goal is not None and pts and math.dist(pts[-1], (goal.x, goal.y)) > 0.3:
+    # 只有终点就在路线末端附近时才补点（避免连续道路等「终点不在本条路线末端」的场景
+    # 被追加一条数百米的虚假直线段：L1 实测因此产生 886 m 假路段并导致偏出参考路线）。
+    if goal is not None and pts and 0.3 < math.dist(pts[-1], (goal.x, goal.y)) < 20.0:
         pts.append((goal.x, goal.y))
     return RoutePath(pts)
