@@ -84,3 +84,9 @@ class ParallelPastTask(MarkingPastParkTask):
 class SlopeParallelPastTask(ParallelPastTask):
     title = "斜坡泊车同向多段调整候选"
     scene_names = ("斜坡泊车",)
+
+    def __init__(self, path, goal, sp, *, static=None):
+        super().__init__(path, goal, sp, static=static)
+        # 155644: shorter alignment passed the unchanged full-length/sweep
+        # checks in the recorded geometry. Recheck with each fresh P pose.
+        self.maneuver.stop_past_m = 4.15

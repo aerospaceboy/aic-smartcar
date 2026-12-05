@@ -707,7 +707,12 @@ class CheckedLeadParking(MarkingPastParkingManeuver):
         if not super()._choose_plan(stage, obstacles, footprint):
             return False
         if lead + sum(s.arc_len for s in self.plan) > 33:
+            self.stationary["rejected_length_m"] = lead + sum(s.arc_len for s in self.plan)
+            self.stationary["rejected_segments"] = self.acceptance.pop("segments", [])
+            self.acceptance.pop("plan", None)
             self.plan = None
+            self.endpoint = None
+            self.samples = []
             self.plan_reason = "含预对齐直段的总长超限"
             return False
         first, = prefix

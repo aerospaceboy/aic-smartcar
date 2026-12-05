@@ -1,0 +1,774 @@
+{
+  "4.0": {
+    "obstacle_archive": "155644",
+    "success": true,
+    "reason": "parallel-with-forward-adjustment",
+    "planning": {
+      "stationary_search": {
+        "sweep_checks": 2,
+        "actual_past_slot_at_stop_m": -12.814,
+        "checked_lead_m": 16.814,
+        "original_center": [
+          -6.27,
+          9.974,
+          -1.5707963267948966
+        ],
+        "staged_center": [
+          -6.269999999999999,
+          -6.84,
+          -1.5707963267948966
+        ]
+      },
+      "last_planning_geometry": {
+        "center_xy_yaw": [
+          -6.269999999999999,
+          -6.84,
+          -1.5707963267948966
+        ],
+        "body_length_m": 4.814,
+        "body_width_m": 2.18,
+        "slot_corners": [
+          [
+            -8.84,
+            -5.59
+          ],
+          [
+            -11.34,
+            -5.59
+          ],
+          [
+            -11.34,
+            -0.08999999999999994
+          ],
+          [
+            -8.84,
+            -0.08999999999999977
+          ]
+        ],
+        "obstacle_corners": [
+          [
+            [
+              -8.934999999999999,
+              -10.97
+            ],
+            [
+              -10.625,
+              -10.97
+            ],
+            [
+              -10.625,
+              -6.970000000000001
+            ],
+            [
+              -8.934999999999999,
+              -6.970000000000001
+            ]
+          ],
+          [
+            [
+              -8.875,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              5.79
+            ],
+            [
+              -8.875,
+              5.79
+            ]
+          ]
+        ]
+      },
+      "plan": "parallel-with-forward-adjustment",
+      "pre_align": [
+        -7.24,
+        -6.59,
+        -1.571
+      ],
+      "tracking_axle_offset_m": 1.45,
+      "segments": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 16.814,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.27,
+            11.424,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -5.39,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 3.5,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.39,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -8.89,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 9.46,
+          "length_m": 7.105,
+          "curvature_per_m": -0.10570824524312895,
+          "start_pose": [
+            -6.269999999999999,
+            -8.89,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.814903444339311,
+            -2.4345341278967583,
+            -0.8197609481352144
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 4.242,
+          "length_m": 3.186,
+          "curvature_per_m": 0.23575329894720745,
+          "start_pose": [
+            -8.814903444339311,
+            -2.4345341278967583,
+            -0.8197609481352144
+          ],
+          "end_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 1.85,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -9.956,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ]
+    },
+    "marking": {
+      "source": "SDK current directed lane chain",
+      "road_lane_ids": [
+        [
+          "3",
+          "7"
+        ]
+      ],
+      "middle_segments": 100,
+      "solid_segments": 0,
+      "path_checks": 12,
+      "line_safe_paths": 2,
+      "approach_scope": "same-direction carriageway, hard boundaries retained",
+      "parking_side_segments": 9,
+      "parking_side_sources": [
+        [
+          "3",
+          "6"
+        ]
+      ]
+    }
+  },
+  "4.15": {
+    "obstacle_archive": "155644",
+    "success": true,
+    "reason": "parallel-with-forward-adjustment",
+    "planning": {
+      "stationary_search": {
+        "sweep_checks": 2,
+        "actual_past_slot_at_stop_m": -12.814,
+        "checked_lead_m": 16.964,
+        "original_center": [
+          -6.27,
+          9.974,
+          -1.5707963267948966
+        ],
+        "staged_center": [
+          -6.269999999999999,
+          -6.989999999999998,
+          -1.5707963267948966
+        ]
+      },
+      "last_planning_geometry": {
+        "center_xy_yaw": [
+          -6.269999999999999,
+          -6.989999999999998,
+          -1.5707963267948966
+        ],
+        "body_length_m": 4.814,
+        "body_width_m": 2.18,
+        "slot_corners": [
+          [
+            -8.84,
+            -5.59
+          ],
+          [
+            -11.34,
+            -5.59
+          ],
+          [
+            -11.34,
+            -0.08999999999999994
+          ],
+          [
+            -8.84,
+            -0.08999999999999977
+          ]
+        ],
+        "obstacle_corners": [
+          [
+            [
+              -8.934999999999999,
+              -10.97
+            ],
+            [
+              -10.625,
+              -10.97
+            ],
+            [
+              -10.625,
+              -6.970000000000001
+            ],
+            [
+              -8.934999999999999,
+              -6.970000000000001
+            ]
+          ],
+          [
+            [
+              -8.875,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              5.79
+            ],
+            [
+              -8.875,
+              5.79
+            ]
+          ]
+        ]
+      },
+      "plan": "parallel-with-forward-adjustment",
+      "pre_align": [
+        -7.24,
+        -6.59,
+        -1.571
+      ],
+      "tracking_axle_offset_m": 1.45,
+      "segments": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 16.964,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.27,
+            11.424,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -5.539999999999998,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 3.5,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.539999999999998,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -9.04,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 10.02,
+          "length_m": 7.417,
+          "curvature_per_m": -0.0998003992015968,
+          "start_pose": [
+            -6.269999999999999,
+            -9.04,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.892152442670596,
+            -2.28187514775619,
+            -0.8305584486114079
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 4.065,
+          "length_m": 3.009,
+          "curvature_per_m": 0.24598623998620467,
+          "start_pose": [
+            -8.892152442670596,
+            -2.28187514775619,
+            -0.8305584486114079
+          ],
+          "end_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 1.85,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -9.956,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ]
+    },
+    "marking": {
+      "source": "SDK current directed lane chain",
+      "road_lane_ids": [
+        [
+          "3",
+          "7"
+        ]
+      ],
+      "middle_segments": 100,
+      "solid_segments": 0,
+      "path_checks": 6,
+      "line_safe_paths": 2,
+      "approach_scope": "same-direction carriageway, hard boundaries retained",
+      "parking_side_segments": 9,
+      "parking_side_sources": [
+        [
+          "3",
+          "6"
+        ]
+      ]
+    }
+  },
+  "4.25": {
+    "obstacle_archive": "155644",
+    "success": true,
+    "reason": "parallel-with-forward-adjustment",
+    "planning": {
+      "stationary_search": {
+        "sweep_checks": 2,
+        "actual_past_slot_at_stop_m": -12.814,
+        "checked_lead_m": 17.064,
+        "original_center": [
+          -6.27,
+          9.974,
+          -1.5707963267948966
+        ],
+        "staged_center": [
+          -6.269999999999999,
+          -7.09,
+          -1.5707963267948966
+        ]
+      },
+      "last_planning_geometry": {
+        "center_xy_yaw": [
+          -6.269999999999999,
+          -7.09,
+          -1.5707963267948966
+        ],
+        "body_length_m": 4.814,
+        "body_width_m": 2.18,
+        "slot_corners": [
+          [
+            -8.84,
+            -5.59
+          ],
+          [
+            -11.34,
+            -5.59
+          ],
+          [
+            -11.34,
+            -0.08999999999999994
+          ],
+          [
+            -8.84,
+            -0.08999999999999977
+          ]
+        ],
+        "obstacle_corners": [
+          [
+            [
+              -8.934999999999999,
+              -10.97
+            ],
+            [
+              -10.625,
+              -10.97
+            ],
+            [
+              -10.625,
+              -6.970000000000001
+            ],
+            [
+              -8.934999999999999,
+              -6.970000000000001
+            ]
+          ],
+          [
+            [
+              -8.875,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              5.79
+            ],
+            [
+              -8.875,
+              5.79
+            ]
+          ]
+        ]
+      },
+      "plan": "parallel-with-forward-adjustment",
+      "pre_align": [
+        -7.24,
+        -6.59,
+        -1.571
+      ],
+      "tracking_axle_offset_m": 1.45,
+      "segments": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 17.064,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.27,
+            11.424,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -5.64,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 3.5,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.64,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -9.14,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 9.32,
+          "length_m": 6.833,
+          "curvature_per_m": -0.1072961373390558,
+          "start_pose": [
+            -6.269999999999999,
+            -9.14,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.664915382808163,
+            -2.902564385524051,
+            -0.8375936705532938
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 5.024,
+          "length_m": 3.684,
+          "curvature_per_m": 0.19903046354011375,
+          "start_pose": [
+            -8.664915382808163,
+            -2.902564385524051,
+            -0.8375936705532938
+          ],
+          "end_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 1.85,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -9.956,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ]
+    },
+    "marking": {
+      "source": "SDK current directed lane chain",
+      "road_lane_ids": [
+        [
+          "3",
+          "7"
+        ]
+      ],
+      "middle_segments": 100,
+      "solid_segments": 0,
+      "path_checks": 11,
+      "line_safe_paths": 2,
+      "approach_scope": "same-direction carriageway, hard boundaries retained",
+      "parking_side_segments": 9,
+      "parking_side_sources": [
+        [
+          "3",
+          "6"
+        ]
+      ]
+    }
+  },
+  "4.35": {
+    "obstacle_archive": "155644",
+    "success": false,
+    "reason": "含预对齐直段的总长超限",
+    "planning": {
+      "stationary_search": {
+        "sweep_checks": 2,
+        "actual_past_slot_at_stop_m": -12.814,
+        "checked_lead_m": 17.164,
+        "original_center": [
+          -6.27,
+          9.974,
+          -1.5707963267948966
+        ],
+        "staged_center": [
+          -6.269999999999999,
+          -7.190000000000001,
+          -1.5707963267948966
+        ]
+      },
+      "last_planning_geometry": {
+        "center_xy_yaw": [
+          -6.269999999999999,
+          -7.190000000000001,
+          -1.5707963267948966
+        ],
+        "body_length_m": 4.814,
+        "body_width_m": 2.18,
+        "slot_corners": [
+          [
+            -8.84,
+            -5.59
+          ],
+          [
+            -11.34,
+            -5.59
+          ],
+          [
+            -11.34,
+            -0.08999999999999994
+          ],
+          [
+            -8.84,
+            -0.08999999999999977
+          ]
+        ],
+        "obstacle_corners": [
+          [
+            [
+              -8.934999999999999,
+              -10.97
+            ],
+            [
+              -10.625,
+              -10.97
+            ],
+            [
+              -10.625,
+              -6.970000000000001
+            ],
+            [
+              -8.934999999999999,
+              -6.970000000000001
+            ]
+          ],
+          [
+            [
+              -8.875,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              1.79
+            ],
+            [
+              -10.684999999999999,
+              5.79
+            ],
+            [
+              -8.875,
+              5.79
+            ]
+          ]
+        ]
+      },
+      "plan": "parallel-with-forward-adjustment",
+      "pre_align": [
+        -7.24,
+        -6.59,
+        -1.571
+      ],
+      "tracking_axle_offset_m": 1.45,
+      "segments": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 3.5,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.740000000000001,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -9.240000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 9.18,
+          "length_m": 6.667,
+          "curvature_per_m": -0.10893246187363835,
+          "start_pose": [
+            -6.269999999999999,
+            -9.240000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.586658511010135,
+            -3.1435302341838547,
+            -0.8445023069025441
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 5.426,
+          "length_m": 3.941,
+          "curvature_per_m": 0.1842924624382861,
+          "start_pose": [
+            -8.586658511010135,
+            -3.1435302341838547,
+            -0.8445023069025441
+          ],
+          "end_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 1.85,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -9.956,
+            0.4600000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -9.956,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ]
+    },
+    "marking": {
+      "source": "SDK current directed lane chain",
+      "road_lane_ids": [
+        [
+          "3",
+          "7"
+        ]
+      ],
+      "middle_segments": 100,
+      "solid_segments": 0,
+      "path_checks": 11,
+      "line_safe_paths": 2,
+      "approach_scope": "same-direction carriageway, hard boundaries retained",
+      "parking_side_segments": 9,
+      "parking_side_sources": [
+        [
+          "3",
+          "6"
+        ]
+      ]
+    }
+  }
+}
