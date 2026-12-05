@@ -183,6 +183,12 @@ class SceneSession:
             if (self.scene_key, self.task_key) != ("lianxu2", L2_PARK_AUDIT_KEY):
                 raise ValueError("末段跳关取证只用于 L2 驻车搜弧候选")
             recovery = ContinuousTerminalSkipProbe()
+        elif self.continuous_recovery == "l3-guarded-recovery":
+            if self.scene_key != "lianxu3" or self.task_key not in ("", self.scene_key):
+                raise ValueError("经核验的续驶训练候选仅用于L3")
+            from .l3_recovery import L3GuardedRecovery
+
+            recovery = L3GuardedRecovery()
         elif self.continuous_recovery == "skip-retry-route":
             if self.scene_key not in {"lianxu3", "lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
                 raise ValueError("跳关后路线核验仅用于 L3–L5 原始连续道路任务")
@@ -269,6 +275,7 @@ class SceneSession:
         local_break = None
         finish = {}
         recovery_request_archived = False
+        terminal_request_archived = False
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
@@ -311,6 +318,11 @@ class SceneSession:
                         (out / "recovery_request.json").write_text(
                             json.dumps(recovery.evidence, ensure_ascii=False), encoding="utf-8")
                         recovery_request_archived = True
+                    if (result_audit and not terminal_request_archived and
+                            recovery.evidence.get("terminal_skip_frame_send_completed")):
+                        (out / "terminal_recovery_request.json").write_text(
+                            json.dumps(recovery.evidence, ensure_ascii=False), encoding="utf-8")
+                        terminal_request_archived = True
                 if signal_diag is not None and signal_diag.first_error is None:
                     try:
                         signal_diag.observe(msg, st, frames, task.signal_context)

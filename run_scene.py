@@ -42,8 +42,8 @@ def main() -> int:
     ap.add_argument("--turn-lookahead", type=float, default=14.0)
     ap.add_argument("--settlement-wait", type=float, default=8.0,
                     help="SDK 结束后等待自发退出的秒数")
-    ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip", "skip-retry-route"),
-                    help="连续道路训练诊断：L2末项跳关，或 L3–L5 跳关后停车核对实际路线")
+    ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip", "skip-retry-route", "l3-guarded-recovery"),
+                    help="连续道路训练诊断，包括L2末项结算、L3安全续驶与L3–L5路线取证")
     ap.add_argument("--signal25-diagnostics", action="store_true", help="保存场景25的公开灯态、障碍和停稳后相机图像")
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
     ap.add_argument("--launch-mode", choices=("pulse", "plain"), help="单次运行的起步策略")
@@ -65,6 +65,9 @@ def main() -> int:
         if a.continuous_recovery_probe == "terminal-skip":
             if (a.scene, a.task, a.rounds) != ("lianxu2", L2_PARK_AUDIT_KEY, 1):
                 ap.error("末段跳关取证只用于 L2 驻车搜弧候选且只运行一轮")
+        elif a.continuous_recovery_probe == "l3-guarded-recovery":
+            if a.scene != "lianxu3" or a.task not in ("", a.scene) or a.rounds != 1:
+                ap.error("经核验的续驶训练候选仅用于L3且只运行一轮")
         elif a.continuous_recovery_probe == "skip-retry-route":
             if a.scene not in {"lianxu3", "lianxu4", "lianxu5"} or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("跳关后路线核验仅用于 L3–L5 原始连续场景且只运行一轮")
