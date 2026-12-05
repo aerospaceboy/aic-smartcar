@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T12:19:57",
+  "updated": "2026-12-05T12:24:13",
   "official_total": 420.0,
   "counts": {
     "OFFICIAL_PASS": 3,
@@ -201,7 +201,7 @@
       "max": 210,
       "official": null,
       "status": "FAILED",
-      "verification": "目标前11.08m停止，此轮未找到安全泊车轨迹"
+      "verification": "提前检查后正净空0.174m停车，现有候选未找到可执行入库轨迹"
     },
     {
       "id": "23",
@@ -210,7 +210,7 @@
       "max": 210,
       "official": null,
       "status": "FAILED",
-      "verification": "目标前6.13m，既有路线接近时检测到车辆轮廓重叠，未入位"
+      "verification": "提前检查后正净空0.097m停车，现有候选未找到可执行入库轨迹"
     },
     {
       "id": "24",
@@ -219,7 +219,7 @@
       "max": 210,
       "official": null,
       "status": "FAILED",
-      "verification": "近点0.07m但姿态未就位；斜坡 D 档末段停滞，未换入后续R段"
+      "verification": "舵角和坡道补偿实跑，前进段仍停滞。补偿回退，保留复核日志"
     },
     {
       "id": "25",
@@ -279,8 +279,13 @@
     "parking": {
       "status": "REAL_PARTIAL",
       "evidence": "logs/runs/115820_chunzhichedaoboche_r1/summary.json",
-      "next": "核验制动到P切换、提前规划22/23、斜坡补偿24",
-      "brake_settle_evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json"
+      "next": "21 验证平台驻车时间；22/23 搜索不同入位几何；24 标定坡道响应",
+      "brake_settle_evidence": "logs/runs/121019_chunzhichedaoboche_r1/summary.json",
+      "retests_22_24": {
+        "22": "logs/runs/121824_pingxingchedaoboche_r1/summary.json",
+        "23": "logs/runs/121944_yixingchedaoboche_r1/summary.json",
+        "24": "logs/runs/122036_xiepoboche_r1/summary.json"
+      }
     },
     "overtake": {
       "status": "REAL_PARTIAL",
@@ -288,7 +293,8 @@
       "next": "保留最优候选，复核真实回道和静止拥堵安全窗口",
       "scene15_evidence": "logs/runs/120325_fuzalukuangchaoche_r1/summary.json",
       "guard_evidence": "logs/runs/121141_zuocechedaochaoche_r1/summary.json",
-      "scene15_retry": "logs/runs/121227_fuzalukuangchaoche_r1/summary.json"
+      "scene15_retry": "logs/runs/121227_fuzalukuangchaoche_r1/summary.json",
+      "experimental_retry_command": "python run_scene.py --scene fuzalukuangchaoche --task overtake-retry-15 --v-cruise 6 --timeout 75 --no-record"
     },
     "continuous": {
       "status": "REAL_PARTIAL",

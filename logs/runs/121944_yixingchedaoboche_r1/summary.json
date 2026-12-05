@@ -1,0 +1,127 @@
+{
+  "scene": "yixingchedaoboche",
+  "task": "泊车任务",
+  "round": 1,
+  "tag": "park-early-23",
+  "launch": {
+    "mode": "pulse",
+    "plain_throttle": 0.013
+  },
+  "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.10m; approach clearance=0.10m; approach clearance=0.11m; approach clearance=0.12m; 第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 32.514,
+  "acceptance": {
+    "position_error_m": 6.479,
+    "heading_error_deg": 73.4,
+    "footprint_margin_m": -7.41,
+    "min_obstacle_clearance_m": 0.097,
+    "hold_s": 0.0,
+    "complete": false,
+    "attempts": [
+      {
+        "s": 22.14,
+        "t": 20.48,
+        "distance_m": 9.982,
+        "reason": "第 1 段 s=3.59 m 处与障碍物 1 净距 0.11 m < 0.12 m"
+      },
+      {
+        "s": 22.47,
+        "t": 20.88,
+        "distance_m": 9.646,
+        "reason": "第 1 段 s=3.28 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+      },
+      {
+        "s": 22.93,
+        "t": 21.28,
+        "distance_m": 9.19,
+        "reason": "第 1 段 s=2.83 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+      },
+      {
+        "s": 23.22,
+        "t": 21.68,
+        "distance_m": 8.902,
+        "reason": "第 1 段 s=2.53 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+      },
+      {
+        "s": 23.68,
+        "t": 22.08,
+        "distance_m": 8.443,
+        "reason": "第 1 段 s=2.09 m 处与障碍物 1 净距 0.01 m < 0.12 m"
+      },
+      {
+        "s": 24.01,
+        "t": 22.48,
+        "distance_m": 8.111,
+        "reason": "第 1 段 s=1.64 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+      },
+      {
+        "s": 24.28,
+        "t": 22.88,
+        "distance_m": 7.841,
+        "reason": "第 1 段 s=1.50 m 处与障碍物 1 净距 -0.01 m < 0.12 m"
+      },
+      {
+        "s": 24.63,
+        "t": 23.29,
+        "distance_m": 7.496,
+        "reason": "第 1 段 s=1.04 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+      },
+      {
+        "s": 24.92,
+        "t": 23.69,
+        "distance_m": 7.208,
+        "reason": "第 1 段 s=0.75 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+      },
+      {
+        "s": 25.36,
+        "t": 24.09,
+        "distance_m": 6.767,
+        "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+      },
+      {
+        "s": 25.4,
+        "t": 24.49,
+        "distance_m": 6.724,
+        "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+      },
+      {
+        "s": 25.63,
+        "t": 24.89,
+        "distance_m": 6.502,
+        "reason": "第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+      }
+    ],
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 748,
+    "footprint_frames": 748,
+    "full_footprint_line_overlap_frames": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 25.648,
+  "min_dist_to_goal_m": 6.48,
+  "arrived": false,
+  "task_time_s": 24.991,
+  "frames": 748,
+  "max_speed_mps": 3.091,
+  "max_speed_kmh": 11.13,
+  "a_max": 10.47,
+  "a_min": -5.52,
+  "a_over_5": 9,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.046,
+  "min_gap_m": null,
+  "final_speed_mps": 0.05,
+  "scene_exited": true,
+  "scene_log_bytes": 16197,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\03_mid_51pct.jpg",
+      "04_q3": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1\\04_q3_75pct.jpg"
+    }
+  }
+}

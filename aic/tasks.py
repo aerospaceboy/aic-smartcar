@@ -329,13 +329,12 @@ class ParkTask(TurnTask):
     title = "泊车任务"
     v_cruise_hint = 3.0
     manages_completion = True
-    slope_assist = False
 
     def __init__(self, path, goal, sp):
         super().__init__(path, goal, sp)
         from .parking_maneuver import ParkingManeuver
 
-        self.maneuver = ParkingManeuver(slope_assist=self.slope_assist)
+        self.maneuver = ParkingManeuver()
 
     @property
     def acceptance(self):
@@ -354,10 +353,6 @@ class ParkTask(TurnTask):
         vc = self._drive(st, dt, v_target)
         vc.steering = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
         return TaskOutput(vc, v_target=v_target, note=f"park approach {self.maneuver.note}")
-
-
-class SlopeParkTask(ParkTask):
-    slope_assist = True
 
 
 class SpeedLimitTask(TaskBase):
@@ -409,18 +404,18 @@ REGISTRY: dict[str, type[TaskBase]] = {
     "chunzhichedaoboche": ParkTask,    # 21 垂直泊车
     "pingxingchedaoboche": ParkTask,   # 22 平行泊车
     "yixingchedaoboche": ParkTask,     # 23 异形泊车
-    "xiepoboche": SlopeParkTask,       # 24 斜坡泊车
+    "xiepoboche": ParkTask,            # 24 斜坡泊车
 }
 
 
 def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams, *, static=None) -> TaskBase:
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
     if static is not None:
-        if key in {"zuocechedaochaoche", "fuzalukuangchaoche"}:
+        if key in {"zuocechedaochaoche", "fuzalukuangchaoche", "overtake-retry-15"}:
             from .overtake_task import OvertakeTask
 
             return OvertakeTask(path, goal, sp, static=static,
-                                retry_after_yield=(key == "fuzalukuangchaoche"))
+                                retry_after_yield=(key == "overtake-retry-15"))
         from .continuous import CONTINUOUS_KEYS, ContinuousTask
 
         if key in CONTINUOUS_KEYS:

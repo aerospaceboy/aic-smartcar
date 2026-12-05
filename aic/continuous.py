@@ -12,7 +12,7 @@ from .controller import VehicleState
 from .geometry import RoutePath
 from .params import SceneParams
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .tasks import ParkTask, SlopeParkTask, TaskBase, TaskOutput, find_leader, read_speed_limit
+from .tasks import ParkTask, TaskBase, TaskOutput, find_leader, read_speed_limit
 
 
 CONTINUOUS_KEYS = frozenset(("lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5"))
@@ -310,9 +310,8 @@ class ContinuousTask(TaskBase):
                     return TaskOutput(VehicleControl(gear=GearMode.PARKING), note=failure, failure=failure)
                 return TaskOutput(self.ctrl.brake_cmd(0.13), note=failure)
             if self.element_index not in self.parking_tasks:
-                cls = SlopeParkTask if "斜坡" in name else ParkTask
                 goal = active_goal or self.elements[self.element_index].end_point
-                self.parking_tasks[self.element_index] = cls(self.path, goal, replace(self.sp, v_cruise=3.2))
+                self.parking_tasks[self.element_index] = ParkTask(self.path, goal, replace(self.sp, v_cruise=3.2))
             parking = self.parking_tasks[self.element_index].step(msg, st, dt)
             if parking.done:
                 self.elements_completed.add(self.element_index)

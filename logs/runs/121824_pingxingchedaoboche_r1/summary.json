@@ -1,0 +1,86 @@
+{
+  "scene": "pingxingchedaoboche",
+  "task": "泊车任务",
+  "round": 1,
+  "tag": "park-early-22",
+  "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.19m; approach clearance=0.20m; approach clearance=0.22m; approach clearance=0.24m; approach clearance=0.27m; approach clearance=0.31m; approach clearance=0.34m; approach clearance=0.39m; 第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "route_length_m": 33.306,
+  "acceptance": {
+    "position_error_m": 11.263,
+    "heading_error_deg": 6.5,
+    "footprint_margin_m": -10.986,
+    "min_obstacle_clearance_m": 0.174,
+    "hold_s": 0.0,
+    "complete": false,
+    "attempts": [
+      {
+        "s": 17.09,
+        "t": 52.46,
+        "distance_m": 15.93,
+        "reason": "第 2 段 s=8.22 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+      },
+      {
+        "s": 18.29,
+        "t": 52.86,
+        "distance_m": 14.728,
+        "reason": "第 2 段 s=7.44 m 处与障碍物 1 净距 0.07 m < 0.12 m"
+      },
+      {
+        "s": 19.46,
+        "t": 53.26,
+        "distance_m": 13.558,
+        "reason": "第 2 段 s=6.75 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+      },
+      {
+        "s": 20.43,
+        "t": 53.66,
+        "distance_m": 12.59,
+        "reason": "第 2 段 s=6.09 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+      },
+      {
+        "s": 21.1,
+        "t": 54.06,
+        "distance_m": 11.926,
+        "reason": "第 1 段 s=0.74 m 处与障碍物 1 净距 0.02 m < 0.12 m"
+      },
+      {
+        "s": 21.55,
+        "t": 54.46,
+        "distance_m": 11.474,
+        "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+      }
+    ],
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 1641,
+    "footprint_frames": 1641,
+    "full_footprint_line_overlap_frames": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 21.759,
+  "min_dist_to_goal_m": 11.26,
+  "arrived": false,
+  "task_time_s": 54.831,
+  "frames": 1641,
+  "max_speed_mps": 3.031,
+  "max_speed_kmh": 10.91,
+  "a_max": 4.11,
+  "a_min": -5.55,
+  "a_over_5": 4,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.056,
+  "min_gap_m": null,
+  "final_speed_mps": 0.05,
+  "scene_exited": true,
+  "scene_log_bytes": 16365,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1\\01_start_00pct.jpg",
+      "02_q1": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1\\02_q1_25pct.jpg",
+      "03_mid": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1\\03_mid_50pct.jpg"
+    }
+  }
+}

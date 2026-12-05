@@ -2193,10 +2193,76 @@
         "max_kmh": 10.97,
         "end_reason": "候选任务未完成：no safe parking trajectory: ",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\115423_pingxingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:24:13",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-early-22",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 11.263,
+          "heading_error_deg": 6.5,
+          "footprint_margin_m": -10.986,
+          "min_obstacle_clearance_m": 0.174,
+          "hold_s": 0.0,
+          "complete": false,
+          "attempts": [
+            {
+              "s": 17.09,
+              "t": 52.46,
+              "distance_m": 15.93,
+              "reason": "第 2 段 s=8.22 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+            },
+            {
+              "s": 18.29,
+              "t": 52.86,
+              "distance_m": 14.728,
+              "reason": "第 2 段 s=7.44 m 处与障碍物 1 净距 0.07 m < 0.12 m"
+            },
+            {
+              "s": 19.46,
+              "t": 53.26,
+              "distance_m": 13.558,
+              "reason": "第 2 段 s=6.75 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+            },
+            {
+              "s": 20.43,
+              "t": 53.66,
+              "distance_m": 12.59,
+              "reason": "第 2 段 s=6.09 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+            },
+            {
+              "s": 21.1,
+              "t": 54.06,
+              "distance_m": 11.926,
+              "reason": "第 1 段 s=0.74 m 处与障碍物 1 净距 0.02 m < 0.12 m"
+            },
+            {
+              "s": 21.55,
+              "t": 54.46,
+              "distance_m": 11.474,
+              "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1641,
+          "footprint_frames": 1641,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 54.831,
+        "arrived": false,
+        "a_over_5": 4,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 10.91,
+        "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.17m; approach clearance=0.18m; approach clearance=0.19m; approach clearance=0.20m; approach clearance=0.22m; approach clearance=0.24m; approach clearance=0.27m; approach clearance=0.31m; approach clearance=0.34m; approach clearance=0.39m; 第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121824_pingxingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 2 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 4 帧"
   },
   "xiepoboche": {
     "runs": [
@@ -2272,10 +2338,133 @@
         "max_kmh": 10.97,
         "end_reason": "脚本时限 65s 到达，任务未验证",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\115636_xiepoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:24:13",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-slope-24",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 1.433,
+          "heading_error_deg": 36.59,
+          "footprint_margin_m": -1.941,
+          "min_obstacle_clearance_m": 0.107,
+          "hold_s": 0.0,
+          "complete": false,
+          "attempts": [
+            {
+              "s": 23.35,
+              "t": 21.71,
+              "distance_m": 14.925,
+              "reason": "第 2 段 s=8.36 m 处与障碍物 1 净距 0.04 m < 0.12 m"
+            },
+            {
+              "s": 24.17,
+              "t": 22.11,
+              "distance_m": 14.128,
+              "reason": "第 2 段 s=7.89 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+            },
+            {
+              "s": 24.7,
+              "t": 22.51,
+              "distance_m": 13.616,
+              "reason": "第 2 段 s=7.63 m 处与障碍物 1 净距 0.04 m < 0.12 m"
+            },
+            {
+              "s": 25.19,
+              "t": 22.91,
+              "distance_m": 13.144,
+              "reason": "第 2 段 s=7.32 m 处与障碍物 1 净距 0.07 m < 0.12 m"
+            },
+            {
+              "s": 25.56,
+              "t": 23.31,
+              "distance_m": 12.789,
+              "reason": "第 2 段 s=7.14 m 处与障碍物 1 净距 0.06 m < 0.12 m"
+            },
+            {
+              "s": 26.04,
+              "t": 23.71,
+              "distance_m": 12.332,
+              "reason": "第 1 段 s=2.70 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+            },
+            {
+              "s": 26.4,
+              "t": 24.11,
+              "distance_m": 11.994,
+              "reason": "第 1 段 s=2.54 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+            },
+            {
+              "s": 26.83,
+              "t": 24.51,
+              "distance_m": 11.579,
+              "reason": "第 2 段 s=6.53 m 处与障碍物 1 净距 0.03 m < 0.12 m"
+            },
+            {
+              "s": 27.15,
+              "t": 24.91,
+              "distance_m": 11.274,
+              "reason": "第 2 段 s=6.23 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+            },
+            {
+              "s": 27.64,
+              "t": 25.32,
+              "distance_m": 10.816,
+              "reason": "第 2 段 s=6.00 m 处与障碍物 1 净距 0.11 m < 0.12 m"
+            },
+            {
+              "s": 27.97,
+              "t": 25.72,
+              "distance_m": 10.503,
+              "reason": "第 2 段 s=5.85 m 处与障碍物 1 净距 0.10 m < 0.12 m"
+            },
+            {
+              "s": 28.45,
+              "t": 26.12,
+              "distance_m": 10.055,
+              "reason": "direct"
+            }
+          ],
+          "plan": "direct",
+          "pre_align": [
+            -7.24,
+            -6.59,
+            -1.571
+          ],
+          "tracking_axle_offset_m": 1.45,
+          "segments": [
+            {
+              "gear": "D",
+              "radius_m": 17.72,
+              "length_m": 13.259
+            },
+            {
+              "gear": "R",
+              "radius_m": 4.01,
+              "length_m": 2.969
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2692,
+          "footprint_frames": 2692,
+          "full_footprint_line_overlap_frames": {
+            "SIDE_LINE": 1448
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 90.005,
+        "arrived": false,
+        "a_over_5": 70,
+        "lane": 1603,
+        "min_gap": null,
+        "max_kmh": 10.97,
+        "end_reason": "脚本时限 90s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\122036_xiepoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 64 帧；压线 826 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 70 帧；车身线框重叠 SIDE_LINE 1448帧"
   },
   "yixingchedaoboche": {
     "runs": [
@@ -2318,10 +2507,112 @@
         "max_kmh": 10.9,
         "end_reason": "候选任务未完成：no safe parking trajectory: 第 1 段 s=0.00 m 处与障碍物 1 净距 -0.18 m < 0.12 m",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\115536_yixingchedaoboche_r1"
+      },
+      {
+        "ts": "2026-12-05T12:24:13",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "park-early-23",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "position_error_m": 6.479,
+          "heading_error_deg": 73.4,
+          "footprint_margin_m": -7.41,
+          "min_obstacle_clearance_m": 0.097,
+          "hold_s": 0.0,
+          "complete": false,
+          "attempts": [
+            {
+              "s": 22.14,
+              "t": 20.48,
+              "distance_m": 9.982,
+              "reason": "第 1 段 s=3.59 m 处与障碍物 1 净距 0.11 m < 0.12 m"
+            },
+            {
+              "s": 22.47,
+              "t": 20.88,
+              "distance_m": 9.646,
+              "reason": "第 1 段 s=3.28 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+            },
+            {
+              "s": 22.93,
+              "t": 21.28,
+              "distance_m": 9.19,
+              "reason": "第 1 段 s=2.83 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+            },
+            {
+              "s": 23.22,
+              "t": 21.68,
+              "distance_m": 8.902,
+              "reason": "第 1 段 s=2.53 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+            },
+            {
+              "s": 23.68,
+              "t": 22.08,
+              "distance_m": 8.443,
+              "reason": "第 1 段 s=2.09 m 处与障碍物 1 净距 0.01 m < 0.12 m"
+            },
+            {
+              "s": 24.01,
+              "t": 22.48,
+              "distance_m": 8.111,
+              "reason": "第 1 段 s=1.64 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+            },
+            {
+              "s": 24.28,
+              "t": 22.88,
+              "distance_m": 7.841,
+              "reason": "第 1 段 s=1.50 m 处与障碍物 1 净距 -0.01 m < 0.12 m"
+            },
+            {
+              "s": 24.63,
+              "t": 23.29,
+              "distance_m": 7.496,
+              "reason": "第 1 段 s=1.04 m 处与障碍物 1 净距 0.08 m < 0.12 m"
+            },
+            {
+              "s": 24.92,
+              "t": 23.69,
+              "distance_m": 7.208,
+              "reason": "第 1 段 s=0.75 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+            },
+            {
+              "s": 25.36,
+              "t": 24.09,
+              "distance_m": 6.767,
+              "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.09 m < 0.12 m"
+            },
+            {
+              "s": 25.4,
+              "t": 24.49,
+              "distance_m": 6.724,
+              "reason": "第 1 段 s=0.30 m 处与障碍物 1 净距 0.05 m < 0.12 m"
+            },
+            {
+              "s": 25.63,
+              "t": 24.89,
+              "distance_m": 6.502,
+              "reason": "第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m"
+            }
+          ],
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 748,
+          "footprint_frames": 748,
+          "full_footprint_line_overlap_frames": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 24.991,
+        "arrived": false,
+        "a_over_5": 9,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 11.13,
+        "end_reason": "候选任务未完成：no safe parking trajectory: approach clearance=0.10m; approach clearance=0.10m; approach clearance=0.11m; approach clearance=0.12m; 第 1 段 s=0.00 m 处与障碍物 1 净距 0.12 m < 0.12 m",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\121944_yixingchedaoboche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 6 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 9 帧"
   },
   "lianxu": {
     "runs": [
