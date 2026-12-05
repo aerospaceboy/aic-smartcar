@@ -35,6 +35,10 @@ def evaluate(run, scene, maximum):
             "arrived": summary["arrived"], "seconds": summary["task_time_s"], "closest_goal_m": summary["min_dist_to_goal_m"],
             "accel_peak_mps2": summary["a_max"], "accel_min_mps2": summary["a_min"], "accel_over_5_frames": summary["a_over_5"],
             "hard_line_overlap_frames": acceptance.get("full_footprint_line_overlap_frames"),
+            "parking": {k: acceptance[k] for k in ("position_error_m", "heading_error_deg", "footprint_margin_m",
+                                                    "min_obstacle_clearance_m", "hold_s") if k in acceptance} or None,
+            "required_traffic_evidence": acceptance.get("required_traffic_evidence"),
+            "nearby_traffic_observations": acceptance.get("nearby_traffic_observations"),
             "traffic_verified": acceptance.get("traffic_rules_verified"), "local_task_complete": acceptance.get("complete")}
 
 

@@ -78,6 +78,9 @@
           "accel_min_mps2": -2.89,
           "accel_over_5_frames": 5,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 1
@@ -133,6 +136,9 @@
           "accel_min_mps2": -3.35,
           "accel_over_5_frames": 6,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 2
@@ -188,6 +194,9 @@
           "accel_min_mps2": -2.82,
           "accel_over_5_frames": 5,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -243,6 +252,9 @@
           "accel_min_mps2": -3.01,
           "accel_over_5_frames": 6,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 1
@@ -298,6 +310,9 @@
           "accel_min_mps2": -2.73,
           "accel_over_5_frames": 9,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -353,6 +368,9 @@
           "accel_min_mps2": -2.85,
           "accel_over_5_frames": 10,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -446,6 +464,9 @@
           "accel_min_mps2": -3.36,
           "accel_over_5_frames": 16,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -504,6 +525,9 @@
           "accel_min_mps2": -3.57,
           "accel_over_5_frames": 18,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -562,6 +586,9 @@
           "accel_min_mps2": -3.51,
           "accel_over_5_frames": 12,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -655,6 +682,9 @@
           "accel_min_mps2": -1.24,
           "accel_over_5_frames": 7,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": "safe_lane_change",
+          "nearby_traffic_observations": null,
           "traffic_verified": false,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -710,6 +740,9 @@
           "accel_min_mps2": -1.56,
           "accel_over_5_frames": 5,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": "safe_lane_change",
+          "nearby_traffic_observations": null,
           "traffic_verified": false,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -801,6 +834,9 @@
           "accel_min_mps2": -4.29,
           "accel_over_5_frames": 0,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 1
@@ -856,6 +892,9 @@
           "accel_min_mps2": -6.33,
           "accel_over_5_frames": 3,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -911,6 +950,9 @@
           "accel_min_mps2": -5.97,
           "accel_over_5_frames": 1,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -966,6 +1008,9 @@
           "accel_min_mps2": -6.39,
           "accel_over_5_frames": 2,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -1030,6 +1075,9 @@
           "accel_min_mps2": -4.15,
           "accel_over_5_frames": 1,
           "hard_line_overlap_frames": {},
+          "parking": null,
+          "required_traffic_evidence": null,
+          "nearby_traffic_observations": null,
           "traffic_verified": null,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -1122,6 +1170,16 @@
           "hard_line_overlap_frames": {
             "SIDE_LINE": 26
           },
+          "parking": null,
+          "required_traffic_evidence": "junction_clearance",
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
           "traffic_verified": false,
           "local_task_complete": null,
           "consecutive_confirmed_full_same_config": 0
@@ -1178,6 +1236,16 @@
           "accel_over_5_frames": 20,
           "hard_line_overlap_frames": {
             "SIDE_LINE": 8
+          },
+          "parking": null,
+          "required_traffic_evidence": "junction_clearance",
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
           },
           "traffic_verified": false,
           "local_task_complete": null,
@@ -1257,16 +1325,81 @@
       },
       "scored_unified_runs_before_sprint": [],
       "launch_attempts": [],
-      "trials": [],
+      "trials": [
+        {
+          "run": "195730_huandaoshirushichu_r1",
+          "label": "A",
+          "purpose": "复现80分历史配置；检查环内蛇形、整车侧线交叠和回正。",
+          "command_log": "logs/precision-13-A.log",
+          "ui_observations": [
+            "训练结束图显示80，待参赛者确认",
+            "参赛者行驶原图记录两次道路边沿线扣分及加速度警告"
+          ],
+          "source_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+          "runtime_source_hash": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+          "parameters": {
+            "task_key": "huandaoshirushichu",
+            "parameters": {
+              "v_cruise": 4.0,
+              "a_lim": 1.5,
+              "a_dec": 1.2,
+              "v_end": 1.2,
+              "gap_target": 5.15,
+              "gap_min": 5.0,
+              "a_lat_max": 1.5,
+              "k_k": 0.6,
+              "smooth_window": 2.0,
+              "k_steer": 9.0,
+              "turn_lookahead": 14.0,
+              "lane_half": 0.7849999999999999,
+              "stop_tol": 0.1,
+              "hold_sec": 5.0,
+              "speed_ratio": 0.95
+            },
+            "requested_timeout_s": 198.0,
+            "settlement_wait_s": 15.0,
+            "continuous_recovery": null,
+            "signal25_diagnostics": false,
+            "signal25_phase_capture": false,
+            "result_audit": true
+          },
+          "launch": {
+            "mode": "pulse",
+            "plain_throttle": 0.013
+          },
+          "process_local_training_parameter": null,
+          "score": null,
+          "confirmed_score_evidence": "无本轮可核实官方分",
+          "score_file_sha256": null,
+          "points_below_maximum": null,
+          "scorer_itemization": null,
+          "sdk_end": "platform_end",
+          "arrived": true,
+          "seconds": 133.998,
+          "closest_goal_m": 1.37,
+          "accel_peak_mps2": 6.48,
+          "accel_min_mps2": -5.35,
+          "accel_over_5_frames": 11,
+          "hard_line_overlap_frames": {
+            "SIDE_LINE": 245
+          },
+          "parking": null,
+          "required_traffic_evidence": "roundabout_entry_and_exit",
+          "nearby_traffic_observations": null,
+          "traffic_verified": false,
+          "local_task_complete": null,
+          "consecutive_confirmed_full_same_config": 0
+        }
+      ],
       "current_best_verified_trial": null,
       "current_best_score": null,
       "current_consecutive_full": 0,
       "longest_consecutive_full": 0,
       "repeat_full_after_first": 0,
-      "analysis": null,
-      "next_experiment": null,
+      "analysis": "统一版本原转向增益9在3501个移动车帧中近满舵942帧，跨过±0.8阈值反向83次，中位间隔1.103s；侧线重叠245帧。",
+      "next_experiment": "同场景只将原有k_steer降至4.5，比较反向次数、横偏P95、边线与训练分。",
       "generalization": null,
-      "affected_scene_regression": null,
+      "affected_scene_regression": "13启动参数对照，沿用冻结的5ec458a驾驶源码。",
       "blocker": null
     },
     "21": {
