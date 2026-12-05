@@ -958,6 +958,19 @@
     "baseline_manifest": "logs/training-baseline-992e04a.json",
     "generalization": "docs/GENERALIZATION_992e04a.md",
     "provenance": "docs/MODULE_PROVENANCE.md",
-    "experiments": {}
+    "experiments": {
+      "165245_lianxu2_r1": {
+        "scene": "lianxu2",
+        "completed_checkpoints": 6,
+        "expected_elements": 7,
+        "last_parking_completed": false,
+        "skip_requests": 1,
+        "separate_skip_ack": false,
+        "sdk_event": "platform_end",
+        "ui_displayed": 520,
+        "score_confirmation": "pending participant",
+        "evidence": "logs/runs/165245_lianxu2_r1/visible_result_capture.json"
+      }
+    }
   }
 }

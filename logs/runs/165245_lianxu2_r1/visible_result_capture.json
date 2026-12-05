@@ -1,0 +1,39 @@
+{
+  "run": "165245_lianxu2_r1",
+  "scene": "lianxu2",
+  "code_revision": "992e04a826291cd450125373cdb32ce348d0e6a3",
+  "capture": {
+    "source": "Windows computer-use @oai/sky get_window_state; original screenshot JPEG payload saved byte-for-byte",
+    "pid": 21844,
+    "window_id": 2687436,
+    "title": "SmartCar",
+    "window_app": "process:C:\\Users\\Administrator\\AppData\\Roaming\\com.i-mylab.metapower-desktop\\car\\scenes\\lianxu2\\SmartCar.exe",
+    "binding": "Listed two windows for the running lianxu2 SmartCar.exe; selected the unique returned main window titled SmartCar, selected by exact executable path (the other window was Unity Secondary Display). Verified the process path and PID separately. Activated the selected main window before capture.",
+    "observed_local_time_lower_bound": "2026-12-05T17:00:19+08:00",
+    "raw_jpeg_saved_local": "2026-12-05T17:00:32.583+08:00",
+    "image": "result.jpg",
+    "bytes": 94433,
+    "sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700",
+    "displayed_end_banner": "测试结束",
+    "displayed_training_score": 520.0,
+    "participant_confirmed": false
+  },
+  "process_exit": {
+    "requested": "Targeted gentle termination signal through taskkill /PID 21844 without /F after observing extended UI result hold; success reported",
+    "sdk_stream_end_file_local": "2026-12-05T17:01:03.793+08:00",
+    "sdk_event": "platform_end",
+    "process_running_at_stream_end": true,
+    "runner_process_exit_label": "natural",
+    "runner_process_returncode": 0,
+    "process_absent_after_cleanup": false,
+    "causal_order_limit": "SDK Code5 and the process exiting were recorded by the runner around the gentle-close request. The runner natural label does not assert no external WM_CLOSE-style request was made."
+  },
+  "score_scope": {
+    "official_score_in_summary": null,
+    "sdk_skip_counter_requests": 1,
+    "sdk_skip_separate_acknowledgement": false,
+    "checkpoints_with_local_evidence": 6,
+    "expected_elements": 7,
+    "parking_complete": false
+  }
+}
