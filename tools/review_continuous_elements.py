@@ -9,6 +9,18 @@ def ledger(folder):
     run = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     acceptance = run["acceptance"]
     probe = acceptance.get("continuous_recovery_probe") or {}
+    acknowledged_skips = {row["element_index"] for row in probe.get("skipped_elements", [])}
+    written_skips = set()
+    if probe.get("action") == "skip" and probe.get("request_frame_send_completed"):
+        written_skips.add(probe["element_index"])
+        if probe.get("confirmation_pose"):
+            acknowledged_skips.add(probe["element_index"])
+    if probe.get("mode") == "l3-guarded-recovery":
+        for element, flag in ((4, "second_skip_frame_send_completed"),
+                              (7, "lane_skip_frame_send_completed"),
+                              (8, "terminal_skip_frame_send_completed")):
+            if probe.get(flag):
+                written_skips.add(element)
     for e in acceptance["element_evidence"]:
         entry, end = e["entry"] or {}, e["last_pose"] or {}
         reset = e.get("first_clock_reset") or {}
@@ -28,9 +40,9 @@ def ledger(folder):
             "first_candidate_failure": e.get("candidate_failure"),
             "hard_line_frames": json.dumps(overlap) if e.get("frames_with_nearby_lane_geometry") else None,
             "collision": "unverified", "checkpoint_exit": (e.get("exit") or {}).get("outcome"),
-            "skip_request_written": int(bool(sent and probe.get("action") == "skip")),
+            "skip_request_written": int(e["index"] in written_skips),
             "retry_request_written": int(bool(next_retry or (sent and probe.get("action") == "retry"))),
-            "skip_ack_observed": (bool(probe.get("confirmation_pose")) if sent and probe.get("action") == "skip" else None),
+            "skip_ack_observed": (e["index"] in acknowledged_skips if e["index"] in written_skips else None),
             "official_element_score": e.get("official_element_score"),
         }
 

@@ -1,0 +1,55 @@
+{
+  "method": "Route to checkpoint centre, first attempt only. Percentile is an observation; the SDK proximity radius and maximal feasible speed are not inferred.",
+  "runs": [
+    {
+      "run": "172342_lianxu3_r1",
+      "element": 3,
+      "task": "连续转弯",
+      "limit_s": 200.0,
+      "route_to_checkpoint_m": 935.944,
+      "required_mean_to_checkpoint_mps": 4.68,
+      "observed_mean_progress_mps": 3.821,
+      "remaining_route_m": 171.928,
+      "actual_speed_p95_mps": 4.881,
+      "steering_at_99pct_or_more_s": 59.434,
+      "command_constraint_s": {
+        "configured_cruise": 128.177,
+        "lateral_error_cap": 2.847,
+        "curve_braking_envelope": 68.953
+      }
+    },
+    {
+      "run": "155119_lianxu4_r1",
+      "element": 2,
+      "task": "连续转弯",
+      "limit_s": 200.0,
+      "route_to_checkpoint_m": 1024.81,
+      "required_mean_to_checkpoint_mps": 5.124,
+      "observed_mean_progress_mps": 4.54,
+      "remaining_route_m": 116.777,
+      "actual_speed_p95_mps": 4.949,
+      "steering_at_99pct_or_more_s": 0.0,
+      "command_constraint_s": {
+        "configured_cruise": 113.303,
+        "curve_braking_envelope": 86.683
+      }
+    },
+    {
+      "run": "171218_lianxu5_r1",
+      "element": 5,
+      "task": "环形转弯",
+      "limit_s": 200.0,
+      "route_to_checkpoint_m": 1399.789,
+      "required_mean_to_checkpoint_mps": 6.999,
+      "observed_mean_progress_mps": 3.573,
+      "remaining_route_m": 685.24,
+      "actual_speed_p95_mps": 4.784,
+      "steering_at_99pct_or_more_s": 34.678,
+      "command_constraint_s": {
+        "curve_braking_envelope": 128.195,
+        "configured_cruise": 68.876,
+        "lateral_error_cap": 2.921
+      }
+    }
+  ]
+}

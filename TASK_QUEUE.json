@@ -1060,6 +1060,33 @@
         "training_log_score": 0,
         "task_completed": false,
         "evidence": "logs/vla/20261205_173024_583815_vla_TextNavParking_02/lifecycle_live_review.json"
+      },
+      "173114_chunzhichedaoboche_r1": {
+        "scene": "chunzhichedaoboche",
+        "ui_score_pending_confirmation": 200,
+        "source_candidate": "93115bd",
+        "footprint_margin_m": 0.13,
+        "heading_error_deg": 0.24,
+        "hold_s": 4.084,
+        "evidence": "logs/runs/173114_chunzhichedaoboche_r1/result.jpg"
+      },
+      "173245_pingxingchedaoboche_r1": {
+        "scene": "pingxingchedaoboche",
+        "ui_score_pending_confirmation": 200,
+        "source_candidate": "93115bd",
+        "footprint_margin_m": 0.008,
+        "heading_error_deg": 0.58,
+        "hold_s": 4.118,
+        "evidence": "logs/runs/173245_pingxingchedaoboche_r1/result.jpg"
+      },
+      "173655_xiepoboche_r1": {
+        "scene": "xiepoboche",
+        "ui_score_pending_confirmation": 200,
+        "source_candidate": "93115bd",
+        "footprint_margin_m": 0.08,
+        "heading_error_deg": 0.53,
+        "hold_s": 3.577,
+        "evidence": "logs/runs/173655_xiepoboche_r1/result.jpg"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",

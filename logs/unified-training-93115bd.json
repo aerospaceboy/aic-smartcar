@@ -140,6 +140,144 @@
       "score": 200.0,
       "evidence": "Player.log",
       "result_image_sha256": "bb24d4175ba51422879e653005c32a1cf255caac958364554923161892687e14"
+    },
+    {
+      "run": "173114_chunzhichedaoboche_r1",
+      "scene": "chunzhichedaoboche",
+      "launch_head": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+      "sdk_event": "platform_end",
+      "seconds": 61.144,
+      "settings": {
+        "task_key": "park-marking-lead",
+        "parameters": {
+          "v_cruise": 1.1,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 110.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "plain",
+        "plain_throttle": 0.0165
+      },
+      "local_arrival": false,
+      "parking_complete": false,
+      "body_margin_m": 0.13,
+      "min_obstacle_m": 0.216,
+      "hold_s": 4.084,
+      "line_frames": {},
+      "score": null,
+      "evidence": null,
+      "result_image_sha256": "fdd21c64d03a671dda46041380a78fd83f20446c0cad549d31c3cb15b06b0298"
+    },
+    {
+      "run": "173245_pingxingchedaoboche_r1",
+      "scene": "pingxingchedaoboche",
+      "launch_head": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+      "sdk_event": "platform_end",
+      "seconds": 72.137,
+      "settings": {
+        "task_key": "park-parallel-adjust",
+        "parameters": {
+          "v_cruise": 0.8,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 100.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "plain",
+        "plain_throttle": 0.0165
+      },
+      "local_arrival": false,
+      "parking_complete": false,
+      "body_margin_m": 0.008,
+      "min_obstacle_m": 0.193,
+      "hold_s": 4.118,
+      "line_frames": {},
+      "score": null,
+      "evidence": null,
+      "result_image_sha256": "4005e6ab2adb35c8e8f348b2ff26bf1d57502bf986f98cbbe99b392b51928a58"
+    },
+    {
+      "run": "173655_xiepoboche_r1",
+      "scene": "xiepoboche",
+      "launch_head": "e5576c856d30b4d057d084a28c75cfc2628bff42",
+      "sdk_event": "platform_end",
+      "seconds": 95.258,
+      "settings": {
+        "task_key": "park-slope-parallel-adjust",
+        "parameters": {
+          "v_cruise": 0.8,
+          "a_lim": 1.5,
+          "a_dec": 1.2,
+          "v_end": 1.2,
+          "gap_target": 5.15,
+          "gap_min": 5.0,
+          "a_lat_max": 1.8,
+          "k_k": 0.6,
+          "smooth_window": 2.0,
+          "k_steer": 9.0,
+          "turn_lookahead": 14.0,
+          "lane_half": 0.7849999999999999,
+          "stop_tol": 0.1,
+          "hold_sec": 5.0,
+          "speed_ratio": 0.95
+        },
+        "requested_timeout_s": 135.0,
+        "settlement_wait_s": 12.0,
+        "continuous_recovery": null,
+        "signal25_diagnostics": false,
+        "signal25_phase_capture": false,
+        "result_audit": true
+      },
+      "launch": {
+        "mode": "plain",
+        "plain_throttle": 0.0165
+      },
+      "local_arrival": false,
+      "parking_complete": false,
+      "body_margin_m": 0.08,
+      "min_obstacle_m": 0.346,
+      "hold_s": 3.577,
+      "line_frames": {},
+      "score": null,
+      "evidence": null,
+      "result_image_sha256": "9f8b2a46e829b40bca5497f02479c9841eb93267dd71e1439470baf144fccb26"
     }
   ]
 }
