@@ -1,6 +1,6 @@
 编号,scene,名称,理论满分,官方得分,状态,用时s,路长m,压线,a>5,a_min,验收说明
-01,straight,车辆直行,110,110.0,OFFICIAL_SCORED,24.651,50.0,0,0,-1.65,161625本轮Player.log确认，历史分不重复计
-02,stop,车辆停止,110,110,OFFICIAL_SCORED,19.508,50.0,0,5,-4.02,161956_stop_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
+01,straight,车辆直行,110,110.0,OFFICIAL_SCORED,26.357,50.0,0,0,-1.62,170729_straight_r1 统一驾驶源码93115bd复现；Player.log
+02,stop,车辆停止,110,110,OFFICIAL_SCORED,19.492,50.0,0,5,-4.0,170824_stop_r1 统一驾驶源码93115bd复现；ui_confirmation.json
 03,follow,车辆跟随,110,110,OFFICIAL_SCORED,17.884,80.0,0,4,-1.05,145240_follow_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 04,emergencystop,车辆紧急停止,110,110,OFFICIAL_SCORED,22.5,70.0,0,5,-4.07,145326_emergencystop_r1 参赛者核对训练UI；急停间距保持待核
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
@@ -14,15 +14,15 @@
 13,huandaoshirushichu,环岛驶入驶出,110,80,OFFICIAL_SCORED,137.337,443.743,279,11,-5.55,151417_huandaoshirushichu_r1 参赛者核对训练UI；SIDE重叠279帧
 14,zuocechedaochaoche,左侧车道超车,110,,REAL_PARTIAL,38.024,80.0,0,132,-8.52,152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_PARTIAL,43.026,148.0,0,131,-8.4,152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回
-16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_SCORED,37.606,80.0,0,1,-5.97,161758本轮Player.log确认，历史分不重复计
+16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_SCORED,43.069,80.0,0,2,-6.18,170913_shangxiapotingche_r1 统一驾驶源码93115bd复现；Player.log
 17,dingzilukoutongxing,丁字路口通行,210,200,OFFICIAL_SCORED,23.578,53.871,19,19,-3.3,161137_dingzilukoutongxing_r1 参赛者核对训练UI；SIDE重叠19帧
 18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_SCORED,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；绿灯停止线重叠；未完整核验路口
 19,wubaohuzuozhuan,无保护左转,210,200,OFFICIAL_SCORED,48.534,85.296,0,7,-3.6,150917_wubaohuzuozhuan_r1 参赛者核对训练UI；最近终点4.10m，未满足本地到达门
 20,youxingrenyouzhuan,有行人右转,210,210,OFFICIAL_SCORED,30.896,56.425,0,0,-3.34,145052_youxingrenyouzhuan_r1 参赛者核对训练UI；未取得近距离行人礼让证据
-21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_SCORED,61.13,34.261,0,53,-13.2,152344_chunzhichedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.179s；160824复现动作
-22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,72.681,33.306,0,84,-10.85,152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m；992e04a基线离线横移2cm反例见泛化报告
+21,chunzhichedaoboche,垂直车道泊车,210,200,OFFICIAL_SCORED,61.144,34.261,0,56,-12.0,173114_chunzhichedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.130m，实测局部保持4.084s；中线/侧线离线复算0帧重叠，未判稳定
+22,pingxingchedaoboche,平行车道泊车,210,200,OFFICIAL_SCORED,72.137,33.306,0,86,-13.96,173245_pingxingchedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.008m，实测局部保持4.118s；中线/侧线离线复算0帧重叠，未判稳定
 23,yixingchedaoboche,异形车道泊车,210,,REAL_PARTIAL,85.026,32.514,246,25,-19.17,141536确认D挡并执行前进；路缘附近换向前停滞；无得分；171030原地可见1泊位/无SDK停止线，未新增入位
-24,xiepoboche,斜坡泊车,210,200,OFFICIAL_SCORED,95.346,40.535,0,174,-8.4,162045_xiepoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.264s；未复现
+24,xiepoboche,斜坡泊车,210,200,OFFICIAL_SCORED,95.258,40.535,0,181,-8.12,173655_xiepoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.080m，实测局部保持3.577s；中线/侧线离线复算0帧重叠，未判稳定
 25,lvdengjinxing,绿灯禁行,210,,REAL_PARTIAL,65.03,74.19,0,0,-4.35,152202 车头1.596m保持46.66秒；信号仅绑定出向道路；170239真实出口CAR占用140帧，灯头对应未证；2235帧同轴等相位，缺少灯头对进向绑定
 26,chelianghuiru,车辆汇入,110,110,OFFICIAL_SCORED,20.692,30.996,149,0,-1.92,145932_chelianghuiru_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 27,cheliangqiechu,车辆切出,110,110,OFFICIAL_SCORED,38.855,99.787,0,0,-1.05,150021_cheliangqiechu_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定

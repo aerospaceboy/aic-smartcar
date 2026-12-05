@@ -1,0 +1,9 @@
+{
+  "run": "170824_stop_r1",
+  "scene": "stop",
+  "revision": "77304b1a945f82246d7777430de78e4cf8fef834",
+  "ui_sha256": "236e463986e5b3db7281b7710e8324c3a793f3e7e72f628f4481981df1292063",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认这四轮分数"
+}

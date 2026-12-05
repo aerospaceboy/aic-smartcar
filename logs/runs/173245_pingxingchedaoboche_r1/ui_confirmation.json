@@ -1,0 +1,9 @@
+{
+  "run": "173245_pingxingchedaoboche_r1",
+  "scene": "pingxingchedaoboche",
+  "revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+  "ui_sha256": "4005e6ab2adb35c8e8f348b2ff26bf1d57502bf986f98cbbe99b392b51928a58",
+  "score": 200,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认这四轮分数"
+}

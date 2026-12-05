@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T17:19:34",
+  "updated": "2026-12-05T17:46:14",
   "official_total": 3100.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -14,8 +14,8 @@
       "max": 110,
       "official": 110.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "161625本轮Player.log确认，历史分不重复计",
-      "evidence": "161625_straight_r1"
+      "verification": "170729_straight_r1 统一驾驶源码93115bd复现；Player.log",
+      "evidence": "170729_straight_r1"
     },
     {
       "id": "02",
@@ -24,8 +24,8 @@
       "max": 110,
       "official": 110,
       "status": "OFFICIAL_SCORED",
-      "evidence": "161956_stop_r1",
-      "verification": "161956_stop_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定"
+      "evidence": "170824_stop_r1",
+      "verification": "170824_stop_r1 统一驾驶源码93115bd复现；ui_confirmation.json"
     },
     {
       "id": "03",
@@ -163,8 +163,8 @@
       "max": 210,
       "official": 200.0,
       "status": "OFFICIAL_SCORED",
-      "verification": "161758本轮Player.log确认，历史分不重复计",
-      "evidence": "161758_shangxiapotingche_r1"
+      "verification": "170913_shangxiapotingche_r1 统一驾驶源码93115bd复现；Player.log",
+      "evidence": "170913_shangxiapotingche_r1"
     },
     {
       "id": "17",
@@ -213,8 +213,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "152344_chunzhichedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.179s；160824复现动作",
-      "evidence": "152344_chunzhichedaoboche_r1"
+      "verification": "173114_chunzhichedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.130m，实测局部保持4.084s；中线/侧线离线复算0帧重叠，未判稳定",
+      "evidence": "173114_chunzhichedaoboche_r1"
     },
     {
       "id": "22",
@@ -223,8 +223,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "152949_pingxingchedaoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.011s；160954复跑净距0.178m",
-      "evidence": "152949_pingxingchedaoboche_r1"
+      "verification": "173245_pingxingchedaoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.008m，实测局部保持4.118s；中线/侧线离线复算0帧重叠，未判稳定",
+      "evidence": "173245_pingxingchedaoboche_r1"
     },
     {
       "id": "23",
@@ -242,8 +242,8 @@
       "max": 210,
       "official": 200,
       "status": "OFFICIAL_SCORED",
-      "verification": "162045_xiepoboche_r1 参赛者核对训练UI；全车入位/零硬线/保持4.264s；未复现",
-      "evidence": "162045_xiepoboche_r1"
+      "verification": "173655_xiepoboche_r1 统一驾驶源码93115bd复现；ui_confirmation.json；全车入位余量0.080m，实测局部保持3.577s；中线/侧线离线复算0帧重叠，未判稳定",
+      "evidence": "173655_xiepoboche_r1"
     },
     {
       "id": "25",
@@ -840,6 +840,42 @@
       "score": 520.0,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "确认训练总分 520"
+    },
+    "170824_stop_r1": {
+      "run": "170824_stop_r1",
+      "scene": "stop",
+      "revision": "77304b1a945f82246d7777430de78e4cf8fef834",
+      "ui_sha256": "236e463986e5b3db7281b7710e8324c3a793f3e7e72f628f4481981df1292063",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这四轮分数"
+    },
+    "173114_chunzhichedaoboche_r1": {
+      "run": "173114_chunzhichedaoboche_r1",
+      "scene": "chunzhichedaoboche",
+      "revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+      "ui_sha256": "fdd21c64d03a671dda46041380a78fd83f20446c0cad549d31c3cb15b06b0298",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这四轮分数"
+    },
+    "173245_pingxingchedaoboche_r1": {
+      "run": "173245_pingxingchedaoboche_r1",
+      "scene": "pingxingchedaoboche",
+      "revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+      "ui_sha256": "4005e6ab2adb35c8e8f348b2ff26bf1d57502bf986f98cbbe99b392b51928a58",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这四轮分数"
+    },
+    "173655_xiepoboche_r1": {
+      "run": "173655_xiepoboche_r1",
+      "scene": "xiepoboche",
+      "revision": "e5576c856d30b4d057d084a28c75cfc2628bff42",
+      "ui_sha256": "9f8b2a46e829b40bca5497f02479c9841eb93267dd71e1439470baf144fccb26",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认这四轮分数"
     }
   },
   "sprint_vla": [
@@ -1063,30 +1099,33 @@
       },
       "173114_chunzhichedaoboche_r1": {
         "scene": "chunzhichedaoboche",
-        "ui_score_pending_confirmation": 200,
         "source_candidate": "93115bd",
         "footprint_margin_m": 0.13,
         "heading_error_deg": 0.24,
         "hold_s": 4.084,
-        "evidence": "logs/runs/173114_chunzhichedaoboche_r1/result.jpg"
+        "evidence": "logs/runs/173114_chunzhichedaoboche_r1/result.jpg",
+        "training_score": 200,
+        "score_source": "ui_confirmation.json"
       },
       "173245_pingxingchedaoboche_r1": {
         "scene": "pingxingchedaoboche",
-        "ui_score_pending_confirmation": 200,
         "source_candidate": "93115bd",
         "footprint_margin_m": 0.008,
         "heading_error_deg": 0.58,
         "hold_s": 4.118,
-        "evidence": "logs/runs/173245_pingxingchedaoboche_r1/result.jpg"
+        "evidence": "logs/runs/173245_pingxingchedaoboche_r1/result.jpg",
+        "training_score": 200,
+        "score_source": "ui_confirmation.json"
       },
       "173655_xiepoboche_r1": {
         "scene": "xiepoboche",
-        "ui_score_pending_confirmation": 200,
         "source_candidate": "93115bd",
         "footprint_margin_m": 0.08,
         "heading_error_deg": 0.53,
         "hold_s": 3.577,
-        "evidence": "logs/runs/173655_xiepoboche_r1/result.jpg"
+        "evidence": "logs/runs/173655_xiepoboche_r1/result.jpg",
+        "training_score": 200,
+        "score_source": "ui_confirmation.json"
       },
       "173907_lianxu4_r1": {
         "score": null,
@@ -1098,13 +1137,40 @@
         "retry_requests": 0,
         "sdk_end": null,
         "evidence": "logs/runs/173907_lianxu4_r1/summary.json"
+      },
+      "170729_straight_r1": {
+        "scene": "straight",
+        "training_score": 110.0,
+        "score_source": "Player.log",
+        "source_candidate": "93115bd"
+      },
+      "170824_stop_r1": {
+        "scene": "stop",
+        "training_score": 110,
+        "score_source": "ui_confirmation.json",
+        "source_candidate": "93115bd"
+      },
+      "170913_shangxiapotingche_r1": {
+        "scene": "shangxiapotingche",
+        "training_score": 200.0,
+        "score_source": "Player.log",
+        "source_candidate": "93115bd"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
     "unified_candidate": {
       "commit": "93115bd52d2413413c470b7fa121c355a31cf994",
       "audit": "logs/unified-training-93115bd.json",
-      "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129"
+      "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129",
+      "verified_training_subtotal": 1020,
+      "ids": [
+        "01",
+        "02",
+        "16",
+        "21",
+        "22",
+        "24"
+      ]
     },
     "training_totals": {
       "basic": 3100.0,

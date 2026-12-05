@@ -1,0 +1,9 @@
+{
+  "run": "173114_chunzhichedaoboche_r1",
+  "scene": "chunzhichedaoboche",
+  "revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
+  "ui_sha256": "fdd21c64d03a671dda46041380a78fd83f20446c0cad549d31c3cb15b06b0298",
+  "score": 200,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认这四轮分数"
+}
