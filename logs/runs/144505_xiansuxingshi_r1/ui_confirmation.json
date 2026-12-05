@@ -1,0 +1,9 @@
+{
+  "run": "144505_xiansuxingshi_r1",
+  "scene": "xiansuxingshi",
+  "revision": "ba4b021ef242e3fdafdf77936dc6ac330d92b801",
+  "ui_sha256": "02e495680d83dd2df2382b5ce1a05646d1a9ba71ba7cd19465c65e210bb88124",
+  "score": 110.0,
+  "source": "参赛者人工确认训练结束界面",
+  "participant_reply": "已核对并确认两项"
+}

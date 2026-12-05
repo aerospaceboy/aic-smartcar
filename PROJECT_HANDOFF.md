@@ -1,6 +1,6 @@
 # PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
 
-> 当前运行状态以第 19 节和逐轮证据为准。以下保留前序交接背景。
+> 当前运行状态以第 20 节和逐轮证据为准。以下保留前序交接背景。
 >
 > 本文件取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
 > 更新时间：2026-12-05。基线版本 `v1-straight-110`，当前本地检查点用 `git log -1 --oneline` 查看。
@@ -321,3 +321,7 @@ python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
 - 21 `--task park-marking-stationary --v-cruise 2.0` 的142752及143041两轮都合法接近、P挡静止且无标线重叠，实际距离8.784/8.775m。扫掠拒绝记录0.177/0.168m，低于0.180m现有余量。保留前者定点参数，归档两个完整真测。
 - 24 轮次143329确认坡顶换向再次成功。R档0.021油门实际下发约1.014s，车身只移动0.052m，随后重新停滞，因收益不足撤回脉冲候选。轨迹归档记录实验版本。保留坡顶P档反馈和R档切换修正。
 - 本轮从 `91e32da` 起保存的真实证据见 `TASK_QUEUE.json`、`SCOREBOARD.csv` 和各轮 `summary.json`。历史官方确认420分，增量0，01/16回归重证310分，02当前回归无得分行。当前候选127项测试通过，仿真端口已释放。待人工或赛方核查的事项见 `HUMAN_ACTIONS.md`。
+
+## 20. 本地训练取证冲刺（aerospaceboy，起点 ba4b021）
+
+09 144505、18 144729 结束原图获参赛者确认，共新增320分，首批累计740。每轮记录版本、源码与原图哈希，代码最新提交用 git log -1 --oneline 核对。设置 `$env:AIC_RESULT_AUDIT=1`，`python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10`。生成 stream_end.json 后，在正常关窗前保存可见结束图。只有参赛者核图确认后才执行 `python tools/confirm_training.py 运行名 分数 --participant-reply 原话`。

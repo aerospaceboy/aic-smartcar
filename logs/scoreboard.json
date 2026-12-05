@@ -296,8 +296,8 @@
       },
       {
         "ts": "2026-12-05T14:46:00",
-        "score": null,
-        "score_source": "未找到结算记录",
+        "score": 110.0,
+        "score_source": "参赛者人工确认训练结束界面",
         "tag": "ui09-sprint",
         "telemetry_status": "REAL_PARTIAL",
         "acceptance": {
@@ -311,7 +311,8 @@
         "min_gap": null,
         "max_kmh": 14.63,
         "end_reason": "SDK 平台结束事件",
-        "dir": "F:\\aic智能驾驶\\logs\\runs\\144505_xiansuxingshi_r1"
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\144505_xiansuxingshi_r1",
+        "revision": "ba4b021ef242e3fdafdf77936dc6ac330d92b801"
       }
     ],
     "status": "",
@@ -1024,6 +1025,54 @@
         "max_kmh": 17.92,
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\135917_shizilukoutongxing_r1"
+      },
+      {
+        "ts": "2026-12-05T14:50:11",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "sprint-audit",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 664,
+          "footprint_frames": 854,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "required_traffic_evidence": "signal_and_junction_clearance",
+          "traffic_rules_verified": false,
+          "straight_signal_stop_line_overlaps": {
+            "GREEN": 30
+          },
+          "straight_signal_approach_observations": {
+            "matched_phase_frames": {
+              "GREEN": 15
+            },
+            "ambiguous_match_frames": 0,
+            "front_crossings_by_unchanged_phase": {},
+            "red_stationary_0_to_3m_frames": 0,
+            "longest_red_stationary_0_to_3m_s": 0.0,
+            "first_red_stationary_0_to_3m_observation": null
+          },
+          "nearby_traffic_observations": {
+            "ego_radius_m": 15.0,
+            "observed_samples_by_type": {},
+            "footprint_samples_by_type": {},
+            "footprint_overlap_frames_by_type": {},
+            "closest_by_type": {},
+            "first_overlap_by_type": {}
+          },
+          "requires_scenario_evidence": true
+        },
+        "time_s": 28.528,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 17.96,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\144729_shizilukoutongxing_r1",
+        "revision": "2ab730cef50619cc791342fc938ee12cf9bc5a4f"
       }
     ],
     "status": "",

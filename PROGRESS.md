@@ -56,3 +56,7 @@ R 档已有五组有效响应。21/14 候选已进仿真，分别到达预对齐
 - L1最佳已通过第4元素时间预算并到达末段泊车。停车姿态达标，4.046秒止流，未确认全程官方分。92项单测通过。
 
 - 21 轮次 130836 收到 SDK 平台结束，无本地 break；3.981s 本地保持，进程等8s后温和退出，前后均无得分。首次重叠 road4/lane9 左侧 MIDDLE_LINE，实图为道路双黄实线。
+
+## 20. 本地训练取证冲刺（aerospaceboy，起点 ba4b021）
+
+09 144505、18 144729 结束原图获参赛者确认，共新增320分，首批累计740。每轮记录版本、源码与原图哈希，代码最新提交用 git log -1 --oneline 核对。设置 `$env:AIC_RESULT_AUDIT=1`，`python run_scene.py --scene shizilukoutongxing --no-record --settlement-wait 10`。生成 stream_end.json 后，在正常关窗前保存可见结束图。只有参赛者核图确认后才执行 `python tools/confirm_training.py 运行名 分数 --participant-reply 原话`。

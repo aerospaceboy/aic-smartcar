@@ -7,7 +7,7 @@
 06,uxingwan,U型弯,110,,HISTORICAL_TELEMETRY,45.671,141.873,0,7,-1.8,历史遥测，场景专用完整验收未确认
 07,lianxuzhuanwan,连续转弯,110,,HISTORICAL_TELEMETRY,55.012,152.605,0,31,-2.8,历史遥测，场景专用完整验收未确认
 08,huanxingzhuanwan,环形转弯,110,,REAL_FAILED,99.967,452.856,,31,-6.15,135629按100秒预算走392.909m仍余59.947m；未取得分数
-09,xiansuxingshi,限速行驶,110,,HISTORICAL_TELEMETRY,33.709,80.003,0,0,-1.6,历史遥测，场景专用完整验收未确认
+09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_PASS,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,,HISTORICAL_TELEMETRY,77.295,286.967,0,0,-1.5,历史遥测，场景专用完整验收未确认
 11,cheliangbiandao,车辆变道,110,,HISTORICAL_TELEMETRY,12.67,49.99,0,5,-1.9,历史遥测，场景专用完整验收未确认
 12,fulushirushichu,辅路驶入驶出,110,,HISTORICAL_TELEMETRY,109.989,444.923,0,0,-2.1,历史遥测，场景专用完整验收未确认
@@ -16,7 +16,7 @@
 15,fuzalukuangchaoche,复杂路况超车,210,,REAL_FAILED,60.007,148.0,0,212,-8.19,133112同ID分轨并等待左道冲突；解除后时间预算仍不足；未变道或完成
 16,shangxiapotingche,上下坡驻车,210,200.0,OFFICIAL_PASS,41.062,80.0,0,1,-5.57,134945日志重新确认200分
 17,dingzilukoutongxing,丁字路口通行,210,,REAL_PARTIAL,18.191,53.871,60,13,-5.67,135834位置到达；SIDE_LINE 60帧；路口规则未完整核验；无分数
-18,shizilukoutongxing,十字路口通行,210,,REAL_PARTIAL,30.05,70.0,0,0,-1.05,135917位置到达；记录绿灯与停止线；交通规则未完整核验；无分数
+18,shizilukoutongxing,十字路口通行,210,210.0,OFFICIAL_PASS,28.528,70.0,0,0,-1.02,144729_shizilukoutongxing_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 19,wubaohuzuozhuan,无保护左转,210,,REAL_FAILED,39.509,85.296,0,3,-3.18,140012未到达；记录180个车辆轮廓样本；无分数
 20,youxingrenyouzhuan,有行人右转,210,,REAL_PARTIAL,30.197,56.425,0,0,-3.54,140117位置到达；未有邻近行人样本可验证礼让；无分数
 21,chunzhichedaoboche,垂直车道泊车,210,,REAL_PARTIAL,24.850,34.261,0,3,-5.52,142752/143041合法接近且停车后无满足0.180m余量的弧族；保留131834入位与结算证据

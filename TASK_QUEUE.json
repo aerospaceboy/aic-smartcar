@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T14:37:56",
-  "official_total": 420.0,
+  "updated": "2026-12-05T14:50:11",
+  "official_total": 740.0,
   "counts": {
-    "OFFICIAL_PASS": 3,
-    "HISTORICAL_TELEMETRY": 11,
+    "OFFICIAL_PASS": 5,
+    "HISTORICAL_TELEMETRY": 10,
     "REAL_FAILED": 4,
     "FAILED": 1,
-    "REAL_PARTIAL": 8
+    "REAL_PARTIAL": 7
   },
   "tasks": [
     {
@@ -84,9 +84,10 @@
       "scene": "xiansuxingshi",
       "name": "限速行驶",
       "max": 110,
-      "official": null,
-      "status": "HISTORICAL_TELEMETRY",
-      "verification": "历史遥测，场景专用完整验收未确认"
+      "official": 110.0,
+      "status": "OFFICIAL_PASS",
+      "verification": "历史遥测，场景专用完整验收未确认",
+      "evidence": "144505_xiansuxingshi_r1"
     },
     {
       "id": "10",
@@ -163,9 +164,10 @@
       "scene": "shizilukoutongxing",
       "name": "十字路口通行",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "135917位置到达；记录绿灯与停止线；交通规则未完整核验；无分数"
+      "official": 210.0,
+      "status": "OFFICIAL_PASS",
+      "verification": "135917位置到达；记录绿灯与停止线；交通规则未完整核验；无分数",
+      "evidence": "144729_shizilukoutongxing_r1"
     },
     {
       "id": "19",
@@ -607,6 +609,26 @@
       "evidence": "logs/runs/140212_lvdengjinxing_r1/summary.json",
       "status": "REAL_FAILED",
       "official_score": null
+    }
+  },
+  "training_ui_confirmations": {
+    "144505_xiansuxingshi_r1": {
+      "run": "144505_xiansuxingshi_r1",
+      "scene": "xiansuxingshi",
+      "revision": "ba4b021ef242e3fdafdf77936dc6ac330d92b801",
+      "ui_sha256": "02e495680d83dd2df2382b5ce1a05646d1a9ba71ba7cd19465c65e210bb88124",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认两项"
+    },
+    "144729_shizilukoutongxing_r1": {
+      "run": "144729_shizilukoutongxing_r1",
+      "scene": "shizilukoutongxing",
+      "revision": "2ab730cef50619cc791342fc938ee12cf9bc5a4f",
+      "ui_sha256": "3f0df19dc404845adbed127794d543f1ae7feed1278a126d21bf2c757cb4a8fe",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "已核对并确认两项"
     }
   }
 }
