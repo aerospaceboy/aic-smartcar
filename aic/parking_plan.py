@@ -351,12 +351,23 @@ class GeometricPlanner:
                     return lead_seg + arcs
         return None
 
+    def feasible_arcs(self, ego: Pose, target: Pose, r_min: float, accept):
+        """Try existing two-arc families with each allowed direction pair.
+
+        A short geometric solution may intersect an observed obstacle. Keep
+        alternatives of distinct curvature and cusp positions for screening.
+        """
+        for gear1, gear2 in (("D", "R"), ("R", "R"), ("D", "D"), ("R", "D")):
+            path = self._solve_two_arc(ego, target, r_min, gear1, gear2, accept=accept)
+            if path is not None:
+                yield path
+
     def _solve_two_arc(self, ego: Pose, target: Pose, r_min: float,
-                       gear1: str, gear2: str) -> list[PathSegment] | None:
+                       gear1: str, gear2: str, accept=None) -> list[PathSegment] | None:
         if r_min <= 0.0:
             raise ValueError(f"r_min 必须为正，收到 {r_min!r}")
         straight = self._straight_path(ego, target)
-        if straight is not None:
+        if straight is not None and (accept is None or accept(straight)):
             return straight
         g1 = 1.0 if gear1 == "D" else -1.0
         g2 = 1.0 if gear2 == "D" else -1.0
@@ -368,6 +379,7 @@ class GeometricPlanner:
         n1 = _unit(target[2] + 0.5 * math.pi)
         r_max = self.MAX_R_FACTOR * r_min
         best: tuple[float, list[PathSegment]] | None = None
+        alternatives = {}
 
         for s1 in (1.0, -1.0):
             u = _mul(n0, s1)
@@ -391,8 +403,19 @@ class GeometricPlanner:
                     if segs is None:
                         continue
                     total = segs[0].arc_len + segs[1].arc_len
-                    if best is None or total < best[0]:
+                    if accept is not None:
+                        # Avoid screening near-identical cusp positions at every inner iteration.
+                        x, y, _ = segs[0].end_pose
+                        key = (s1, s2, round(x / 0.75), round(y / 0.75))
+                        previous = alternatives.get(key)
+                        if previous is None or total < previous[0]:
+                            alternatives[key] = (total, segs)
+                    elif best is None or total < best[0]:
                         best = (total, segs)
+        if accept is not None:
+            for _, segments in sorted(alternatives.values(), key=lambda item: item[0])[:12]:
+                if accept(segments):
+                    return segments
         return None if best is None else best[1]
 
     def _build_two_arc(self, ego: Pose, target: Pose, r1: float, r2: float,

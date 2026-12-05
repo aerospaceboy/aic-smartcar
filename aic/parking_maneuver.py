@@ -64,7 +64,12 @@ class ParkingManeuver:
     axle_offset = 1.45  # local effective offset estimated from four R steering captures
     hold_sec = 5.0
 
-    def __init__(self):
+    def __init__(self, audit_variant=False, slope_trial=False):
+        self.audit_variant = audit_variant or slope_trial
+        self.slope_trial = slope_trial
+        self.requested_gear = None
+        self.gear_wait = 0.0
+        self.slope_boost_s = 0.0
         self.planner = GeometricPlanner(min_clearance=0.12)
         self.slot = None
         self.plan = None
@@ -106,8 +111,31 @@ class ParkingManeuver:
         parallel = self._parallel_plan(pose)
         candidates = [("pre-align", pre_path + separate if pre_path and separate else None),
                       ("parallel", parallel), ("direct", direct[0]), ("direct", direct[1])]
+        if self.audit_variant:
+            self.acceptance["last_planning_geometry"] = {
+                "center_xy_yaw": center, "body_length_m": footprint.length,
+                "body_width_m": footprint.width, "slot_corners": slot.slot_corners(),
+                "obstacle_corners": obstacles,
+            }
+            # Bound unseen intersample movement of the farthest corner on
+            # the rear-reference model without changing the body footprint.
+            radius = math.hypot(footprint.length / 2 + self.axle_offset, footprint.width / 2)
+            swept = GeometricPlanner(min_clearance=0.12 + 0.03 * (1 + radius / self.min_radius))
+
+            def accepted(segments):
+                return (sum(s.arc_len for s in segments) <= 33.0
+                        and swept.path_collision_free(segments, obstacles, axle_body, step=0.06)[0])
+
+            candidates = [(label, path) for label, path in candidates if path and accepted(path)]
+            if not candidates:
+                for yaw in (target[2], wrap(target[2] + math.pi)):
+                    endpoint = _axle_pose((slot.x, slot.y, yaw), self.axle_offset)
+                    candidates.extend(("checked-arc-family", plan) for plan in
+                                      self.planner.feasible_arcs(pose, endpoint, self.min_radius, accepted))
+            if not candidates:
+                self.plan_reason = self.note = "no checked arc family with reserved swept-body clearance"
         viable = []
-        last_reason = "no nearby bounded-radius solution"
+        last_reason = self.plan_reason or "no nearby bounded-radius solution"
         for label, path in candidates:
             if not path or sum(s.arc_len for s in path) > 36.0:
                 continue
@@ -132,7 +160,8 @@ class ParkingManeuver:
         self.acceptance["tracking_axle_offset_m"] = self.axle_offset
         self.acceptance["segments"] = [
             {"gear": s.gear, "radius_m": None if math.isinf(s.radius) else round(s.radius, 3),
-             "length_m": round(s.arc_len, 3)} for s in self.plan
+             "length_m": round(s.arc_len, 3), "curvature_per_m": s.curvature,
+             "start_pose": s.start_pose, "end_pose": s.end_pose} for s in self.plan
         ]
         return True
 
@@ -269,11 +298,26 @@ class ParkingManeuver:
             return VehicleControl(gear=gear, brake=0.12), False
         self.blocked = 0.0
         rear = _axle_pose(pose, self.axle_offset)
+        if self.audit_variant and abs(st.v) < 0.09 and msg.main_vehicle.gear != gear:
+            self.gear_wait = self.gear_wait + dt if self.requested_gear == gear else 0.0
+            self.requested_gear = gear
+            self.note = f"waiting for feedback {gear.name}"
+            if self.gear_wait >= 0.8:
+                self.failure = f"gear feedback not confirmed: {gear.name}"
+            return VehicleControl(gear=gear, brake=0.06), False
+        self.gear_wait = 0.0
+        self.requested_gear = gear
         control, at_end = self._track(st, segment, rear)
         end_pos, end_yaw = self.planner.pose_error(rear, segment.end_pose)
         self.note = (f"park {self.index + 1}/{len(self.plan)} {segment.gear} "
                      f"segment_error={end_pos:.2f}m/{math.degrees(end_yaw):+.1f}deg "
                      f"clearance={clearance:.2f}m")
+        if (self.slope_trial and gear == GearMode.DRIVE and not at_end and end_pos > 0.8
+                and abs(st.v) < 0.16 and clearance > 0.60 and control.brake == 0
+                and abs(st.a) < 4.0 and self.slope_boost_s < 2.0):
+            self.slope_boost_s += dt
+            control.throttle = max(control.throttle, 0.024)
+            self.note += " | bounded slope torque test"
         if at_end and abs(st.v) <= 0.06:
             self.settle += dt
             if self.settle >= 0.18:

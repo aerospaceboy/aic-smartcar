@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import logging
 import math
@@ -36,6 +37,17 @@ RUNS = ROOT / "logs" / "runs"
 SCENES_ROOT = Path.home() / "AppData/Roaming/com.i-mylab.metapower-desktop/car/scenes"
 PLAYER_LOG = Path.home() / "AppData/LocalLow/SmartCar/SmartCar/Player.log"
 TOKEN = "535e3fd6ccd5b3cfde7b6eff314f57402226ce02"
+
+
+def code_snapshot(entry: str = "run_scene.py") -> dict:
+    """Record file identities at launch, also when testing an uncommitted candidate."""
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, check=False).stdout.strip() or None
+    paths = [ROOT / entry, *sorted((ROOT / "aic").glob("*.py"))]
+    return {"revision": revision, "file_sha256": {
+        p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in paths if p.is_file()
+    }}
 
 
 def save_jpg(path: Path, frame: np.ndarray) -> None:
@@ -118,6 +130,7 @@ class SceneSession:
     def run(self, rnd: int = 1) -> dict[str, Any]:
         out = RUNS / f"{datetime.now().strftime('%H%M%S')}_{self.scene_key}_r{rnd}"
         out.mkdir(parents=True, exist_ok=True)
+        snapshot = code_snapshot()
         started = time.time()
         before_log = PLAYER_LOG.stat() if PLAYER_LOG.exists() else None
         proc = launch_scene(self.scene_key) if self.auto_launch else None
@@ -294,8 +307,7 @@ class SceneSession:
             "scene": self.scene_key, "task": task.title, "round": rnd, "tag": self.tag,
             "launch": {"mode": P.LAUNCH_STRATEGY, "plain_throttle": P.PLAIN_LAUNCH_THR},
             "end_reason": end_reason, "official_score": score, "score_source": score_src,
-            "code_revision": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
-                                            text=True, check=False).stdout.strip() or None,
+            "code_revision": snapshot["revision"], "code_file_sha256": snapshot["file_sha256"],
             "settlement": finish,
             "route_length_m": round(route_length, 3),
             "acceptance": acceptance,
