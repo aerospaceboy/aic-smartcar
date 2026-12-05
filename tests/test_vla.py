@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import json
+import logging
 import math
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,7 +33,8 @@ from aic.vla import (
 )
 from aic.vla_observe import BoardApproach, ObservationPulse, PlainLaunchObservation, inspect_corridor, region_forward_clearance
 from aic.vla_submit import TextSubmission, assess_ocr_frame
-from tools.run_vla import extract_instruction, published_geometry
+from tools import run_vla
+from tools.run_vla import TextReportSession, extract_instruction, published_geometry
 
 
 class _CameraFrame:
@@ -442,6 +445,133 @@ def test_text_submission_suppresses_extension_when_reporting_window_closed() -> 
     submission.send(api, VehicleControl(gear=GearMode.PARKING), 2.0, 2.0, allow_extension=False)
     assert sent == [None]
     assert submission.evidence()["transport_state"] == "candidate_not_attempted"
+
+
+def test_public_text_scene_switch_allows_same_board_once_for_each_verified_identity() -> None:
+    session = TextReportSession(["任务甲", "任务乙", "同名", "同名"])
+    _, output = extract_instruction([{"text": "60秒内去到练习楼入口", "confidence": 0.99}])
+    sent = []
+    api = SimpleNamespace(set_vehicle_control=lambda _, vla_extension: sent.append(vla_extension))
+    control = VehicleControl(gear=GearMode.PARKING)
+
+    assert session.update("任务甲", 1.0, clock_regressed=False)
+    old_epoch = session.epoch
+    original = session.current
+    for image, timestamp in (("a1.png", 1.0), ("a2.png", 1.8)):
+        original.observe(output, image, timestamp, {"accepted": True})
+    original.send(api, control, 1.8, 1.8)
+    assert session.update("任务甲", 0.0, clock_regressed=True)
+    assert session.current is original and original.attempted
+    assert not session.accepts_epoch(old_epoch)
+
+    for public_name in ("", "未知名", "同名"):
+        assert session.update(public_name, 0.1, clock_regressed=False)
+        assert session.current is None and not session.accepts_epoch(session.epoch)
+
+    assert session.update("任务乙", 2.0, clock_regressed=False)
+    second = session.current
+    assert second is not original and second.signature is None and not second.attempted
+    assert session.accepts_epoch(session.epoch)
+    for image, timestamp in (("b1.png", 2.0), ("b2.png", 2.8)):
+        second.observe(output, image, timestamp, {"accepted": True})
+    second.send(api, control, 2.8, 2.8)
+
+    assert session.update("任务甲", 3.0, clock_regressed=False)
+    assert session.current is original and original.attempted
+    original.send(api, control, 3.0, 3.0)
+    session.finish()
+    assert not session.accepts_epoch(session.epoch)
+    assert sent == [output, output, None]
+
+
+def test_text_runner_rejects_async_votes_across_scope_and_sdk_end(monkeypatch, tmp_path) -> None:
+    scene = "vla_TextNavParking"
+    scene_dir = tmp_path / "scenes" / scene
+    scene_dir.mkdir(parents=True)
+    (scene_dir / "SmartCar.exe").touch()
+    received = []
+    controls = []
+    tick = 0
+    public_name = ""
+    steps = [("任务甲", .8), ("任务甲", 1.7), ("任务乙", 2.6), ("任务乙", 3.5),
+             ("任务乙", 4.4), ("任务丙", 5.3), ("任务丙", 6.2)]
+    pose = SimpleNamespace(pos_x=0., pos_y=0., pos_z=0., ori_x=0., ori_y=0., ori_z=0.)
+    frame = _CameraFrame(_frame(96, 128))
+    def no_op(*_args, **_kwargs):
+        pass
+
+    class FakeAPI:
+        def __init__(self):
+            socket = SimpleNamespace(settimeout=no_op)
+            channel = SimpleNamespace(_raw_socket=SimpleNamespace(_sock=socket, _conn=socket), close=no_op)
+            self._model_socket = self._streaming_socket = channel
+
+        connect = staticmethod(no_op)
+
+        def get_scene_static_data(self):
+            return SimpleNamespace(sub_scenes=[SimpleNamespace(name=n, end_point=None) for n in ("任务甲", "任务乙", "任务丙")],
+                                   vla_extension=SimpleNamespace(buildings=[], regions=[]), route=[], roads=[])
+
+        def main_loop(self):
+            nonlocal public_name, tick
+            for tick, (public_name, sim_t) in enumerate(steps, 1):
+                status = SimpleNamespace(sub_scene_name=public_name, used_time=sim_t, time_limit=100.)
+                yield SimpleNamespace(scene_status=status, pose_gnss=pose, obstacles=[],
+                                      sensor=SimpleNamespace(ego_rgb_cams=[])), [frame]
+            logging.getLogger("metacar.sceneapi").info("场景结束")
+
+        def set_vehicle_control(self, control, vla_extension=None):
+            controls.append(control)
+            if vla_extension is not None:
+                received.append((public_name, vla_extension))
+
+    class FakeExecutor:
+        def __init__(self, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            pass
+
+        def submit(self, callback, image):
+            done_tick = 3 if tick == 1 else tick + 1
+            return SimpleNamespace(done=lambda: tick >= done_tick, result=lambda: callback(image))
+
+    monkeypatch.setattr(run_vla, "ROOT", tmp_path)
+    monkeypatch.setattr(run_vla, "SCENES_ROOT", tmp_path / "scenes")
+    monkeypatch.setattr(run_vla, "PLAYER_LOG", tmp_path / "Player.log")
+    monkeypatch.setattr(run_vla, "ThreadPoolExecutor", FakeExecutor)
+    monkeypatch.setattr(run_vla, "SceneAPI", FakeAPI)
+    monkeypatch.setattr(run_vla.subprocess, "run", no_op)
+    monkeypatch.setattr(run_vla, "launch_scene", no_op)
+    monkeypatch.setattr(run_vla, "_graceful_close", lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(run_vla, "parse_score", lambda *_args: (None, None))
+    monkeypatch.setattr(run_vla, "code_snapshot", lambda _entry: {})
+    monkeypatch.setattr(run_vla, "version", lambda _name: "offline-test")
+    args = SimpleNamespace(scene=scene, approach_board=0., approach_parking=0., structured_phrases=True,
+                           secs=16., max_images=2, settle_after_survey=False)
+    ocr = SimpleNamespace(recognize_with_quality=lambda _image: (
+        [{"text": "60秒内去到练习楼入口", "confidence": .99}], {"accepted": True}))
+    assert run_vla.run_live(args, ocr) == 0
+
+    archive = next((tmp_path / "logs" / "vla").iterdir())
+    summary = json.loads((archive / "summary.json").read_text(encoding="utf-8"))
+    events = json.loads((archive / "ocr.json").read_text(encoding="utf-8"))
+    assert [name for name, _ in received] == ["任务乙"]
+    assert len(controls) == len(steps)
+    assert summary["sdk_end"] == "platform_end" and summary["text_report_scope"]["closed"]
+    assert summary["sdk_clock"]["regressions"] == 0
+    assert summary["transport_sent"] == 1
+    assert {item["public_sub_scene"]: item["attempted"] for item in summary["sub_scene_submissions"]} == {
+        "任务甲": False, "任务乙": True, "任务丙": False,
+    }
+    assert [shot["public_sub_scene"] for shot in summary["images"]] == ["任务甲"] * 2 + ["任务乙"] * 2 + ["任务丙"] * 2
+    assert events[0]["public_sub_scene"] == "任务甲" and not events[0]["live_epoch"]
+    assert [e["report_epoch"] for e in events if e["public_sub_scene"] == "任务乙"] == [2, 2]
+    assert events[-1]["public_sub_scene"] == "任务丙"
+    assert not events[-1]["reporting_open"] and not events[-1]["live_epoch"]
 
 
 def test_quality_gate_rejects_soft_low_confidence_and_clipped_lines() -> None:

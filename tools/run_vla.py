@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
-from collections import deque
+from collections import Counter, deque
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime
 from importlib.metadata import version
@@ -90,6 +90,49 @@ def recognize_file(ocr: LocalOCR, path: Path, *, structured_phrases: bool = Fals
     return 0 if detections else 1
 
 
+class TextReportSession:
+    """Scope each result to a unique name in the public SDK sub-scene list."""
+
+    def __init__(self, published_names: list[str]):
+        self.known_names = {name for name, count in Counter(published_names).items() if count == 1 and name.strip()}
+        self.submissions: dict[str, TextSubmission] = {}
+        self.current: TextSubmission | None = None
+        self.active_name: str | None = None
+        self.last_public_name: str | None = None
+        self.epoch = 0
+        self.closed = False
+        self.transitions: list[dict] = []
+
+    def update(self, name: str, sim_t: float, *, clock_regressed: bool) -> bool:
+        if self.closed or (name == self.last_public_name and not clock_regressed):
+            return False
+        previous_name = self.last_public_name
+        if self.current is not None:
+            self.current.discard_pending()
+        self.epoch += 1
+        self.last_public_name = name
+        self.active_name = name if name in self.known_names else None
+        # The SDK does not publish a VLA attempt ID. Re-visiting a known name
+        # keeps the previous write lock, even after a clock regression.
+        if self.active_name is None:
+            self.current = None
+        else:
+            self.current = self.submissions.get(name)
+            if self.current is None:
+                self.current = self.submissions[name] = TextSubmission()
+        self.transitions.append({"epoch": self.epoch, "previous_public_name": previous_name,
+                                 "public_name": name, "verified_name": self.active_name,
+                                 "clock_regressed": clock_regressed, "sim_t": sim_t,
+                                 "previous_write_lock_retained": bool(self.current and self.current.attempted)})
+        return True
+
+    def accepts_epoch(self, epoch: int) -> bool:
+        return not self.closed and self.current is not None and self.epoch == epoch
+
+    def finish(self) -> None:
+        self.closed = True
+
+
 def run_live(args, ocr: LocalOCR | None) -> int:
     exe = SCENES_ROOT / args.scene / "SmartCar.exe"
     if not exe.is_file():
@@ -116,7 +159,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
     ocr_views: deque[tuple[dict, np.ndarray]] = deque()
     pending: Future | None = None
     pending_frame = None
-    submission = TextSubmission()
+    reports = TextReportSession([])
+    capture_counts: Counter[str | None] = Counter()
     api = None
     proc = None
     loop = None
@@ -133,14 +177,14 @@ def run_live(args, ocr: LocalOCR | None) -> int:
         detections, quality = pending.result()
         pending = None
         text, extension = extract_instruction(detections, structured_phrases=args.structured_phrases)
-        live_epoch = pending_frame["clock_epoch"] == summary["sdk_clock"]["regressions"]
+        live_epoch = reports.accepts_epoch(pending_frame["report_epoch"])
         event = {**pending_frame, "live_epoch": live_epoch, "reporting_open": reporting_open,
                  "text": text, "detections": detections,
                  "frame_quality": quality,
                  "extension": extension.model_dump(by_alias=True) if extension else None}
         detections_log.append(event)
         if extension is not None and live_epoch and reporting_open:
-            submission.observe(extension, pending_frame["image"], pending_frame["sim_t"], quality)
+            reports.current.observe(extension, pending_frame["image"], pending_frame["sim_t"], quality)
 
     with ThreadPoolExecutor(max_workers=1) as worker:
         try:
@@ -158,6 +202,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             static = api.get_scene_static_data()
             if static.vla_extension is None:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
+            published_names = [scene.name for scene in static.sub_scenes]
+            reports = TextReportSession(published_names)
             if approach_distance:
                 approach = BoardApproach(approach_distance, static.vla_extension.regions,
                                          parking_area=bool(args.approach_parking), gentle=args.gentle_approach,
@@ -175,7 +221,7 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 "cameras": [],
             }
             summary["static"] = {
-                "sub_scenes": [scene.name for scene in static.sub_scenes],
+                "sub_scenes": published_names,
                 "building_count": len(static.vla_extension.buildings),
                 "region_count": len(static.vla_extension.regions),
                 "route_point_count": len(static.route),
@@ -186,6 +232,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             deadline = capture_started + args.secs
             loop = api.main_loop()
             for message, frames in loop:
+                if sdk_end.reason is not None:
+                    summary["reason"] = "SDK 数据流结束"
+                    break
                 sim_t = float(message.scene_status.used_time)
                 summary.setdefault("published_time_limit_s", float(message.scene_status.time_limit))
                 wall_elapsed = time.monotonic() - capture_started
@@ -193,22 +242,28 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                 peak = clock["max_s"]
                 clock["max_s"] = sim_t if peak is None else max(peak, sim_t)
                 previous = summary.get("last_sim_t")
-                name = message.scene_status.sub_scene_name
-                if previous is not None and sim_t < previous - 0.5:
+                previous_name = reports.last_public_name
+                sub_scene_name = message.scene_status.sub_scene_name
+                clock_regressed = previous is not None and sim_t < previous - 0.5
+                if clock_regressed:
                     clock["regressions"] += 1
-                    sampled_at.clear()
-                    ocr_views.clear()
-                    submission.discard_pending()
                     if approach is not None:
                         approach.stop("SDK 时钟回退，结束取景前移")
                     standstill_started = None
                     if clock["first_regression"] is None:
                         clock["first_regression"] = {"previous_s": previous, "new_s": sim_t,
                                                      "capture_wall_s": round(wall_elapsed, 3),
-                                                     "previous_scene_name": summary.get("last_public_name"),
-                                                     "new_scene_name": name,
-                                                     "submission_already_attempted": submission.attempted}
-                summary["last_public_name"] = name
+                                                     "previous_scene_name": previous_name,
+                                                     "new_scene_name": sub_scene_name,
+                                                     "submission_already_attempted": bool(reports.current and reports.current.attempted)}
+                if reports.update(sub_scene_name, sim_t, clock_regressed=clock_regressed):
+                    sampled_at.clear()
+                    ocr_views.clear()
+                    if approach is not None and previous_name is not None and sub_scene_name != previous_name:
+                        approach.stop("SDK 子场景改变，结束取景前移")
+                        standstill_started = None
+                submission = reports.current
+                summary["last_public_name"] = sub_scene_name
                 summary["capture_wall_s"] = round(wall_elapsed, 3)
                 summary["last_sim_t"] = sim_t
                 if pending is not None and pending.done():
@@ -218,8 +273,13 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                         approach.stop("达到采样时间预算")
                     control = approach.step(message, frames, sim_t)
                 report_now = time.monotonic()
-                submission.send(api, control, sim_t, report_now - capture_started,
-                                allow_extension=report_now < deadline)
+                if submission is None:
+                    api.set_vehicle_control(control, vla_extension=None)
+                else:
+                    submission.send(api, control, sim_t, report_now - capture_started,
+                                    allow_extension=report_now < deadline)
+                ocr_open = (ocr is not None and submission is not None and not submission.attempted
+                            and submission.selected is None and report_now < deadline)
 
                 if navigation_inputs["ego_initial_pose"] is None:
                     navigation_inputs["ego_initial_pose"] = published_pose(message.pose_gnss)
@@ -264,19 +324,23 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     if sim_t - sampled_at.get(camera, -10.0) < interval:
                         continue
                     sampled_at[camera] = sim_t
-                    if len(summary["images"]) >= args.max_images:
+                    capture_name = reports.active_name if ocr is not None else None
+                    if capture_counts[capture_name] >= args.max_images:
                         continue
                     name = f"{len(summary['images']):03d}_{sim_t:06.2f}s.png"
                     save_debug(out / name, image)
+                    capture_counts[capture_name] += 1
                     summary["images"].append({"file": name, "camera": camera, "sim_t": sim_t,
+                                              "public_sub_scene": sub_scene_name, "report_epoch": reports.epoch,
                                               "shape": list(image.shape),
                                               "ego_pose": published_pose(message.pose_gnss),
                                               "approach_phase": approach.phase if approach else None})
-                    if ocr is not None and submission.selected is None and sim_t >= 0.4:
+                    if ocr_open and sim_t >= 0.4:
                         source = {"image": name, "camera": camera, "sim_t": sim_t,
-                                  "clock_epoch": clock["regressions"]}
+                                  "clock_epoch": clock["regressions"], "report_epoch": reports.epoch,
+                                  "public_sub_scene": sub_scene_name}
                         ocr_views.append((source, image.copy()))
-                if ocr_views and pending is None and submission.selected is None:
+                if ocr_open and ocr_views and pending is None:
                     pending_frame, image = ocr_views.popleft()
                     pending = worker.submit(ocr.recognize_with_quality, image)
                 if args.settle_after_survey and approach.phase == "parked":
@@ -301,11 +365,13 @@ def run_live(args, ocr: LocalOCR | None) -> int:
                     break
             else:
                 summary["reason"] = "SDK 数据流结束"
+            reports.finish()
             if pending is not None:
                 collect(reporting_open=False)
         except (AttributeError, OSError, RuntimeError, ValueError) as exc:
             summary["reason"] = f"{type(exc).__name__}: {exc}"
         finally:
+            reports.finish()
             if loop is not None:
                 loop.close()
             if api is not None:
@@ -318,12 +384,21 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             summary["scene_exited"] = _graceful_close(proc, evidence=summary["process"])
             summary["official_score"], summary["score_source"] = parse_score(started, player_log_before)
             summary["ocr_queued_remaining"] = len(ocr_views)
-            summary["submission"] = submission.evidence()
-            summary["transport_sent"] = int(submission.written)
-            if submission.selected is not None:
-                summary["outputs"].append({"image": submission.frames[-1]["image"],
-                                           "extension": submission.selected.model_dump(by_alias=True),
-                                           "written_to_sdk_socket": submission.written})
+            summary["text_report_scope"] = {"transitions": reports.transitions,
+                                            "verified_names": sorted(reports.known_names),
+                                            "closed": reports.closed}
+            summary["sub_scene_submissions"] = [
+                {"public_sub_scene": name, **result.evidence()}
+                for name, result in reports.submissions.items()
+            ]
+            final_submission = reports.current or next(reversed(reports.submissions.values()), None)
+            summary["submission"] = (final_submission or TextSubmission()).evidence()
+            summary["transport_sent"] = sum(result.written for result in reports.submissions.values())
+            for name, result in reports.submissions.items():
+                if result.selected is not None:
+                    summary["outputs"].append({"image": result.frames[-1]["image"], "public_sub_scene": name,
+                                               "extension": result.selected.model_dump(by_alias=True),
+                                               "written_to_sdk_socket": result.written})
             if approach is not None:
                 key = "parking_approach" if args.approach_parking else "board_approach"
                 summary[key] = approach.evidence()
@@ -357,7 +432,7 @@ def main() -> int:
     parser.add_argument("--structured-phrases", action="store_true",
                         help="启用独立格式候选，保留 OCR 的时间前缀、停车动作和速度约束")
     parser.add_argument("--secs", type=float, default=16.0)
-    parser.add_argument("--max-images", type=int, default=30)
+    parser.add_argument("--max-images", type=int, default=30, help="取景上限，文本模式按已核验子场景分别计数")
     approaches = parser.add_mutually_exclusive_group()
     approaches.add_argument("--approach-board", type=float, default=0.0, metavar="M",
                             help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
