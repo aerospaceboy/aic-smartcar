@@ -1,0 +1,1172 @@
+{
+  "replay_config": {
+    "runs": {
+      "zone_light": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck",
+      "zone_near": "logs/vla/20261205_135127_253651_vla_ZoneComplianceCheck",
+      "parking_ground": "logs/vla/20261205_170143_477304_vla_IllegalParkingDetection",
+      "text_g": "logs/vla/20261205_175445_053188_vla_TextNavParking_02",
+      "text_empty": "logs/vla/20261205_165059_368437_vla_TextNavParking_02"
+    },
+    "samples": [
+      {
+        "run": "zone_light",
+        "image": "028_006.75s.png",
+        "roi_xyxy": [
+          246,
+          165,
+          370,
+          222
+        ],
+        "edge_scan_xyxy": [
+          251,
+          202,
+          260,
+          211
+        ],
+        "label": "可见规则牌，非违规车辆",
+        "ocr": true
+      },
+      {
+        "run": "zone_light",
+        "image": "028_006.75s.png",
+        "roi_xyxy": [
+          349,
+          233,
+          380,
+          253
+        ],
+        "label": "正前车辆色块候选，身份未建立",
+        "ocr": true
+      },
+      {
+        "run": "zone_light",
+        "image": "029_006.75s.png",
+        "roi_xyxy": [
+          155,
+          237,
+          198,
+          253
+        ],
+        "label": "同步侧前车辆候选，未判定是否与其他视角同一车辆",
+        "ocr": true
+      },
+      {
+        "run": "zone_light",
+        "image": "030_006.75s.png",
+        "roi_xyxy": [
+          592,
+          243,
+          604,
+          245
+        ],
+        "label": "原生HSV连通色块外接框，非字符分割；目视未整块遮挡",
+        "ocr": false
+      },
+      {
+        "run": "zone_light",
+        "image": "030_006.75s.png",
+        "roi_xyxy": [
+          584,
+          236,
+          614,
+          251
+        ],
+        "label": "侧视候选色块留边，未证实车辆关联或字符",
+        "ocr": true
+      },
+      {
+        "run": "zone_near",
+        "image": "050_016.41s.png",
+        "roi_xyxy": [
+          229,
+          147,
+          381,
+          215
+        ],
+        "label": "近拍前视规则牌",
+        "ocr": true
+      },
+      {
+        "run": "zone_near",
+        "image": "052_016.41s.png",
+        "roi_xyxy": [
+          596,
+          49,
+          640,
+          193
+        ],
+        "label": "侧视黄色牌边触及画面边界，离框部分未观察",
+        "ocr": true
+      },
+      {
+        "run": "parking_ground",
+        "image": "016_004.13s.png",
+        "roi_xyxy": [
+          282,
+          239,
+          347,
+          270
+        ],
+        "label": "车位框内车辆轮廓，编号未证实",
+        "ocr": true
+      },
+      {
+        "run": "parking_ground",
+        "image": "018_004.60s.png",
+        "roi_xyxy": [
+          390,
+          231,
+          639,
+          270
+        ],
+        "label": "侧视车群与黄区二维重叠，不证明越界或同车编号",
+        "ocr": true
+      },
+      {
+        "run": "text_g",
+        "image": "008_001.68s.png",
+        "roi_xyxy": [
+          202,
+          105,
+          426,
+          205
+        ],
+        "edge_scan_xyxy": [
+          211,
+          181,
+          219,
+          193
+        ],
+        "label": "G栋真实任务牌，已有原框OCR误字记录",
+        "ocr": true
+      },
+      {
+        "run": "text_empty",
+        "image": "025_004.98s.png",
+        "roi_xyxy": [
+          227,
+          218,
+          292,
+          269
+        ],
+        "label": "旧空位任务中SDK槽位的名义投影附近，原图没有可核查的边界/占用",
+        "ocr": false
+      }
+    ]
+  },
+  "sdk_decoder": {
+    "metacar": "0.4.0",
+    "opencv_loaded": "5.1.0",
+    "sources": {
+      "sdk_main_loop": {
+        "module": "metacar.sceneapi",
+        "file_sha256": "94b2fbe99eb47b545e5b0502b9cb248ff96ff92d987b99da6be57846b5f52bb8",
+        "start_line": 84
+      },
+      "sdk_frame_receive": {
+        "module": "metacar.sockets",
+        "file_sha256": "85c5b64903dc5ea91a4c21ec8edf5feafafdfd21186a6a8ddc59f5ab13f90d27",
+        "start_line": 164
+      },
+      "project_capture": {
+        "module": "tools.run_vla",
+        "file_sha256": "db718bd3bd4dc400a8d34e9acf898de0356657a79afeb570efe42aac41736f95",
+        "start_line": 168
+      },
+      "project_save": {
+        "module": "aic.vla",
+        "file_sha256": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "start_line": 138
+      }
+    },
+    "sdk_decodes_color_buffer": true,
+    "explicit_resize_in_sdk_receive": false,
+    "project_saves_frame_array": true,
+    "local_no_socket_decode_shape": [
+      11,
+      19,
+      3
+    ],
+    "local_no_socket_decode_exact_png_pixels": true,
+    "boundary": "SDK接收编码图并以OpenCV BGR返回，项目保存解码数组。没有留存真实传输编码字节，不能依据PNG判断仿真器编码或上游重采样。"
+  },
+  "samples": [
+    {
+      "input": {
+        "run": "zone_light",
+        "image": "028_006.75s.png",
+        "roi_xyxy": [
+          246,
+          165,
+          370,
+          222
+        ],
+        "edge_scan_xyxy": [
+          251,
+          202,
+          260,
+          211
+        ],
+        "label": "可见规则牌，非违规车辆",
+        "ocr": true
+      },
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "source_image_sha256": "ea5cc720cc5080bb3875192359da740e696d1065609d96096983a82cb4b9d116",
+      "camera": "0",
+      "sim_t": 6.74602461,
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        124,
+        57
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -21.82792,
+        -3.87063,
+        14.85402
+      ],
+      "center_ray_depression_from_camera_plane_deg": -18.69683,
+      "roi_gray_p95_minus_p5": 151.0,
+      "known_public_region_axis_distances": [
+        {
+          "public_region_id": "17532",
+          "region_type": "FUNCTION_ZONE",
+          "ego_axis_to_public_edge_m": 9.601,
+          "front_optics_axis_to_public_edge_m": 7.931
+        }
+      ],
+      "native_gray_laplacian_variance": 5828.927,
+      "edge_scan": {
+        "source_roi_xyxy": [
+          251,
+          202,
+          260,
+          211
+        ],
+        "native_median_column_gray": [
+          25.0,
+          25.0,
+          164.0,
+          167.0,
+          168.0,
+          166.0,
+          166.0,
+          166.0,
+          166.0
+        ],
+        "endpoint_contrast_gray_levels": 141.0,
+        "approx_10_90_edge_span_px": 0.812
+      },
+      "offline_ocr_4x_unmodified": [
+        {
+          "text": "102",
+          "confidence": 0.7029
+        }
+      ]
+    },
+    {
+      "input": {
+        "run": "zone_light",
+        "image": "028_006.75s.png",
+        "roi_xyxy": [
+          349,
+          233,
+          380,
+          253
+        ],
+        "label": "正前车辆色块候选，身份未建立",
+        "ocr": true
+      },
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "source_image_sha256": "ea5cc720cc5080bb3875192359da740e696d1065609d96096983a82cb4b9d116",
+      "camera": "0",
+      "sim_t": 6.74602461,
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        31,
+        20
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        8.92076,
+        13.39585,
+        17.71072
+      ],
+      "center_ray_depression_from_camera_plane_deg": 1.00551,
+      "roi_gray_p95_minus_p5": 141.05,
+      "known_public_region_axis_distances": [
+        {
+          "public_region_id": "17532",
+          "region_type": "FUNCTION_ZONE",
+          "ego_axis_to_public_edge_m": 9.601,
+          "front_optics_axis_to_public_edge_m": 7.931
+        }
+      ],
+      "native_gray_laplacian_variance": 7980.185,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "zone_light",
+        "image": "029_006.75s.png",
+        "roi_xyxy": [
+          155,
+          237,
+          198,
+          253
+        ],
+        "label": "同步侧前车辆候选，未判定是否与其他视角同一车辆",
+        "ocr": true
+      },
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "source_image_sha256": "97cdb7088efeb5177433302e73e97f543bdff79734a8d25a33bb8b3622ba3973",
+      "camera": "1",
+      "sim_t": 6.74602461,
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        43,
+        16
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -41.76768,
+        -37.93367,
+        -33.65397
+      ],
+      "center_ray_depression_from_camera_plane_deg": 1.46728,
+      "roi_gray_p95_minus_p5": 170.0,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 6063.097,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "zone_light",
+        "image": "030_006.75s.png",
+        "roi_xyxy": [
+          592,
+          243,
+          604,
+          245
+        ],
+        "label": "原生HSV连通色块外接框，非字符分割；目视未整块遮挡",
+        "ocr": false
+      },
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "source_image_sha256": "d0147f920a86e934cd665af9565fa164ee1a57ec61b71a3843f849a3873df247",
+      "camera": "2",
+      "sim_t": 6.74602461,
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        12,
+        2
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        55.81426,
+        56.34539,
+        56.86212
+      ],
+      "center_ray_depression_from_camera_plane_deg": 0.80199,
+      "roi_gray_p95_minus_p5": 84.15,
+      "known_public_region_axis_distances": []
+    },
+    {
+      "input": {
+        "run": "zone_light",
+        "image": "030_006.75s.png",
+        "roi_xyxy": [
+          584,
+          236,
+          614,
+          251
+        ],
+        "label": "侧视候选色块留边，未证实车辆关联或字符",
+        "ocr": true
+      },
+      "run": "20261205_180705_851499_vla_ZoneComplianceCheck",
+      "source_image_sha256": "d0147f920a86e934cd665af9565fa164ee1a57ec61b71a3843f849a3873df247",
+      "camera": "2",
+      "sim_t": 6.74602461,
+      "ego_pose": {
+        "position": [
+          34.601,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        30,
+        15
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        55.01496,
+        56.44039,
+        57.76639
+      ],
+      "center_ray_depression_from_camera_plane_deg": 0.68572,
+      "roi_gray_p95_minus_p5": 155.55,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 5614.158,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "zone_near",
+        "image": "050_016.41s.png",
+        "roi_xyxy": [
+          229,
+          147,
+          381,
+          215
+        ],
+        "label": "近拍前视规则牌",
+        "ocr": true
+      },
+      "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+      "source_image_sha256": "9208189d2fbe919d2bbf0030f830a4ec0a8b065939c09f11f16ee09999eeabfe",
+      "camera": "0",
+      "sim_t": 16.4144859,
+      "ego_pose": {
+        "position": [
+          32.98,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        152,
+        68
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -26.22264,
+        -4.79567,
+        17.9917
+      ],
+      "center_ray_depression_from_camera_plane_deg": -23.16613,
+      "roi_gray_p95_minus_p5": 149.0,
+      "known_public_region_axis_distances": [
+        {
+          "public_region_id": "17532",
+          "region_type": "FUNCTION_ZONE",
+          "ego_axis_to_public_edge_m": 7.98,
+          "front_optics_axis_to_public_edge_m": 6.31
+        }
+      ],
+      "native_gray_laplacian_variance": 3872.325,
+      "offline_ocr_4x_unmodified": [
+        {
+          "text": "R01不充汽蓝色小辅车",
+          "confidence": 0.705
+        },
+        {
+          "text": "R02楼止三舱车",
+          "confidence": 0.6046
+        }
+      ]
+    },
+    {
+      "input": {
+        "run": "zone_near",
+        "image": "052_016.41s.png",
+        "roi_xyxy": [
+          596,
+          49,
+          640,
+          193
+        ],
+        "label": "侧视黄色牌边触及画面边界，离框部分未观察",
+        "ocr": true
+      },
+      "run": "20261205_135127_253651_vla_ZoneComplianceCheck",
+      "source_image_sha256": "10816116bc0bea8cdbd8b7306b212ed04826903bca8aad3c65f8194a614d2db6",
+      "camera": "2",
+      "sim_t": 16.4144859,
+      "ego_pose": {
+        "position": [
+          32.98,
+          -4.05,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          180.0
+        ]
+      },
+      "roi_native_wh_px": [
+        44,
+        144
+      ],
+      "roi_touches_right_or_left_edge": true,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        56.20198,
+        58.15908,
+        59.92229
+      ],
+      "center_ray_depression_from_camera_plane_deg": -24.46454,
+      "roi_gray_p95_minus_p5": 172.0,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 768.013,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "parking_ground",
+        "image": "016_004.13s.png",
+        "roi_xyxy": [
+          282,
+          239,
+          347,
+          270
+        ],
+        "label": "车位框内车辆轮廓，编号未证实",
+        "ocr": true
+      },
+      "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+      "source_image_sha256": "6c43b84fe2fcede3250684412a20a2eac9b02a38e3568146aadd5bcf6dd98e9e",
+      "camera": "0",
+      "sim_t": 4.130123,
+      "ego_pose": {
+        "position": [
+          0.278,
+          0.0,
+          -0.035
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.493,
+          0.0
+        ]
+      },
+      "roi_native_wh_px": [
+        65,
+        31
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -11.62257,
+        -1.86008,
+        8.01058
+      ],
+      "center_ray_depression_from_camera_plane_deg": 5.76636,
+      "roi_gray_p95_minus_p5": 187.3,
+      "known_public_region_axis_distances": [
+        {
+          "public_region_id": "16606",
+          "region_type": "NORMAL_PARKING",
+          "ego_axis_to_public_edge_m": 10.922,
+          "front_optics_axis_to_public_edge_m": 9.252
+        }
+      ],
+      "native_gray_laplacian_variance": 7607.754,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "parking_ground",
+        "image": "018_004.60s.png",
+        "roi_xyxy": [
+          390,
+          231,
+          639,
+          270
+        ],
+        "label": "侧视车群与黄区二维重叠，不证明越界或同车编号",
+        "ocr": true
+      },
+      "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+      "source_image_sha256": "455144034d29cb54f775d6931ebbbfaf20a4f5a87b8112e654fa5439e3387ad6",
+      "camera": "2",
+      "sim_t": 4.600567,
+      "ego_pose": {
+        "position": [
+          0.278,
+          0.0,
+          -0.035
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.491,
+          0.0
+        ]
+      },
+      "roi_native_wh_px": [
+        249,
+        39
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        20.751,
+        46.3987,
+        59.84421
+      ],
+      "center_ray_depression_from_camera_plane_deg": 2.84927,
+      "roi_gray_p95_minus_p5": 165.0,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 5750.138,
+      "offline_ocr_4x_unmodified": []
+    },
+    {
+      "input": {
+        "run": "text_g",
+        "image": "008_001.68s.png",
+        "roi_xyxy": [
+          202,
+          105,
+          426,
+          205
+        ],
+        "edge_scan_xyxy": [
+          211,
+          181,
+          219,
+          193
+        ],
+        "label": "G栋真实任务牌，已有原框OCR误字记录",
+        "ocr": true
+      },
+      "run": "20261205_175445_053188_vla_TextNavParking_02",
+      "source_image_sha256": "45ec6305c1d00c36ad04cdd8550dc4f0b0fbcb11a273c04fcaa34d28a722a2ec",
+      "camera": "0",
+      "sim_t": 1.684196,
+      "ego_pose": {
+        "position": [
+          637.0,
+          -2.998,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.781,
+          270.0
+        ]
+      },
+      "roi_native_wh_px": [
+        224,
+        100
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -32.56612,
+        -2.01497,
+        29.61083
+      ],
+      "center_ray_depression_from_camera_plane_deg": -31.66054,
+      "roi_gray_p95_minus_p5": 156.0,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 3721.114,
+      "edge_scan": {
+        "source_roi_xyxy": [
+          211,
+          181,
+          219,
+          193
+        ],
+        "native_median_column_gray": [
+          7.0,
+          12.0,
+          14.0,
+          165.0,
+          161.0,
+          165.0,
+          165.0,
+          164.0
+        ],
+        "endpoint_contrast_gray_levels": 155.0,
+        "approx_10_90_edge_span_px": 0.821
+      },
+      "offline_ocr_4x_unmodified": [
+        {
+          "text": "最退在100秒内抵达锦汇",
+          "confidence": 0.9469
+        },
+        {
+          "text": "华庭G栋二单元门口停",
+          "confidence": 0.9873
+        },
+        {
+          "text": "车",
+          "confidence": 0.9877
+        },
+        {
+          "text": "途中最高车速须小于",
+          "confidence": 0.9734
+        },
+        {
+          "text": "等于30km/h",
+          "confidence": 0.987
+        }
+      ]
+    },
+    {
+      "input": {
+        "run": "text_empty",
+        "image": "025_004.98s.png",
+        "roi_xyxy": [
+          227,
+          218,
+          292,
+          269
+        ],
+        "label": "旧空位任务中SDK槽位的名义投影附近，原图没有可核查的边界/占用",
+        "ocr": false
+      },
+      "run": "20261205_165059_368437_vla_TextNavParking_02",
+      "source_image_sha256": "15b00211b92ca0a7ff939d7e49ca6a99aafcd3561f3a4723a70adb1a2a85abfb",
+      "camera": "1",
+      "sim_t": 4.976832,
+      "ego_pose": {
+        "position": [
+          637.0,
+          -3.001,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          270.0
+        ]
+      },
+      "roi_native_wh_px": [
+        65,
+        51
+      ],
+      "roi_touches_right_or_left_edge": false,
+      "left_center_right_ray_yaw_from_optical_axis_deg": [
+        -26.71965,
+        -18.27179,
+        -8.92076
+      ],
+      "center_ray_depression_from_camera_plane_deg": 1.17778,
+      "roi_gray_p95_minus_p5": 165.0,
+      "known_public_region_axis_distances": [],
+      "native_gray_laplacian_variance": 8271.053
+    }
+  ],
+  "measurement_boundary": "像素角度为SDK针孔名义值。规则牌边缘剖面只是原生局部清晰度，不能外推到两像素车贴。边界平面距离不是目标距离；不以角度重叠认定跨视角同车或号码。",
+  "run_summary": {
+    "archives": {
+      "zone_light": {
+        "archive": "20261205_180705_851499_vla_ZoneComplianceCheck",
+        "native_frame_counts": {
+          "0": 12,
+          "1": 12,
+          "2": 12,
+          "3": 12
+        },
+        "native_shape_mismatches": [],
+        "public_buildings": 0,
+        "public_regions": 1,
+        "sdk_route_points": 0,
+        "sdk_roads": 0,
+        "known_parking_slot_geometry_count": 0
+      },
+      "zone_near": {
+        "archive": "20261205_135127_253651_vla_ZoneComplianceCheck",
+        "native_frame_counts": {
+          "0": 21,
+          "1": 11,
+          "2": 11,
+          "3": 11
+        },
+        "native_shape_mismatches": [],
+        "public_buildings": 0,
+        "public_regions": 1,
+        "sdk_route_points": 0,
+        "sdk_roads": 0,
+        "known_parking_slot_geometry_count": 0
+      },
+      "parking_ground": {
+        "archive": "20261205_170143_477304_vla_IllegalParkingDetection",
+        "native_frame_counts": {
+          "0": 7,
+          "1": 5,
+          "2": 5,
+          "3": 4
+        },
+        "native_shape_mismatches": [],
+        "public_buildings": 0,
+        "public_regions": 2,
+        "sdk_route_points": 0,
+        "sdk_roads": 0,
+        "known_parking_slot_geometry_count": 0
+      },
+      "text_g": {
+        "archive": "20261205_175445_053188_vla_TextNavParking_02",
+        "native_frame_counts": {
+          "0": 7,
+          "1": 7,
+          "2": 7,
+          "3": 7
+        },
+        "native_shape_mismatches": [],
+        "public_buildings": 8,
+        "public_regions": 0,
+        "sdk_route_points": 0,
+        "sdk_roads": 0,
+        "known_parking_slot_geometry_count": 1
+      },
+      "text_empty": {
+        "archive": "20261205_165059_368437_vla_TextNavParking_02",
+        "native_frame_counts": {
+          "0": 7,
+          "1": 7,
+          "2": 7,
+          "3": 7
+        },
+        "native_shape_mismatches": [],
+        "public_buildings": 8,
+        "public_regions": 0,
+        "sdk_route_points": 0,
+        "sdk_roads": 0,
+        "known_parking_slot_geometry_count": 1
+      }
+    },
+    "total_native_images_compared": 179,
+    "all_five_archive_calibrations_equal": true
+  },
+  "camera_rig": [
+    {
+      "id": "0",
+      "position": [
+        1.67,
+        0.0,
+        1.91
+      ],
+      "orientation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fov_deg": 120.000008,
+      "intrinsic_matrix": [
+        184.752075,
+        0.0,
+        320.0,
+        0.0,
+        138.564056,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "image_size_px": [
+        640,
+        480
+      ],
+      "nominal_horizontal_fov_deg": 119.9999,
+      "nominal_vertical_fov_deg": 119.9998,
+      "nominal_body_clockwise_sector_unwrapped_deg": [
+        -60.0387,
+        59.9612
+      ]
+    },
+    {
+      "id": "1",
+      "position": [
+        0.0,
+        -1.09,
+        1.91
+      ],
+      "orientation_deg": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "fov_deg": 120.000008,
+      "intrinsic_matrix": [
+        184.752075,
+        0.0,
+        320.0,
+        0.0,
+        138.564056,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "image_size_px": [
+        640,
+        480
+      ],
+      "nominal_horizontal_fov_deg": 119.9999,
+      "nominal_vertical_fov_deg": 119.9998,
+      "nominal_body_clockwise_sector_unwrapped_deg": [
+        29.9613,
+        149.9612
+      ]
+    },
+    {
+      "id": "2",
+      "position": [
+        0.0,
+        1.09,
+        1.91
+      ],
+      "orientation_deg": [
+        0.0,
+        0.0,
+        270.0
+      ],
+      "fov_deg": 120.000008,
+      "intrinsic_matrix": [
+        184.752075,
+        0.0,
+        320.0,
+        0.0,
+        138.564056,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "image_size_px": [
+        640,
+        480
+      ],
+      "nominal_horizontal_fov_deg": 119.9999,
+      "nominal_vertical_fov_deg": 119.9998,
+      "nominal_body_clockwise_sector_unwrapped_deg": [
+        -150.0387,
+        -30.0388
+      ]
+    },
+    {
+      "id": "3",
+      "position": [
+        -2.17,
+        0.0,
+        1.91
+      ],
+      "orientation_deg": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "fov_deg": 120.000008,
+      "intrinsic_matrix": [
+        184.752075,
+        0.0,
+        320.0,
+        0.0,
+        138.564056,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "image_size_px": [
+        640,
+        480
+      ],
+      "nominal_horizontal_fov_deg": 119.9999,
+      "nominal_vertical_fov_deg": 119.9998,
+      "nominal_body_clockwise_sector_unwrapped_deg": [
+        -240.0387,
+        -120.0388
+      ]
+    }
+  ],
+  "ground_limit": {
+    "reused_flat_level_pinhole_front_aperture": {
+      "front_bumper_m": 2.407,
+      "tested_body_width_m": 2.18,
+      "nearest_evaluated_ground_ahead_of_bumper_m": 0.802,
+      "full_car_width_first_within_aperture_ahead_of_bumper_m": 1.383,
+      "farthest_ground_in_aperture_ahead_of_bumper_m": 5.016,
+      "full_width_stationary_blind_strip_for_full_frame_m": 0.37,
+      "aperture_xyxy_inclusive": [
+        224,
+        286,
+        415,
+        412
+      ]
+    },
+    "zone_start": {
+      "public_region_id": "17532",
+      "region_type": "FUNCTION_ZONE",
+      "ego_axis_to_public_edge_m": 9.601,
+      "front_optics_axis_to_public_edge_m": 7.931,
+      "from_nominal_front_bumper_m": 7.194,
+      "unseen_to_edge_beyond_ground_aperture_along_optical_axis_m": 2.178
+    },
+    "zone_closest_archived": {
+      "public_region_id": "17532",
+      "region_type": "FUNCTION_ZONE",
+      "ego_axis_to_public_edge_m": 7.98,
+      "front_optics_axis_to_public_edge_m": 6.31,
+      "from_nominal_front_bumper_m": 5.573,
+      "unseen_to_edge_beyond_ground_aperture_along_optical_axis_m": 0.557
+    },
+    "parking_nearest_safe_stop": {
+      "public_region_id": "16606",
+      "region_type": "NORMAL_PARKING",
+      "ego_axis_to_public_edge_m": 10.922,
+      "front_optics_axis_to_public_edge_m": 9.252,
+      "from_nominal_front_bumper_m": 8.515,
+      "unseen_to_edge_beyond_ground_aperture_along_optical_axis_m": 3.499
+    },
+    "boundary": "模型只约束可见地面。SDK区域距离是沿轴与公开矩形边缘的计算值，非车贴或车辆距离。据此不授权运动或推断覆盖。"
+  },
+  "image_observation_review": {
+    "nominal_fov": "公开K推算约120°×120°。相邻相机名义扇区重叠约30°，各光心不共点，车体遮挡及物体近距离视差未消除。",
+    "field_clipping": "功能区近拍侧相机052_016.41s可见黄色板边直到x639。被画框截掉的信息无观测；不能凭平面相邻视角认定同一对象。",
+    "blur_and_sampling": "两个高对比牌边剖面约0.81/0.82原生像素，说明采样边缘可定位，不是光学MTF或字符分辨保证。G栋示例PP-OCR仍把最迟读为最退；功能区侧相机候选色块仅12×2原生像素，无法可靠分离笔画。",
+    "cross_view_agreement": "功能区相机0/1/2的同期车辆ROI均无可核验编号，停车区两视角也无可核验编号。时间同步、颜色、外观近邻和角度重叠都不足以证明同车。",
+    "marker_world_range_or_dimensions_reported": false,
+    "verified_cross_view_vehicle_ids": [],
+    "local_only": "公开归档未给特定贴纸或门口的三维对应点，不用两像素或插值推物距/实体尺寸。",
+    "neighboring_camera_angle_note": "角度按车体相对SDK顺时针，垂直数值为相机平面名义俯角。不对尚未核实的GNSS三轴约定做世界角外推。"
+  },
+  "team_validation": {
+    "implementation_available": false,
+    "basis": "参赛队确认本轮暂无可交付独立导航/巡检实现。当前仓库与本地分支核对仅见文本、停车观测、离线审计和短距受保护前移路径，无已接入的VLA自主巡检或到达任务实现。",
+    "environment": {
+      "python": "3.11.18",
+      "local_ocr_venv": "AIC2026/vla-ocr",
+      "inherited_base": "aic2026",
+      "versions": {
+        "metacar": "0.4.0",
+        "rapidocr_onnxruntime": "1.4.4",
+        "onnxruntime": "1.23.2",
+        "opencv-python": "5.1.0.95",
+        "numpy": "2.4.6",
+        "pytest": "9.2.0",
+        "pydantic": "2.14.4"
+      },
+      "pip_check": "No broken requirements found",
+      "vla_pytest_passed": 48,
+      "inherits_designated_conda_site_packages": true
+    },
+    "published_api_fields": {
+      "SDK_public_methods": [
+        "connect",
+        "get_scene_static_data",
+        "main_loop",
+        "set_vehicle_control",
+        "retry_level",
+        "skip_level"
+      ],
+      "camera_public_fields": [
+        "id",
+        "position",
+        "orientation",
+        "fov",
+        "intrinsic_matrix",
+        "image_width",
+        "image_height"
+      ],
+      "scene_static_public_fields": [
+        "route",
+        "roads",
+        "sub_scenes",
+        "vla_extension"
+      ],
+      "scene_message_public_fields": [
+        "trajectory",
+        "pose_gnss",
+        "main_vehicle",
+        "sensor",
+        "obstacles",
+        "traffic_light_groups",
+        "scene_status"
+      ],
+      "vla_output_fields": {
+        "text_info": "TextInfo",
+        "function_zone_result": "FunctionZoneResult",
+        "parking_result": "ParkingResult"
+      }
+    },
+    "candidate_entry_prerequisites": "队员提供独立可运行实现后，先以归档逐帧验证来源和车身约束，再安排训练场实际验证。文字任务需验证当前牌意和实例目标，以及局部真实无遮挡行车通道与停靠区。检测任务需真车贴、主体跨视关联、规则和覆盖的证据。录像和正式队员披露按官方规则。",
+    "safe_replay_command": "$ocrPython = Join-Path $env:LOCALAPPDATA \"AIC2026/vla-ocr/Scripts/python.exe\"; $cameraAuditOutput = Join-Path $env:TEMP \"vla-camera-input-replay.json\"; & $ocrPython -B tools/review_vla_camera_inputs.py logs/vla-camera-input-audit.json --output $cameraAuditOutput --ocr",
+    "official_event_page": "https://www.aicomp.cn/tracks/6181.html",
+    "provenance": "MetaCar SDK，RapidOCR PP-OCRv4，ONNX Runtime均为第三方依赖；开放源许可与版本见既存VLA工程档案。队员独立实现核心，生成式工具仅用来离线测量、测试与证据归档。"
+  },
+  "lifecycle": {
+    "live_same_name_auto_reset": {
+      "run": "20261205_162748_081432_vla_TextNavParking",
+      "event": {
+        "previous_s": 99.93425,
+        "new_s": 0.0,
+        "capture_wall_s": 100.093,
+        "previous_scene_name": "文本导航与规范停车",
+        "new_scene_name": "文本导航与规范停车",
+        "submission_already_attempted": true,
+        "front_after_reset": "front_after_reset.png"
+      },
+      "total_sdk_text_writes": 1,
+      "comment": "看到SDK同名时钟回零后仍只报告一次；该运行早于后来多名隔离变更，无正式可区分的新attempt ID。"
+    },
+    "live_single_scene_after_scope_change": {
+      "run": "20261205_175445_053188_vla_TextNavParking_02",
+      "names": [
+        "文本导航与规范停车（二）"
+      ],
+      "latest_sim_t": 19.92996,
+      "sdk_text_writes": 1,
+      "sdk_end": null,
+      "server_ack": false,
+      "log_score": 0.0
+    },
+    "verified_scope_logic": "按静态清单唯一公开名称+动态名称核验，时钟代次隔离异步帧；同名自动重开保留写入锁。Code5之后终止发送。不使用重开/跳过将单名场景伪作新任务。",
+    "test_boundary": "跨名且时钟无回退、Code5之后迟到拒绝均有模拟SDK测试；已归档真实文本场只有单一公开子场景。SDK写入仅确认客户端返回，非平台保存。",
+    "recommended_new_live_discriminant_if_available": "只有提供合法且可复验的新视角、正式SDK光学配置或能确证的公开新任务身份时才需要额外仿真；此审计不占端口。"
+  }
+}
