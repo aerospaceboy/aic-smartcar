@@ -1,0 +1,11 @@
+{
+  "run": "184429_shizilukoutongxing_r1",
+  "scene": "shizilukoutongxing",
+  "pid": 48560,
+  "window_id": 1507934,
+  "app": "process:C:\\Users\\Administrator\\AppData\\Roaming\\com.i-mylab.metapower-desktop\\car\\scenes\\shizilukoutongxing\\SmartCar.exe",
+  "capture_at_utc": "2026-12-05T10:45:45.832Z",
+  "sha256": "e3c71f43d5df9ca1925386db0f4c2e78ae3336bcd01880f316728806811a869d",
+  "event": null,
+  "visible_error": "网络或服务器错误：HTTP/1.1 400 Bad Request"
+}

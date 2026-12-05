@@ -1,0 +1,122 @@
+{
+  "scope": "Active segment + matching gear feedback only. Reference is nearest rear-axle sample on that segment (maximum sample step 2 mm). Centers and headings come from rounded frame telemetry. Corresponding corner distance includes yaw and endpoint lag. Static neighbors use the planning snapshot. These sample statistics do not bound unseen tracking or obstacle error, establish contact between frames, or certify the 23 or L2 trajectory.",
+  "runs": [
+    {
+      "run": "181836_chunzhichedaoboche_r1",
+      "source_sha256": {
+        "summary.json": "6219b46efc4f13fcf9742fd11affa7d08bfc03d75b393cca1a993dfd25875b31",
+        "frames.csv": "6a2617e30c2ffc6552ad5036fd903c27e1da31aa798442ae72a78711ac218670"
+      },
+      "gear_matched_frames": 989,
+      "sim_interval_s": [
+        22.867,
+        56.521
+      ],
+      "axle_offset_m": 1.45,
+      "body_m": [
+        4.814,
+        2.18
+      ],
+      "axle_cross_track_m": {
+        "p50": 0.00214,
+        "p95": 0.01835,
+        "max": 0.02629
+      },
+      "heading_error_deg": {
+        "p50": 0.05472,
+        "p95": 0.37334,
+        "max": 0.43046
+      },
+      "corresponding_corner_distance_m": {
+        "p50": 0.00646,
+        "p95": 0.03591,
+        "max": 0.17313
+      },
+      "worst_corner_frame": {
+        "sim_t": 33.871,
+        "segment": 2,
+        "gear": "D"
+      },
+      "sampled_static_neighbor_clearance_m": 0.21395902905452302,
+      "recorded_terminal_slot_margin_m": 0.131
+    },
+    {
+      "run": "182008_pingxingchedaoboche_r1",
+      "source_sha256": {
+        "summary.json": "445b04ab551d809aced8a8a7e1899a3fcb520614e14e32a32b35b6d281aaadbb",
+        "frames.csv": "004b2140436cb50be90f7f2ea567e53a05c08bf7de69f3e0d42758175f0d42c4"
+      },
+      "gear_matched_frames": 1201,
+      "sim_interval_s": [
+        27.231,
+        68.637
+      ],
+      "axle_offset_m": 1.45,
+      "body_m": [
+        4.814,
+        2.18
+      ],
+      "axle_cross_track_m": {
+        "p50": 0.00049,
+        "p95": 0.02975,
+        "max": 0.03118
+      },
+      "heading_error_deg": {
+        "p50": 0.002,
+        "p95": 0.67206,
+        "max": 1.36266
+      },
+      "corresponding_corner_distance_m": {
+        "p50": 0.01514,
+        "p95": 0.06602,
+        "max": 0.16902
+      },
+      "worst_corner_frame": {
+        "sim_t": 42.919,
+        "segment": 2,
+        "gear": "D"
+      },
+      "sampled_static_neighbor_clearance_m": 0.1821336205026224,
+      "recorded_terminal_slot_margin_m": 0.01
+    },
+    {
+      "run": "182156_xiepoboche_r1",
+      "source_sha256": {
+        "summary.json": "5af591a3d1ab88ad992fe71727a5d548fa5b3dbea60b9696a4f9981c4fa263c5",
+        "frames.csv": "f94bea6edb7994c9222c90f81228fcdc43b709dd784ef3e77f6d71f12cd58829"
+      },
+      "gear_matched_frames": 1689,
+      "sim_interval_s": [
+        33.519,
+        90.872
+      ],
+      "axle_offset_m": 1.45,
+      "body_m": [
+        4.814,
+        2.18
+      ],
+      "axle_cross_track_m": {
+        "p50": 0.0,
+        "p95": 0.02708,
+        "max": 0.03283
+      },
+      "heading_error_deg": {
+        "p50": 0.0,
+        "p95": 1.05956,
+        "max": 1.58954
+      },
+      "corresponding_corner_distance_m": {
+        "p50": 0.001,
+        "p95": 0.09544,
+        "max": 0.179
+      },
+      "worst_corner_frame": {
+        "sim_t": 62.633,
+        "segment": 2,
+        "gear": "D"
+      },
+      "sampled_static_neighbor_clearance_m": 0.37501584813993627,
+      "recorded_terminal_slot_margin_m": 0.075
+    }
+  ]
+}

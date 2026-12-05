@@ -1,0 +1,475 @@
+{
+  "captured_local": "2026-12-05T18:54:40.574528+08:00",
+  "host": "Windows-10-10.0.19045-SP0",
+  "source": "Installed MetaPower registry and opaque file hashes. Current session only.",
+  "registry_sha256": "4bd86f779c2cfdd7eda4dfecee6583fa9ee4f080914c4e5fbd00cd8afacdc1d9",
+  "tree_method": "SHA256 of UTF-8 path NUL decimal size NUL lowercase file SHA256 LF, sorted by path",
+  "training_environment": {
+    "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+    "executable": "D:\\anaconda\\anaco\\envs\\aic2026\\python.exe",
+    "distributions": {
+      "annotated-types": "0.8.0",
+      "colorama": "0.4.6",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "fonttools": "4.69.1",
+      "iniconfig": "2.3.1",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "metacar": "0.4.0",
+      "numpy": "2.4.6",
+      "opencv-python": "5.1.0.95",
+      "packaging": "26.3",
+      "pandas": "3.1.2",
+      "pillow": "13.0.0",
+      "pip": "26.3",
+      "pluggy": "1.7.0",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "Pygments": "2.21.0",
+      "pyparsing": "3.3.3",
+      "pytest": "9.2.0",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.17.1",
+      "setuptools": "84.2.1",
+      "typing_extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "tzdata": "2026.6",
+      "wheel": "0.48.0"
+    }
+  },
+  "vla_environment": {
+    "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+    "executable": "C:\\Users\\Administrator\\AppData\\Local\\AIC2026\\vla-ocr\\Scripts\\python.exe",
+    "distributions": {
+      "coloredlogs": "15.0.1",
+      "flatbuffers": "25.12.19",
+      "humanfriendly": "10.0",
+      "mpmath": "1.3.0",
+      "onnxruntime": "1.23.2",
+      "pip": "26.3",
+      "protobuf": "7.36.2",
+      "pyclipper": "1.4.0",
+      "pyreadline3": "3.5.6",
+      "PyYAML": "6.0.4",
+      "rapidocr-onnxruntime": "1.4.4",
+      "setuptools": "84.2.1",
+      "shapely": "2.2.0",
+      "six": "1.17.0",
+      "sympy": "1.14.0",
+      "tqdm": "4.70.1",
+      "annotated-types": "0.8.0",
+      "colorama": "0.4.6",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "fonttools": "4.69.1",
+      "iniconfig": "2.3.1",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "metacar": "0.4.0",
+      "numpy": "2.4.6",
+      "opencv-python": "5.1.0.95",
+      "packaging": "26.3",
+      "pandas": "3.1.2",
+      "pillow": "13.0.0",
+      "pluggy": "1.7.0",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "Pygments": "2.21.0",
+      "pyparsing": "3.3.3",
+      "pytest": "9.2.0",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.17.1",
+      "typing_extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "tzdata": "2026.6",
+      "wheel": "0.48.0"
+    }
+  },
+  "scenes": {
+    "cheliangbiandao": {
+      "version": 7,
+      "registry_size": 403726887,
+      "tree_sha256": "7f33e1aaa400a7a58444dc8ca584b6da4c512d15336734f978d93cd73ffeb65a",
+      "files": 230,
+      "installed_bytes": 403755097
+    },
+    "chelianghuiru": {
+      "version": 4,
+      "registry_size": 395697479,
+      "tree_sha256": "11fb0853b30a9b0f281d4cab14e097a35ba537359946fd98eccabae536c1265f",
+      "files": 230,
+      "installed_bytes": 395747102
+    },
+    "cheliangqiechu": {
+      "version": 3,
+      "registry_size": 403897319,
+      "tree_sha256": "cfc42a2ac83283ee48a8566fb85f3fc218638aa25b09ac681e82f74a0a34e9ef",
+      "files": 230,
+      "installed_bytes": 403937471
+    },
+    "chunzhichedaoboche": {
+      "version": 4,
+      "registry_size": 407492019,
+      "tree_sha256": "9cd5d2588edfc8c8276a9f1505c2268e7bd53f7a9997235e79d6372e7dc8af0f",
+      "files": 230,
+      "installed_bytes": 407541848
+    },
+    "common-assets": {
+      "version": 7,
+      "registry_size": 461646522,
+      "tree_sha256": "f0360cdb8428e5b763277e013afa2bb6bdaba8e1dc09e5096a8c41b9c9eb53ad",
+      "files": 98,
+      "installed_bytes": 461646522
+    },
+    "dingzilukoutongxing": {
+      "version": 5,
+      "registry_size": 414080963,
+      "tree_sha256": "477e2b2f3e7a44595cfd310ece77c1aa6345fd8234d05ea3a96104d371b12edb",
+      "files": 230,
+      "installed_bytes": 414142908
+    },
+    "emergencystop": {
+      "version": 5,
+      "registry_size": 391899147,
+      "tree_sha256": "e8e33d04cc2d6a953c1f53f7f17d3fb6273604f975128603c9619e1011cd65db",
+      "files": 230,
+      "installed_bytes": 391927946
+    },
+    "follow": {
+      "version": 4,
+      "registry_size": 407025171,
+      "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+      "files": 230,
+      "installed_bytes": 407054289
+    },
+    "fulushirushichu": {
+      "version": 6,
+      "registry_size": 405720699,
+      "tree_sha256": "45301e8542ebd936dbe5d42cca6002c096edafdb5a2fd342eecdf8688b2185d8",
+      "files": 230,
+      "installed_bytes": 405874359
+    },
+    "fuzalukuangchaoche": {
+      "version": 3,
+      "registry_size": 392424811,
+      "tree_sha256": "5a37108934e99c3540e815ec430e8ba3937221b968eadf4b821bb2a69689090b",
+      "files": 230,
+      "installed_bytes": 392489900
+    },
+    "huandaoshirushichu": {
+      "version": 3,
+      "registry_size": 393568307,
+      "tree_sha256": "0529e1ad62a5e4f6c82c9daa4731fe1876022a1ed6450deded59e8270a9c24dc",
+      "files": 230,
+      "installed_bytes": 393643139
+    },
+    "huanxingzhuanwan": {
+      "version": 5,
+      "registry_size": 410341595,
+      "tree_sha256": "5b9dc3c63f7d2b610595799defbdfd35a5f931a2b1a6face21c7f4647225cb84",
+      "files": 230,
+      "installed_bytes": 410508328
+    },
+    "lianxu": {
+      "version": 9,
+      "registry_size": 439907923,
+      "tree_sha256": "a50af0a5c4aa8691bc94355be459b5e375c9ce4e64de1faacb8245078707abc1",
+      "files": 231,
+      "installed_bytes": 440186862
+    },
+    "lianxu2": {
+      "version": 8,
+      "registry_size": 444926075,
+      "tree_sha256": "146fc57da5cf195fa50b69b6e4ba2aed66cefd79699338ffd0932a9b376597b3",
+      "files": 231,
+      "installed_bytes": 445242437
+    },
+    "lianxu3": {
+      "version": 11,
+      "registry_size": 447578923,
+      "tree_sha256": "d1283e1e20f98424e0a2ef619e23ca97468bc8bdefbd115a37cae009441ec53a",
+      "files": 231,
+      "installed_bytes": 448030955
+    },
+    "lianxu4": {
+      "version": 12,
+      "registry_size": 457330063,
+      "tree_sha256": "441543fda0925dc07bd7f87eee307228a4c99e5e5449412a7071561f56af93e1",
+      "files": 231,
+      "installed_bytes": 458207331
+    },
+    "lianxu5": {
+      "version": 10,
+      "registry_size": 556895323,
+      "tree_sha256": "07bc2c70fc90a3d8e449640233a26aeddd47ca75503c810cfde318caf35a72a6",
+      "files": 231,
+      "installed_bytes": 558135513
+    },
+    "lianxuzhuanwan": {
+      "version": 4,
+      "registry_size": 410340331,
+      "tree_sha256": "4b5f928c7939aae9d365ebf526aef775ecb800ef911bd322e1811f1569a88ceb",
+      "files": 230,
+      "installed_bytes": 410495441
+    },
+    "lvdengjinxing": {
+      "version": 5,
+      "registry_size": 545761635,
+      "tree_sha256": "93b8f6eff5d56bc672238bcc30c21e20e8f5e67fdd155c171b9fbd84c23d079d",
+      "files": 230,
+      "installed_bytes": 545816103
+    },
+    "pingxingchedaoboche": {
+      "version": 5,
+      "registry_size": 407481419,
+      "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+      "files": 230,
+      "installed_bytes": 407531220
+    },
+    "rightangleturn": {
+      "version": 4,
+      "registry_size": 410339211,
+      "tree_sha256": "d37bb458f12b7d434a04b312a010f2e9e3e32af96eead9fd7c673e3a148dbcf6",
+      "files": 230,
+      "installed_bytes": 410492445
+    },
+    "shangxiapotingche": {
+      "version": 6,
+      "registry_size": 406747947,
+      "tree_sha256": "54838970170eb02bdc6466c793cf78b45ef4aa10721e673edfe93499a5c5cee5",
+      "files": 230,
+      "installed_bytes": 406810088
+    },
+    "shizilukoutongxing": {
+      "version": 5,
+      "registry_size": 430262619,
+      "tree_sha256": "aba0fb75856b06c0909d1effd96c2d762dc404f938843afecd44ef5654185e61",
+      "files": 230,
+      "installed_bytes": 430317012
+    },
+    "stop": {
+      "version": 7,
+      "registry_size": 391898467,
+      "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+      "files": 230,
+      "installed_bytes": 391926654
+    },
+    "straight": {
+      "version": 6,
+      "registry_size": 388599459,
+      "tree_sha256": "59e5d4b22ba13f88b8e4736819b88e2990babb57a51bddca8b5efa7384d64c24",
+      "files": 230,
+      "installed_bytes": 388627646
+    },
+    "uxingwan": {
+      "version": 5,
+      "registry_size": 410339539,
+      "tree_sha256": "5724aa87f6366e023f3edb8dd504fc712f26ba238d8d33607b30117282d3ffba",
+      "files": 230,
+      "installed_bytes": 410496846
+    },
+    "vla_IllegalParkingDetection": {
+      "version": 2,
+      "registry_size": 439626007,
+      "tree_sha256": "445026dab3941525414a1a650f624329584a07a12ee8238a7608216ad8d635c8",
+      "files": 231,
+      "installed_bytes": 439626071
+    },
+    "vla_TextNavParking": {
+      "version": 2,
+      "registry_size": 525466931,
+      "tree_sha256": "0c9f515a8a72d82a47e67561fb09dfffb6fa9db20870a69f8f4b04787e601505",
+      "files": 231,
+      "installed_bytes": 525466995
+    },
+    "vla_TextNavParking_02": {
+      "version": 3,
+      "registry_size": 525467115,
+      "tree_sha256": "4365fb252cc855c9b6c85d5c49c84a78057a5f5249babc80d5f97845b09c334c",
+      "files": 231,
+      "installed_bytes": 525467179
+    },
+    "vla_ZoneComplianceCheck": {
+      "version": 2,
+      "registry_size": 472465047,
+      "tree_sha256": "d89441bd3dedd711ce3ec0ff7500d36367759aab76512b3e3ab51977b8d175ae",
+      "files": 231,
+      "installed_bytes": 472465109
+    },
+    "wubaohuzuozhuan": {
+      "version": 6,
+      "registry_size": 430340771,
+      "tree_sha256": "b57a7c52704207ce50188f824bd8bb23761e949c7413dee25aa09ab4ebff076b",
+      "files": 230,
+      "installed_bytes": 430395482
+    },
+    "xiansuxingshi": {
+      "version": 5,
+      "registry_size": 432335551,
+      "tree_sha256": "aeae27825b62a4fbb9c154e6e2dd195e2594a4d900580b2ceb36cf9fc8b02df1",
+      "files": 230,
+      "installed_bytes": 432364591
+    },
+    "xiepoboche": {
+      "version": 3,
+      "registry_size": 400114727,
+      "tree_sha256": "734a47ab3d258a29b79686fe758274ddf96d1814840e8e87734942f37fc7ff33",
+      "files": 230,
+      "installed_bytes": 400175984
+    },
+    "yixingchedaoboche": {
+      "version": 6,
+      "registry_size": 407481443,
+      "tree_sha256": "1f4beab78f8a272bccd79d464cd487580c5893d931e082d132416b18dc89e463",
+      "files": 230,
+      "installed_bytes": 407531212
+    },
+    "youxingrenyouzhuan": {
+      "version": 4,
+      "registry_size": 525363499,
+      "tree_sha256": "d94899755598d93ca32bd7c13b3c6bce334747594de8de12aa7215c4ce6406f8",
+      "files": 230,
+      "installed_bytes": 525417555
+    },
+    "zadaoxingshi": {
+      "version": 4,
+      "registry_size": 403899951,
+      "tree_sha256": "1489dec47f309ca65905662ef90ef37c6ba4f4e6e8a9cda84d2fb762dff80f65",
+      "files": 230,
+      "installed_bytes": 403946126
+    },
+    "zuocechedaochaoche": {
+      "version": 4,
+      "registry_size": 391898843,
+      "tree_sha256": "4080b68741d8027fcf263a717e9de3615fb22f086509c876cff456132639ce59",
+      "files": 230,
+      "installed_bytes": 391927881
+    }
+  },
+  "source_dependency_list_sha256": "4368a869f8d35d5b13a6f67cd7a61bd98f7a52f419a870479a8f65ba8d7c32fe",
+  "dependency_files": {
+    "metacar": {
+      "version": "0.4.0",
+      "version_matches": true,
+      "file_sha256": {
+        "metacar-0.4.0.dist-info/licenses/LICENSE": "7ee368f5505f91dcdbf40fc9f84e4693e7639c4f88448a811e898fec831af3fb"
+      },
+      "weights_match": {}
+    },
+    "numpy": {
+      "version": "2.4.6",
+      "version_matches": true,
+      "file_sha256": {
+        "numpy-2.4.6.dist-info/licenses/LICENSE.txt": "a804dff0ead9fadc5293456410bcbfc32bf024be9c4513459663fb7b442d2341",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt": "d544761558b510866c21f7e8a2d5716fca76e0b98117e3b6b86314db7244d150",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING": "aea41976c720f91bd19725c16916a1ace40eb1ea42620d340e587a5de4bbcea0",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE": "d208152e2777ffd0126eacc1bd21c0320d69e4e6b622d21a2a12a47e8ef73763",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt": "b0fd592d4ead563148e3977e7b589169d46a5ef2ff133c755a81af880a3fc919",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md": "a732977853530066790c42817087f4829b518dd98d340c916acbfd227e39d3cb",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE": "585483905b13d4b42f800c55ba99e89d6e2e33ccd5f503e201c07531d148ff41",
+        "numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md": "8db000e158c162e7249787852d8c69764706502ccee725c06641b31c1e95c8af",
+        "numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt": "19060ef465e1797d682ee0fc3081bd25ab1395e995e43d25c9d13c95d9a3cd6b",
+        "numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE": "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md": "cf5619f25b112d5ce7c896efffc8e610bcb345dfadcc19f2c1460aa48fff2c9e",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md": "92c10699884321f1c2947fe2a70ab23b0fbf1507f756d89dd08f38c61fc3d4fa",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md": "41190663b77bee5302386495a07b7eabfbfa571aa0ae2f11da6764162062fc4f",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md": "322ac46d870c8aeead6c53adcccc839296fb3c8e456eae155081297daf7f8013",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md": "28cad82ce1379dc529df30da78ec012d7d0d1d576b03ddcb93388aee53659f59",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md": "454ec7350e478e037061850b67395753b425b1cb0a34bbc26290b020bf89d763"
+      },
+      "weights_match": {}
+    },
+    "scipy": {
+      "version": "1.17.1",
+      "version_matches": true,
+      "file_sha256": {
+        "scipy-1.17.1.dist-info/LICENSE.txt": "564d63dbef2ef3eb1dec94908966d3edf5f11c487ee2cf2baf8bf3faef01bdd9"
+      },
+      "weights_match": {}
+    },
+    "opencv-python": {
+      "version": "5.1.0.95",
+      "version_matches": true,
+      "file_sha256": {
+        "opencv_python-5.1.0.95.dist-info/LICENSE-3RD-PARTY.txt": "161002b0db58605237b44519c36b693520c43a531bb3a35c2ef0eea1842694ba",
+        "opencv_python-5.1.0.95.dist-info/LICENSE.txt": "edef0fac1eb08d29d34563f724742e078da2513e196133a12c6ad9ff01e26107"
+      },
+      "weights_match": {}
+    },
+    "matplotlib": {
+      "version": "3.11.2",
+      "version_matches": true,
+      "file_sha256": {
+        "matplotlib-3.11.2.dist-info/LICENSE": "822e8e528147569a41975592aee19c11992ab667ba50451cd929031d5fc74491"
+      },
+      "weights_match": {}
+    },
+    "pandas": {
+      "version": "3.1.2",
+      "version_matches": true,
+      "file_sha256": {
+        "pandas-3.1.2.dist-info/licenses/LICENSE": "9850f6b5bdef7346503065807b878deb8058b976c5c329f4c4d23bf4796ce9ae",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/BOTTLENECK_LICENCE": "053a90e30580f5d9d79817add1567f88b4a3eeb11bcded9ecf74619d17768066",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/DATEUTIL_LICENSE": "ba00f51a0d92823b5a1cde27d8b5b9d2321e67ed8da9bc163eff96d5e17e577e",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_LICENSE": "48216b40b3d1b19452923dd6fd74655bf5c0df9d76b51eb0efade7e0b88bfbcc",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_MIT": "87217d0a79195441ab615a3abb3ab6777502e57804ea83f973df975a67ebd720",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/KLIB_LICENSE": "7463172c3a23321c1838896eba437f70a6de80ac5a840b2960966c8c5444abf1",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/MUSL_LICENSE": "50a343c1ce9e27cd6c58023f13b91d2cd679861fe7fb6bbbbfbec3dcafc3583f",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/NUMPY_LICENSE": "81d42da02a56b611c35abc83d2241564b46bec3a5b1960b395d55cebca68fb6f",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PACKAGING_LICENSE": "1871330068a18f1f07c3f147a41c008e59f367f217041ca6eb20b0298639a128",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PSF_LICENSE": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PYPERCLIP_LICENSE": "eafcd440e3570c6bc7b77dcec15dec398d13bc9b5e897336b221ff81ff19f345",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PYUPGRADE_LICENSE": "70aedcd6928272bd176e4fdc3384af22ee759d006fb15105d994756e4f2d1b7a",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/SAS7BDAT_LICENSE": "458d5fd4175825440ad32d6bf6af45d1a19d4adb316b557d869c6560b6692e00",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/STATSBASE_JL_LICENSE": "f371ccf0fb892a4cd9f2e550c4b8cf4362793d17028dc642ad55c1e01a41dfe1",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/ULTRAJSON_LICENSE": "2bfbb5bb8ec66d136ec62d836ddc0c0019d44ef4d9389f1f6cab1c1109d774a2",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/XSIMD_LICENSE": "501352acba62cc54e8e3d293754d606f919c9b425b962193c211f9fa29cd9940",
+        "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-APACHE": "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+        "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-BOOST": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+        "pandas-3.1.2.dist-info/licenses/subprojects/fast_float-8.2.10/LICENSE-MIT": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6"
+      },
+      "weights_match": {}
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "version_matches": true,
+      "file_sha256": {
+        "pytest-9.2.0.dist-info/licenses/LICENSE": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
+      },
+      "weights_match": {}
+    },
+    "pydantic": {
+      "version": "2.14.4",
+      "version_matches": true,
+      "file_sha256": {
+        "pydantic-2.14.4.dist-info/licenses/LICENSE": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+      },
+      "weights_match": {}
+    },
+    "rapidocr-onnxruntime": {
+      "version": "1.4.4",
+      "version_matches": true,
+      "file_sha256": {
+        "rapidocr_onnxruntime/models/ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+        "rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+        "rapidocr_onnxruntime/models/ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+      },
+      "weights_match": {
+        "rapidocr_onnxruntime/models/ch_PP-OCRv4_det_infer.onnx": true,
+        "rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx": true,
+        "rapidocr_onnxruntime/models/ch_ppocr_mobile_v2.0_cls_infer.onnx": true
+      }
+    },
+    "onnxruntime": {
+      "version": "1.23.2",
+      "version_matches": true,
+      "file_sha256": {
+        "onnxruntime/LICENSE": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674",
+        "onnxruntime/ThirdPartyNotices.txt": "e00f828e0a33de591a355ae6606d2625f5758da7d2c844db7821c9dd3e3647b6"
+      },
+      "weights_match": {}
+    }
+  }
+}

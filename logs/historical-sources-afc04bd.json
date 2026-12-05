@@ -1,0 +1,1182 @@
+{
+  "baseline": "afc04bd9ab1b21278c52d776a0cb43e049ebdcf7",
+  "runs": {
+    "161625_straight_r1": {
+      "scene_id": "01",
+      "recorded_head": "e5c5b7c1f571ddee1bd070bb75c0b7170354e712",
+      "sha256_by_path": {
+        "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "4fcdccedcbf4eeb2c8e080212cbd730340484b9561cbab2fca4781a900332549",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "161956_stop_r1": {
+      "scene_id": "02",
+      "recorded_head": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "sha256_by_path": {
+        "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "145240_follow_r1": {
+      "scene_id": "03",
+      "recorded_head": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "145326_emergencystop_r1": {
+      "scene_id": "04",
+      "recorded_head": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "144921_rightangleturn_r1": {
+      "scene_id": "05",
+      "recorded_head": "2e3eaa974a1b38f028f4e023ee0340867a614179",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "145655_uxingwan_r1": {
+      "scene_id": "06",
+      "recorded_head": "cdeaff44d0cd2d37df599803630fd59b5d19e278",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "145805_lianxuzhuanwan_r1": {
+      "scene_id": "07",
+      "recorded_head": "1f0bce4f5ca790d11afe7f5222dc0b4d99582367",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "144505_xiansuxingshi_r1": {
+      "scene_id": "09",
+      "recorded_head": "ba4b021ef242e3fdafdf77936dc6ac330d92b801",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "bf022960d0b866a7909b89e2c80717dab3848b0b9782e5063d84a1d623937d18",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_task.py": "42917ad3a89af7777d86bc2b66ee6976229fbeeeb99408102af420a7a5143f0b",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "da6240f041c7dbe101f8eb1032df445d9b2cf1b874000be82fcfce9e48131b2b",
+        "aic/tasks.py": "957c5db32a8f76f131b2a93907fb2f3044e216e6c0ae1d48452ee0491e0d713d",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "9474ffb2e8eadcde8bcb009effd3cb09b53f8b868111dddd177b64d922643c72"
+      },
+      "unrecovered_paths": []
+    },
+    "150129_zadaoxingshi_r1": {
+      "scene_id": "10",
+      "recorded_head": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "145012_cheliangbiandao_r1": {
+      "scene_id": "11",
+      "recorded_head": "42baf75d20e56e985be93b1a69e20e70b768d2ce",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "150315_fulushirushichu_r1": {
+      "scene_id": "12",
+      "recorded_head": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "sha256_by_path": {
+        "run_scene.py": "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "33a37080f87cf9b0605289f6d98f95a3b593fbc37eb597de7409315ba64cf7eb",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "76cb3257ca4d6a3ac29561903e9f6e2299e9cb663ccdbfb852ef71648c2bfe72",
+        "aic/signal_wait_25.py": "5ba6a99e234591da80f943f11e5353d560693bc7f8eb07eedfffce273bdc5cdd",
+        "aic/tasks.py": "707f25ff2fdda7ef513b63f4479e54d769565c0e7c069c23ad96f3abe0d5f4c9",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": [
+        "aic/scene.py",
+        "aic/signal_wait_25.py"
+      ]
+    },
+    "151417_huandaoshirushichu_r1": {
+      "scene_id": "13",
+      "recorded_head": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+      "sha256_by_path": {
+        "run_scene.py": "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "840fb2ac17a608400b01d93abb38b525b29c329ca2544399df320307ea9f4c58",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "e32bc20373d9d9ada22349805f65fdd0764d630dd3e891ae6c855bc288583359",
+        "aic/signal_wait_25.py": "45494dfdaf47fba1db75350d067a744df59cdec4d3c38e5cc50c032d7c43db67",
+        "aic/tasks.py": "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": [
+        "aic/parking_maneuver.py"
+      ]
+    },
+    "161758_shangxiapotingche_r1": {
+      "scene_id": "16",
+      "recorded_head": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "sha256_by_path": {
+        "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "161137_dingzilukoutongxing_r1": {
+      "scene_id": "17",
+      "recorded_head": "5adfd79552fafb3908f64be35a7efc9effde4d96",
+      "sha256_by_path": {
+        "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "4fcdccedcbf4eeb2c8e080212cbd730340484b9561cbab2fca4781a900332549",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "144729_shizilukoutongxing_r1": {
+      "scene_id": "18",
+      "recorded_head": "2ab730cef50619cc791342fc938ee12cf9bc5a4f",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "9d0a986382053bde9d8db19e85a33944e6c7533a924430eb5936c6141e2d5a55",
+        "aic/overtake_task.py": "421ded7f98b28edfb3974109631bd9abf1c821336eff9e869d6425fa33373558",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": [
+        "aic/overtake_review.py",
+        "aic/overtake_task.py"
+      ]
+    },
+    "150917_wubaohuzuozhuan_r1": {
+      "scene_id": "19",
+      "recorded_head": "349ed5beaeb650a6483efc6251da6189ccf5315b",
+      "sha256_by_path": {
+        "run_scene.py": "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "33a37080f87cf9b0605289f6d98f95a3b593fbc37eb597de7409315ba64cf7eb",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "e32bc20373d9d9ada22349805f65fdd0764d630dd3e891ae6c855bc288583359",
+        "aic/signal_wait_25.py": "45494dfdaf47fba1db75350d067a744df59cdec4d3c38e5cc50c032d7c43db67",
+        "aic/tasks.py": "707f25ff2fdda7ef513b63f4479e54d769565c0e7c069c23ad96f3abe0d5f4c9",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "145052_youxingrenyouzhuan_r1": {
+      "scene_id": "20",
+      "recorded_head": "e1b29bffe1044d016a974eaf4472fc58db577fde",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6",
+        "aic/parking_marking.py": "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "152344_chunzhichedaoboche_r1": {
+      "scene_id": "21",
+      "recorded_head": "6a74a5f94bec0d5a31ff59a8ea9b18d750380bc2",
+      "sha256_by_path": {
+        "run_scene.py": "394278e0c8b9193942d9edecff2910454b338971792a4ff43575348a2b342ba8",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "7d3c323a13ed7e98a6d5c30984284cda832f11b3386feea350fc0f7df27e37dd",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "95a736bc84670976991600d401712d4e1765554af80b418848e083b3820acf9c",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "8a2272f59bfe4dc493d391dcda03e58ba0c08c8a8059b39a65990d62d1f94398",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "152949_pingxingchedaoboche_r1": {
+      "scene_id": "22",
+      "recorded_head": "c63615383738a2c8478eaf575496452182c84ed0",
+      "sha256_by_path": {
+        "run_scene.py": "394278e0c8b9193942d9edecff2910454b338971792a4ff43575348a2b342ba8",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "baa75a5efaae53cd1d9fca12e7f880b229099578d334810d7c8276e960c1893c",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "5a7e0b9f9a2087ab5e7ab402ad999fcab14764a6b7f77fc9e8e2c79cf46ffcd1",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "8a2272f59bfe4dc493d391dcda03e58ba0c08c8a8059b39a65990d62d1f94398",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "162045_xiepoboche_r1": {
+      "scene_id": "24",
+      "recorded_head": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "sha256_by_path": {
+        "run_scene.py": "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "145932_chelianghuiru_r1": {
+      "scene_id": "26",
+      "recorded_head": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "150021_cheliangqiechu_r1": {
+      "scene_id": "27",
+      "recorded_head": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "sha256_by_path": {
+        "run_scene.py": "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8",
+        "aic/tasks.py": "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee",
+        "aic/vla_submit.py": "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e"
+      },
+      "unrecovered_paths": []
+    },
+    "153130_lianxu_r1": {
+      "scene_id": "L1",
+      "recorded_head": "cef260e0b52b72613be762679f4f052324715a0a",
+      "sha256_by_path": {
+        "run_scene.py": "394278e0c8b9193942d9edecff2910454b338971792a4ff43575348a2b342ba8",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "baa75a5efaae53cd1d9fca12e7f880b229099578d334810d7c8276e960c1893c",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "5a7e0b9f9a2087ab5e7ab402ad999fcab14764a6b7f77fc9e8e2c79cf46ffcd1",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e",
+        "aic/scene.py": "8a2272f59bfe4dc493d391dcda03e58ba0c08c8a8059b39a65990d62d1f94398",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb",
+        "aic/vla.py": "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb"
+      },
+      "unrecovered_paths": []
+    },
+    "165245_lianxu2_r1": {
+      "scene_id": "L2",
+      "recorded_head": "992e04a826291cd450125373cdb32ce348d0e6a3",
+      "sha256_by_path": {
+        "run_scene.py": "3700d7940b3e44bd6af75c181691695347645ede7f0c6cbd73878995ded5536e",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "f5d4cb5b10a2e565d0a97980bde9ca0b27ca78da93d2d5efa7cea170c5fccf1c",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+        "aic/scene.py": "640435483d8f722bc399c5b7926e350bc3a8b82eb51413288c455cf52f5afd5a",
+        "aic/signal_diagnostics_25.py": "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe",
+        "aic/vla_submit.py": "93323e5ff7a5ef87600bffac6e713b6e0fcc5e93a6cb42183b5d6a3c049f17e4"
+      },
+      "unrecovered_paths": []
+    },
+    "174404_lianxu3_r1": {
+      "scene_id": "L3",
+      "recorded_head": "6b7c5741b49f80d25359d53fd11a368ba8049d7d",
+      "sha256_by_path": {
+        "run_scene.py": "975d36e25a6c7913c8117577dccd978840234627d81ee1d597efc9d18177b6eb",
+        "aic/__init__.py": "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6",
+        "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+        "aic/continuous.py": "cdc5e0d90d9590daa63ad9ec8e80a80aa88aa7d5f00d0b2b8251e63411458477",
+        "aic/continuous_parking.py": "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40",
+        "aic/continuous_recovery.py": "6c80e80efdf197e6b8149f45e97dba1d5ba10aef7be5c24636aa511ebcaa4e5e",
+        "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+        "aic/fleet.py": "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246",
+        "aic/geometry.py": "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5",
+        "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+        "aic/lateral.py": "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54",
+        "aic/launch_stop.py": "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113",
+        "aic/longitudinal.py": "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62",
+        "aic/overtake.py": "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac",
+        "aic/overtake_review.py": "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce",
+        "aic/overtake_task.py": "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240",
+        "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+        "aic/parking.py": "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1",
+        "aic/parking_maneuver.py": "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b",
+        "aic/parking_marking.py": "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86",
+        "aic/parking_parallel.py": "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4",
+        "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+        "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+        "aic/pid.py": "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29",
+        "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+        "aic/scene.py": "ecc1ab9d1c75a00a0aeed39fc080f58601b8112a33514dfd7fa095ca0482671b",
+        "aic/signal25_phase_capture.py": "76f6d721378b3a438d40ba05b10a2fe8203760adb0f661fe097e577549d21a02",
+        "aic/signal_diagnostics_25.py": "c6c8511183fe2ccdd3acf2875c0e8f1c4ab0e40420711333fb0a87f86086f07b",
+        "aic/signal_wait_25.py": "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc",
+        "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+        "aic/vla.py": "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8",
+        "aic/vla_observe.py": "b5b2d2dcf50ee174400647ebb61a56e32c7dbb369ea6a7498edeaee438ec0d0f",
+        "aic/vla_submit.py": "93323e5ff7a5ef87600bffac6e713b6e0fcc5e93a6cb42183b5d6a3c049f17e4"
+      },
+      "unrecovered_paths": []
+    }
+  },
+  "sources": {
+    "fc1d4045a41fd4f0eb183a9e209213b54cc03b205627dac5a62ff971a2404b54": {
+      "git_blob": "03e9d37b6b3eabf011824b6636aaa0658b2f17ab",
+      "newline_conversion": "git"
+    },
+    "33a37080f87cf9b0605289f6d98f95a3b593fbc37eb597de7409315ba64cf7eb": {
+      "git_blob": "0454294dd81d19665909c74ffeca3617b65e23f0",
+      "newline_conversion": "crlf"
+    },
+    "010ba239b09a8d6093f4d028c436462a05c0d5e3b70cbab78da9e5bd536fe9d7": {
+      "git_blob": "068aa36c5fcd159777cea08a4d9467ddb727a28b",
+      "newline_conversion": "crlf"
+    },
+    "5a2d41fb5b6a9769ec7980be70bb5e95bf153855c2f02847f244ca64124c54ac": {
+      "git_blob": "079f56826a4da3c30d0fca812965d0bc6e6dad92",
+      "newline_conversion": "git"
+    },
+    "5a7e0b9f9a2087ab5e7ab402ad999fcab14764a6b7f77fc9e8e2c79cf46ffcd1": {
+      "git_blob": "0840f801a398f30753550ce9037f7f4e4a2b8a52",
+      "newline_conversion": "git"
+    },
+    "975d36e25a6c7913c8117577dccd978840234627d81ee1d597efc9d18177b6eb": {
+      "git_blob": "0877ababb10edf3b3fecf827ed44e7ad50edfa34",
+      "newline_conversion": "crlf"
+    },
+    "c51fcd7ccd833de305c4472722d589f072ffd3620c93946171e99bbca83ddebc": {
+      "git_blob": "0ece6f63ac388e7b98b6cd50cb82876cdece7977",
+      "newline_conversion": "crlf"
+    },
+    "c6c8511183fe2ccdd3acf2875c0e8f1c4ab0e40420711333fb0a87f86086f07b": {
+      "git_blob": "1c42d23c7c3488054b5b2c86d6f6d00a307ac9f3",
+      "newline_conversion": "git"
+    },
+    "83cf3585df904f7f56c5f5c6f179e176b18cdc6467665037f0eb2a7933aa0170": {
+      "git_blob": "1cabd18bb59630b8b2cdbe3ee5e899f821b3fbcb",
+      "newline_conversion": "git"
+    },
+    "f931d042e77b50d6718d3c98df6e9a308072fa1e9794045fd502dafe83a93087": {
+      "git_blob": "1e6b4420a07d6cc31c59f0b8d058116a268c835f",
+      "newline_conversion": "git"
+    },
+    "45494dfdaf47fba1db75350d067a744df59cdec4d3c38e5cc50c032d7c43db67": {
+      "git_blob": "1f7c4595637ffe59ac67aa4609167ea0c81c3c08",
+      "newline_conversion": "git"
+    },
+    "4f3b3ec512d06a7696cfb010426e7124139c1455fcd9a460fb18c2db2ca120fe": {
+      "git_blob": "246b56efb903b5cb69ec2cfcdf621899f1a45c1c",
+      "newline_conversion": "git"
+    },
+    "6fbc9c164cff84075c3b69961ef04805a7c0e7a413d5620cdfc7ba3ee8704da6": {
+      "git_blob": "264c130d74a08c30a84f834371b9fced7434c8e2",
+      "newline_conversion": "git"
+    },
+    "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2": {
+      "git_blob": "2729695356f366ffefa86c9fa96dadb710367e30",
+      "newline_conversion": "crlf"
+    },
+    "95c8a7781d989e82215c5ea4aa9c9f065cfa1f9b2c85c831ab34c9de729dea62": {
+      "git_blob": "2aa20540d0a073f7c83c687d6dcbad826729bc22",
+      "newline_conversion": "git"
+    },
+    "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8": {
+      "git_blob": "2c3cbad700d1d2bfa7c5ab59a2263cb1b64997c1",
+      "newline_conversion": "crlf"
+    },
+    "ce0e19e66b2ec3dd385186f1eab5e9f089a0d5db12eac716039dab927d6038fc": {
+      "git_blob": "2e999bddef460753edab24953a1aae7d20f51b9e",
+      "newline_conversion": "git"
+    },
+    "394278e0c8b9193942d9edecff2910454b338971792a4ff43575348a2b342ba8": {
+      "git_blob": "2f54018bcc8a90be46d5fa147c27a8ffd2598ef5",
+      "newline_conversion": "crlf"
+    },
+    "3f755c2c1eccbb74e69f0d2338370fe6763e9685d54a39700bb9a49e17fda983": {
+      "git_blob": "3d8d977e13dece25f2e67cb2720ab6c22cfbee81",
+      "newline_conversion": "crlf"
+    },
+    "95a736bc84670976991600d401712d4e1765554af80b418848e083b3820acf9c": {
+      "git_blob": "445ae539cbc038487acaf195527356d608e394f1",
+      "newline_conversion": "git"
+    },
+    "705bb7f23182f6ac44603e7acd02e65edf3e2f693c3b23feffaf630655addec6": {
+      "git_blob": "483f89ff60a916a1de4bd26a5e7d090fae8ae55a",
+      "newline_conversion": "crlf"
+    },
+    "9474ffb2e8eadcde8bcb009effd3cb09b53f8b868111dddd177b64d922643c72": {
+      "git_blob": "4cf0a6129472f896f65c427ca1e8dad464c22522",
+      "newline_conversion": "git"
+    },
+    "be1d1892376023c8f3c5011617b67395683b4e17c8d1c9809002ddada2ad71c4": {
+      "git_blob": "504d7aa9a677a74b50a792794827c736a8f4020f",
+      "newline_conversion": "git"
+    },
+    "d800a40fa40eade40756c9599bcfd88281a9bda6eccf463088f3f9b98cae410c": {
+      "git_blob": "51ce96f4f3d74d94c95511d1e3ced0720f781319",
+      "newline_conversion": "crlf"
+    },
+    "4af363daa7f2db7b4bf889e86e3fbb93fece655aab1df4a42b41f4c474f5cb0e": {
+      "git_blob": "538bd35059e684a92d7ea4bca1187a48f021c22c",
+      "newline_conversion": "crlf"
+    },
+    "65582c4591500e6935e1cd62262e53886de0a91081f8b4e36d1eb237f806b160": {
+      "git_blob": "5b63efa4a455e0fcadba25bbeb5a911784ff0341",
+      "newline_conversion": "crlf"
+    },
+    "8a2272f59bfe4dc493d391dcda03e58ba0c08c8a8059b39a65990d62d1f94398": {
+      "git_blob": "6897af0a9daca3c44673525914f7be95cdf39df1",
+      "newline_conversion": "crlf"
+    },
+    "42917ad3a89af7777d86bc2b66ee6976229fbeeeb99408102af420a7a5143f0b": {
+      "git_blob": "6b28b7480b779e0f26d67460bcc8c2bc0c0e451b",
+      "newline_conversion": "git"
+    },
+    "7d3c323a13ed7e98a6d5c30984284cda832f11b3386feea350fc0f7df27e37dd": {
+      "git_blob": "6f5718e9e456ef1ec339205463b6839defe7163a",
+      "newline_conversion": "crlf"
+    },
+    "dc3eda6241a80f0cc4a8a64999b34f8fe1d4e4a5b3ec340fb2a2ceda92ba59c8": {
+      "git_blob": "73021e90243512da7e471a833430e86cb1d53a27",
+      "newline_conversion": "crlf"
+    },
+    "cdd0899d047e66b4812f2c7d6c798e9a6111b080c5c3bef8c754a4405408c9e5": {
+      "git_blob": "799e7d4e484463fcf838703255e42cf3d4daa3c3",
+      "newline_conversion": "git"
+    },
+    "a5308d912de303c47aefb15dba55f0db9b6ff3e8b0353fdc72adc1d566da2240": {
+      "git_blob": "81ec5a80f9f41606fa77e0e466c45a9c444fdb76",
+      "newline_conversion": "git"
+    },
+    "eb50553847c1452929dc7a0acc606186668daa6cb1cc3e0a7f55df3ce7e0f070": {
+      "git_blob": "834fca347c161cc673e038499187ef3fada68318",
+      "newline_conversion": "git"
+    },
+    "ecc1ab9d1c75a00a0aeed39fc080f58601b8112a33514dfd7fa095ca0482671b": {
+      "git_blob": "881cb926d3638a9ce46071a178db3851b24c4be8",
+      "newline_conversion": "crlf"
+    },
+    "6f91b9a5c4aabbaafab425b6ad6e5af8d71cd80eadfeeeecd1b6ff33080d72bb": {
+      "git_blob": "8844cfd20a91791bf9123493b1ef1f1e18ccaff0",
+      "newline_conversion": "git"
+    },
+    "baa75a5efaae53cd1d9fca12e7f880b229099578d334810d7c8276e960c1893c": {
+      "git_blob": "88ed58bd4b8de7f98cc105867ffbafcc437b7c81",
+      "newline_conversion": "crlf"
+    },
+    "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2": {
+      "git_blob": "8b24144838704af1e3f67df76c177bd78ba6350d",
+      "newline_conversion": "crlf"
+    },
+    "36828cfa59b4af6af43aa3da0f34d2eea9fb55ed71daa29f106f9b3a835d6510": {
+      "git_blob": "97b769daa2df0a2d02f2ad6edf98c46bf6b106c4",
+      "newline_conversion": "git"
+    },
+    "e18fb837e0303638233aca8321daafd4d14d2def865d868c739339b7351f46d8": {
+      "git_blob": "992be9613219d672d2b61a0cf0ec54586dca965d",
+      "newline_conversion": "git"
+    },
+    "93323e5ff7a5ef87600bffac6e713b6e0fcc5e93a6cb42183b5d6a3c049f17e4": {
+      "git_blob": "9e4674cedbdc6a7b99d82dfef71603006c17756c",
+      "newline_conversion": "git"
+    },
+    "2b2f2dfa3eda6cfe75e3ceeedd61fc2698e09e8641b71982714a649e61e06f29": {
+      "git_blob": "a11a38344307f29e9dc8e19199292b29b689bc37",
+      "newline_conversion": "git"
+    },
+    "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868": {
+      "git_blob": "aa3bc75b59f2f44bf060d0069875293a7b1402b7",
+      "newline_conversion": "crlf"
+    },
+    "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae": {
+      "git_blob": "ad103d6c6af2e5edf063b8268f3e10c3b7dc36da",
+      "newline_conversion": "crlf"
+    },
+    "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656": {
+      "git_blob": "aded00c321f101e9c9f5bc0c62c32a26341bd8c5",
+      "newline_conversion": "crlf"
+    },
+    "4fcdccedcbf4eeb2c8e080212cbd730340484b9561cbab2fca4781a900332549": {
+      "git_blob": "b7e41b8da6512a7b4f7322e330e4e7be05620629",
+      "newline_conversion": "git"
+    },
+    "978ec78245236fcf925e67f52997bfadd627882b312d98d778b7799d7dbba5eb": {
+      "git_blob": "ba4fb75fd4081038417e0c3561c4dfc88e616627",
+      "newline_conversion": "crlf"
+    },
+    "2c408a9fc4b9c1a70948875cd877a62cc69949622b8389e05ff5725075a0ac40": {
+      "git_blob": "bc4101fc5f0006ae6c3cb022adbc7d182e390308",
+      "newline_conversion": "git"
+    },
+    "666ff7b4e3278f3a55a0806750c648a5ec057cd94b90c991d7e17dabb5417113": {
+      "git_blob": "bcff5c6c8a6592ecfce8211ec50e3cadae55faff",
+      "newline_conversion": "git"
+    },
+    "6c2f41a00e9cb11a0cc145f16e76758f3734c4f3830694f856033044c104f84e": {
+      "git_blob": "be764fe1664846fc2b57aaa3c0b7634ce5be710d",
+      "newline_conversion": "git"
+    },
+    "3d06deb26e5d21a15723d021af1b4615aa35344ca9b18a4e65091a49cfd99246": {
+      "git_blob": "c0176f450d53ad3f3bcb88b73ed6817eb916856f",
+      "newline_conversion": "git"
+    },
+    "e32bc20373d9d9ada22349805f65fdd0764d630dd3e891ae6c855bc288583359": {
+      "git_blob": "c44317de0b9d33439a0f4bb0333caea76bea2629",
+      "newline_conversion": "crlf"
+    },
+    "fd99d863844d9a8da8d16122410f60d6802ee22c9413b4b29f9d9c71e6d49e43": {
+      "git_blob": "c66e844d38dfb35d875fbd59a3cd64e536de1c08",
+      "newline_conversion": "crlf"
+    },
+    "a58d6aa387c751be54fe7d091f3c2f8dbe6b69a476dd188117a34c7b71a76b4b": {
+      "git_blob": "c7407c22ef156fda7ddfec1ddd13bc23727c2c8e",
+      "newline_conversion": "crlf"
+    },
+    "405d31e49699f2a48aa10bede9c1abade51843402e545a84f39a9b2f7f3ec03c": {
+      "git_blob": "c75c4a197c0d4d1aa6781e8ce3a047fcd008693f",
+      "newline_conversion": "crlf"
+    },
+    "957c5db32a8f76f131b2a93907fb2f3044e216e6c0ae1d48452ee0491e0d713d": {
+      "git_blob": "c871a3309359ac1dd55eec5e1026b1fb70973d76",
+      "newline_conversion": "crlf"
+    },
+    "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139": {
+      "git_blob": "cb6fc3a576378cb79715c5dcb73cdd984e5b08b0",
+      "newline_conversion": "crlf"
+    },
+    "cdc5e0d90d9590daa63ad9ec8e80a80aa88aa7d5f00d0b2b8251e63411458477": {
+      "git_blob": "cdef824b660752a49cc11fafd6c2d172e5d86e87",
+      "newline_conversion": "crlf"
+    },
+    "d68d2d62df9d5e62021becb95bd042778d76f4c66e2c3d92e915db38a6fcf18f": {
+      "git_blob": "defa8c39ab7f9c4113727fe8e4d9fd5bfe80ebed",
+      "newline_conversion": "crlf"
+    },
+    "5ee96dd0f87a2f1a8ff483b30f865f8022f386940a00f28f8b6eab1a71247dcb": {
+      "git_blob": "e3fd91becf47078d920af2c48372daa05d86ea76",
+      "newline_conversion": "crlf"
+    },
+    "a2c9cb1b59bc8b6f65269e4122fd8d1a0fc3a9e3ba72e6eb97890f62bfb6ddf1": {
+      "git_blob": "e6d712738c98eee3df820c333da8120d8a0252f5",
+      "newline_conversion": "crlf"
+    },
+    "da6240f041c7dbe101f8eb1032df445d9b2cf1b874000be82fcfce9e48131b2b": {
+      "git_blob": "e79105e1b15081542bdf7ebe569fb39e4d63e2f7",
+      "newline_conversion": "crlf"
+    },
+    "6c80e80efdf197e6b8149f45e97dba1d5ba10aef7be5c24636aa511ebcaa4e5e": {
+      "git_blob": "e8df4058e6caae95dfd219b11ed35aae6049c378",
+      "newline_conversion": "git"
+    },
+    "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2": {
+      "git_blob": "eac6adac0276b36f7d550ba3c2cd7046d72628d8",
+      "newline_conversion": "crlf"
+    },
+    "b5b2d2dcf50ee174400647ebb61a56e32c7dbb369ea6a7498edeaee438ec0d0f": {
+      "git_blob": "ecb03255e328c754ba2647224fbffa717d1c4c10",
+      "newline_conversion": "git"
+    },
+    "739058954242c6592c6d9d822b3d0452c465fd06e0d176b3caa8344477e1f8ce": {
+      "git_blob": "ecc8a9237655f0ba4df88f2dde11afe47c0b8136",
+      "newline_conversion": "git"
+    },
+    "bf022960d0b866a7909b89e2c80717dab3848b0b9782e5063d84a1d623937d18": {
+      "git_blob": "f13081f4466cf94dd74e68c8366dbd800974ab61",
+      "newline_conversion": "crlf"
+    },
+    "707f25ff2fdda7ef513b63f4479e54d769565c0e7c069c23ad96f3abe0d5f4c9": {
+      "git_blob": "f23e6a65b4ca58d7c1438b558c94ddc567a3b084",
+      "newline_conversion": "crlf"
+    },
+    "0b659468854961b412b98bc4d0c8f7d1287ddbe2e7e206f988b155d5e1b35cf1": {
+      "git_blob": "f3c43a31c253362d8622893a2a9ecb0cfa2d5775",
+      "newline_conversion": "git"
+    },
+    "76f6d721378b3a438d40ba05b10a2fe8203760adb0f661fe097e577549d21a02": {
+      "git_blob": "f41026761382c6bde5a00f300636c84d6cbf7cf5",
+      "newline_conversion": "git"
+    },
+    "0bc11e7e6b695d3209b317d2b65635e650fbe626a450fca7f41d5cccecc01c86": {
+      "git_blob": "f946e618292df4a735ae458f1b903a0fe02ca9d3",
+      "newline_conversion": "git"
+    },
+    "a9bc9d1744561aa026c84df3e56f3fcc645a1e0dab704d091c93213029e7ccee": {
+      "git_blob": "fdfa21e18a36d8e18bfb843efd4fd0895fcdae38",
+      "newline_conversion": "git"
+    },
+    "f5d4cb5b10a2e565d0a97980bde9ca0b27ca78da93d2d5efa7cea170c5fccf1c": {
+      "verified_archive": "training-source-165245-complete.zip",
+      "member": "aic/continuous.py"
+    },
+    "640435483d8f722bc399c5b7926e350bc3a8b82eb51413288c455cf52f5afd5a": {
+      "verified_archive": "training-source-165245-complete.zip",
+      "member": "aic/scene.py"
+    },
+    "3700d7940b3e44bd6af75c181691695347645ede7f0c6cbd73878995ded5536e": {
+      "verified_archive": "training-source-165245-complete.zip",
+      "member": "run_scene.py"
+    }
+  },
+  "archive_sha256": "b2c3210219bd372a1e3b60f0942ec7584d39c17573dc38c4dd58f1667ba1b0b3",
+  "scope": "Driver file set logged per score run. ZIP members are named by raw SHA256. Use each run's path map to reconstruct. Parameters, launcher and scene assets are separate. Unknown digests have no substitute."
+}

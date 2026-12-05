@@ -1,0 +1,117 @@
+{
+  "baseline_manifest": "logs/historical-sources-afc04bd.json",
+  "baseline_archive": "logs/historical-sources-afc04bd.zip",
+  "baseline_archive_sha256": "b2c3210219bd372a1e3b60f0942ec7584d39c17573dc38c4dd58f1667ba1b0b3",
+  "supplement_archive": "logs/historical-source-supplement.zip",
+  "supplement_archive_sha256": "be2763139e8c06102f287ff11dd252f5872a8af32db4e5f7d044260820780674",
+  "method": "Replay archived project tool patches against the corresponding recorded Git head, then preserve the matching original LF or CRLF bytes.",
+  "member_format": "Member names are raw SHA-256 digests, as in the baseline archive.",
+  "sources": [
+    {
+      "run": "150315_fulushirushichu_r1",
+      "scene_id": "12",
+      "path": "aic/scene.py",
+      "zip_member": "76cb3257ca4d6a3ac29561903e9f6e2299e9cb663ccdbfb852ef71648c2bfe72",
+      "raw_sha256": "76cb3257ca4d6a3ac29561903e9f6e2299e9cb663ccdbfb852ef71648c2bfe72",
+      "bytes": 23817,
+      "line_endings": "CRLF",
+      "git_base": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "patches": [
+        {
+          "operation": "Update File",
+          "logged_at_utc": "2026-12-05T07:03:11.119Z",
+          "tool_record": "rollout-2026-12-05T11-34-53-01a24444-dd6d-78d2-8d1d-46be7709dbc5.jsonl",
+          "record_line": 1527,
+          "file_patch_sha256": "367e5da49712aebe589969182d9c74acdbcfec46a4c20f79e6a174419f6dbd57"
+        }
+      ]
+    },
+    {
+      "run": "150315_fulushirushichu_r1",
+      "scene_id": "12",
+      "path": "aic/signal_wait_25.py",
+      "zip_member": "5ba6a99e234591da80f943f11e5353d560693bc7f8eb07eedfffce273bdc5cdd",
+      "raw_sha256": "5ba6a99e234591da80f943f11e5353d560693bc7f8eb07eedfffce273bdc5cdd",
+      "bytes": 11316,
+      "line_endings": "LF",
+      "git_base": "d0cdf0bf77e5846e593727be5d199ba3ee824f61",
+      "patches": [
+        {
+          "operation": "Add File",
+          "logged_at_utc": "2026-12-05T07:02:09.330Z",
+          "tool_record": "rollout-2026-12-05T11-34-49-01a24444-cd04-7881-809d-25b6ea22170b.jsonl",
+          "record_line": 1314,
+          "file_patch_sha256": "f86e8e1584b6bc1433ec8df98148a7f01f79b711f814ae9a72644d3775625df2"
+        }
+      ]
+    },
+    {
+      "run": "151417_huandaoshirushichu_r1",
+      "scene_id": "13",
+      "path": "aic/parking_maneuver.py",
+      "zip_member": "840fb2ac17a608400b01d93abb38b525b29c329ca2544399df320307ea9f4c58",
+      "raw_sha256": "840fb2ac17a608400b01d93abb38b525b29c329ca2544399df320307ea9f4c58",
+      "bytes": 36390,
+      "line_endings": "CRLF",
+      "git_base": "fd9207714daa0174d99561bf9beeb9c37cfd5e92",
+      "patches": [
+        {
+          "operation": "Update File",
+          "logged_at_utc": "2026-12-05T07:13:51.713Z",
+          "tool_record": "rollout-2026-12-05T09-51-18-01a243e6-0610-7c63-99b5-04422ff3edd8.jsonl",
+          "record_line": 6251,
+          "file_patch_sha256": "e374c5ceb3779197fda3510b12b05392ee095048660e771a9517743ee424f905"
+        }
+      ]
+    },
+    {
+      "run": "144729_shizilukoutongxing_r1",
+      "scene_id": "18",
+      "path": "aic/overtake_review.py",
+      "zip_member": "9d0a986382053bde9d8db19e85a33944e6c7533a924430eb5936c6141e2d5a55",
+      "raw_sha256": "9d0a986382053bde9d8db19e85a33944e6c7533a924430eb5936c6141e2d5a55",
+      "bytes": 3937,
+      "line_endings": "LF",
+      "git_base": "2ab730cef50619cc791342fc938ee12cf9bc5a4f",
+      "patches": [
+        {
+          "operation": "Add File",
+          "logged_at_utc": "2026-12-05T06:45:53.693Z",
+          "tool_record": "rollout-2026-12-05T11-34-49-01a24444-cd04-7881-809d-25b6ea22170b.jsonl",
+          "record_line": 1030,
+          "file_patch_sha256": "7e39b39195ed1cc954f4f494c787d7885c239caa46950ee719ada15e4e825f67"
+        },
+        {
+          "operation": "Update File",
+          "logged_at_utc": "2026-12-05T06:46:51.907Z",
+          "tool_record": "rollout-2026-12-05T11-34-49-01a24444-cd04-7881-809d-25b6ea22170b.jsonl",
+          "record_line": 1059,
+          "file_patch_sha256": "6cf1f1c7292c4759eb45de99cef5e43de2d55f2ba8ae9c4668cc4bed203aa603"
+        }
+      ]
+    },
+    {
+      "run": "144729_shizilukoutongxing_r1",
+      "scene_id": "18",
+      "path": "aic/overtake_task.py",
+      "zip_member": "421ded7f98b28edfb3974109631bd9abf1c821336eff9e869d6425fa33373558",
+      "raw_sha256": "421ded7f98b28edfb3974109631bd9abf1c821336eff9e869d6425fa33373558",
+      "bytes": 30028,
+      "line_endings": "LF",
+      "git_base": "2ab730cef50619cc791342fc938ee12cf9bc5a4f",
+      "patches": [
+        {
+          "operation": "Update File",
+          "logged_at_utc": "2026-12-05T06:45:53.693Z",
+          "tool_record": "rollout-2026-12-05T11-34-49-01a24444-cd04-7881-809d-25b6ea22170b.jsonl",
+          "record_line": 1030,
+          "file_patch_sha256": "deb39429e078598a1ec53ebf79747f81165ab3efac734dcae2eaef2ce42d92d7"
+        }
+      ]
+    }
+  ],
+  "verified_runs_combined": 25,
+  "verified_distinct_source_digests_combined": 79,
+  "remaining_missing_source_digests": [],
+  "scope": "Source byte coverage for the existing run collection and its recorded manifests."
+}

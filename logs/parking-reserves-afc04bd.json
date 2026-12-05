@@ -1,0 +1,38 @@
+{
+  "terminal_witness": {
+    "run": "141536_yixingchedaoboche_r1",
+    "input_sha256": {
+      "parking_geometry.json": "1dff658fde6b6d21971ff4f7d9bfa1f437e6f6cee3d36624ed7622ae55220918",
+      "summary.json": "f37a177c924331795c56513b5b657b7448a5477e729f9b603c1b5f06914a9bf6"
+    },
+    "hypothetical_static_pose_xy_yaw": [
+      -8.285,
+      -2.04,
+      -0.37227872945039053
+    ],
+    "local_center_error_m": 0.19500000000000028,
+    "local_heading_error_deg": 0,
+    "body_m": [
+      4.814,
+      2.18
+    ],
+    "slot_margin_m": 0.08907089245661592,
+    "actual_body_to_published_line_m": {
+      "SIDE_LINE": 0.022215140566016763,
+      "MIDDLE_LINE": 5.674178009455819
+    },
+    "actual_body_to_observed_neighbor_m": 0.3559732376059477,
+    "scope": "Proves only static non-contact with published zero-width polylines at this pose. Physical paint widths and observation errors are unspecified. Existing planning reserves, arrival path, hold and training score have not been satisfied by this witness."
+  },
+  "staging": {
+    "run": "180746_lianxu2_r1",
+    "summary_sha256": "eaeff96d3da71ec53d562c5e771f752dd0a328a47c18c3edcb184dc6c3286909",
+    "samples": 7,
+    "sample_span_s": 1.2080000000000268,
+    "same_id_neighbors": true,
+    "max_corner_change_from_first_observation_m": 0.0,
+    "empty_area_verified_in_all_samples": false,
+    "first_candidate_refusal": "第 2 段 s=1.59 m 处与障碍物 0 净距 0.175 m < 0.180 m",
+    "scope": "Repeatability of visible stationary polygons. No independent truth for bias, unseen obstacles or tracking during the rejected maneuver. No runtime guard was changed."
+  }
+}
