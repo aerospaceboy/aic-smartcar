@@ -1,0 +1,18 @@
+{
+  "run": "171123_lianxu3_r1",
+  "scene": "lianxu3",
+  "probe": "skip-retry-route",
+  "phase": "before SDK handshake",
+  "displayed_error": "网络或服务器错误: HTTP/1.1 400 Bad Request",
+  "smartcar_pid": 54864,
+  "runner_pid": 53620,
+  "window_title": "SmartCar",
+  "window_id": 6817528,
+  "any_sdk_driving_or_recovery_request_observed": false,
+  "maps_received": false,
+  "score": null,
+  "screenshot": "launch_error.jpg",
+  "screenshot_saved_local": "2026-12-05T17:11:56.703+08:00",
+  "image_sha256": "0a1f16e23a35df69cd88145f3b9a14cef5220307b946a6747f4ec9a413ca40a8",
+  "exit": "Targeted gentle taskkill /PID without /F, then stopped only the runner still blocked in SDK connect."
+}

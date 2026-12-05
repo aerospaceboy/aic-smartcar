@@ -1,0 +1,26 @@
+{
+  "scene_list": [
+    {
+      "scene": "连续场景1",
+      "button": "启动场景"
+    },
+    {
+      "scene": "连续场景2",
+      "button": "启动场景"
+    },
+    {
+      "scene": "连续场景3",
+      "button": "更新场景"
+    },
+    {
+      "scene": "连续场景4",
+      "button": "更新场景"
+    },
+    {
+      "scene": "连续场景5",
+      "button": "启动场景"
+    }
+  ],
+  "kind": "official training client public UI",
+  "observed": "2026-12-05T09:15:26.879Z"
+}
