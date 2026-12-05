@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T16:25:49",
+  "updated": "2026-12-05T17:19:34",
   "official_total": 3100.0,
   "counts": {
     "OFFICIAL_SCORED": 22,
@@ -831,6 +831,15 @@
       "score": 200,
       "source": "参赛者人工确认训练结束界面",
       "participant_reply": "已核对并确认三项"
+    },
+    "165245_lianxu2_r1": {
+      "run": "165245_lianxu2_r1",
+      "scene": "lianxu2",
+      "revision": "992e04a826291cd450125373cdb32ce348d0e6a3",
+      "ui_sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700",
+      "score": 520.0,
+      "source": "参赛者人工确认训练结束界面",
+      "participant_reply": "确认训练总分 520"
     }
   },
   "sprint_vla": [
@@ -951,7 +960,7 @@
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json",
-  "continuous_training_total": 620.0,
+  "continuous_training_total": 1140.0,
   "sprint_992e04a": {
     "baseline_tag": "training-baseline-992e04a",
     "scope": "historical training only",
@@ -968,8 +977,9 @@
         "separate_skip_ack": false,
         "sdk_event": "platform_end",
         "ui_displayed": 520,
-        "score_confirmation": "pending participant",
-        "evidence": "logs/runs/165245_lianxu2_r1/visible_result_capture.json"
+        "score_confirmation": "participant confirmed",
+        "evidence": "logs/runs/165245_lianxu2_r1/visible_result_capture.json",
+        "confirmed_training_score": 520
       },
       "20261205_165059_368437_vla_TextNavParking_02": {
         "scene": "vla_TextNavParking_02",
@@ -1025,6 +1035,11 @@
       "commit": "93115bd52d2413413c470b7fa121c355a31cf994",
       "audit": "logs/unified-training-93115bd.json",
       "verified_sources_sha256": "231c77213479490ccffa57d42502f5681389b3710db9847555cfecb9c25e6129"
+    },
+    "training_totals": {
+      "basic": 3100.0,
+      "continuous": 1140.0,
+      "aggregate": 4240.0
     }
   }
 }

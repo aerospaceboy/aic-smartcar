@@ -16,7 +16,7 @@
     "sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700",
     "displayed_end_banner": "测试结束",
     "displayed_training_score": 520.0,
-    "participant_confirmed": false
+    "participant_confirmed": true
   },
   "process_exit": {
     "requested": "Targeted gentle termination signal through taskkill /PID 21844 without /F after observing extended UI result hold; success reported",
@@ -26,7 +26,8 @@
     "runner_process_exit_label": "natural",
     "runner_process_returncode": 0,
     "process_absent_after_cleanup": false,
-    "causal_order_limit": "SDK Code5 and the process exiting were recorded by the runner around the gentle-close request. The runner natural label does not assert no external WM_CLOSE-style request was made."
+    "causal_order_limit": "SDK Code5 and the process exiting were recorded by the runner around the gentle-close request. The runner natural label does not assert no external WM_CLOSE-style request was made.",
+    "pid_absent_on_subsequent_check": true
   },
   "score_scope": {
     "official_score_in_summary": null,
@@ -35,5 +36,6 @@
     "checkpoints_with_local_evidence": 6,
     "expected_elements": 7,
     "parking_complete": false
-  }
+  },
+  "participant_confirmation_receipt": "ui_confirmation.json"
 }
