@@ -1,0 +1,31 @@
+{
+  "scene": "lvdengjinxing",
+  "rule_section": "2.25",
+  "official_score": null,
+  "history_140212": {
+    "source": "runs/140212_lvdengjinxing_r1/summary.json",
+    "reported_red_stop_line_overlap_frames": 36,
+    "red_phase_geometry_match_frames": 18,
+    "red_front_crossing_events": 0,
+    "red_stationary_in_0_to_3m_frames": 0,
+    "interpretation": "旧重叠计数连接的是信号绑定 road_id 的停止线，归档未保留路号和方向。现轮确认信号绑定出向道路。因此历史重叠可能发生在出向停止线，不能据此判为进向闯红灯，也不能确认历史红灯停车合规。"
+  },
+  "diagnostic_152202": {
+    "source": "runs/152202_lvdengjinxing_r1/summary.json",
+    "sdk_trace": "runs/152202_lvdengjinxing_r1/signal25_diagnostics/observations.jsonl",
+    "sdk_geometry": "runs/152202_lvdengjinxing_r1/signal25_diagnostics/geometry.json",
+    "camera_comparison": "runs/152202_lvdengjinxing_r1/signal25_diagnostics/phase_crops.png",
+    "approach_road_id": "0",
+    "receiving_road_id": "1",
+    "receiving_lane_id": "2",
+    "published_signal_road_ids": ["1", "4", "3", "6"],
+    "lights_on_other_roads_frames": 1945,
+    "stationary_camera_frames": 1396,
+    "sampled_stationary_images": 5,
+    "stationary_front_to_line_m": 1.596,
+    "longest_geometric_stop_s": 46.66,
+    "phase_finding": "road 1 远端信号位置与前方信号杆一致。SDK 未提供灯的朝向。直行状态 1 和 2 切换期间，已有远端灯组图像无法可靠辨色，因此进向相位仍待确认。",
+    "exit_finding": "旧记录中的 STATIC -1 位于 (-9.67,-20.22)，与路 1 灯的坐标一致，标称 10.62 x 0.42 x 10.62 m，无法证明其占据出口。两处锥桶位于相邻车道 3，发布的实车位于横向路 6。出口净空和通行条件仍待确认。"
+  },
+  "disposition": "保持停车等待候选。已验证几何上在线前停稳，待有进向相位和出口净空的可核验证据后再考虑放行。"
+}
