@@ -770,6 +770,11 @@
       "evidence": "logs/runs/145805_lianxuzhuanwan_r1/summary.json",
       "state": "UI_PENDING",
       "note": "UI100，已保存截图"
+    },
+    "153759": {
+      "evidence": "logs/runs/153759_lianxu2_r1/summary.json",
+      "state": "REAL_PARTIAL",
+      "note": "6次SDK检查点切换，末段确认P后第1段17.69m处净空0.163m，不足0.180，未完成"
     }
   },
   "previous_checkpoint_reference": "git show ba4b021:TASK_QUEUE.json"

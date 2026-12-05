@@ -76,3 +76,5 @@ VLA 145437 真实双帧+单次结构结果上报，145521/145553未提交未经�
 22 152949成功执行D/D/R/R/D，位置0.151m、航向0.54°、边距0.010m、净空0.182m、停稳约4.01秒，UI200。命令 `python run_scene.py --scene pingxingchedaoboche --task park-parallel-adjust --v-cruise 0.8 --launch-mode plain --launch-throttle 0.0165 --timeout 100 --no-record`。21/22全图逐帧复算中线/边线零重叠，可用 `python tools/review_parking_lines.py 该轮目录` 重现。
 
 L1 153130 以 `python run_scene.py --scene lianxu --v-cruise 4.8 --a-lat 1.5 --timeout 400 --no-record` 收到Code5且UI620。4次明确检查点切换，末项入位0.022m/0°/边距0.160m、保持4.253s，386帧中线重叠。L1训练成绩单列。
+
+L2 153759 首次在末段P挡完整记录实际车位与邻车。`python run_scene.py --scene lianxu2 --task continuous-l2-park-audit --v-cruise 4.5 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 465 --no-record`。全程6次检查点切换，无主动重开/跳关。
