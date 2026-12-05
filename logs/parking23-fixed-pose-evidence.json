@@ -1,0 +1,31 @@
+{
+  "scene": "yixingchedaoboche",
+  "source_run": "runs/141536_yixingchedaoboche_r1",
+  "source_fields": ["parking_geometry.json", "summary.json:acceptance.last_planning_geometry", "frames.csv"],
+  "official_score": null,
+  "historical_forward_segment": {
+    "end_reference_x_m": -15.197477,
+    "first_side_line_overlap": {"sim_t_s": 26.312632, "road_id": "11", "lane_id": "24"},
+    "side_line_overlap_frames": 246,
+    "sampled_side_line_signed_sat_lower_bound_m": -1.462528,
+    "interpolated_side_line_signed_sat_lower_bound_m": -1.489708,
+    "replay_method": "tools.review_parking_lines.review compares recorded, full vehicle rectangles to all SDK marking segments. The between-frame figure is an interpolation bound."
+  },
+  "terminal_geometry": {
+    "slot_center_xy_m": [-8.48, -2.04],
+    "slot_axis_deg": -21.33,
+    "slot_length_width_m": [5.5, 2.5],
+    "vehicle_length_width_m": [4.814, 2.18],
+    "side_line_polyline_xy_m": [[-10.96, 2.95], [-10.94, -1.02], [-10.96, -5.01]],
+    "centered_terminal_west_corner_xy_m": [-11.118598, -2.179816],
+    "centered_terminal_inside_slot_margin_m": 0.16,
+    "centered_terminal_intersects_side_line": true,
+    "existing_center_error_max_m": 0.20,
+    "existing_heading_error_max_deg": 5.0,
+    "existing_planning_line_margin_m": 0.15,
+    "optimistic_min_vehicle_half_extent_x_m": 2.616372,
+    "optimistic_max_terminal_side_line_clearance_m": 0.063628,
+    "bound_method": "Grant the full 0.20 m center error inward along world x. Minimize |cos(yaw)|*2.407 + |sin(yaw)|*1.09 over the allowed yaw interval. The relevant western corner remains within the line segment's y coverage throughout the tolerance set. Use the westernmost line x, -10.96 m, and ignore slot containment and neighboring vehicles to obtain the generous upper bound -8.48 + 0.20 - 2.616372 - (-10.96)."
+  },
+  "disposition": "现有停车误差与标线净空条件无公共末位，21/22 的车道跟踪、车位过位及挡位衔接不能解除该约束。归档未保留道路交通类型及前后继 ID，后续需由队员结合官方规则和可视边界复核 SDK 侧线与合法车位的几何关系。此次未改运行入口或控制。"
+}
