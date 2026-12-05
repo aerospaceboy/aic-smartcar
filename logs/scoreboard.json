@@ -1159,9 +1159,21 @@
         "max_kmh": 30.0,
         "end_reason": "异常退出 ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\103319_lianxu_r1"
+      },
+      {
+        "ts": "2026-12-05T11:22:27",
+        "score": null,
+        "time_s": 182.543,
+        "arrived": false,
+        "a_over_5": 33,
+        "lane": 19432,
+        "min_gap": null,
+        "max_kmh": 29.98,
+        "end_reason": "异常退出 ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\110813_lianxu_r1"
       }
     ],
     "status": "",
-    "loss_reason": "未到达终点；加速度超限 71 帧；压线 48544 帧"
+    "loss_reason": "未到达终点；加速度超限 33 帧；压线 19432 帧"
   }
 }

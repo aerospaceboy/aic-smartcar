@@ -1,0 +1,249 @@
+# PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
+
+> 本文件为**当前有效状态**，取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
+> 更新时间：2026-12-05（Agent 2 收尾）。基线版本：`v1-straight-110`；最新提交见第 16 节。
+
+---
+
+## 1. 项目背景与最终目标
+
+参加「全球校园人工智能算法精英大赛（AIC）· 智能驾驶感知与决策仿真专项赛」。平台为元动力（MetaCar / SmartCar.exe）仿真器，Python 侧通过官方 `metacar` SDK 接入。赛项含四大模块：
+
+| 模块 | 内容 | 计分 |
+|---|---|---|
+| 一、基础驾驶 | 27 道场景元素题（01–27） | 每题 100 或 200 分 + 平稳驾驶加 10 分 |
+| 二、连续道路 | Level 1–5（`lianxu`/`lianxu2`…`lianxu5`） | 各元素得分之和 + 时间附加分 |
+| 三、多模态交通指令 | 4 个 VLA 场景（`vla_*`） | 理解与表达 400 + 任务完成 600 + 时间分 |
+| 四、多车协同运输 | 官方多车场景 | 信号确认/运输/交付等 |
+
+**目标**：在遵守规则与数据权限前提下最大化**稳定官方累计得分**，不是单题极限性能。
+
+---
+
+## 2. 当前整体架构
+
+```
+F:\aic智能驾驶\
+├─ aic\                     # 控制与任务框架（公共模块）
+│  ├─ params.py             # 实车标定参数 + SceneParams（唯一定义处）
+│  ├─ geometry.py           # RoutePath：路径投影/弧长/横向偏差
+│  ├─ pid.py                # PID
+│  ├─ lateral.py            # PurePursuit（v1 基线用）
+│  ├─ path_tools.py         # 弧长曲率/自适应前视 PP/投影连续性/边界余量
+│  ├─ longitudinal.py       # 纵向：PID+执行器逆模型+三段式起步+安全限幅
+│  ├─ launch_stop.py        # HoldStop / PrecisionStop / PulseCreep
+│  ├─ controller.py         # 车辆状态解析 + 纵横组合 + build_path
+│  ├─ tasks.py              # 场景任务状态机与 REGISTRY
+│  ├─ parking.py            # 泊车执行层（车位解析/入位 P 控制/ParkPlanner）
+│  ├─ parking_plan.py       # 泊车几何规划（两段圆弧/预对齐/SAT 净距）※新增
+│  ├─ overtake.py           # 超车决策状态机（8 状态 + 五次多项式变道）※新增
+│  ├─ vla.py                # 多模态离线链路（OCR 抽象/指令解析/VLA 输出）※新增
+│  ├─ fleet.py              # 多车协同离线算法（图/A*/互斥/死锁）※新增
+│  ├─ scene.py              # SDK 会话：启动/连接/主循环/遥测/快照/得分解析
+│  └─ report.py             # 27 场景登记表 + 计分板写入
+├─ tools\                   # 标定与运行工具（不参与比赛运行）
+│  ├─ calib_probe.py        # 油门/制动增益标定
+│  ├─ calib_launch.py       # 起步（离合接合）标定
+│  ├─ calib_pwm.py          # 脉冲起步标定
+│  ├─ calib_steer.py        # 转向响应标定（已跑，见 CALIB_STEER.md）
+│  ├─ calib_reverse.py      # R 档倒车标定（骨架就绪，未执行）※新增
+│  ├─ probe_scene.py        # 场景数据探针（路线/车位/障碍物/时限）
+│  ├─ sweep.py              # 真机扫参 + 首次偏离定位
+│  ├─ ingest_runs.py        # 跑分汇总进计分板
+│  └─ fleet_demo.py         # 多车离线演示
+├─ tests\                   # pytest（74 passed）
+├─ logs\runs\               # 每轮真实运行证据（frames.csv/summary.json/快照/Player.log）
+├─ logs\scoreboard.json     # 计分板数据源
+├─ SCOREBOARD.csv / TASK_QUEUE.json / PROGRESS.md / EXPERIMENT_LOG.jsonl
+├─ KNOWN_ISSUES.md / HUMAN_ACTIONS.md / CALIB_STEER.md
+├─ DESIGN_PARKING.md / DESIGN_OVERTAKE.md
+└─ ALGORITHM_STRAIGHT.md / ENVIRONMENT.md / SIMULATION_TEST.md
+```
+
+---
+
+## 3. 核心机制（必读，避免重复踩坑）
+
+1. **端口角色**：Python 是 **TCP 服务端**（`127.0.0.1:5061` 控制、`5063` 图像），`SmartCar.exe` 是客户端。**必须先启动脚本再拉场景**；场景启动后只重试约 90 s。
+2. **日志**：Unity 仅在进程**正常退出**时 flush `Player.log`。因此只有「到点自行结算并退出」的场景（01/16 等）能自动解析官方分；其余场景得分**只在客户端 UI**。`_graceful_close()` 用 `taskkill /PID`（无 /F）温和关窗。
+3. **桌面隔离**：本会话进程在独立 Window Station 桌面（`exebox-*`），**无法截取用户可见桌面**，截图取证不可行。
+4. **时限**：SDK 报文 `TimeLimit` 常为 60 s，但官方规则 05–08 为 100 s、09–14 为 200 s；脚本超时已按 `max(报文, 官方)−5 s` 处理。
+5. **车辆动力学（实测）**：`a ≈ (throttle−0.012)×186`、`a ≈ −27×brake`，阻力 `≈0.05·v`；油门死区 0.012；**起步必有 8–18 m/s² 冲击**（脉冲起步可降到 3–4，但非必然）；`brake≥0.25` 会抱死振荡；实测极速 ≥8.33 m/s（早期“5 m/s”结论已作废）。
+6. **转向（实测）**：`κ ≈ 0.25·steer`，无死区、左右对称、`steer>0→κ<0`；R_min 外推 3.6–4.0 m（未实测）。道路跟踪 `k_steer=9.0` 保留（A/B 改 4.0 会让 17 退化）。
+7. **Pure Pursuit 几何**（已修）：`α = atan2(Ty−Py, Tx−Px) − yaw`，`κ=2sinα/‖T−P‖`（弦长），`steer=clip(−k·κ)`。早期用「路径切线航向差」是 05 切弯的根因。
+
+---
+
+## 4. 第一位 Agent（Agent 1）已完成
+
+- 环境：`aic2026`（Python 3.11.18 + metacar 0.4.0），`environment.yml`/`requirements.txt`/`check_environment.py`/`ENVIRONMENT.md`。
+- 通信联调：`test_connection.py`、`demo_visual_straight.py`，确认双通道协议与单位约定。
+- 01 车辆直行：从 0 分迭代到 **官方 110 分 ×9 轮**，冻结 tag `v1-straight-110`；给出完整标定参数与 ALGORITHM_STRAIGHT.md。
+- 02 车辆停止：**官方 110**（UI 人工确认）。
+- 框架重构（`aic/` 十模块）、任务状态机、计分板、批量扫参工具。
+- 16 上下坡驻车：**官方 200**（Player.log 自动解析，2 次确认）。
+- 27 题全景首轮真实基线；08/13/14/15/21–24 未通过。
+
+---
+
+## 5. Agent 2 本轮新增完成
+
+1. **计分板修复**：删除中文名重复键，统一 scene id 主键，27 行，分类计数 3 官方 / 18 遥测 / 6 失败 / 0 未测。
+2. **转向标定（真机）**：`logs/calib_steer/*` + `CALIB_STEER.md`；`κ≈0.25·steer`，R 203/83.6/27.5/13.65/5.90 m；A/B 后保 `k_steer=9.0`。
+3. **泊车执行层**：`aic/parking.py` + `ParkTask`（车位解析/阶段机/入位 P 控制/净空保护）。21 完成：位置 0.26 m、压线 0、无碰撞、**航向 26° 不达标**；22/23/24 需倒车。
+4. **L1 连续道路定位与修复**：发现并修复 `build_path` 在 L1 追加 886 m 虚假路段；定位首次异常在 `s≈82.6 m / t=27.95 s`（`|e|` 单调增至 1.67 m、未按曲率降速），记录根因2=元素间跳变稀释曲率。
+5. **四个并行模块（新增代码 + 单测，均为离线）**：
+   - A `aic/vla.py`（22 测试）：帧预处理、指令正则解析、`VLATextOutput` 生成、违停/功能区结果解析、OCR 抽象（`StubOCR` 可跑，Tesseract 未装）。
+   - B `aic/parking_plan.py`（9 测试）：两段圆弧闭式解、预对齐位姿、SAT 净距、平行泊车可行性 `m ≥ 4R_min sinφ`；21 预对齐 (-3.85,-0.12,0) 净距 0.75 m；22 在 R_min=4 下规格预对齐无解。
+   - C `aic/overtake.py`（11 测试）：8 状态超车机 + 五次多项式变道 + 中止回收 + 目标丢失不加速。
+   - D `aic/fleet.py`（7 测试）+ `tools/fleet_demo.py`：Dijkstra/A*、封路重规划、贪心分配、区域互斥、等待图死锁检测与让行、交付状态机（**明确标注离线模拟，非官方场景**）。
+6. 工具：`tools/probe_scene.py`（场景数据探针）、`tools/calib_reverse.py`（R 档标定骨架）。
+
+---
+
+## 6. 本轮新增/修改文件清单
+
+| 文件 | 作用 |
+|---|---|
+| `aic/parking.py` ※新增 | 泊车执行层：`SlotInfo`/`find_slot`/`car_clearance`/`dock_command`/`ParkPlanner` |
+| `aic/parking_plan.py` ※新增 | 泊车几何规划：`VehicleFootprint`/`Slot`/`PathSegment`/`GeometricPlanner` |
+| `aic/overtake.py` ※新增 | 超车决策：`LaneGraph`/`LeaderObservation`/`OvertakeMachine`/`lane_change_offset` |
+| `aic/vla.py` ※新增 | 多模态离线链路 |
+| `aic/fleet.py` ※新增 | 多车离线算法 |
+| `aic/tasks.py` ※修改 | 新增 `ParkTask`（注册 21–24）；14/15 回到 TurnTask 兜底 |
+| `aic/controller.py` ※修改 | `build_path` 仅当终点距路线末端 <20 m 时补点（修 L1 假路段） |
+| `aic/params.py` ※修改 | `k_steer` 注释与实测依据；`gap_target=5.15` |
+| `tests/test_vla.py`/`test_parking_plan.py`/`test_overtake.py`/`test_fleet.py` ※新增 | 49 项离线单测 |
+| `tools/probe_scene.py`/`calib_steer.py`/`calib_reverse.py`/`fleet_demo.py` ※新增 | 工具 |
+| `CALIB_STEER.md`/`DESIGN_PARKING.md`§8/`KNOWN_ISSUES.md`#13–16 ※更新 | 证据与结论 |
+
+---
+
+## 7. 当前已验证正常的功能
+
+- `pytest tests -q` → **74 passed**（无网络、无需仿真器）。
+- 真实仿真可稳定运行：01（110）、02（110）、16（200）、05、17、18、26、27、09、10、11、12 等 18 题遥测通过（`SCOREBOARD.csv`）。
+- 01 最近回归 **110.0**（`a∈[−1.74,2.12]`、0 超限 0 压线）。
+- 场景启动/连接/遥测落盘/相机快照/温和关窗/得分解析链路稳定。
+
+---
+
+## 8. 运行与测试命令
+
+```powershell
+conda activate aic2026; cd "F:\aic智能驾驶"
+
+python -m pytest tests -q                                   # 74 passed
+python aic_control.py --selftest                            # 兼容自检
+
+python run_scene.py --scene straight --rounds 1             # 单场景（自动拉起）
+python run_scene.py --scene <key> --rounds 3 --v-cruise 4.5 --a-lat 1.6 --smooth 1.5
+python run_scene.py --scene <key> --no-launch               # 人工在客户端启动
+python run_scene.py --board                                 # 计分板
+python tools/probe_scene.py --scene <key> --secs 2          # 场景数据探针
+python tools/calib_steer.py --v 2.0                         # 转向标定
+python tools/calib_reverse.py --rounds 3                    # R 档倒车标定（未执行过）
+python tools/sweep.py --scene <key> --grid k_k=0.6,1.0 --fixed a_lat=1.6
+```
+场景 key 与场景目录名一致（`straight/stop/follow/emergencystop/rightangleturn/uxingwan/lianxuzhuanwan/huanxingzhuanwan/xiansuxingshi/zadaoxingshi/cheliangbiandao/fulushirushichu/huandaoshirushichu/zuocechedaochaoche/fuzalukuangchaoche/shangxiapotingche/dingzilukoutongxing/shizilukoutongxing/wubaohuzuozhuan/youxingrenyouzhuan/chunzhichedaoboche/pingxingchedaoboche/yixingchedaoboche/xiepoboche/lvdengjinxing/chelianghuiru/cheliangqiechu` + `lianxu`…`lianxu5` + 4×`vla_*`）。
+
+---
+
+## 9. 仍然存在的问题与风险
+
+| # | 问题 | 证据 | 影响 |
+|---|---|---|---|
+| R1 | 泊车 21 航向误差 26° 不达标 | `logs/runs/*chunzhiche*/frames.csv` 末段 | 21 不能算完整通过 |
+| R2 | 22/23/24 需倒车入库，未实现；R_min=4 时规格预对齐无解，22 场景净空仅 7.95 m（按 4.814 m 邻车估） | `DESIGN_PARKING.md`§8 | 800 分缺口 |
+| R3 | L1 元素间跳变导致曲率估计失真、未按曲率降速，跑到 82.6 m 后偏出 | `logs/runs/103319_lianxu_r1` | 连续道路模块不可用 |
+| R4 | 超车状态机仅离线单测，未接入 14/15 | `aic/overtake.py` | 300 分缺口 |
+| R5 | VLA 仅有离线链路，未用真实帧验证；OCR 依赖未安装 | `requirements_vla.txt` | 多模态模块未真机验证 |
+| R6 | 多车协同**无官方场景**（35 项场景清单无 multi/transport），仅离线算法 | `KNOWN_ISSUES.md`#15 | 模块四无法真机 |
+| R7 | 官方得分仅 420 分可自动取证；其余需 UI 人工确认 | `HUMAN_ACTIONS.md` | 成绩统计不全 |
+| R8 | 08 环形 452.86 m / 100 s 时限余量 0.03 s | `KNOWN_ISSUES.md`#11/12 | 高风险 0 分 |
+| R9 | SDK 位姿参考点是否为后轴中心未知 | 接口无说明 | 泊车几何中心假设 |
+| R10 | 13 环岛压线 73 帧（参考路线非环岛中心线） | `logs/runs/*huandao*` | 扣分 |
+
+---
+
+## 10. 本轮尝试但失败的方案（不要重复）
+
+| 方案 | 结果 |
+|---|---|
+| `k_steer=4.0`（实测增益）全局替换 | 17 丁字路口压线 0→21 帧 → 已回退 9.0 |
+| 极低速改用脉冲蠕行入位 | 21 的 min_dist 0.23→0.80 m、a>5 11→73 → 已回退 |
+| ACC(FollowTask) 兜底超车 14/15 | a>5 达 1244 帧、min_gap 4.41–4.69 m → 已回退 TurnTask |
+| `StopTask` 兜底泊车 | 压线 200+ 帧、入位失败 → 已换 `ParkTask` |
+| 08 用 `a_lat=1.9` 挤时间 | 时间不变（99.96 s）、压线 6→25 → 回退 1.6 |
+| 全油门提速（v_cruise=12） | 08 场景 vmax 仍 4.99 m/s（该场景限速），但 L1 实测可达 8.33 m/s |
+
+---
+
+## 11. 尚未完成
+
+- 倒车标定执行（`tools/calib_reverse.py` 已就绪未跑）→ 22/23/24、21 两段式摆正。
+- `parking_plan` 接入 `ParkTask`（预对齐 + 倒车段跟踪）。
+- 超车状态机接入 14/15 并真机验证。
+- L1 元素边界修复 + 重跑；L2–L5 未探测。
+- VLA 真机帧识别（需真实帧 + 期望结果）。
+- 多车协同：仅离线。
+- 18 道遥测通过场景的官方 UI 确认。
+
+---
+
+## 12. 需要继续优化/重构
+
+- `aic/tasks.py` 已偏大（~600 行），可把 ParkTask/超车分支拆到独立模块。
+- `build_path` 的补点策略需配合「元素跳变检测」（`|ΔP|>5 m` 分段），两者应统一在 `RoutePath` 层。
+- `scene.py` 的 `else` 覆盖问题已修，但 `end_reason` 语义仍建议改为枚举。
+- 计分板验收判据仍是通用阈值（压线/a_min/到达），需按题定制（泊车判航向、超车判真实超越、路口判信号灯…）。
+
+---
+
+## 13. 下一位 Agent 优先任务（按收益排序）
+
+1. **跑 `tools/calib_reverse.py`**（约 1 分钟）→ 获得 R 档速度/转向/换挡延迟 → 决定 22 是否可行。
+2. **接入泊车规划**：用 `parking_plan.pre_align_pose` 生成预对齐位姿，接入 `ParkTask` 的 ALIGN/INSERT，目标 21 航向 ≤5°、位置 ≤0.2 m；再用 `path_collision_free` 复核后试 22。
+3. **L1 修复**：在 `RoutePath` 检测 `|ΔP|>5 m` 元素边界，分段跟踪 + 边界前后重置曲率窗口；重跑 `--scene lianxu --timeout 400`。
+4. **超车接入**：按 `aic/overtake.py` 的 3 行伪代码在 14 分支接入 `OvertakeMachine` + `LaneGraph`，真机跑 14。
+5. **VLA 真机**：跑 `vla_TextNavParking` 一帧存图（`logs/` 下已有快照机制），用 `aic/vla.py` 的 `read_frames` + `StubOCR(注入已知文本)` 验证解析链路，再评估离线 OCR 安装。
+6. 全部改动后回归 01/02/16（420 分不得退化）。
+
+---
+
+## 14. 推荐实施顺序
+
+`倒车标定 → 21 预对齐/倒车 → 21 复测 → 22 → 23/24 → L1 修复 → L1 复测 → 超车 14 → 15 → VLA 真机 → 连续 L2–L5 → 多车（待场景）`
+
+---
+
+## 15. 开发限制与注意事项
+
+1. 只能使用官方合法接口字段；**禁止**修改仿真器/评分器、读取裁判真值、硬编码答案、利用评分漏洞。
+2. 不得虚构成绩：官方分必须是 `Player.log` 的 `总分:` 或人工 UI 确认；遥测推算不得计入官方。
+3. 仿真端口唯一：同一时间只允许一个 `SmartCar.exe`；每轮前 `taskkill /IM SmartCar.exe /F`，结束后 `_graceful_close`。
+4. 保留基线：`v1-straight-110`、`1165e6b`、`08ad698` 不得破坏；公共模块改动后必须回归 01/02/16。
+5. 不要关闭系统安全防护、不要修改其他项目、不要付费或上传本地数据。
+6. 泊车/超车等核心算法变更需保留为**独立候选 + 审查材料**（`DESIGN_*.md`、`CALIB_STEER.md`），由参赛者最终审查。
+7. 每次真实测试后更新 `PROGRESS.md` / `SCOREBOARD.csv` / `EXPERIMENT_LOG.jsonl` 并提交检查点。
+
+---
+
+## 16. Git 与远程
+
+- 当前分支：`master`（本地仓库，`git branch -vv` 显示无上游）
+- 最新提交：`fe81c73 feat: parallel modules A(vla 22 tests) B(parking_plan 9) C(overtake 11) D(fleet 7); 74 tests green`
+- 本轮前序提交：`4f1b7f7`（L1 路径修复）、`1f0077d`（L1 探测/极速修正/多车资源结论）
+- 历史基线 tag：`v1-straight-110`
+- **远程仓库：本仓库当前未配置任何 remote**（`git remote -v` 为空）。推送到 `origin aerospaceboy` 需要先提供仓库 URL，见第 17 节。
+
+---
+
+## 17. 给下一位 Agent 的接手说明
+
+1. **先跑一次 `python -m pytest tests -q`（应 74 passed）**，确认环境完好。
+2. **再跑一次 01 回归**：`python run_scene.py --scene straight --rounds 1`，期望官方 **110**（会写入 `logs/runs/`）。若不为 110，先排查再动其他模块。
+3. 阅读顺序：本文件 → `SCOREBOARD.csv`（每题状态）→ `KNOWN_ISSUES.md`（#13–16 是本轮新结论）→ `CALIB_STEER.md` → `DESIGN_PARKING.md`§8 / `DESIGN_OVERTAKE.md`。
+4. 不要重读历史报告（`PHASE*_REPORT.md`、`HANDOFF*.md`、`ALGORITHM_STRAIGHT.md` 仅作背景）；以代码和 `logs/runs` 证据为准。
+5. 每完成一项：更新 `SCOREBOARD.csv`/`PROGRESS.md`/`EXPERIMENT_LOG.jsonl` → `git add -A && git commit`。
+6. 官方得分人工确认清单在 `HUMAN_ACTIONS.md`，不要因为缺少 UI 分而停开发。
