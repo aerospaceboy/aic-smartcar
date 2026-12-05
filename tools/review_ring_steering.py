@@ -22,6 +22,10 @@ def summarize(folder):
         if abs(steer) >= .8 and (not signs or signs[-1][0] != (steer > 0)):
             signs.append((steer > 0, float(row["sim_t"])))
     errors = np.array([float(row["e"]) for row in moving])
+    event_fields = ("sim_t", "s", "v", "a", "v_target", "e", "thr", "brk",
+                    "throttle_feedback", "brake_feedback")
+    accel_events = [{k: float(row[k]) if row[k] else None for k in event_fields}
+                    for row in rows if abs(float(row["a"])) > 5]
     return {
         "run": folder.name, "revision": summary.get("code_revision"),
         "csv_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "moving_frames": len(moving),
@@ -32,6 +36,7 @@ def summarize(folder):
         "max_abs_lateral_error_m": max(abs(errors), default=None),
         "full_footprint_overlap": summary["acceptance"].get("full_footprint_line_overlap_frames"),
         "arrived": summary["arrived"], "seconds": summary["task_time_s"], "accel_over_5": summary["a_over_5"],
+        "telemetry_accel_over_5_frames": accel_events,
     }
 
 

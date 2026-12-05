@@ -14,7 +14,141 @@
     },
     "arrived": true,
     "seconds": 133.998,
-    "accel_over_5": 11
+    "accel_over_5": 11,
+    "telemetry_accel_over_5_frames": [
+      {
+        "sim_t": 25.599,
+        "s": 42.264,
+        "v": 1.326,
+        "a": 5.46,
+        "v_target": 1.099,
+        "e": 0.003,
+        "thr": 0.0,
+        "brk": 0.0295,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.013
+      },
+      {
+        "sim_t": 29.213,
+        "s": 46.718,
+        "v": 1.011,
+        "a": 5.939,
+        "v_target": 1.551,
+        "e": -0.381,
+        "thr": 0.0151,
+        "brk": 0.0,
+        "throttle_feedback": 0.017,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 50.622,
+        "s": 124.038,
+        "v": 3.574,
+        "a": -5.159,
+        "v_target": 3.498,
+        "e": -0.525,
+        "thr": 0.012,
+        "brk": 0.0,
+        "throttle_feedback": 0.009,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 80.183,
+        "s": 247.684,
+        "v": 4.212,
+        "a": -5.34,
+        "v_target": 5.0,
+        "e": 0.649,
+        "thr": 0.0255,
+        "brk": 0.0,
+        "throttle_feedback": 0.025,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 87.573,
+        "s": 279.455,
+        "v": 4.339,
+        "a": -5.04,
+        "v_target": 1.5,
+        "e": -0.86,
+        "thr": 0.023,
+        "brk": 0.0,
+        "throttle_feedback": 0.02,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 116.633,
+        "s": 400.523,
+        "v": 2.951,
+        "a": -5.074,
+        "v_target": 2.218,
+        "e": -0.623,
+        "thr": 0.003,
+        "brk": 0.0,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.012
+      },
+      {
+        "sim_t": 118.573,
+        "s": 404.809,
+        "v": 1.747,
+        "a": 5.49,
+        "v_target": 1.353,
+        "e": 0.01,
+        "thr": 0.0,
+        "brk": 0.0,
+        "throttle_feedback": 0.013,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 119.508,
+        "s": 406.37,
+        "v": 1.609,
+        "a": 5.16,
+        "v_target": 1.319,
+        "e": 0.041,
+        "thr": 0.0,
+        "brk": 0.0101,
+        "throttle_feedback": 0.013,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 119.542,
+        "s": 406.429,
+        "v": 1.814,
+        "a": 6.147,
+        "v_target": 1.322,
+        "e": 0.053,
+        "thr": 0.0,
+        "brk": 0.0249,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.01
+      },
+      {
+        "sim_t": 122.853,
+        "s": 411.478,
+        "v": 1.626,
+        "a": 6.48,
+        "v_target": 1.425,
+        "e": -0.171,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 133.262,
+        "s": 440.196,
+        "v": 4.059,
+        "a": -5.35,
+        "v_target": 3.146,
+        "e": -0.614,
+        "thr": 0.003,
+        "brk": 0.0,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.016
+      }
+    ]
   },
   {
     "run": "200026_huandaoshirushichu_r1",
@@ -29,7 +163,93 @@
     "full_footprint_overlap": {},
     "arrived": true,
     "seconds": 130.858,
-    "accel_over_5": 7
+    "accel_over_5": 7,
+    "telemetry_accel_over_5_frames": [
+      {
+        "sim_t": 27.468,
+        "s": 42.309,
+        "v": 1.316,
+        "a": 5.539,
+        "v_target": 1.075,
+        "e": 0.002,
+        "thr": 0.0,
+        "brk": 0.0303,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.013
+      },
+      {
+        "sim_t": 31.478,
+        "s": 47.085,
+        "v": 1.131,
+        "a": 5.227,
+        "v_target": 2.853,
+        "e": -0.009,
+        "thr": 0.017,
+        "brk": 0.0,
+        "throttle_feedback": 0.017,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 114.986,
+        "s": 404.533,
+        "v": 1.53,
+        "a": 5.015,
+        "v_target": 1.386,
+        "e": 0.023,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 118.866,
+        "s": 409.802,
+        "v": 1.423,
+        "a": 5.549,
+        "v_target": 1.37,
+        "e": 0.006,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 120.136,
+        "s": 411.476,
+        "v": 1.366,
+        "a": 5.701,
+        "v_target": 1.426,
+        "e": -0.142,
+        "thr": 0.0,
+        "brk": 0.0136,
+        "throttle_feedback": 0.013,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 121.376,
+        "s": 413.203,
+        "v": 1.538,
+        "a": 6.93,
+        "v_target": 1.442,
+        "e": -0.182,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 122.579,
+        "s": 414.838,
+        "v": 1.472,
+        "a": 6.0,
+        "v_target": 1.541,
+        "e": -0.103,
+        "thr": 0.0,
+        "brk": 0.0103,
+        "throttle_feedback": 0.013,
+        "brake_feedback": 0.0
+      }
+    ]
   },
   {
     "run": "200348_huandaoshirushichu_r1",
@@ -44,6 +264,44 @@
     "full_footprint_overlap": {},
     "arrived": true,
     "seconds": 122.138,
-    "accel_over_5": 3
+    "accel_over_5": 3,
+    "telemetry_accel_over_5_frames": [
+      {
+        "sim_t": 25.798,
+        "s": 44.087,
+        "v": 1.292,
+        "a": 5.49,
+        "v_target": 1.165,
+        "e": -0.013,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 109.994,
+        "s": 408.918,
+        "v": 1.535,
+        "a": 5.851,
+        "v_target": 1.509,
+        "e": 0.009,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      {
+        "sim_t": 111.263,
+        "s": 410.748,
+        "v": 1.518,
+        "a": 5.281,
+        "v_target": 1.443,
+        "e": -0.014,
+        "thr": 0.0,
+        "brk": 0.02,
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      }
+    ]
   }
 ]
