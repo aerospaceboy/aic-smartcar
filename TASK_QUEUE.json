@@ -1355,7 +1355,14 @@
         "stop": "各轮独立训练结束或原有保护退出"
       }
     ],
-    "score_source_verification": "logs/continuous-sprint-score-source.json"
+    "score_source_verification": "logs/continuous-sprint-score-source.json",
+    "l3_preintegration_draft": {
+      "file": "logs/l3-guarded-recovery-proposed.patch",
+      "sha256": "2fddc1c49b73448ffdfc1d37d62e5634a14877ee508d46e732682f95582cab84",
+      "status": "historical isolated draft",
+      "integrated_candidate": "0452f0d",
+      "real_validation": "174404_lianxu3_r1"
+    }
   },
   "verification_at_992e04a": {
     "unit_tests": 151,
