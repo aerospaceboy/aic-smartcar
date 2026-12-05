@@ -1288,6 +1288,30 @@
         "perception_task_completed": false,
         "evidence": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/summary.json",
         "paired_review": "logs/vla/20261205_180705_851499_vla_ZoneComplianceCheck/stationary_light_paired_review.json"
+      },
+      "180746_lianxu2_r1": {
+        "scene": "lianxu2",
+        "launch_revision": "469314c1547dd8a961d23d80eb994604e6ef5cc0",
+        "validated_checkpoints": 6,
+        "brake_trigger": {
+          "at_local_staging_window": true,
+          "obstacle_envelope_active": false
+        },
+        "goal_distance_m": 16.913,
+        "parked_window": {
+          "elapsed_sim_s": 1.209,
+          "elapsed_wall_s": 1.203,
+          "complete": true
+        },
+        "fresh_matching_slots": 1,
+        "observed_neighbor_vehicles": 2,
+        "sweep_checks": 33,
+        "first_sweep_rejection": "第 2 段 s=1.59 m 处与障碍物 0 净距 0.175 m < 0.180 m",
+        "sdk_end": null,
+        "training_score": null,
+        "active_retry_requests": 0,
+        "active_skip_requests": 0,
+        "evidence": "logs/runs/180746_lianxu2_r1/summary.json"
       }
     },
     "client_update_evidence": "logs/continuous-training-update-ui.json",
@@ -1338,7 +1362,7 @@
         "task": "continuous-l2-park-fresh",
         "purpose": "末项触发障碍与P后1.2s新鲜轮廓和车位复核",
         "stop": "末项完成或原保护拒绝，无主动跳关",
-        "status": "running",
+        "status": "archived",
         "run": "180746_lianxu2_r1"
       },
       {
@@ -1352,7 +1376,8 @@
         ],
         "purpose": "公共泊车驻车诊断钩子变更后的控制与得分复现",
         "source_candidate": "5ec458a",
-        "stop": "各轮独立训练结束或原有保护退出"
+        "stop": "各轮独立训练结束或原有保护退出",
+        "status": "queued or in progress; see run summaries"
       }
     ],
     "score_source_verification": "logs/continuous-sprint-score-source.json",
