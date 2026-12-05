@@ -36,6 +36,9 @@ def ledger(folder):
             "last_route_s_m": end.get("route_s_m"), "closest_checkpoint_m": closest.get("checkpoint_distance_m"),
             "last_element_clock_s": clock, "sdk_limit_s": time_limit,
             "remaining_on_last_clock_s": round(time_limit-clock,3) if None not in (clock,time_limit) else None,
+            "remaining_before_first_reset_s": (round(time_limit-reset["sdk_time_before_s"],3)
+                                               if time_limit is not None and reset.get("sdk_time_before_s") is not None
+                                               else None),
             "clock_resets": e.get("clock_resets_in_element"), "first_reset": json.dumps(reset) if reset else None,
             "first_candidate_failure": e.get("candidate_failure"),
             "hard_line_frames": json.dumps(overlap) if e.get("frames_with_nearby_lane_geometry") else None,
@@ -43,6 +46,7 @@ def ledger(folder):
             "skip_request_written": int(e["index"] in written_skips),
             "retry_request_written": int(bool(next_retry or (sent and probe.get("action") == "retry"))),
             "skip_ack_observed": (e["index"] in acknowledged_skips if e["index"] in written_skips else None),
+            "rule_points_for_acknowledged_skip": 0 if e["index"] in acknowledged_skips else None,
             "official_element_score": e.get("official_element_score"),
         }
 

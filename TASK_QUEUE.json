@@ -1329,57 +1329,27 @@
   },
   "regression_before_sprint_992e04a": {
     "01": {
-      "evidence": "logs/runs/170729_straight_r1/summary.json",
-      "training_score": 110.0,
+      "evidence": "logs/runs/161625_straight_r1/summary.json",
+      "official_score": 110.0,
       "source": "Player.log",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 26.357,
+      "code_revision": "e5c5b7c1f571ddee1bd070bb75c0b7170354e712",
+      "time_s": 24.651,
       "final_speed_mps": 2.944
     },
     "02": {
-      "evidence": "logs/runs/170824_stop_r1/summary.json",
-      "training_score": 110,
+      "evidence": "logs/runs/161956_stop_r1/summary.json",
+      "official_score": 110.0,
       "source": "ui_confirmation.json",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 19.492,
+      "code_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "time_s": 19.508,
       "final_speed_mps": 0.0
     },
     "16": {
-      "evidence": "logs/runs/170913_shangxiapotingche_r1/summary.json",
-      "training_score": 200.0,
+      "evidence": "logs/runs/161758_shangxiapotingche_r1/summary.json",
+      "official_score": 200.0,
       "source": "Player.log",
-      "code_revision": "77304b1a945f82246d7777430de78e4cf8fef834",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 43.069,
-      "final_speed_mps": -0.003
-    },
-    "21": {
-      "evidence": "logs/runs/173114_chunzhichedaoboche_r1/summary.json",
-      "training_score": 200,
-      "source": "ui_confirmation.json",
-      "code_revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 61.144,
-      "final_speed_mps": 0.0
-    },
-    "22": {
-      "evidence": "logs/runs/173245_pingxingchedaoboche_r1/summary.json",
-      "training_score": 200,
-      "source": "ui_confirmation.json",
-      "code_revision": "3d899a2910ad34f95e1c88510992ef1375abbda8",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 72.137,
-      "final_speed_mps": 0.0
-    },
-    "24": {
-      "evidence": "logs/runs/173655_xiepoboche_r1/summary.json",
-      "training_score": 200,
-      "source": "ui_confirmation.json",
-      "code_revision": "e5576c856d30b4d057d084a28c75cfc2628bff42",
-      "source_candidate": "93115bd52d2413413c470b7fa121c355a31cf994",
-      "time_s": 95.258,
+      "code_revision": "1ddda2592b2a2c7be3513ffe56906cb3e94a8bf2",
+      "time_s": 37.606,
       "final_speed_mps": -0.003
     }
   }
