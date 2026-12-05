@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 import pytest
-from metacar import FunctionZoneResult, ParkingResult, RegionInfo, SceneAPI, VehicleControl, VLATextOutput
+from metacar import FunctionZoneResult, GearMode, ParkingResult, RegionInfo, SceneAPI, VehicleControl, VLATextOutput
 from pydantic import TypeAdapter
 
 from aic.vla import (
@@ -29,7 +29,7 @@ from aic.vla import (
     to_vla_output,
     yellow_board_candidates,
 )
-from aic.vla_observe import inspect_corridor, region_forward_clearance
+from aic.vla_observe import BoardApproach, inspect_corridor, region_forward_clearance
 from tools.run_vla import extract_instruction, published_geometry
 
 
@@ -76,6 +76,31 @@ def test_training_camera_corridor_flags_visible_obstruction() -> None:
     assert inspect_corridor(frame)["clear"]
     frame[335:375, 300:340] = (220, 40, 30)
     assert not inspect_corridor(frame)["clear"]
+
+
+def test_parking_camera_approach_requires_clear_ground_then_brakes_at_occlusion() -> None:
+    region = RegionInfo.model_validate({
+        "id": "parking-test", "type": 0, "posX": 20, "posY": 0, "posZ": 0,
+        "oriX": 0, "oriY": 0, "oriZ": 0, "length": 10, "width": 6,
+    })
+    probe = BoardApproach(4.0, [region], parking_area=True)
+    frame = np.full((480, 640, 3), (120, 144, 155), dtype=np.uint8)
+    camera = SimpleNamespace(id="0", frame=frame)
+    message = SimpleNamespace(pose_gnss=SimpleNamespace(pos_x=0.0, pos_y=0.0, ori_z=0.0),
+                              main_vehicle=SimpleNamespace(speed=0.0, length=4.8, width=2.2))
+    for time in (0.6, 0.7):
+        assert probe.step(message, [camera], time).gear is GearMode.PARKING
+    assert probe.step(message, [camera], 0.8).gear is GearMode.DRIVE
+    assert probe.travel_limit == 4.0 and probe.visual["board_px"] is None
+    edge = probe.evidence()["parking_region_edges"][0]
+    assert edge["forward_clearance_m"] == 15.0
+    assert edge["footprint_guarded_clearance_m"] < 11.0
+
+    frame[330:400, 280:360] = (220, 40, 30)
+    message.main_vehicle.speed = 0.2
+    control = probe.step(message, [camera], 0.9)
+    assert probe.phase == "stopping" and "近地遮挡" in probe.reason
+    assert control.gear is GearMode.DRIVE and control.brake > 0 and control.throttle == 0
 
 
 def test_read_frames_from_camera_frames() -> None:

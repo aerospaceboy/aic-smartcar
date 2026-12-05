@@ -1,4 +1,4 @@
-"""Bounded training-only camera approach to a visibly posted function zone."""
+"""Bounded training-only camera approach outside published regions."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from .launch_stop import HoldStop, PulseCreep
 from .vla import yellow_board_candidates
 
 
-def region_forward_clearance(x: float, y: float, yaw: float, region) -> float | None:
+def region_forward_clearance(x: float, y: float, yaw: float, region, padding_m: float = 0.0) -> float | None:
     """Intersect the forward ray with a public rectangular region boundary."""
     angle = -math.radians(region.ori_z)
     dx, dy = x - region.pos_x, y - region.pos_y
@@ -21,6 +21,7 @@ def region_forward_clearance(x: float, y: float, yaw: float, region) -> float | 
     direction = (math.cos(yaw - angle), math.sin(yaw - angle))
     near, far = -math.inf, math.inf
     for point, rate, half in zip(local_start, direction, (region.length / 2, region.width / 2)):
+        half += padding_m
         if abs(rate) < 1e-8:
             if abs(point) > half:
                 return None
@@ -46,12 +47,16 @@ def inspect_corridor(image: np.ndarray) -> dict:
 class BoardApproach:
     """Capture a closer view while remaining outside the published zone."""
 
-    def __init__(self, distance: float, regions):
+    def __init__(self, distance: float, regions, *, parking_area: bool = False):
         self.requested = distance
-        self.regions = [region for region in regions if region.type is RegionType.FUNCTION_ZONE]
+        self.parking_area = parking_area
+        types = ({RegionType.NORMAL_PARKING, RegionType.RESTRICTED_PARKING} if parking_area
+                 else {RegionType.FUNCTION_ZONE})
+        self.regions = [region for region in regions if region.type in types]
         self.pose = None
         self.travel_limit = 0.0
         self.start_clearance = None
+        self.start_parking_edges = []
         self.distance = 0.0
         self.max_speed = 0.0
         self.max_abs_acceleration = 0.0
@@ -84,20 +89,31 @@ class BoardApproach:
         if image is not None and self.phase in {"wait_visual", "approach"}:
             self.last_frame = now
             self.visual = inspect_corridor(image)
-            self.valid_frames = self.valid_frames + 1 if self.visual["clear"] and self.visual["board_px"] else 0
+            visual_ok = self.visual["clear"] and (self.parking_area or self.visual["board_px"])
+            self.valid_frames = self.valid_frames + 1 if visual_ok else 0
 
         if self.phase == "wait_visual" and self.valid_frames >= 3 and now >= 0.5:
             distances = [region_forward_clearance(pose.pos_x, pose.pos_y, yaw, region) for region in self.regions]
             self.start_clearance = min((distance for distance in distances if distance is not None), default=None)
             if self.start_clearance is not None:
                 self.travel_limit = min(self.requested, self.start_clearance - main.length / 2 - 2.0)
+            if self.parking_area:
+                padding = math.hypot(main.length, main.width) / 2 + 2.0
+                guarded = [region_forward_clearance(pose.pos_x, pose.pos_y, yaw, region, padding)
+                           for region in self.regions]
+                self.start_parking_edges = [
+                    {"id": region.id, "type": region.type.name, "forward_clearance_m": raw,
+                     "footprint_guarded_clearance_m": reserved}
+                    for region, raw, reserved in zip(self.regions, distances, guarded)
+                ]
+                self.travel_limit = min(self.travel_limit, min((d for d in guarded if d is not None), default=0.0))
             if self.travel_limit < 0.75:
                 self.stop("公开区域边界未证实足够接近空间")
             else:
                 self.pose = (pose.pos_x, pose.pos_y, yaw)
                 self.phase = "approach"
         if self.phase == "wait_visual" and now > 4.0:
-            self.stop("未持续看到说明牌与清晰近地通道")
+            self.stop("未持续看到清晰近地通道" if self.parking_area else "未持续看到说明牌与清晰近地通道")
 
         if self.pose is not None:
             x0, y0, yaw0 = self.pose
@@ -106,14 +122,23 @@ class BoardApproach:
             cross = -dx * math.sin(yaw0) + dy * math.cos(yaw0)
             yaw_error = abs(math.atan2(math.sin(yaw - yaw0), math.cos(yaw - yaw0)))
         if self.phase == "approach":
+            parking_edges = []
+            if self.parking_area:
+                padding = math.hypot(main.length, main.width) / 2 + 2.0
+                parking_edges = [region_forward_clearance(pose.pos_x, pose.pos_y, yaw, region, padding)
+                                 for region in self.regions]
             if speed > 0.9:
                 self.stop("车速超出观测窗口")
             elif abs(cross) > 0.22 or yaw_error > math.radians(4):
                 self.stop("位姿超出观测窗口")
             elif self.max_abs_acceleration > 5.0:
                 self.stop("帧间速度变化超出加速度观测窗口")
-            elif now - self.last_frame > 0.45 or not self.visual["clear"] or not self.visual["board_px"]:
-                self.stop("相机失新、疑似近地遮挡或说明牌失去观测")
+            elif now - self.last_frame > 0.45 or not self.visual["clear"]:
+                self.stop("相机失新或疑似近地遮挡")
+            elif not self.parking_area and not self.visual["board_px"]:
+                self.stop("说明牌失去观测")
+            elif any(edge is not None and edge <= 0.25 for edge in parking_edges):
+                self.stop("达到停车区域车身安全边界")
             elif self.distance >= self.travel_limit - 0.25:
                 self.stop("达到接近采样距离")
             else:
@@ -129,8 +154,11 @@ class BoardApproach:
         return VehicleControl(gear=GearMode.PARKING, brake=0.0, throttle=0.0, steering=0.0)
 
     def evidence(self) -> dict:
-        return {"phase": self.phase, "reason": self.reason, "requested_m": self.requested,
+        evidence = {"phase": self.phase, "reason": self.reason, "requested_m": self.requested,
                 "travel_limit_m": round(self.travel_limit, 3), "distance_m": round(self.distance, 3),
                 "start_region_clearance_m": self.start_clearance, "max_speed_mps": round(self.max_speed, 3),
                 "max_frame_speed_derivative_mps2": round(self.max_abs_acceleration, 3),
                 "last_visual": self.visual}
+        if self.parking_area:
+            evidence["parking_region_edges"] = self.start_parking_edges
+        return evidence

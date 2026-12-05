@@ -89,7 +89,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
         raise FileNotFoundError(f"仿真场景未安装 {exe}")
     out = ROOT / "logs" / "vla" / f"{datetime.now():%Y%m%d_%H%M%S_%f}_{args.scene}"
     out.mkdir(parents=True)
-    summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": not args.approach_board,
+    approach_distance = args.approach_board or args.approach_parking
+    summary = {"scene": args.scene, "capture_only": ocr is None, "parked_probe": not approach_distance,
                "transport_sent": 0, "outputs": [], "images": [], "reason": "", "official_score": None}
     summary["text_output_format"] = "structured_phrases" if args.structured_phrases else "legacy"
     summary["code"] = code_snapshot("tools/run_vla.py")
@@ -146,8 +147,9 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             static = api.get_scene_static_data()
             if static.vla_extension is None:
                 raise RuntimeError("SDK 未报告 VLA 扩展")
-            if args.approach_board:
-                approach = BoardApproach(args.approach_board, static.vla_extension.regions)
+            if approach_distance:
+                approach = BoardApproach(approach_distance, static.vla_extension.regions,
+                                         parking_area=bool(args.approach_parking))
             navigation_inputs = {
                 "source": "MetaCar SceneStaticData.vla_extension, pose_gnss and PARKING_SLOT observations",
                 "route_point_count": len(static.route),
@@ -249,7 +251,8 @@ def run_live(args, ocr: LocalOCR | None) -> int:
             summary["official_score"], summary["score_source"] = parse_score(started, player_log_before)
             summary["ocr_queued_remaining"] = len(ocr_views)
             if approach is not None:
-                summary["board_approach"] = approach.evidence()
+                key = "parking_approach" if args.approach_parking else "board_approach"
+                summary[key] = approach.evidence()
             if PLAYER_LOG.exists() and PLAYER_LOG.stat().st_mtime >= started:
                 shutil.copy2(PLAYER_LOG, out / "Player.log")
             if navigation_inputs is not None:
@@ -268,14 +271,17 @@ def run_live(args, ocr: LocalOCR | None) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", choices=VLA_SCENES, default="vla_TextNavParking")
-    parser.add_argument("--capture-only", action="store_true", help="采集合法 SDK 画面并保持驻车")
+    parser.add_argument("--capture-only", action="store_true", help="采集合法 SDK 画面，默认保持驻车")
     parser.add_argument("--image", type=Path, help="对单张本地图像做离线 OCR，完全不启动仿真器")
     parser.add_argument("--structured-phrases", action="store_true",
                         help="启用独立格式候选，保留 OCR 的时间前缀、停车动作和速度约束")
     parser.add_argument("--secs", type=float, default=16.0)
     parser.add_argument("--max-images", type=int, default=30)
-    parser.add_argument("--approach-board", type=float, default=0.0, metavar="M",
-                        help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
+    approaches = parser.add_mutually_exclusive_group()
+    approaches.add_argument("--approach-board", type=float, default=0.0, metavar="M",
+                            help="功能区培训观察用，验证视觉近地通道并在区域外向说明牌接近至多 4 m")
+    approaches.add_argument("--approach-parking", type=float, default=0.0, metavar="M",
+                            help="停车区培训观察用，验证视觉近地通道并在公开停车区域外接近至多 4 m")
     args = parser.parse_args()
     if args.secs <= 0 or args.max_images < 1:
         parser.error("--secs 和 --max-images 必须为正数")
@@ -285,6 +291,10 @@ def main() -> int:
         parser.error("--approach-board 必须在 0 到 4 m 之间")
     if args.approach_board and (args.scene != "vla_ZoneComplianceCheck" or not args.capture_only or args.image):
         parser.error("--approach-board 仅支持功能区 --capture-only 训练观察")
+    if not 0.0 <= args.approach_parking <= 4.0:
+        parser.error("--approach-parking 必须在 0 到 4 m 之间")
+    if args.approach_parking and (args.scene != "vla_IllegalParkingDetection" or not args.capture_only or args.image):
+        parser.error("--approach-parking 仅支持停车区 --capture-only 训练观察")
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     ocr = LocalOCR() if args.image or not args.capture_only else None
     return (recognize_file(ocr, args.image, structured_phrases=args.structured_phrases)

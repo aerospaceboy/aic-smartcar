@@ -1911,10 +1911,138 @@
         "max_kmh": 18.0,
         "end_reason": "脚本时限 75s 到达，任务未验证",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\121227_fuzalukuangchaoche_r1"
+      },
+      {
+        "ts": "2026-12-05T13:34:07",
+        "score": null,
+        "score_source": "未找到结算记录",
+        "tag": "overtake-full-window-15",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "complete": false,
+          "home_lane": "0",
+          "left_lane": "1",
+          "topology": "confirmed",
+          "lanes": {
+            "home": {
+              "id": "0",
+              "width_m": 3.5,
+              "left_neighbor": "1",
+              "right_neighbor": "-1",
+              "left_border": "DASH_LINE",
+              "right_border": "SOLID_LINE"
+            },
+            "left": {
+              "id": "1",
+              "width_m": 3.5,
+              "left_neighbor": "2",
+              "right_neighbor": "0",
+              "left_border": "DASH_LINE",
+              "right_border": "DASH_LINE"
+            }
+          },
+          "initial_traffic": [
+            {
+              "id": -344300,
+              "track": 1,
+              "relative_s_m": 28.46,
+              "offset_m": -0.02,
+              "speed_along_mps": 0.0
+            },
+            {
+              "id": -344300,
+              "track": 2,
+              "relative_s_m": 32.84,
+              "offset_m": 3.5,
+              "speed_along_mps": 0.0
+            }
+          ],
+          "target_id": -344300,
+          "target_track": 1,
+          "states": [
+            {
+              "state": "FOLLOW",
+              "t_s": 0.0,
+              "s_m": 0.0,
+              "target_id": -344300,
+              "target_track": 1,
+              "gap_m": 28.46,
+              "reason": ""
+            },
+            {
+              "state": "CHECK_GAP",
+              "t_s": 6.025,
+              "s_m": 21.55,
+              "target_id": -344300,
+              "target_track": 1,
+              "gap_m": 24.98,
+              "reason": ""
+            }
+          ],
+          "observed_left_lane": false,
+          "observed_pass_clear": false,
+          "observed_return": false,
+          "observed_home_lane_checkpoint": false,
+          "missed_checkpoint": false,
+          "first_blocked_maneuver_budget": {
+            "t_s": 6.059,
+            "s_m": 21.7,
+            "target_track": 1,
+            "available_m": 123.59,
+            "sdk_time_left_s": 23.94,
+            "entry_speed_mps": 4.78,
+            "target_speed_mps": 3.02,
+            "target_gap_m": 24.93,
+            "required_m": 127.64,
+            "required_s": 25.71,
+            "outbound_time_s": 4.48,
+            "passing_time_s": 16.2,
+            "return_and_stabilize_time_s": 5.0,
+            "effective_pass_speed_mps": 5.0,
+            "reason": "insufficient_checkpoint_space"
+          },
+          "last_maneuver_budget": {
+            "t_s": 60.007,
+            "s_m": 76.59,
+            "target_track": 1,
+            "available_m": 68.7,
+            "sdk_time_left_s": -30.01,
+            "entry_speed_mps": 0.03,
+            "target_speed_mps": 0.0,
+            "target_gap_m": 8.33,
+            "required_m": 48.5,
+            "required_s": 49.75,
+            "outbound_time_s": 40.3,
+            "passing_time_s": 4.42,
+            "return_and_stabilize_time_s": 5.0,
+            "effective_pass_speed_mps": 5.0,
+            "reason": "insufficient_sdk_time"
+          },
+          "observed_overlap": false,
+          "observed_outside_lane_pair": false,
+          "min_projected_clearance_m": 1.505,
+          "stopped_preparation_attempts": 0,
+          "maneuver_complete": false,
+          "checkpoint_after_maneuver": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1795,
+          "footprint_frames": 1795,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 60.007,
+        "arrived": false,
+        "a_over_5": 212,
+        "lane": 0,
+        "min_gap": 8.326,
+        "max_kmh": 18.01,
+        "end_reason": "脚本时限 60s 到达，任务未验证",
+        "dir": "F:\\aic智能驾驶\\logs\\runs\\133112_fuzalukuangchaoche_r1"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 301 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 212 帧"
   },
   "chunzhichedaoboche": {
     "runs": [
