@@ -1,0 +1,2 @@
+# Preserve the byte-for-byte inputs referenced by the run SHA-256 manifest.
+* -text
