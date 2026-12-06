@@ -1,0 +1,43 @@
+{
+  "archive": "logs/zero-low-c99a335/vla-early-cut-real.zip",
+  "archive_sha256": "2501faf6ebb0e4bdc2c20fb21295ebb134ec14d38470d9d93262b5b08d701c87",
+  "runs": [
+    {
+      "run": "20261206_105244_101990_vla_IllegalParkingDetection",
+      "scene": "vla_IllegalParkingDetection",
+      "worktree_run_path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-signal-vla-c99a335\\logs\\vla\\20261206_105244_101990_vla_IllegalParkingDetection",
+      "source_revision": "76df47421ec6ae0505cbd651001e281263345f05",
+      "training_score_in_log": 0.0,
+      "sdk_end": null,
+      "launcher_command": "python -B -u tools/run_vla.py --scene vla_IllegalParkingDetection --capture-only --approach-parking 2 --blend-approach --blend-early-cut --settle-after-survey --secs 14 --max-images 48",
+      "files_sha256": {
+        "000_000.00s.png": "61346d8017082f7b3ba686336df275628b6ba9c5454796e350aedf773a852c53",
+        "001_000.00s.png": "e9692cfcc0d2a9ff5b7bad210cd7cd6804e9b7beb98d9daedb557144efbdf15e",
+        "002_000.00s.png": "ad82604f5eb739acd600b9f8a672f54a3374cd7751bb99fca9a10de3abf92f63",
+        "003_000.00s.png": "f741e0ddcb8655c55904522ab69528079600afce3e67b9f0db3438e631874e16",
+        "004_000.82s.png": "e97d12a2df14161d9a2a48fd2ae6050bcc4729b03a5284e86cdfbffc81a95a1b",
+        "005_001.67s.png": "25079b5d9eed435b6cda21551b398b848553fce0164ef6c5f2cd150a276136e2",
+        "006_001.67s.png": "c7b5d7b1966c50146edd10cd9d0513e2283564fb701d1142c578591054aaca85",
+        "007_001.67s.png": "c8703d1e16023a5b1e1c1744fc655add01a890f938da626fbc71356a87bbf704",
+        "008_002.37s.png": "891e751e175aac2a6c99603771a781e7d1f2c0c5583d8297dc2daf49224a9e8f",
+        "009_002.47s.png": "535bd1808af511e001d072b9aa9d27ccec0c49f2164f2cc88363f48e556e9ce6",
+        "010_002.47s.png": "54daabae7d4aa9754a52f9c4b152fdb3920e980b262ae60da45bacb66195646c",
+        "011_002.47s.png": "d27e1a84421b9d7b271843f963ba376f1a3c8c0772132ae74ee660a67b048cdf",
+        "012_003.22s.png": "d01b7022f301c41e1adfec1817a648b102c5cc2ddfe9474bf6b1374b1ba0cee4",
+        "013_003.29s.png": "02ea92656e779b1e5aacb815893b2b3b4adc940d8d48f00ba5dd7405e5192ce7",
+        "014_003.29s.png": "5a3b13ed3d4d2ef2079ab1938ffb11e5cdf4ef64c1e4d219005ac00ea03e2438",
+        "015_003.29s.png": "2707ad8fac2491bdc7fc51853491fad8234ff463e2023af17226591d51fd61eb",
+        "016_004.07s.png": "f4eaf3250242e482361ae72220e4077d4df9c8f87d009cfa3caa74c41ee89073",
+        "017_004.14s.png": "2b5ed02a02b99aeb82f57b9a66f983a990aa53b38affa8917dcaf803e4690ead",
+        "018_004.14s.png": "21f5d8b5d9c0b56b89ccf07cfa63d13749f723d70fa8e7c88b40671b47aa8748",
+        "019_004.14s.png": "09af9bd069e5ad0ead7998ac9d0637871e658d90e0bce62eabda5e19ad42afbb",
+        "navigation_inputs.json": "00e7442d52c76526c6b151d396986ff8ae5eee1cb0c385ddc84cd60717423083",
+        "ocr.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "Player.log": "ed27a4c2fb4cd7697e997a28ccab16cebe4d58fd332219ba4e64b58d9771d250",
+        "stream_end.json": "b17bbe71af6c4e0be35229105097183bef365e2f6a2105a02bcb808fd5d6a4b9",
+        "summary.json": "24b30fb0e3bba5a18be74ea0c1832ad2fcbaa9e671a2f5af1257063160f80a8d",
+        "launcher.log": "9d473eda207072b329a95535d25292c26f23dfbd25fb988bc25e0b8042493d10"
+      }
+    }
+  ]
+}

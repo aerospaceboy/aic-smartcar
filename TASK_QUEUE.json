@@ -2140,19 +2140,16 @@
     "routed_branch": "aerospaceboy",
     "historical_confirmed_training_points": 4720,
     "new_confirmed_training_points": 0,
-    "phase": "real_training_in_progress",
-    "running": true,
-    "active_trial": {
-      "run": "104744_lianxu4_r1",
-      "worktree": "F:/aic-l4-follow-survey",
-      "revision": "803dfd1",
-      "candidate": "guarded-l4-follow-survey"
-    },
+    "phase": "awaiting_guarded_follow_speed_continuation",
+    "running": false,
+    "active_trial": null,
     "staged_evidence": [
       "logs/zero-low-c99a335/stage1-real.json",
       "logs/zero-low-c99a335/scene15-real.json",
       "logs/zero-low-c99a335/sceneL5-real.json",
-      "logs/zero-low-c99a335/route-epoch-ab-real.json"
+      "logs/zero-low-c99a335/route-epoch-ab-real.json",
+      "logs/zero-low-c99a335/sceneL4-follow-real.json",
+      "logs/zero-low-c99a335/vla-early-cut-real.json"
     ],
     "worktrees": {
       "L4_L5": {

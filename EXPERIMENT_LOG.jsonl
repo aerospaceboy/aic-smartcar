@@ -63,3 +63,5 @@
 {"run": "103440_fuzalukuangchaoche_r1", "candidate": "early-window-review", "score": null, "early_windows_surveyed": 166}
 {"run": "20261206_103359_343210_vla_IllegalParkingDetection", "candidate": "brake-preload", "score": 0, "travel_m": 0.238, "peak_difference_acc_mps2": 5.192}
 {"run": "103613_lianxu5_r1", "candidate": "guarded-route-epoch-retry", "completed": 4, "skip": 1, "retry": 0, "score": null, "line_stop_m": 1.612}
+{"run": "104744_lianxu4_r1", "candidate": "guarded-l4-follow-survey", "score": null, "skip": 2, "observed_lead_frames": 451, "distance_after_relocation_m": 13.3, "safety_trigger_speed_mps": 2.204}
+{"run": "20261206_105244_101990_vla_IllegalParkingDetection", "candidate": "brake-preload-early-cut", "score": 0, "travel_m": 0.16, "peak_difference_acc_mps2": 5.16}

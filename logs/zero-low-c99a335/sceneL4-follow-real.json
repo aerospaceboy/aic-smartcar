@@ -1,0 +1,26 @@
+{
+  "archive": "logs/zero-low-c99a335/sceneL4-follow-real.zip",
+  "archive_sha256": "856e980fcc5c24abc5ee7db0a2192f0ccb093c46ddaf50c4409cd7cf8afbe557",
+  "runs": [
+    {
+      "run": "104744_lianxu4_r1",
+      "scene": "lianxu4",
+      "worktree_run_path": "F:\\aic-l4-follow-survey\\logs\\runs\\104744_lianxu4_r1",
+      "source_revision": "803dfd19688ed66c5cb84ff4581f53b5f3287a77",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "python -B -u run_scene.py --scene lianxu4 --continuous-recovery-probe guarded-l4-follow-survey --v-cruise 5.3 --a-lat 1.5 --timeout 360 --settlement-wait 18 --rounds 1 --no-record --tag l4-guarded-follow",
+      "files_sha256": {
+        "01_start_00pct.jpg": "ad3140d82634e2d13d6e6e90f5054be41b32829630c374ff3d05e6a00f1e1c2c",
+        "continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+        "control_report.png": "c300796d1a20e622039ba116261a415ef3b00ae0f64ae063e9f182352864d716",
+        "frames.csv": "d543d4aa074565dae4081870e8667cc476fe572d87440c4db91466db09dd504e",
+        "Player.log": "120bce1fabed0e0164276cd24f83999728a5ef46e522744c8ba0741622e455b9",
+        "recovery_request.json": "17bd45f2ee7ae048353f2a5c7e4bc311147bca4defdb1dd73ea2f932906211d7",
+        "stream_end.json": "4d7897c99dc2cd7f8efcde7d16e230b09f85656a7dea1361ff6b5b6e3fdc0465",
+        "summary.json": "5d0f67a02a14ccf08634b4a5230b418987460f83d83701074f5f2ffbb2cf2f12",
+        "launcher.log": "58714d04f2c92e7fb54e8382f7e44052c4c928d9412fa55f814a03b53f869440"
+      }
+    }
+  ]
+}
