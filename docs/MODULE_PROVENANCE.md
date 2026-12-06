@@ -138,3 +138,7 @@ Codex 添加 --drive-transition-wide 作为最后一个有界的高油门对照�
 
 ## L4 pedal onset training experiment
 AI-authored isolated experiment based on the public 185945 command/echo trace. Uses a slower SDK-time ramp above 0.735, bounded pedal ceilings below the historical 0.821 echo, and early withdrawal on raw motion change. No internal transmission signal or simulator modification. Training research only.
+
+185945 replay: 44 archived source hashes matched bc54d2e (Git bytes or Windows checkout line endings). Raw observation at SDK 30.9123917 s: +12.892 m/s² with 0.821 pedal echo; the next 0.000 echo still coincided with +9.592 m/s². Peak 20.7828 km/h; samples at or above 20 span 0.5715 s under protective braking. The 280-row raw extract and fingerprint check are in logs/l4-settlement-research/20261206-185944/breakthrough-window in the evidence repository. Coverage ends 4.3185 s after onset when recording stopped.
+
+191907: aff82a4, ceiling 0.800, SDK handshake recorded; supervisor stopped on Win32 Escape (scan 1, flags 0), no completed frame export or score. Raw launcher, handshake, partial Player log and supervisor event: logs/l4-settlement-research/20261206-191906. Resume only on explicit authorization; the first ceiling remains unverified.
