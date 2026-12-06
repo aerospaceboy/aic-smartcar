@@ -91,7 +91,7 @@ def main():
     parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
     parser.add_argument("--public-grade-scene", choices=("lianxu5", "lianxu4", "lianxu1", "shangxiapotingche"),
-                        help="Stationary survey of public XYZ route, lanes and stop lines")
+                        help="Stationary survey of public XYZ route and XY lane/stop geometry")
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     parser.add_argument("--drive-history", choices=("settled", "recovered", "capture"),
                         help="Run one low-effort rolling-entry experiment on the protected long straight")

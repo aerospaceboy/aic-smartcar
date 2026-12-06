@@ -19,10 +19,7 @@ def coordinates(points):
 def geometry(static):
     data = scene._sdk_geometry(static)
     data["route_xyz"] = coordinates(static.route)
-    for source, road in zip(static.roads, data["roads"], strict=True):
-        road["stop_line_xyz"] = coordinates(source.stop_line)
-        for original, lane in zip(source.lanes, road["lanes"], strict=True):
-            lane["center_xyz"] = coordinates(original.path_points)
+    # SDK 0.4.0 publishes lane paths and stop lines as Vector2; keep their native XY.
     return data
 
 
@@ -70,10 +67,15 @@ def survey(key, attempt):
                 writer = csv.DictWriter(f, fieldnames=samples[0])
                 writer.writeheader()
                 writer.writerows(samples)
-        if static is not None:
-            save(attempt / "public_geometry.json", geometry(static))
         result["frames"] = len(samples)
-        save(attempt / "survey_result.json", result)
+        try:
+            if static is not None:
+                save(attempt / "public_geometry.json", geometry(static))
+        except Exception as exc:
+            result["geometry_error"] = type(exc).__name__ + ": " + str(exc)
+            raise
+        finally:
+            save(attempt / "survey_result.json", result)
     return 0 if result["reason"] == "stationary_geometry" else 1
 
 
