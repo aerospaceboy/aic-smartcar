@@ -65,3 +65,48 @@ def test_extra_cruise_trim_is_rate_limited_and_absent_under_braking_or_high_late
     assert _bounded_cruise_trim(out, st, feedback, curvature=.035, previous_trim=steady, dt=.033) == 0.
     feedback.brake = .08
     assert _bounded_cruise_trim(out, st, feedback, curvature=0.0, previous_trim=steady, dt=.033) == 0.
+
+
+def test_protective_stop_leaves_drive_and_finishes_parked_for_persistent_body_clearance():
+    from dataclasses import replace
+
+    from aic.l4_turn_pause import TurnGuardPause
+
+    pause = TurnGuardPause(can_rearm=True)
+    obstacle = {"kind": "predicted_obstacle_clearance", "prediction_s": .28}
+    side_line = {"kind": "published_footprint_clearance", "prediction_s": 0.}
+    st = VehicleState(-4064.816, -889.084, -.022, 1.27, 4.775, -.06, 100.184, -.024, 669.816, 31.132)
+    drive = SimpleNamespace(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    first = pause.step(st, drive, obstacle, now=31.132)
+    assert first.vc.gear == GearMode.DRIVE and first.vc.brake > 0 and first.vc.throttle == 0
+    stopped = replace(st, x=-4059.828, y=-889.277, v=.031, a=2., sim_t=32.82)
+    assert pause.step(stopped, drive, side_line, now=32.82).vc.gear == GearMode.PARKING
+    assert pause.step(replace(stopped, v=.078, sim_t=32.9), drive, side_line, now=32.9).vc.gear == GearMode.PARKING
+
+    parked = SimpleNamespace(gear=GearMode.PARKING, throttle=0., brake=1.)
+    for i in range(5):
+        now = 33. + .08 * i
+        result = pause.step(replace(stopped, v=0., a=0., sim_t=now), parked, side_line, now=now)
+        assert result.vc.gear == GearMode.PARKING and result.vc.throttle == 0
+    assert result.failure == "turn_guard_incomplete_parked"
+
+
+def test_transient_conflict_rearms_only_with_clear_corridor_and_drive_feedback():
+    from dataclasses import replace
+
+    from aic.l4_turn_pause import TurnGuardPause
+
+    pause = TurnGuardPause(can_rearm=True)
+    st = VehicleState(1., 0., 0., 0., 0., 0., 1., 0., 90., 1.)
+    obstacle = {"kind": "predicted_obstacle_clearance", "prediction_s": .28}
+    parked = SimpleNamespace(gear=GearMode.PARKING, throttle=0., brake=1.)
+    for i in range(5):
+        now = 1. + .08 * i
+        out = pause.step(replace(st, sim_t=now), parked, obstacle, now=now)
+        assert not out.failure and out.vc.gear == GearMode.PARKING
+    rearm = pause.step(replace(st, sim_t=1.4), parked, None, now=1.4)
+    assert rearm.vc.gear == GearMode.DRIVE and rearm.vc.throttle == 0 and rearm.vc.brake > 0
+    no_feedback = pause.step(replace(st, sim_t=1.48), parked, None, now=1.48)
+    assert no_feedback.vc.throttle == 0
+    feedback = SimpleNamespace(gear=GearMode.DRIVE, throttle=0., brake=.06)
+    assert pause.step(replace(st, sim_t=1.56), feedback, None, now=1.56) is None

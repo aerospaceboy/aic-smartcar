@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 from metacar import GearMode, VehicleControl
 
@@ -11,6 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
+from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
 from .path_tools import AdaptivePurePursuit
@@ -43,6 +45,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.stop_reason = None
         self.park_since = None
+        self.guard_pause = None
+        self.rearmed_station = None
         self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
         turns = [(i, el) for i, el in enumerate(self.elements) if el.name == TURN_NAME]
         if len(turns) != 1:
@@ -115,14 +119,17 @@ class L4CleanTurnTrial(ContinuousTask):
         if st.v > PLANNED_VELOCITY_MPS + .20:
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
-        if not self.profile.is_guarded_ahead(st):
+        guarded = self.profile.is_guarded_ahead(st)
+        if not guarded and self.guard_pause is None:
             self.trim = 0.
             return super().step(msg, st, dt)
-        self.local = self.profile.state_on_profile(st)
-        if self.local is None or not self.profile.guard.can_stop(msg, self.local, self.profile.path, max(.35, st.v)):
-            self.trim = 0.
-            self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1
-            return TaskOutput(self.ctrl.brake_cmd(.13), note="保留制动包络，等待当前可核验路线")
+        self.local = self.profile.state_on_profile(st) if guarded else None
+        conflict = ({"kind": "unverified_local_projection"} if self.local is None else
+                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, max(.35, st.v)))
+        if conflict is not None or self.guard_pause is not None:
+            paused = self._step_guard_pause(msg, st, conflict)
+            if paused is not None:
+                return paused
 
 
         out = super().step(msg, st, dt)
@@ -141,3 +148,27 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
         return out
+
+    def _step_guard_pause(self, msg, st, conflict):
+        self.trim = 0.
+        if conflict is not None:
+            self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1
+            record = dict(conflict, sim_t=round(st.sim_t, 3), s_m=round(st.s, 3),
+                          xy=[round(st.x, 3), round(st.y, 3)], speed_mps=round(st.v, 3))
+            self.route_trial.setdefault("first_guard_refusal", record)
+            if conflict.get("prediction_s") == 0. and conflict["kind"] == "published_footprint_clearance":
+                self.route_trial.setdefault("first_current_footprint_refusal", record)
+        if self.guard_pause is None:
+            self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
+        paused = self.guard_pause.step(st, msg.main_vehicle, conflict, now=time.monotonic())
+        if paused is None:
+            self.rearmed_station = st.s
+            self.guard_pause = None
+            self.ctrl.lon.reset()
+            self.experimental_pp.reset()
+        elif paused.failure:
+            self.stop_reason = paused.failure
+            self.route_trial["state"] = paused.failure
+        else:
+            self.route_trial["state"] = "waiting_guard_clearance"
+        return paused

@@ -91,7 +91,10 @@ class ForwardEnvelope:
         return None
 
     def can_stop(self, msg, st, path, speed):
-        """Check the straight and route-following swept stops against observed traffic."""
+        return self.first_stop_conflict(msg, st, path, speed) is None
+
+    def first_stop_conflict(self, msg, st, path, speed):
+        """Report the first rejected footprint or public obstacle in either stopping rollout."""
         horizon = REACTION_S + speed / STOP_DECEL_MPS2
         distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
         objects = []
@@ -100,7 +103,8 @@ class ForwardEnvelope:
                 continue
             fields = (obj.pos_x, obj.pos_y, obj.vel_x, obj.vel_y, obj.ori_z, obj.length, obj.width)
             if not all(map(math.isfinite, fields)) or min(obj.length, obj.width) <= 0:
-                return False
+                return {"kind": "invalid_obstacle_geometry", "obstacle_id": getattr(obj, "id", None),
+                        "obstacle_type": obj.type.name}
             if math.hypot(st.x - obj.pos_x, st.y - obj.pos_y) <= 24 + horizon * math.hypot(obj.vel_x, obj.vel_y):
                 objects.append((obj, VehicleFootprint(obj.length, obj.width)))
 
@@ -118,12 +122,16 @@ class ForwardEnvelope:
             target.y += st.y - base_y
             for pose in (straight, target) if travel > 0 else (st,):
                 if not self.legal_footprint(pose):
-                    return False
+                    return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
+                            "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}
                 ego = pose.x, pose.y, pose.yaw
                 for obj, body in objects:
                     heading = -math.radians(obj.ori_z)
                     for offset in (0.0, t) if t > 0 else (0.0,):
                         points = body.corners(obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset, heading)
-                        if self.body.aabb_overlap(to_local(ego, points)) < OBSTACLE_MARGIN_M:
-                            return False
-        return True
+                        clearance = self.body.aabb_overlap(to_local(ego, points))
+                        if clearance < OBSTACLE_MARGIN_M:
+                            return {"kind": "predicted_obstacle_clearance", "obstacle_id": getattr(obj, "id", None),
+                                    "obstacle_type": obj.type.name, "prediction_s": round(t, 3),
+                                    "clearance_m": round(clearance, 3)}
+        return None
