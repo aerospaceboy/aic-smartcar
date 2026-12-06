@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
-from .official_feedback_trial import OfficialFeedbackTrial, straight_reserve
+from .official_feedback_trial import OfficialFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
@@ -222,6 +222,7 @@ class L4CleanTurnTrial(ContinuousTask):
             self.history_trial = DriveHistoryTrial(probe_drive_transition.removeprefix("history-"))
             self.drive_calibration = None
         self.official_trial = None
+        self.official_stop_since = None
         if probe_drive_transition in ("example-25", "example-30"):
             self.official_trial = OfficialFeedbackTrial(int(probe_drive_transition.split("-")[1]))
             self.drive_calibration = None
@@ -465,6 +466,7 @@ class L4CleanTurnTrial(ContinuousTask):
         raw_a = (st.v-old[1])/raw_dt if old is not None and raw_dt>0 else st.a
         raw = replace(st,sim_t=clock,a=raw_a)
         reserve = None
+        approaching_end = False
         reason = ""
         permitted = min(60./3.6 if self.speed_limit is None else self.speed_limit, out.v_target, self.clearance_cap)
         if trial.result is None:
@@ -473,15 +475,22 @@ class L4CleanTurnTrial(ContinuousTask):
                 reason = "route_speed_gear_or_clearance"
             else:
                 reason,reserve = straight_reserve(msg,local,self.profile.path,self.profile.guard)
+                if not reason and trial.started is not None:
+                    # Start the service stop while the entire mandatory stopping corridor
+                    # still passes. A failure inside that corridor remains an emergency.
+                    preview, _ = straight_reserve(msg, local, self.profile.path,
+                                                  self.profile.guard, preview_seconds=1.)
+                    approaching_end = bool(preview)
                 self.frame_age_s = self.frame_backlog.observe(st.sim_t,time.monotonic())
                 if self.frame_age_s>FRESH_FRAME_BACKLOG_S:
                     reason="reserve_telemetry_freshness"
                 if self.frame_age_s>MAX_FRAME_BACKLOG_S:
                     return self._brake_stale_frame(msg,st,self.frame_age_s)
-        demand = trial.step(raw,car,raw_dt,reason=reason,limit=permitted)
+        demand = trial.step(raw,car,raw_dt,reason=reason,limit=permitted,approaching_end=approaching_end)
         self.command_trace.update(official_phase=trial.phase, official_goal_kmh=3.6*trial.target,
                                   official_raw_throttle=trial.raw_effort, official_condition=reason,
                                   official_braking_reserve_m=reserve, official_request=demand,
+                                  official_approaching_end=approaching_end,
                                   official_raw_a=raw_a, comfort_over_5=trial.comfort_over_5)
         if trial.started is not None:
             self.route_trial.setdefault("official_start_s",trial.started)
@@ -489,6 +498,24 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial["official_result"] = trial.result
             if trial.emergency:
                 return self._hold(msg,st,"official_guard_"+trial.result)
+            if trial.started is not None and st.v >= .06:
+                if self.official_stop_since is None:
+                    self.official_stop_since = clock
+                    self.diagnostic_brake = max(self.diagnostic_brake, trial.brake)
+                stop_age = clock - self.official_stop_since
+                condition, distance = straight_reserve(msg, local, self.profile.path, self.profile.guard)
+                self.command_trace["official_exit_reserve_m"] = distance
+                if not condition and (not 0. < raw_dt <= MAX_FRAME_BACKLOG_S
+                                      or car.gear != GearMode.DRIVE or st.v > STAGE_SPEED_CEILING
+                                      or raw_a > 2.7 or (stop_age > .12 and car.throttle > .002)
+                                      or (stop_age > .30 and car.brake < .016)):
+                    condition = "unconfirmed_service_stop"
+                if condition:
+                    self.route_trial.setdefault("official_exit_guard", condition)
+                    return self._hold(msg, st, "official_exit_guard_" + condition)
+                self.frame_age_s = self.frame_backlog.observe(st.sim_t, time.monotonic())
+                if self.frame_age_s > MAX_FRAME_BACKLOG_S:
+                    return self._brake_stale_frame(msg, st, self.frame_age_s)
             return self._finish_drive_diagnostic(msg,st,dt,out,trial.result)
         if demand is not None:
             throttle,brake=demand

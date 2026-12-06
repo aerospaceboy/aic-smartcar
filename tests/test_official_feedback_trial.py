@@ -79,3 +79,13 @@ def test_swept_rectangle_rejects_approach_and_crossing_and_obeys_line_check():
     assert check(15.,8.,0.)==""
     guard._clear_lines=lambda *a:False
     assert check(15.,8.,0.)=="road_or_stop_line_in_reserve"
+
+
+def test_early_window_end_uses_service_stop_only_inside_a_verified_reserve():
+    state = N(sim_t=.633, v=4.783, a=0.)
+    pedals = N(throttle=.034, brake=0.)
+    for condition in ("", "obstacle_in_braking_reserve"):
+        trial = active()
+        assert trial.step(state, pedals, 1/30, reason=condition, limit=8.33, approaching_end=True) is None
+        assert trial.emergency == bool(condition)
+        assert trial.result == (condition or "approaching_end_of_verified_straight")

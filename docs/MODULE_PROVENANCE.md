@@ -156,3 +156,5 @@ AI-assisted training experiment using the existing SmartCar foreground Escape mo
 ### 2026-12-06 公开纵向速度反馈训练对照
 
 `aic/official_feedback_trial.py`、对应接入和验证由 Codex 辅助设计实现，限独立研究分支。速度反馈取自 [MetaCar 0.4.0 官方公开示例](https://autodrive-api-python.readthedocs.io/zh-cn/stable/examples.html)，速度输入采用 m/s。训练沿用原起步和横向控制，首次研究窗口要求前方完整制动走廊通过校核。七轮实测撤油停车距离和两轮异常响应提供距离预算，未观测范围由独立限速、净空、踏板回读和动力失控停止条件约束。0.82115 是既有实测指令上界。检测到突增立即撤油，只有制动反馈及实际减速共同确认后才允许一次低油门维持试验。所有原始超限逐帧记录。参赛队的正式原创认定独立进行。
+
+研究续测使用 205547 实测踏板回读相对最近两次下发的时序，以最近 120 ms 的真实下发值确认已稳定。Codex 实现直道前瞻退出和退出期间的完整动态制动校验。制动扫掠、测距、真实加速度与全局 Esc 均保留。

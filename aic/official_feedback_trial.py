@@ -1,6 +1,7 @@
 """Research-only MetaCar example feedback behind a measured straight-line stop envelope."""
 import math
 from bisect import bisect_left, bisect_right
+from collections import deque
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -27,9 +28,11 @@ def stopping_reserve(speed):
     return 2.+REACTION_BUDGET_S*upper+upper**2/(2*SERVICE_DECEL), REACTION_BUDGET_S+upper/SERVICE_DECEL
 
 
-def straight_reserve(msg, st, path, guard):
+def straight_reserve(msg, st, path, guard, *, preview_seconds=0.):
     """Verify whole swept rectangle around actual and reference headings, including moving objects."""
     distance, horizon = stopping_reserve(st.v)
+    distance += preview_seconds * max(st.v, 0.)
+    horizon += preview_seconds
     if path.length-st.s < distance+guard.body.length*.5:
         return "remaining_route", distance
     fx, fy = math.cos(st.yaw), math.sin(st.yaw)
@@ -97,13 +100,14 @@ class OfficialFeedbackTrial:
         self.raw_previous=None
         self.comfort_over_5=0
         self.qualification=None
+        self.sent_pedals = deque(maxlen=2)
 
     def stop(self,why,emergency=False):
         if self.result is None and self.started is not None:
             self.result,self.emergency=why,emergency
             self.command=0.
 
-    def step(self,st,car,dt,*,reason,limit):
+    def step(self,st,car,dt,*,reason,limit,approaching_end=False):
         t,v,a=st.sim_t,st.v,st.a
         if self.first is None:
             self.first=t
@@ -167,6 +171,9 @@ class OfficialFeedbackTrial:
         if self.phase=="capture" and (a>2.7 or v<19./3.6):
             self.stop("second_impulse" if a>2.7 else "higher_speed_decayed",a>2.7)
             return None
+        if approaching_end:
+            self.stop("approaching_end_of_verified_straight")
+            return None
         target=min(20.5/3.6,self.target) if self.phase=="capture" else self.target
         throttle,brake=example_pedals(v,target)
         self.raw_effort=throttle
@@ -186,7 +193,14 @@ class OfficialFeedbackTrial:
                 return None
         else:
             self.hold=None
-        at_demand=abs(car.throttle-desired)<.002 and abs(self.command-desired)<.001
+        # In 205547 the public echo matched one of the last two outputs to the
+        # nearest 0.001. Pair it with a past output at native SDK time.
+        acknowledged = any(
+            0. < t-sent_time <= .12 and abs(car.throttle-sent_pedal) <= .0006
+            for sent_time, sent_pedal in self.sent_pedals
+        )
+        self.sent_pedals.append((t, self.command))
+        at_demand = acknowledged and abs(self.command-desired) < .001
         if self.phase=="feedback" and at_demand and v<18./3.6:
             if self.qualification is None:self.qualification=t
             if t-self.qualification>=8.:
