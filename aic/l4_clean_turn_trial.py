@@ -12,9 +12,11 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
+from .l4_longitudinal_trial import ObservedLongitudinal, StraightDriveCalibration
 from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
+from .parking_maneuver import NON_SOLID
 from .path_tools import AdaptivePurePursuit
 from .route_epoch_recovery import ParkedWindow
 from .tasks import TaskOutput
@@ -199,8 +201,11 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
-                 probe_straight_pedal=False):
+                 probe_straight_pedal=False, calibrate_straight_drive=False):
         super().__init__(path, goal, sp, static=static)
+        self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
+        self.drive_calibration = StraightDriveCalibration() if calibrate_straight_drive else None
+        self.command_trace = {}
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
         self.rolling_backlog_recovery = rolling_backlog_recovery
@@ -290,6 +295,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.clearance_cap = math.inf
         self.frame_conflict = None
         self.preturn_coast = False
+        self.ctrl.lon.trace = {}
+        self.command_trace = {}
         index = self.observed_index
         now = time.monotonic()
         car = msg.main_vehicle
@@ -382,6 +389,9 @@ class L4CleanTurnTrial(ContinuousTask):
             self.trim = 0.
             return out
         local = self.local
+        self.command_trace.update(profile_target_mps=self.profile.limit_at(st.s),
+                                  route_clearance_cap_mps=self.clearance_cap if math.isfinite(self.clearance_cap) else None,
+                                  normal_throttle=out.vc.throttle, normal_brake=out.vc.brake)
         self.route_trial["live_profile_frames"] += 1
         self.route_trial["state"] = "running_profile"
         if self.restart_progress is not None:
@@ -399,7 +409,30 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.trim > 0.:
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(actuator_limit, out.vc.throttle + self.trim)
+        self.command_trace.update(local_throttle_cap=actuator_limit, cruise_trim=self.trim,
+                                  pre_calibration_throttle=out.vc.throttle)
+        if self.drive_calibration is not None:
+            self._calibrate_straight_drive(msg, st, local, dt, out)
         return out
+
+    def _calibrate_straight_drive(self, msg, st, local, dt, out):
+        cal = self.drive_calibration
+        car = msg.main_vehicle
+        clear = (out.vc.gear == car.gear == GearMode.DRIVE and out.vc.brake == 0. and car.brake < .01
+                 and out.gap is None and self.frame_age_s <= FRESH_FRAME_BACKLOG_S and st.v >= 4.5
+                 and out.v_target >= 7.75 and self.clearance_cap >= 7.75 and abs(local.e) <= .16
+                 and self.profile.geometry.max_curvature_ahead(local.s, 18.) <= .005
+                 and not any(math.hypot(obj.pos_x - st.x, obj.pos_y - st.y) < 30. + 2. * math.hypot(obj.vel_x, obj.vel_y)
+                             for obj in msg.obstacles if obj.type not in NON_SOLID))
+        command = cal.update(st, car.throttle, dt, clear=clear, speed_target=out.v_target)
+        if command is not None:
+            self.route_trial.setdefault("straight_drive_calibration_entry", round(st.sim_t, 3))
+            self.command_trace.update(calibration_throttle=command, calibration_target=cal.target)
+            out.vc.throttle = max(out.vc.throttle, command)
+            out.note += " 直道动力标定"
+        if cal.result is not None:
+            self.route_trial.setdefault("straight_drive_calibration_exit", {"sim_t": round(st.sim_t, 3),
+                                                                             "reason": cal.result})
 
     def _straight_pedal_limit(self, out, st, local, car):
         if (not self.straight_speed_trial or out.v_target <= PLANNED_VELOCITY_MPS + .1
@@ -505,6 +538,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
+        if self.drive_calibration is not None:
+            self.drive_calibration.stop("stale_telemetry")
         self.rolling_brake = None
         self.rolling_fresh = RollingFreshness() if self.rolling_backlog_recovery and not terminal else None
         self.park_since = None
@@ -517,6 +552,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
+        if self.drive_calibration is not None:
+            self.drive_calibration.stop("safety_guard")
         self.rolling_brake = None
         if conflict is not None:
             self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1

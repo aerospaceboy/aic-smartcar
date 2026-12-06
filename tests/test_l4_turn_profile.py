@@ -138,6 +138,36 @@ def test_pedal_probe_ends_after_unexpected_acceleration_and_cannot_repeat():
     assert task._straight_pedal_limit(out, replace(st, sim_t=11.1), st, car) == .034
 
 
+def test_longitudinal_trace_keeps_baseline_output_and_records_the_limits():
+    from aic.l4_longitudinal_trial import ObservedLongitudinal
+    from aic.longitudinal import LongitudinalController
+
+    normal = LongitudinalController(v_cruise=5.3)
+    traced = ObservedLongitudinal(normal)
+    for speed, target in [(0., 5.3)] * 30 + [(4.78, 8.333)] * 140 + [(4.5, 3.5)] * 50:
+        assert traced.step(speed, 0., target, .033) == normal.step(speed, 0., target, .033)
+    assert traced.trace["effective_target_mps"] == 3.5
+    assert traced.trace["pid_integral_limit"] == normal.pid.i_lim
+    assert traced.trace["inverse_throttle_cap"] == THR_MAX
+
+
+def test_straight_calibration_advances_only_after_a_feedback_hold_and_yields_to_safety():
+    from dataclasses import replace
+    from aic.l4_longitudinal_trial import StraightDriveCalibration
+
+    cal = StraightDriveCalibration()
+    st = VehicleState(0., 0., 0., 0., 4.78, .0, 0., 0., 80., 0.)
+    def update(at, pedal=.034, clear=True, a=0.):
+        return cal.update(replace(st, sim_t=at, a=a), pedal, .033, clear=clear, speed_target=8.33)
+
+    assert update(0.) is None and update(.64) is None
+    assert update(.66) == .034
+    assert update(2.20) == .034
+    assert .034 < update(2.40) < .037
+    assert update(2.433, clear=False) is None
+    assert update(2.466) is None and cal.result == "safety_margin"
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)

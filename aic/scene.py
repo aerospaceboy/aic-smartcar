@@ -267,7 +267,8 @@ class SceneSession:
                                              rolling_backlog_recovery=os.getenv("AIC_L4_ROLLING_BACKLOG") == "1",
                                              verify_preturn_freshness=os.getenv("AIC_L4_PRETURN_FRESHNESS") == "1",
                                              straight_speed_trial=os.getenv("AIC_L4_STRAIGHT_30") == "1",
-                                             probe_straight_pedal=os.getenv("AIC_L4_STRAIGHT_PEDAL_PROBE") == "1")
+                                             probe_straight_pedal=os.getenv("AIC_L4_STRAIGHT_PEDAL_PROBE") == "1",
+                                             calibrate_straight_drive=os.getenv("AIC_L4_CALIBRATE_STRAIGHT") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:
@@ -415,6 +416,12 @@ class SceneSession:
                         sdk_element_time_s=msg.scene_status.used_time,
                         sdk_speed_mps=st.v,
                         raw_acceleration_mps2=st.a,
+                        gnss_speed_mps=math.hypot(msg.pose_gnss.vel_x, msg.pose_gnss.vel_y),
+                        longitudinal_trace=json.dumps({**task.ctrl.lon.trace, **task.command_trace,
+                                                       "sdk_sent_throttle": vc.throttle, "sdk_sent_brake": vc.brake,
+                                                       "sdk_send_monotonic_s": control_sent_at,
+                                                       "feedback_throttle": msg.main_vehicle.throttle,
+                                                       "feedback_brake": msg.main_vehicle.brake}, separators=(",", ":")),
                         steering_feedback=msg.main_vehicle.steering,
                         sdk_relative_age_ms=round(task.frame_age_s * 1000, 3),
                         measured_pose_cap_mps=(round(task.clearance_cap, 4) if math.isfinite(task.clearance_cap) else ""),
