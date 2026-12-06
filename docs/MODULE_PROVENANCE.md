@@ -162,3 +162,5 @@ AI-assisted training experiment using the existing SmartCar foreground Escape mo
 Codex 在 210143 后区分研究窗口 90 ms 的预防性退出及 160 ms 硬保护，仅在 205547 已实测的稳速范围及完整停车空间内改用渐进制动；不恢复本次实验的动力指令。
 
 Codex 实现滚动复速后接入公开速度反馈的隔离训练候选，复用已有 DriveHistoryTrial 的实测输入轨迹及预测保护，只在已观察到的上升侧状态接管。全部高于实测中等油门上界的请求在该配置中锁止。
+
+Codex 增加滚动入口单次收油对照。仅在普通复速出现的上升侧执行一次，油门回读确认后按原有中等油门速率恢复。整个实验不进入 0.8 附近动力区间。

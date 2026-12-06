@@ -117,3 +117,28 @@ def test_rolling_entry_crosses_under_identified_pedals_then_keeps_the_moderate_c
         assert u is not None and u[0] <= .634
     assert g.phase=="feedback" and g.hold is None
     assert step(g,18.,v=4.8,throttle=.8) is None and g.emergency
+
+
+def test_upper_side_zero_echo_and_one_time_reengagement():
+    g = RollingFeedbackTrial(upper_coast=True)
+    g.started = 1.
+    g.crossing = {"speed_mps":4.867}
+    g.phase = "feedback"
+    g.command = .021
+    assert step(g,1.1,v=4.97,a=1.6,throttle=.021)==(0.,0.)
+    assert step(g,1.134,v=4.99,a=.6,throttle=0.)==(0.,0.)
+    assert step(g,1.20,v=4.96,a=-.3,throttle=0.)==(0.,0.)
+    thrust = step(g,1.24,v=4.95,a=-.2,throttle=0.)
+    assert 0.<thrust[0]<.003 and g.reengaged_at==1.24
+    assert step(g,1.274,v=4.97,a=.6,throttle=thrust[0])[0]>thrust[0]
+    assert g.upper_coast_at==1.1
+
+
+def test_unobserved_upper_side_cut_cannot_reapply_torque():
+    g=RollingFeedbackTrial(upper_coast=True)
+    g.started=1.
+    g.crossing={"speed_mps":4.867}
+    g.phase="feedback"
+    assert step(g,1.1,v=4.96,a=1.3,throttle=.02)==(0.,0.)
+    assert step(g,1.234,v=4.95,a=-.2,throttle=.02) is None
+    assert g.emergency and g.result=="upper_coast_echo_unconfirmed"

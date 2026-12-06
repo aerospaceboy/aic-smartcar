@@ -110,6 +110,9 @@ class OfficialFeedbackTrial:
             self.result,self.emergency=why,emergency
             self.command=0.
 
+    def _drive_demand(self, st, car, desired):
+        return desired
+
     def step(self,st,car,dt,*,reason,limit,approaching_end=False):
         t,v,a=st.sim_t,st.v,st.a
         if self.first is None:
@@ -193,11 +196,14 @@ class OfficialFeedbackTrial:
             self.stop("pedals_or_reference_inconsistent",True)
             return None
         ceiling=.24 if self.phase=="capture" else self.pedal_ceiling
-        desired=min(ceiling,throttle)
+        desired = self._drive_demand(st, car, min(ceiling, throttle))
+        if self.result is not None:
+            return None
         # Limit rising effort and require its echo before issuing more. Reductions are immediate.
         permitted=self.command+.058*min(.05,dt) if self.command-car.throttle<=.006 else self.command
         self.command=min(desired,permitted)
-        speed_qualified=(self.hold_min_speed<=v<=STAGE_SPEED_CEILING and abs(a)<.65)
+        speed_qualified=(self.hold_min_speed<=v<=STAGE_SPEED_CEILING and abs(a)<.65
+                         and desired>0. and car.throttle>.002)
         if speed_qualified:
             if self.hold is None:self.hold=t
             if t-self.hold>=8.:
@@ -226,12 +232,35 @@ class OfficialFeedbackTrial:
 class RollingFeedbackTrial(OfficialFeedbackTrial):
     """Observe moderate official feedback on the upper side of a normal reacceleration."""
 
-    def __init__(self):
+    def __init__(self, *, upper_coast=False):
         super().__init__(25)
+        self.upper_coast_enabled = upper_coast
+        self.upper_coast_at = self.zero_echo_at = self.reengaged_at = None
         self.entry = DriveHistoryTrial("capture")
         self.crossing = None
         self.pedal_ceiling = .634  # Highest normal echo in run 205547; no high-effort onset.
         self.hold_min_speed = 17.60 / 3.6  # Above the entire 17.18-17.26 reference band.
+
+    def _drive_demand(self, st, car, desired):
+        if not self.upper_coast_enabled or self.reengaged_at is not None or self.phase != "feedback":
+            return desired
+        if self.upper_coast_at is None:
+            if st.v < 4.95 or not 0. < st.a <= 2.7 or car.throttle > .045:
+                return desired
+            self.upper_coast_at = st.sim_t
+        if car.throttle <= .001 and self.zero_echo_at is None:
+            self.zero_echo_at = st.sim_t
+        elapsed = st.sim_t - self.upper_coast_at
+        if elapsed > .12 and car.throttle > .001:
+            self.stop("upper_coast_echo_unconfirmed", emergency=True)
+            return 0.
+        if st.v < 4.86 or elapsed > .36:
+            self.stop("upper_coast_window_closed")
+            return 0.
+        if self.zero_echo_at is None or st.sim_t-self.zero_echo_at < .10 or st.a > .65:
+            return 0.
+        self.reengaged_at = st.sim_t
+        return desired
 
     def step(self, st, car, dt, *, reason, limit, approaching_end=False):
         if self.result is not None:

@@ -96,7 +96,11 @@ def main():
     parser.add_argument("--official-feedback-kmh", choices=(25,30), type=int)
     parser.add_argument("--rolling-entry", action="store_true",
                         help="Apply moderate official feedback once a normal rolling recovery crosses the plateau")
+    parser.add_argument("--upper-coast-once", action="store_true",
+                        help="Within rolling entry, withdraw once near its peak and verify the zero echo before re-engaging")
     args = parser.parse_args()
+    if args.upper_coast_once and not args.rolling_entry:
+        parser.error("--upper-coast-once requires --rolling-entry")
     if args.rolling_entry and args.official_feedback_kmh != 25:
         parser.error("--rolling-entry requires --official-feedback-kmh 25")
     if args.official_feedback_kmh and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
@@ -202,7 +206,10 @@ def main():
         if args.drive_history:
             env["AIC_L4_DRIVE_TRANSITION"] = "history-" + args.drive_history
         if args.official_feedback_kmh:
-            env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + ("-rolling" if args.rolling_entry else "")
+            entry_mode = "-rolling" if args.rolling_entry else ""
+            if args.upper_coast_once:
+                entry_mode = "-upper-coast"
+            env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + entry_mode
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
