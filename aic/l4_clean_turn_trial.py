@@ -23,6 +23,7 @@ from .tasks import TaskOutput
 TURN_NAME = "连续转弯"
 MAX_FRAME_BACKLOG_S = .16
 FRESH_FRAME_BACKLOG_S = .09
+TURN_TRACKING_STEER_GAIN = 6.0
 RESTART_SPEED_MPS = 1.2
 RESTART_STEER_LIMIT = .35
 
@@ -95,7 +96,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.rearmed_station = None
         self.frame_backlog = FrameBacklog()
         self.backlog_recovery = FrameBacklogRecovery()
-        self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
+        self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=min(sp.k_steer, TURN_TRACKING_STEER_GAIN))
+        self.route_trial["tracking_steer_gain"] = self.experimental_pp.k_steer
         self.restart_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer,
                                              ld_min=3.6, max_steer_rate=1.2)
         self.restart_progress = None
