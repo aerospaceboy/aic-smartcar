@@ -2230,8 +2230,8 @@
     "next": "见后续恢复轮 zero_score_real_5b04162。"
   },
   "zero_score_real_5b04162": {
-    "status": "paused_by_physical_escape",
-    "training_and_desktop_resume_requires_operator_authorization": true,
+    "status": "interrupted_by_unverified_legacy_escape_signal",
+    "operator_report": "参赛者明确表示未按 Esc。历史监控仅记录异步键状态掩码触发，不能据此认定实体按键。",
     "result": "logs/zero-score-real-5b04162/run-index.json",
     "historical_confirmed_training_points": 4720,
     "new_confirmed_training_points": 0,

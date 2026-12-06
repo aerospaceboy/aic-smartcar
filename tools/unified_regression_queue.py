@@ -17,6 +17,7 @@ import sys
 import time
 
 from snapshot_training_environment import digest, scene_manifest
+from training_escape import TrainingEscape
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -312,9 +313,6 @@ def classify(attempt, row):
 
 
 def run(queue, candidate, row, session):
-    from ctypes import windll
-
-    escape_pressed = windll.user32.GetAsyncKeyState
     candidate_checks(candidate, queue)
     idle_ports()
     log_root = LOGS / "unified25-live"
@@ -336,8 +334,6 @@ def run(queue, candidate, row, session):
     lock.mkdir()  # Cooperative lock; never remove another process's lock.
     try:
         idle_ports()
-        if escape_pressed(0x1B) & 0x8001:
-            raise RuntimeError("Escape pressed before client launch")
         attempt = log_root / session / f"{row['id']}-{len(seen)+1}"
         attempt.mkdir(parents=True)
         cfg = {"candidate": REVISION, "source_manifest_sha256": queue["source_manifest_sha256"], "scene": row["scene"],
@@ -350,13 +346,18 @@ def run(queue, candidate, row, session):
         env["AIC_RESULT_AUDIT"] = "1"
         start = time.monotonic()
         stop_reason = None
-        with (attempt / "launcher.log").open("wb") as output:
+        with TrainingEscape() as escape, (attempt / "launcher.log").open("wb") as output:
+            if escape.check() is not None:
+                save(attempt / "stop.json", {"reason": "operator_escape", "escape_event": escape.escape})
+                raise RuntimeError("Escape key-down received before client launch")
             child = subprocess.Popen(child_argv(row, live=True, attempt=str(attempt), scene_root=str(scene_dir.parent)), cwd=candidate,
                                      stdout=output, stderr=subprocess.STDOUT, env=env)
             try:
-                while child.poll() is None:
-                    if escape_pressed(0x1B) & 0x8001:
+                while True:
+                    if escape.check() is not None:
                         stop_reason = "operator_escape"
+                        break
+                    if child.poll() is not None:
                         break
                     elapsed = time.monotonic() - start
                     budget = row["session_stop"]
@@ -369,11 +370,14 @@ def run(queue, candidate, row, session):
                     time.sleep(.1)
             except KeyboardInterrupt:
                 stop_reason = "operator_stop"
+            except RuntimeError:
+                stop_reason = "stop_monitor_unavailable"
             if stop_reason or child.returncode:
                 stop_client(attempt, child, scene_dir)
         archive_incomplete_player_log(attempt)
         result = classify(attempt, row)
-        result.update(stop_reason=stop_reason, exit_code=child.returncode)
+        result.update(stop_reason=stop_reason, exit_code=child.returncode, escape_event=escape.escape,
+                      injected_escape_event=escape.injected_escape)
         save(attempt / "result.json", result)
         print(json.dumps(result, ensure_ascii=False))
     finally:
