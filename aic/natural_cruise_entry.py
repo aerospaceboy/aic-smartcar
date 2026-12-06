@@ -48,7 +48,16 @@ class NaturalCruiseEntry(OfficialFeedbackTrial):
             self.started, self.phase = t, "deep_coast"
 
         if not contiguous:
-            self.stop("entry_clock_or_gnss_discontinuity", emergency=True)
+            # A small clock/pose disagreement during verified zero-torque coasting
+            # ends the experiment. Use the checked service stop only within the
+            # existing stopping corridor and unchanged 160 ms physical envelope.
+            safe_exit = (previous is not None and finite and not reason and not approaching_end
+                         and self.phase == "deep_coast" and self.command == car.throttle == car.brake == 0.
+                         and .0 < dt <= .16 and .0 < sample_dt <= .16 and abs(dt-sample_dt)<.001
+                         and 3.45 <= v <= 4.83 and abs(a) <= .65 and v+IMPULSE_RESERVE_MPS <= limit
+                         and distance <= max(v, previous[3])*.16)
+            self.stop("coast_clock_mismatch_service_exit" if safe_exit else "entry_clock_or_gnss_discontinuity",
+                      emergency=not safe_exit)
             return None
         if self.crossing is not None:
             self.peak_mps = max(self.peak_mps, v)

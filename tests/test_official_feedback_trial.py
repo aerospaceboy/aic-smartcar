@@ -142,3 +142,23 @@ def test_unobserved_upper_side_cut_cannot_reapply_torque():
     assert step(g,1.1,v=4.96,a=1.3,throttle=.02)==(0.,0.)
     assert step(g,1.234,v=4.95,a=-.2,throttle=.02) is None
     assert g.emergency and g.result=="upper_coast_echo_unconfirmed"
+
+
+@pytest.mark.parametrize(("travel","dt","echo","reason","emergency"), [
+    (.422, .03358507, 0., "", False),  # 214139: verified coasting, controlled final stop
+    (2., .03358507, 0., "", True),
+    (.422, .162, 0., "", True),
+    (.422, .03358507, .02, "", True),
+    (.422, .03358507, 0., "obstacle_in_braking_reserve", True),
+])
+def test_natural_entry_rejects_misaligned_measurements(travel, dt, echo, reason, emergency):
+    from aic.natural_cruise_entry import NaturalCruiseEntry
+    trial = NaturalCruiseEntry()
+    trial.first = trial.started = 5.769
+    trial.phase = "deep_coast"
+    trial.last_pose = (7.68218231, 0., 0., 4.449)
+    st = N(sim_t=7.68218231+dt, x=travel, y=0., v=4.434, a=-.447)
+    car = N(throttle=echo, brake=0.)
+    assert trial.step(st, car, dt, reason=reason, limit=30./3.6) is None
+    assert trial.result and trial.emergency is emergency and trial.command == 0.
+    assert trial.step(st, car, dt, reason="", limit=30./3.6) is None
