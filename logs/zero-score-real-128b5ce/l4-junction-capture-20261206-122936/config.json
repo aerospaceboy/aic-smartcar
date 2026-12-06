@@ -1,0 +1,30 @@
+{
+  "task": "lianxu4",
+  "argv": [
+    "--scene",
+    "lianxu4",
+    "--continuous-recovery-probe",
+    "guarded-l4-follow-reuse-junction",
+    "--v-cruise",
+    "5.3",
+    "--a-lat",
+    "1.5",
+    "--timeout",
+    "400",
+    "--settlement-wait",
+    "18",
+    "--launch-mode",
+    "pulse",
+    "--rounds",
+    "1",
+    "--no-record",
+    "--tag",
+    "l4-junction-capture-20261206-122936"
+  ],
+  "scene": "lianxu4",
+  "revision": "f287a963092bc52f46fa0b3aa481721b73071430",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-l4-successor-128b5ce",
+  "sdk": "0.4.0",
+  "scene_version": 12,
+  "question": "Verify checkpoint crossing with a protected same-lane stopping reserve, then verify fresh SDK pose and guarded approach to the next junction"
+}

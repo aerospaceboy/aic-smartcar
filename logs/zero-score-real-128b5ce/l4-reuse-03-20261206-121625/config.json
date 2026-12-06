@@ -1,0 +1,30 @@
+{
+  "task": "lianxu4",
+  "argv": [
+    "--scene",
+    "lianxu4",
+    "--continuous-recovery-probe",
+    "guarded-l4-follow-reuse-03",
+    "--v-cruise",
+    "5.3",
+    "--a-lat",
+    "1.5",
+    "--timeout",
+    "400",
+    "--settlement-wait",
+    "18",
+    "--launch-mode",
+    "pulse",
+    "--rounds",
+    "1",
+    "--no-record",
+    "--tag",
+    "l4-reuse-03-20261206-121625"
+  ],
+  "scene": "lianxu4",
+  "revision": "e51077f6074fa5c6558bdbe840c7be4d8f45e1f1",
+  "source": "F:\\aic-l4-follow-survey",
+  "sdk": "0.4.0",
+  "scene_version": 12,
+  "question": "Verify guarded reuse of the 03 tracker after loss of association, then verify SDK follow checkpoint transition"
+}

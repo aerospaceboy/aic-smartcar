@@ -1,0 +1,11 @@
+[lianxu4 r1] 监听 127.0.0.1:5061/5063，等待场景接入…
+[lianxu4 r1] 连续道路 | 路线 4720 点/4718.49 m | 终点 (-4106.00,-889.00) | 时限 60s | 障碍物 72 条道路
+Traceback (most recent call last):
+  File "<string>", line 62, in <module>
+  File "C:\Users\Administrator\AppData\Local\Temp\aic-l4-successor-128b5ce\run_scene.py", line 111, in main
+    res = sess.run(rnd=i + 1)
+          ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Temp\aic-l4-successor-128b5ce\aic\scene.py", line 489, in run
+    if junction_survey is not None and junction_survey.capture is not None:
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'L4FollowSurvey' object has no attribute 'capture'

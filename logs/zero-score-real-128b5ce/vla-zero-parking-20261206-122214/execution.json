@@ -1,0 +1,8 @@
+{
+  "reason": null,
+  "exit_code": 0,
+  "handshake": true,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-real-128b5ce\\vla-zero-parking-20261206-122214\\logs\\vla\\20261206_122215_566177_vla_IllegalParkingDetection\\summary.json"
+  ]
+}
