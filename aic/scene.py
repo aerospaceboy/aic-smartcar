@@ -313,12 +313,18 @@ class SceneSession:
         finish = {}
         recovery_request_archived = False
         terminal_request_archived = False
+        previous_frame_done = time.perf_counter() if self.l4_clean_turn else 0.
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
+                if self.l4_clean_turn:
+                    received = time.perf_counter()
+                    cpu_received = time.thread_time()
                 st = frame_state(msg, prev) if frame_state else parse_state(msg, path, goal, prev)
                 dt = 1.0 / 30 if prev is None else max(1e-3, st.sim_t - prev[1])
                 prev = (st.v, st.sim_t)
+                if self.l4_clean_turn:
+                    state_done = time.perf_counter()
                 # The recovery probe owns the parked vehicle after the first
                 # refusal. Do not propagate that old failure into a new element.
                 out_t: TaskOutput = (TaskOutput(VehicleControl(gear=GearMode.PARKING))
@@ -328,12 +334,18 @@ class SceneSession:
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
                     out_t = recovery.step(api, task, msg, st, out_t, now=time.monotonic(), sdk_running=sdk_running)
                 vc = out_t.vc
+                if self.l4_clean_turn:
+                    control_done = time.perf_counter()
+                    api.set_vehicle_control(vc)
+                    send_done = time.perf_counter()
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 if road_observer is not None and hasattr(task, "observe_boundary"):
                     task.observe_boundary(boundary_overlap,
                                           nearby_geometry=road_observer.geometry_near_frames > observed_before)
                 prog = 0.0 if route_length <= 0 else st.s / route_length
+                if self.l4_clean_turn:
+                    observe_done = time.perf_counter()
 
                 for mark, name in list(marks.items()):
                     if prog >= mark and name not in shots:
@@ -347,7 +359,10 @@ class SceneSession:
                 if not manages_completion and st.d_goal <= 0.25 and abs(st.v) < 0.05:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
-                api.set_vehicle_control(vc)
+                if self.l4_clean_turn:
+                    screenshot_done = time.perf_counter()
+                else:
+                    api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
                 if junction_survey is not None:
@@ -387,6 +402,18 @@ class SceneSession:
                     "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
+                if self.l4_clean_turn:
+                    record_done = time.perf_counter()
+                    rows[-1].update(
+                        sdk_receive_gap_ms=round((received - previous_frame_done) * 1000, 3),
+                        state_ms=round((state_done - received) * 1000, 3),
+                        control_ms=round((control_done - state_done) * 1000, 3),
+                        sdk_send_ms=round((send_done - control_done) * 1000, 3),
+                        boundary_audit_ms=round((observe_done - send_done) * 1000, 3),
+                        screenshot_ms=round((screenshot_done - observe_done) * 1000, 3),
+                        telemetry_ms=round((record_done - screenshot_done) * 1000, 3),
+                        processing_thread_cpu_ms=round((time.thread_time() - cpu_received) * 1000, 3),
+                    )
 
                 if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":
                     obs = [(o.id, o.type.name, round(o.pos_x, 1), round(o.pos_y, 1),
@@ -411,6 +438,8 @@ class SceneSession:
                     end_reason = f"脚本时限 {timeout:.0f}s 到达，任务未验证"
                     local_break = "session_timeout"
                     break
+                if self.l4_clean_turn:
+                    previous_frame_done = time.perf_counter()
         except Exception as exc:  # noqa: BLE001
             end_reason = f"异常退出 {type(exc).__name__}: {exc}"
             local_break = "exception"

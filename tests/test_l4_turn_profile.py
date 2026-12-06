@@ -164,3 +164,53 @@ def test_persistent_or_severe_queue_backlog_remains_terminal():
     assert not recurring.reject(.17, 10.)
     assert recurring.reject(.22, 10.8)
     assert FrameBacklogRecovery().reject(.51, 10.)
+
+
+def test_restart_steers_gently_and_parks_if_drive_feedback_yields_no_progress():
+    from dataclasses import replace
+
+    from aic.l4_clean_turn_trial import L4CleanTurnTrial
+
+    trial = L4CleanTurnTrial.__new__(L4CleanTurnTrial)
+    trial.restart_progress = 262., 262., 92.
+    trial.route_trial = {}
+    trial.stop_reason = None
+    trial.park_since = None
+    trial.profile = SimpleNamespace(path=None, geometry=None)
+    trial.restart_pp = SimpleNamespace(prev_steer=0., steering=lambda *args: 1.)
+    trial.experimental_pp = SimpleNamespace(prev_steer=0.)
+    st = VehicleState(0., 0., 0., 0., .03, 0., 262., 0., 508., 92.)
+    msg = SimpleNamespace(main_vehicle=VehicleControl(gear=GearMode.DRIVE))
+
+    def drive(state):
+        requested = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.01))
+        return trial._control_restart(requested, msg, state, state, .033)
+
+    starting = drive(st)
+    assert 0. < starting.vc.steering < 1.
+    assert 0. < starting.vc.throttle <= .01
+    assert trial.experimental_pp.prev_steer == starting.vc.steering
+    stopped = drive(replace(st, sim_t=96., s=262.19))
+    assert trial.stop_reason == "turn_restart_no_forward_progress"
+    assert stopped.vc.gear == GearMode.PARKING and stopped.vc.throttle == 0.
+
+
+def test_forward_obstacle_prefilter_retains_moving_obstacles_that_enter_stopping_corridor():
+    from metacar import ObstacleType
+
+    from aic.l4_forward_envelope import ForwardEnvelope
+    from aic.parking_plan import VehicleFootprint
+
+    guard = ForwardEnvelope.__new__(ForwardEnvelope)
+    guard.body = VehicleFootprint()
+    guard.legal_footprint = lambda st: True
+    st = VehicleState(0., 0., 0., 0., 4., 0., 0., 0., 100., 0.)
+    path = _Path([(0., 0.), (100., 0.)])
+    crossing = SimpleNamespace(type=ObstacleType.CAR, pos_x=8., pos_y=5., vel_x=0., vel_y=0.,
+                               ori_z=0., length=4.814, width=2.18)
+    msg = SimpleNamespace(obstacles=[crossing])
+    assert guard.first_stop_conflict(msg, st, path, st.v) is None
+    crossing.vel_y = -4.0
+    conflict = guard.first_stop_conflict(msg, st, path, st.v)
+    assert conflict["kind"] == "predicted_obstacle_clearance"
+    assert conflict["prediction_s"] > 0.

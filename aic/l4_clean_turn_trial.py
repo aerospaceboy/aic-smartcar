@@ -23,6 +23,8 @@ from .tasks import TaskOutput
 TURN_NAME = "连续转弯"
 MAX_FRAME_BACKLOG_S = .16
 FRESH_FRAME_BACKLOG_S = .09
+RESTART_SPEED_MPS = 1.2
+RESTART_STEER_LIMIT = .35
 
 
 class FrameBacklogRecovery:
@@ -74,6 +76,10 @@ def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
     return max(0., min(desired, previous_trim + .004 * dt))
 
 
+def _restart_steering(requested):
+    return max(-RESTART_STEER_LIMIT, min(RESTART_STEER_LIMIT, requested))
+
+
 class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
@@ -90,6 +96,9 @@ class L4CleanTurnTrial(ContinuousTask):
         self.frame_backlog = FrameBacklog()
         self.backlog_recovery = FrameBacklogRecovery()
         self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
+        self.restart_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer,
+                                             ld_min=3.6, max_steer_rate=1.2)
+        self.restart_progress = None
         turns = [(i, el) for i, el in enumerate(self.elements) if el.name == TURN_NAME]
         if len(turns) != 1:
             raise ValueError("L4 trial requires a unique public continuous-turn element")
@@ -165,12 +174,16 @@ class L4CleanTurnTrial(ContinuousTask):
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
         guarded = self.profile.is_guarded_ahead(st)
-        if not guarded and self.guard_pause is None and self.backlog_recovery.since is None:
+        if (not guarded and self.guard_pause is None and self.backlog_recovery.since is None
+                and self.restart_progress is None):
             self.trim = 0.
             return super().step(msg, st, dt)
         self.local = self.profile.state_on_profile(st) if guarded else None
+        # Check a longer swept stopping corridor during a Park-to-Drive restart.
+        rearming = self.restart_progress is not None or self.guard_pause is not None
+        probe_speed = max(RESTART_SPEED_MPS if rearming else .35, st.v)
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
-                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, max(.35, st.v)))
+                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
         if age > MAX_FRAME_BACKLOG_S:
@@ -183,7 +196,6 @@ class L4CleanTurnTrial(ContinuousTask):
             if paused is not None:
                 return paused
 
-
         out = super().step(msg, st, dt)
         if self.blocked is not None:
             self.trim = 0.
@@ -191,6 +203,8 @@ class L4CleanTurnTrial(ContinuousTask):
         local = self.local
         self.route_trial["live_profile_frames"] += 1
         self.route_trial["state"] = "running_profile"
+        if self.restart_progress is not None:
+            return self._control_restart(out, msg, st, local, dt)
         if out.vc.gear == GearMode.DRIVE:
             out.vc.steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
                                                             st.v, st.yaw, dt, st.x, st.y)
@@ -199,6 +213,30 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.trim > 0.:
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
+        return out
+
+    def _control_restart(self, out, msg, st, local, dt):
+        self.trim = 0.
+        start, checkpoint, advanced_at = self.restart_progress
+        if st.s - checkpoint >= .20:
+            self.restart_progress = start, st.s, st.sim_t
+        elif st.sim_t - advanced_at >= 4.0:
+            self.restart_progress = None
+            self.route_trial["restart_no_progress"] = {"sim_t": round(st.sim_t, 3), "s_m": round(st.s, 3)}
+            return self._hold(msg, st, "turn_restart_no_forward_progress")
+
+        self.route_trial["restart_frames"] = self.route_trial.get("restart_frames", 0) + 1
+        if out.vc.gear != GearMode.DRIVE or msg.main_vehicle.gear != GearMode.DRIVE:
+            return self._hold(msg, st, "turn_restart_drive_feedback_lost")
+        if out.vc.brake == 0.:
+            steer = self.restart_pp.steering(self.profile.path, self.profile.geometry, local.s, st.v,
+                                             st.yaw, dt, st.x, st.y)
+            out.vc.steering = _restart_steering(steer)
+            out.note = "驻车恢复后低速导向"
+        self.restart_pp.prev_steer = out.vc.steering
+        self.experimental_pp.prev_steer = out.vc.steering
+        if st.s - start >= .45 and st.v >= RESTART_SPEED_MPS:
+            self.restart_progress = None
         return out
 
     def _brake_stale_frame(self, msg, st, age):
@@ -233,6 +271,11 @@ class L4CleanTurnTrial(ContinuousTask):
             self.guard_pause = None
             self.ctrl.lon.reset()
             self.experimental_pp.reset()
+            self.restart_pp.reset()
+            self.restart_progress = st.s, st.s, st.sim_t
+            self.route_trial.setdefault("drive_rearm_events", []).append(
+                {"sim_t": round(st.sim_t, 3), "route_s_m": round(st.s, 3),
+                 "checkpoint_distance_m": round(st.d_goal, 3), "gear_feedback": msg.main_vehicle.gear.name})
         elif paused.failure:
             self.stop_reason = paused.failure
             self.route_trial["state"] = paused.failure

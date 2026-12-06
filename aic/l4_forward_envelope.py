@@ -126,6 +126,7 @@ class ForwardEnvelope:
         horizon = REACTION_S + speed / STOP_DECEL_MPS2
         distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
         objects = []
+        ego_radius = math.hypot(self.body.length, self.body.width) / 2
         for obj in msg.obstacles:
             if obj.type in NON_SOLID:
                 continue
@@ -134,7 +135,10 @@ class ForwardEnvelope:
                 return {"kind": "invalid_obstacle_geometry", "obstacle_id": getattr(obj, "id", None),
                         "obstacle_type": obj.type.name}
             if math.hypot(st.x - obj.pos_x, st.y - obj.pos_y) <= 24 + horizon * math.hypot(obj.vel_x, obj.vel_y):
-                objects.append((obj, VehicleFootprint(obj.length, obj.width)))
+                obstacle_radius = math.hypot(obj.length, obj.width) / 2
+                clearance_radius_sq = (ego_radius + obstacle_radius + OBSTACLE_MARGIN_M)**2
+                objects.append((obj, VehicleFootprint(obj.length, obj.width),
+                                -math.radians(obj.ori_z), clearance_radius_sq))
 
         center_x, center_y = path.point_at(st.s)
         samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
@@ -153,10 +157,14 @@ class ForwardEnvelope:
                     return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
                             "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}
                 ego = pose.x, pose.y, pose.yaw
-                for obj, body in objects:
-                    heading = -math.radians(obj.ori_z)
+                for obj, body, heading, clearance_radius_sq in objects:
                     for offset in (0.0, t) if t > 0 else (0.0,):
-                        points = body.corners(obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset, heading)
+                        x, y = obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset
+                        # Disjoint enclosing discs beyond the same clearance
+                        # guarantee that the exact rectangles cannot conflict.
+                        if (x - pose.x)**2 + (y - pose.y)**2 > clearance_radius_sq:
+                            continue
+                        points = body.corners(x, y, heading)
                         clearance = self.body.aabb_overlap(to_local(ego, points))
                         if clearance < OBSTACLE_MARGIN_M:
                             return {"kind": "predicted_obstacle_clearance", "obstacle_id": getattr(obj, "id", None),
