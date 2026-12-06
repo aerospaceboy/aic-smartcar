@@ -130,7 +130,8 @@ class ContinuousSkipRetryProbe(ContinuousRecoveryProbe):
             return self._finish(control, "retry_element_changed", "重开后SDK元素与请求不符，继续制动并退出")
         if self.retry_confirmed_at is None:
             raw = float(status.used_time)
-            if (raw <= 1.5 and raw + 0.10 < self.retry_clock and
+            if (self.evidence.get("retry_frame_send_completed") and
+                    raw <= 1.5 and raw + 0.10 < self.retry_clock and
                     task._distance(st.x, st.y, target.start_point) <= _GOAL_TOL):
                 self.retry_confirmed_at = now
                 first = self._sample("retry_clock_and_start_confirmed", task, msg, st)

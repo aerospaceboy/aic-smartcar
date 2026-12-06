@@ -336,10 +336,11 @@ class SceneSession:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
                 api.set_vehicle_control(vc)
+                if recovery is not None:
+                    recovery.record_control_sent()
                 if junction_survey is not None:
                     junction_survey.observe_camera(msg, frames)
                 if recovery is not None:
-                    recovery.record_control_sent()
                     if (result_audit and not recovery_request_archived and
                             recovery.evidence.get("request_frame_send_completed")):
                         (out / "recovery_request.json").write_text(

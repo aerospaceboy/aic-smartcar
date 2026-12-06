@@ -384,6 +384,7 @@ def test_skip_uses_next_checkpoint_even_when_names_repeat_and_never_resumes():
     probe, calls, _, second, frame = _recovery_fixture("skip")
     frame(0.0, 15.0)
     frame(0.2, 15.2)
+    probe.record_control_sent()
     assert not frame(0.3, 0.03, element=second, reported=point(19, 0)).failure
     requested = frame(0.4, 0.10, element=second, gear=GearMode.DRIVE, speed=0.4, x=12.0)
     assert requested.vc.brake > 0 and requested.vc.throttle == 0
@@ -486,6 +487,7 @@ def test_skip_retry_requires_persistent_position_mismatch_and_records_public_rou
     step(0, 1, 3, first)
     step(0.2, 1.2, 3, first)
     assert calls == ["skip"]
+    probe.record_control_sent()
     new_x = 20 if teleported_by_skip else 3
     step(0.3, 0.03, new_x, second)
     step(0.6, 0.35, new_x, second)
@@ -496,8 +498,10 @@ def test_skip_retry_requires_persistent_position_mismatch_and_records_public_rou
         assert stopped.failure and calls == ["skip"]
     else:
         assert calls == ["skip", "retry"]
-        probe.record_control_sent()
         assert not step(1.0, 0.04, 3, second).failure  # Clock alone is insufficient.
+        assert not step(1.1, 0.06, 20, second).failure
+        assert probe.retry_confirmed_at is None
+        probe.record_control_sent()
         assert not step(1.2, 0.08, 20, second).failure
         assert step(1.4, 0.10, 20, second).failure
         assert probe.evidence["state"] == "retry_confirmed_parked"

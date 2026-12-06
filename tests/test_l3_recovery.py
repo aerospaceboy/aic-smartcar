@@ -43,12 +43,30 @@ def test_l3_does_not_skip_before_the_prerequisite_failure_and_previous_checkpoin
     assert result.failure and not calls and probe.evidence["state"] == "ineligible"
 
 
+def test_l3_does_not_accept_a_new_element_before_the_request_frame_was_sent():
+    probe, task, calls, frame = _fixture()
+    task.element_records[2].timeout_observed = True
+    frame(0.0, 2, 1.0, 41, failure="timeout")
+    frame(0.2, 2, 1.2, 41, failure="timeout")
+    assert calls == ["skip"]
+
+    output = frame(0.3, 3, 0.0, 41)
+    assert output.vc.gear is GearMode.PARKING
+    assert probe.confirmed_at is None
+    assert probe.evidence["skipped_elements"] == []
+
+    probe.record_control_sent()
+    frame(0.34, 3, 0.04, 41)
+    assert probe.confirmed_at == 0.34
+
+
 def test_l3_records_only_observed_skips_and_reenters_through_parked_handoffs(monkeypatch):
     probe, task, calls, frame = _fixture()
     task.element_records[2].timeout_observed = True
     frame(0.0, 2, 1.0, 41, failure="timeout")
     frame(0.2, 2, 1.2, 41, failure="timeout")
     assert calls == ["skip"]
+    probe.record_control_sent()
     frame(0.3, 3, 0.0, 41)
     frame(0.65, 3, 0.35, 41)
     assert calls == ["skip"] and "起点" in probe.evidence["last_route_refusal"]
@@ -62,7 +80,10 @@ def test_l3_records_only_observed_skips_and_reenters_through_parked_handoffs(mon
     frame(0.8, 3, 0.5, 60)
     assert calls == ["skip", "skip"] and probe.evidence["intersection_local_refusal"]
     frame(0.9, 4, 0.0, 60)
-    out = frame(1.31, 4, 0.4, 80)
+    assert probe.second_ack is None
+    probe.record_control_sent()
+    frame(0.94, 4, 0.04, 60)
+    out = frame(1.35, 4, 0.45, 80)
     assert out.vc.gear is GearMode.PARKING and probe.evidence["driving_resumed"]
     assert task.projection == 80 and task.elements_completed == {0, 1}
     task.observed_index = 4
@@ -75,7 +96,10 @@ def test_l3_records_only_observed_skips_and_reenters_through_parked_handoffs(mon
     assert len(calls) == 3 and probe.evidence["lane_change_local_refusal"]
     task.observed_index = 7
     frame(2.11, 7, 0.0, 120)
-    frame(2.51, 7, 0.4, 140)
+    assert probe.lane_ack_at is None
+    probe.record_control_sent()
+    frame(2.15, 7, 0.04, 120)
+    frame(2.55, 7, 0.44, 140)
     assert probe.final_resumed and task.projection == 140 and 7 in task.parking_tasks
     task.elements_completed.update({4, 5})
     task.parking_tasks[7].acceptance["stationary_search"] = {"park_confirmed": {"gear_feedback": "PARKING"},
