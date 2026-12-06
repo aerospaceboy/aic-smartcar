@@ -54,13 +54,20 @@ class StraightDriveCalibration:
     LEVELS = (.034, .037, .040, .043, .046, .048)
     EXTENDED_LEVELS = (.048, .052, .056, .060, .064, .068)
     TRANSITION_LEVELS = (.068, .075, .084, .094, .104)
+    WIDE_TRANSITION_LEVELS = (.104, .115, .129, .142)
     RISE_PER_SECOND = .0025
     HOLD_SECONDS = 1.7
 
     def __init__(self, *, extended=False, transition=False):
-        self.extended = extended or transition
-        self.transition = transition
-        self.levels = self.TRANSITION_LEVELS if transition else (self.EXTENDED_LEVELS if extended else self.LEVELS)
+        self.extended = extended or bool(transition)
+        self.transition = bool(transition)
+        self.wide_transition = transition == "wide"
+        if self.wide_transition:
+            self.levels = self.WIDE_TRANSITION_LEVELS
+        elif self.transition:
+            self.levels = self.TRANSITION_LEVELS
+        else:
+            self.levels = self.EXTENDED_LEVELS if extended else self.LEVELS
         self.level = 0
         self.command = self.LEVELS[0]
         self.ready_since = None
@@ -129,7 +136,8 @@ class StraightDriveCalibration:
 
     def _rise_rate(self):
         if self.transition:
-            return .010 if self.level == 0 else .0035
+            known_ramp = .014 if self.wide_transition else .010
+            return known_ramp if self.level == 0 else .0035
         return .006 if self.extended and self.level == 0 else self.RISE_PER_SECOND
 
     def _observe_gain(self, st, pedal):
