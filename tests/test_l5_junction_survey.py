@@ -82,6 +82,7 @@ def test_l5_one_skip_reentry_then_gated_signal_wait_with_no_crossing(tmp_path, m
     frame(0.0, 4, 1.0, 122, failure="observed SDK timeout")
     frame(.2, 4, 1.2, 122, failure="observed SDK timeout")
     assert calls == ["skip"]
+    probe.record_control_sent()
     frame(.25, 5, 0.0, 122)  # Name changes before relocation and valid trajectory.
     out = frame(.65, 5, .4, 161)
     assert out.vc.gear is GearMode.PARKING and not probe.evidence["driving_resumed"]

@@ -718,7 +718,7 @@ class ContinuousRecoveryProbe:
     def _acknowledged(self, task, msg, st):
         status = msg.scene_status
         target = task.elements[self.target_index]
-        if not self._matches(target, status):
+        if not self.evidence.get("request_frame_send_completed") or not self._matches(target, status):
             return False
         if self.action == "retry":
             raw = float(status.used_time)

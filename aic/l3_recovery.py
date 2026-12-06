@@ -199,7 +199,7 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
             return self._verify_destination(api, task, msg, st, control, parked, now, self.confirmed_at)
         if self.second_ack is None:
             target = task.elements[4]
-            if self._matches(target, msg.scene_status):
+            if self.evidence.get("second_skip_frame_send_completed") and self._matches(target, msg.scene_status):
                 self._record_skip(3, task, msg, st)
                 self.second_ack = now
                 self.target_index = 4
@@ -352,7 +352,7 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
     def _reenter_final_parking(self, task, msg, st, control, now):
         target = task.elements[7]
         if self.lane_ack_at is None:
-            if not self._matches(target, msg.scene_status):
+            if not self.evidence.get("lane_skip_frame_send_completed") or not self._matches(target, msg.scene_status):
                 if now - self.lane_request_at > self.timeout_s:
                     return self._finish(control, "lane_change_skip_unconfirmed", "未观测到SDK已跳至第8项")
                 return TaskOutput(control, note="等待SDK确认第8项泊车")
