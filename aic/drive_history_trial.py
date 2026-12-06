@@ -11,10 +11,11 @@ class DriveHistoryTrial:
     hold_seconds = 8.
 
     def __init__(self, history):
-        if history not in ("settled", "recovered"):
+        if history not in ("settled", "recovered", "capture"):
             raise ValueError("Unknown experiment history")
         self.history = history
         self.profile = json.loads(Path(__file__).with_name("drive_history_026.json").read_bytes())
+        self.capture = None
         self.phase = "waiting"
         self.started = self.ready_since = self.hold_since = self.recovery_start = None
         self.entry_v = None
@@ -38,14 +39,25 @@ class DriveHistoryTrial:
             return True
         i = max(0, int(position))
         j = min(len(profile["speed_delta"])-1, i+1)
-        dv = profile["speed_delta"]
-        expected = self.entry_v + dv[i] + (position-i)*(dv[j]-dv[i])
-        lo, hi = profile["predicted_raw_acceleration"][i]
-        self.prediction = dict(horizon_s=profile["horizon_s"], expected_speed=expected,
+        references = [profile]
+        if self.capture is not None:
+            references.append(profile["upper_reference"])
+        predicted_speed = []
+        lower, upper = [], []
+        for reference in references:
+            dv = reference["speed_delta"]
+            predicted_speed.append(self.entry_v + dv[i] + (position-i)*(dv[j]-dv[i]))
+            band = reference["predicted_raw_acceleration"][i]
+            lower.append(band[0])
+            upper.append(band[1])
+        lo, hi = min(lower), max(upper)
+        self.prediction = dict(horizon_s=profile["horizon_s"], expected_speed_interval=predicted_speed,
                                raw_accel_lower=lo, raw_accel_upper=hi)
-        # Prospective input check uses the independent training response for the next 160 ms.
-        # Each received raw acceleration is checked separately, without filtering.
-        return max(abs(lo), abs(hi)) < 3. and abs(st.v-expected) <= .14
+        # The switched input lies between the two observed ramps. Their envelope
+        # is a testable short-horizon hypothesis, never a mechanical guarantee.
+        budget = 3.3 if self.capture is not None else 3.
+        return (max(abs(lo),abs(hi)) < budget
+                and min(predicted_speed)-.14 <= st.v <= max(predicted_speed)+.14)
 
     def update(self, st, feedback, dt, *, clear):
         if self.result is not None:
@@ -60,7 +72,7 @@ class DriveHistoryTrial:
             self.stop("observed_acceleration_outside_forecast")
             return None
         if (not clear or not all(map(math.isfinite,(st.v,st.a,st.sim_t,feedback,dt)))
-                or not 0. < dt <= .16 or not 0. <= feedback <= .037 or not 4.30 <= st.v <= 5.14 or abs(st.a) >= 2.7):
+                or not 0. < dt <= .16 or not 0. <= feedback <= (.045 if self.capture is not None else .037) or not 4.30 <= st.v <= 5.14 or abs(st.a) >= 2.7):
             self.stop("history_safety_margin")
             return None
         if self.phase == "waiting":
@@ -73,7 +85,7 @@ class DriveHistoryTrial:
                 return None
             self.started = st.sim_t
             self.command = feedback
-            self.phase = "coast" if self.history == "recovered" else "settle_input"
+            self.phase = "settle_input" if self.history == "settled" else "coast"
         if st.sim_t-self.started > 16.:
             self.stop("history_duration_budget")
             return None
@@ -85,6 +97,10 @@ class DriveHistoryTrial:
                 self.stop("entry_outside_identified_region")
                 return None
             self.phase, self.entry_v, self.recovery_start = "reapply", st.v, st.sim_t
+        if (self.history=="capture" and self.phase=="reapply" and self.capture is None
+                and st.v >= self.entry_v+.29 and st.a>=.35):
+            self.capture = dict(clock=st.sim_t, speed_mps=st.v, pedal_feedback=feedback)
+            self.pedal = .044
         if self.recovery_start is not None:
             if not self._response_matches(st, st.sim_t-self.recovery_start):
                 self.stop("outside_identified_response")
@@ -94,6 +110,9 @@ class DriveHistoryTrial:
         elif self.phase == "settle_input":
             self.command = max(self.pedal,self.command-.04*min(dt,.05))
         if abs(self.command-self.pedal)<1e-10 and abs(feedback-self.pedal)<=.0006:
+            if self.history=="capture" and self.capture is None:
+                self.stop("no_matched_rising_crossing")
+                return None
             self.phase = "hold"
             if self.hold_since is None:
                 self.hold_since = st.sim_t

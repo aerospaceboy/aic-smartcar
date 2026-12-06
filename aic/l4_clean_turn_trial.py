@@ -216,7 +216,7 @@ class L4CleanTurnTrial(ContinuousTask):
         if probe_drive_transition in ("onset-800", "onset-814"):
             self.drive_calibration = PedalOnsetTrial(.800 if probe_drive_transition == "onset-800" else .814)
         self.history_trial = None
-        if probe_drive_transition in ("history-settled", "history-recovered"):
+        if probe_drive_transition in ("history-settled", "history-recovered", "history-capture"):
             self.history_trial = DriveHistoryTrial(probe_drive_transition.removeprefix("history-"))
             self.drive_calibration = None
         self.diagnostic_brake = 0.
@@ -435,7 +435,8 @@ class L4CleanTurnTrial(ContinuousTask):
             trial = self.history_trial
             command = trial.update(st, car.throttle, dt, clear=self._straight_calibration_clear(msg, st, local, out))
             self.command_trace.update(history_protocol=trial.history, history_phase=trial.phase,
-                                      history_prediction=trial.prediction, history_command=command)
+                                      history_prediction=trial.prediction, history_command=command,
+                                      history_capture=trial.capture)
             if trial.result is not None:
                 self.route_trial["history_result"] = trial.result
                 return self._finish_drive_diagnostic(msg, st, dt, out, trial.result)

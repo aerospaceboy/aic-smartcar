@@ -53,3 +53,16 @@ def test_no_entry_cannot_be_counted_as_hold():
     assert step(trial,0.,clear=False) is None
     assert step(trial,40.1,clear=False) is None
     assert trial.result == "no_qualified_entry"
+
+
+def test_changed_input_requires_matched_rolling_crossing():
+    trial = armed("capture")
+    t = 1.
+    step(trial,t,speed=4.52,pedal=0.,acceleration=-.2)
+    for tick in range(1,11):
+        step(trial,t+tick/30,speed=4.52+.018*tick,pedal=trial.command,acceleration=.65)
+    assert trial.pedal == .026 and trial.capture is None
+    u = step(trial,t+11/30,speed=4.82,pedal=trial.command,acceleration=1.1)
+    assert trial.pedal == .044 and trial.capture is not None and u < .026
+    assert step(trial,t+12/30,speed=4.89,pedal=.05,acceleration=1.) is None
+    assert trial.phase == "stop"

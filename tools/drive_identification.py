@@ -29,8 +29,8 @@ def read_direct(root, run):
     return p, cfg, values
 
 
-def build_reference(root):
-    src, cfg, a = read_direct(root, "190840")
+def build_reference(root, run="190840"):
+    src, cfg, a = read_direct(root, run)
     # Single fixed low-effort waveform at a matched rolling entry, no high-effort extrapolation.
     step = .05
     anchors = np.arange(31) * step
@@ -38,10 +38,10 @@ def build_reference(root):
         sel = (a["t"] >= t - .10) & (a["t"] <= t + .26)
         return [float(np.min(a["a"][sel]) - .75), float(np.max(a["a"][sel]) + .75)]
     return dict(source=src.parent.name, frames_sha256=digest(src), revision=cfg["candidate"],
-                input_pedal=.026, initial_mps=float(a["v"][0]), bin_s=step,
+                input_pedal=float(cfg["argv"][-1]), initial_mps=float(a["v"][0]), bin_s=step,
                 horizon_s=.16, speed_delta=(np.interp(anchors, a["t"], a["v"]) - a["v"][0]).tolist(),
                 predicted_raw_acceleration=[interval(t) for t in anchors],
-                scope="flat straight, drive, released brake, coast to 4.52 m/s, one 0.026/0.70s ramp")
+                scope="flat straight, drive, released brake, coast to 4.52 m/s, single matched pedal ramp over 0.70s")
 
 
 def check_reference(ref, root, run):
@@ -94,18 +94,29 @@ def archive(root, run, writer):
                          dt, x, y, row["z"], row["yaw_deg"], ds, gnss, v, row["raw_acceleration_mps2"],
                          command, row["throttle_feedback"], brake, row["brake_feedback"], row["gear"],
                          row["gear_feedback"], row["turn_state"], tr.get("mode"), row["sdk_relative_age_ms"],
-                         row["guard_conflict"], row["boundary_overlap"], "post_send" if "sdk_sent_throttle" in tr else "csv"))
+                         row["guard_conflict"], row["boundary_overlap"], row["gnss_speed_mps"], "post_send" if "sdk_sent_throttle" in tr else "csv"))
         if row["element"] != "连续转弯":
             continue
         a = float(row["raw_acceleration_mps2"] or 0)
         u = float(row["throttle_feedback"])
-        enriched.append((t, v, a, u, float(command), float(row["brake_feedback"]), x, y, epoch, float(row["z"])))
+        enriched.append((t, v, a, u, float(command), float(row["brake_feedback"]), x, y, epoch, float(row["z"]), float(row["gnss_speed_mps"])))
         if "calibration_target" in tr or tr.get("straight_coast_phase") in ("coast", "reapply"):
             trial.append(len(enriched)-1)
     q = np.array(enriched)
     first, last = trial[0], trial[-1]
     last_eval = min(len(q)-1, last + 1)
     sel = q[first:last_eval+1]
+    # Same raw poses and unrounded clocks, selected before either high-effort event.
+    flat = q[(q[:,8]==q[first,8]) & (q[:,0]>10) & (q[:,0]<27)]
+    distances = np.hypot(np.diff(flat[:,6]),np.diff(flat[:,7]))
+    intervals = np.diff(flat[:,0])
+    speeds = .5*(flat[1:,1]+flat[:-1,1])
+    indices = np.arange(2,len(intervals)-2)
+    gnss_clock_alignment = {}
+    for lag in (-1,0,1):
+        residual = np.abs(distances[indices]-speeds[indices]*intervals[indices+lag])
+        gnss_clock_alignment[str(lag)] = dict(n=len(residual), mean_error_m=np.mean(residual),
+                                              max_error_m=np.max(residual))
     holds = []
     for level in (.034, .037, .040, .043, .046, .048, .104, .115, .129, .142, .800):
         for g in spans((np.abs(sel[:, 3]-level)<.00055) & (np.abs(sel[:, 4]-level)<.00001)):
@@ -117,12 +128,19 @@ def archive(root, run, writer):
                               displacement_kmh=3.6*math.hypot(*(seg[-1,6:8]-seg[0,6:8]))/duration))
     cut = next((i for i in range(first, len(q)) if q[i,3]>.75 and q[i,4]==0), None)
     details = {}
+    withdrew = {}
     if cut is not None:
+        withdrew = dict(time_s=q[cut,0], previous_command=q[cut-1,4], echoed=q[cut,3],
+                        raw_acceleration_pair=q[cut:cut+2,2].tolist())
+    if cut is not None and max(q[cut:cut+2,2]) > 5.:
         high = next((g for g in spans((np.arange(len(q))>=cut) & (q[:,1]>=20/3.6))), [])
         onset = q[cut]
         peak = cut+int(np.argmax(q[cut:,1]))
         before = q[first:cut+1]
         details = dict(before_commands=q[cut-2:cut,4].tolist(), feedback=onset[3],
+                       physics_channels_before_cut=dict(
+                           sdk_mps=q[cut-4:cut+1,1].tolist(), gnss_velocity_mps=q[cut-4:cut+1,10].tolist(),
+                           previous_frame_interval_s=float(onset[0]-q[cut-1,0])),
                        cut_s=onset[0], past_5s_raw_range=[min(q[(q[:,0]>=onset[0]-5)&(q[:,0]<onset[0]),2]),
                        max(q[(q[:,0]>=onset[0]-5)&(q[:,0]<onset[0]),2])],
                        pedal_integral_seconds=float(np.dot(before[:-1,3], np.diff(before[:,0]))),
@@ -133,7 +151,7 @@ def archive(root, run, writer):
     return dict(run=run, frame_sha256=digest(f), revision=json.loads((f.parent/"summary.json").read_bytes())["code_revision"],
                 rows=len(rows), trial_s=[sel[0,0],sel[-1,0]], entry_mps=sel[0,1], trial_min_mps=min(sel[:,1]),
                 peak_feedback=max(sel[:,3]), trial_delta_z_m=sel[-1,9]-sel[0,9],
-                plateau_holds=holds, onset=details,
+                pose_clock_alignment=gnss_clock_alignment, plateau_holds=holds, withdrawal=withdrew, onset=details,
                 trial_pedal_integral_s=float(np.dot(sel[:-1,3],np.diff(sel[:,0]))))
 
 
@@ -145,13 +163,16 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     ref = build_reference(args.root)
+    upper_ref = build_reference(args.root, "190917")
+    ref["upper_reference"] = upper_ref
     if args.write_reference:
         PROFILE_FILE.write_text(json.dumps(ref, indent=2)+"\n", encoding="utf-8")
     with gzip.open(args.output/"six-runs-aligned.csv.gz", "wt", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow("run frame element epoch sdk_s wall_s send_monotonic_s dt_s x y z yaw_deg ds_m gnss_mps sdk_mps raw_a sent_throttle echoed_throttle sent_brake echoed_brake sent_gear echoed_gear turn_state controller age_ms conflict overlap command_source".split())
+        writer.writerow("run frame element epoch sdk_s wall_s send_monotonic_s dt_s x y z yaw_deg ds_m gnss_mps sdk_mps raw_a sent_throttle echoed_throttle sent_brake echoed_brake sent_gear echoed_gear turn_state controller age_ms conflict overlap raw_gnss_velocity_mps command_source".split())
         results = [archive(args.root, run, writer) for run in RUNS]
     report = dict(runs=results, response_validation=check_reference(ref,args.root,"190956"),
+                  upper_reference_validation=check_reference(upper_ref,args.root,"191037"),
                   note="GNSS intervals with ambiguous epoch/clock/pose have a blank derived speed; all original samples retained.")
     (args.output/"identification.json").write_text(json.dumps(report,ensure_ascii=False,indent=2), encoding="utf-8")
     print("runs",len(results),"aligned frames",sum(r["rows"] for r in results),report["response_validation"])

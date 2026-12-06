@@ -91,7 +91,7 @@ def main():
     parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
-    parser.add_argument("--drive-history", choices=("settled", "recovered"),
+    parser.add_argument("--drive-history", choices=("settled", "recovered", "capture"),
                         help="Run one low-effort rolling-entry experiment on the protected long straight")
     args = parser.parse_args()
     if args.drive_history and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
