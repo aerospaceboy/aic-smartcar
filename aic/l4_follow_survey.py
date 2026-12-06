@@ -1,5 +1,6 @@
 """AI-assisted L4 training dispatch with a guarded existing FollowTask handoff."""
 
+from collections import deque
 from dataclasses import replace
 import math
 
@@ -140,6 +141,29 @@ class _FollowEpoch(RouteEpochRecovery):
         self.last_position = None
         self.stop_reason = None
         self.gap_observations = 0
+        self.last_lead_observations = deque(maxlen=20)
+
+    def _record_lead_loss(self, task, msg, local, lead, stop_distance):
+        # Diagnostics only. Leave the existing stop and association checks intact.
+        report = []
+        for obj in msg.obstacles:
+            if obj.id != self.leader_id and (lead is None or obj is not lead[2]):
+                continue
+            station, error, yaw = self.follower.path.project(obj.pos_x, obj.pos_y)
+            report.append({"id": obj.id, "type": obj.type.name, "x": obj.pos_x, "y": obj.pos_y,
+                           "yaw_deg": obj.ori_z, "vx": obj.vel_x, "vy": obj.vel_y,
+                           "length_m": obj.length, "width_m": obj.width,
+                           "station_m": station, "cross_track_m": error,
+                           "route_yaw_rad": yaw,
+                           "gap_m": math.hypot(obj.pos_x - local.x, obj.pos_y - local.y)})
+        self.evidence["leader_loss_observation"] = {
+            "pose": self._pose(local, msg), "active_element": task.observed_index,
+            "previous_verified": list(self.last_lead_observations),
+            "expected_id": self.leader_id, "guard_result_id": lead[2].id if lead else None,
+            "raw_objects_of_interest": report, "route_length_m": self.follower.path.length,
+            "braking_distance_m": stop_distance, "self_station_m": local.s,
+            "sdk_trajectory_point_count": len(msg.trajectory),
+        }
 
     def _prepare(self, task, msg, st):
         i = self.current_index
@@ -271,6 +295,7 @@ class _FollowEpoch(RouteEpochRecovery):
             return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="等待D挡反馈，零油门")
 
         if lead is None or lead[2].id != self.leader_id:
+            self._record_lead_loss(task, msg, local, lead, stop_distance)
             return self._stop(msg, st, now, "已绑定前车消失、身份变化或制动距离不足")
         car = msg.main_vehicle
         if car.gear != GearMode.DRIVE or (not self.gap_observations and
@@ -286,6 +311,8 @@ class _FollowEpoch(RouteEpochRecovery):
             return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
         self.last_sim, self.last_position = st.sim_t, position
         out = self.follower.step(msg, local, dt)
+        self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
+                                            "x": lead[2].pos_x, "y": lead[2].pos_y})
         self.gap_observations += 1
         self.evidence.update(state="following_under_guard", driving_resumed=True,
                              observed_lead_frames=self.gap_observations)
