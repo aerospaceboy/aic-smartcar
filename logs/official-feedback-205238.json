@@ -1,0 +1,170 @@
+{
+  "source": "24b8432a7f5610681609b8650f8dc114a5d90642",
+  "run": "205238_lianxu4_r1",
+  "sdk": "0.4.0",
+  "scene": 12,
+  "preflight": {
+    "185213": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-185211\\runs\\185213_lianxu4_r1\\frames.csv",
+      "sha256": "03307cbc508c0406891c37d6fe02f5cc8f695b34d61a970555e537b9fbf44c0c",
+      "cut_station": 224.11,
+      "cut_speed_mps": 4.781,
+      "first_brake_echo_s": 0.0333347000000046,
+      "brake_002_echo_s": 0.26860229999999774,
+      "cut_to_peak_s": 0.0333347000000046,
+      "peak_mps": 4.784,
+      "cut_to_rest_m": 10.473003055475496,
+      "reserved_m": 25.98560222222222
+    },
+    "185945": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-185944\\runs\\185945_lianxu4_r1\\frames.csv",
+      "sha256": "5d862352fa70f0f70873ffe368d78b02ef6fa56c7cc5ea34b2e02d67ba444bc6",
+      "cut_station": 206.115,
+      "cut_speed_mps": 5.225,
+      "first_brake_echo_s": 0.03335949999999954,
+      "brake_002_echo_s": 0.2673033999999994,
+      "cut_to_peak_s": 0.3006457999999981,
+      "peak_mps": 5.773,
+      "cut_to_rest_m": 13.321003040311854,
+      "reserved_m": 26.05154722222222,
+      "replayed_phases_until_first_counterfactual_command": [
+        [
+          "withdraw",
+          0.0,
+          [
+            0.0,
+            0.0026683040000000345
+          ]
+        ],
+        [
+          "release",
+          0.37032,
+          [
+            0.0,
+            0.03229354400000005
+          ]
+        ]
+      ]
+    },
+    "192508": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-192507\\runs\\192508_lianxu4_r1\\frames.csv",
+      "sha256": "27844326d89e7cbc3abcde6d63bdeefe68a3703ac172113e1ebe0a4376a327e5",
+      "cut_station": 223.63,
+      "cut_speed_mps": 4.782,
+      "first_brake_echo_s": 0.03572549999999808,
+      "brake_002_echo_s": 0.2697300000000027,
+      "cut_to_peak_s": 0.06905450000000002,
+      "peak_mps": 4.788,
+      "cut_to_rest_m": 10.487003051396604,
+      "reserved_m": 26.022227222222224
+    },
+    "192716": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-192715\\runs\\192716_lianxu4_r1\\frames.csv",
+      "sha256": "8ed65e338cc21c613978359985f93d2a9aac0ee6ca991e954da550f271640374",
+      "cut_station": 211.111,
+      "cut_speed_mps": 5.095,
+      "first_brake_echo_s": 0.033327899999999744,
+      "brake_002_echo_s": 0.26709789999999956,
+      "cut_to_peak_s": 0.30078789999999955,
+      "peak_mps": 5.736,
+      "cut_to_rest_m": 13.174003074236753,
+      "reserved_m": 25.912435555555554,
+      "replayed_phases_until_first_counterfactual_command": [
+        [
+          "withdraw",
+          0.0,
+          [
+            0.0,
+            0.0027049679999998945
+          ]
+        ],
+        [
+          "release",
+          0.36789,
+          [
+            0.0,
+            0.032136000000000144
+          ]
+        ]
+      ]
+    },
+    "202459": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-202458\\runs\\202459_lianxu4_r1\\frames.csv",
+      "sha256": "eef1a56f32ec8fa090018e8e7855d774107ee3d54176425b4fe3af9887e4ef61",
+      "cut_station": 170.336,
+      "cut_speed_mps": 4.783,
+      "first_brake_echo_s": 0.033519800000000544,
+      "brake_002_echo_s": 0.26740080000000077,
+      "cut_to_peak_s": 0.0,
+      "peak_mps": 4.783,
+      "cut_to_rest_m": 10.467000047769277,
+      "reserved_m": 25.970959999999998
+    },
+    "202733": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-202732\\runs\\202733_lianxu4_r1\\frames.csv",
+      "sha256": "364ec7995e7bf2c30799e65801aa85b266ebfcec3bd974aed263c3abb2368251",
+      "cut_station": 180.037,
+      "cut_speed_mps": 4.784,
+      "first_brake_echo_s": 0.03333090000000283,
+      "brake_002_echo_s": 0.27067690000000155,
+      "cut_to_peak_s": 0.0,
+      "peak_mps": 4.784,
+      "cut_to_rest_m": 10.46400387041207,
+      "reserved_m": 25.963640555555557
+    },
+    "203453": {
+      "source": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-203452\\runs\\203453_lianxu4_r1\\frames.csv",
+      "sha256": "04e3f666dc64f3580304e67203e332ec70921519b8a2f0f69cb3b1eeb119f5bc",
+      "cut_station": 180.861,
+      "cut_speed_mps": 4.783,
+      "first_brake_echo_s": 0.033324400000001475,
+      "brake_002_echo_s": 0.26729509999999834,
+      "cut_to_peak_s": 0.0,
+      "peak_mps": 4.783,
+      "cut_to_rest_m": 10.463003058395545,
+      "reserved_m": 25.978280555555557
+    }
+  },
+  "evidence_directory": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-205237",
+  "frames_sha256": "1e475d6c9b97e73b1e6a6d8ac33ed1fa39c5475a70efc90072ebf9e8837e70ed",
+  "sdk_seconds": 4.826842,
+  "frames": 144,
+  "last_element": "车辆直行",
+  "official_feedback_frames": 0,
+  "max_speed_kmh": 0.75,
+  "official_score": null,
+  "execution": {
+    "stop_reason": "operator_escape",
+    "exit_code": 0,
+    "escape_event": {
+      "source": "win32_escape_keydown",
+      "flags": 0,
+      "scan_code": 1,
+      "event_time_ms": 182960984
+    },
+    "injected_escape_event": null,
+    "summaries": [
+      "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-205237\\runs\\205238_lianxu4_r1\\summary.json"
+    ]
+  },
+  "interpretation": "全局Esc监控触发，正常关窗产生SDK结束事件。运行在第一个元素终止，未进入动力试验窗口。",
+  "resume_after_explicit_authorization": {
+    "cli": [
+      "-m",
+      "tools.run_l4_settlement_research",
+      "--main-repo",
+      "F:/aic智能驾驶",
+      "--clean-turn",
+      "--track-speed-cap",
+      "--track-clearance-cap",
+      "--rolling-backlog-recovery",
+      "--verify-preturn-freshness",
+      "--straight-30",
+      "--pace-low-speed-drive",
+      "--official-feedback-kmh",
+      "25",
+      "--authorized-training"
+    ],
+    "expected_output": "SDK回读、GNSS持续速度、完整加速度、停车净空和结束原因"
+  }
+}
