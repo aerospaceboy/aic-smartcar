@@ -2134,5 +2134,44 @@
         "resume_with": "队员提供绕障且有占用确认的导航/停车方案或主动巡检方案。现有 OCR 单次写入机制继续保留。"
       }
     ]
+  },
+  "zero_low_sprint": {
+    "start_commit": "c99a335",
+    "routed_branch": "aerospaceboy",
+    "historical_confirmed_training_points": 4720,
+    "new_confirmed_training_points": 0,
+    "phase": "real_training_in_progress",
+    "running": true,
+    "active_trial": {
+      "run": "103613_lianxu5_r1",
+      "worktree": "F:/aic-l45-recovery-codex",
+      "revision": "010db65",
+      "candidate": "guarded-route-epoch-retry"
+    },
+    "staged_evidence": [
+      "logs/zero-low-c99a335/stage1-real.json",
+      "logs/zero-low-c99a335/scene15-real.json"
+    ],
+    "worktrees": {
+      "L4_L5": {
+        "branch": "codex/l45-recovery",
+        "path": "F:/aic-l45-recovery-codex",
+        "revision": "010db65"
+      },
+      "23": {
+        "branch": "codex/parking23-geometry",
+        "path": "F:/aic-parking23-geometry",
+        "revision": "cee59f8"
+      },
+      "14_15": {
+        "branch": "codex/overtake-window-c99a335",
+        "revision": "953383a"
+      },
+      "25_VLA": {
+        "branch": "codex/signal-vla-c99a335",
+        "revision": "76df474"
+      }
+    },
+    "freeze_08": true
   }
 }

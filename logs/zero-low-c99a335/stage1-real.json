@@ -1,0 +1,99 @@
+{
+  "archive": "logs/zero-low-c99a335/stage1-real.zip",
+  "archive_sha256": "d7b026b258050909d9ba3bf89bcc1df2715a1d98bbdcdfece28fab8f2a8868e0",
+  "runs": [
+    {
+      "run": "102654_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "worktree_run_path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-overtake-window-c99a335\\logs\\runs\\102654_zuocechedaochaoche_r1",
+      "source_revision": "63ad2245400e87ce4a46070363230d1d2decf476",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "python -B -u run_scene.py --scene zuocechedaochaoche --task overtake-speed-probe --v-cruise 6 --timeout 17 --settlement-wait 18 --rounds 1 --no-record --tag overtake-speed-pulse-14",
+      "files_sha256": {
+        "01_start_00pct.jpg": "f6e6a1435776fb140b0e6ba377a8c6f05540f4f0d6d8276e7b1e4b7a6903132c",
+        "control_report.png": "0bf7cc5570febd4b3838b2e81f0dd143ba249bdb834cd4c365f8af209ca32ea4",
+        "frames.csv": "a3d3f6e88757cc02bf2332f446c9618f5a9baba549f5e48e9f33ad17bcc63e4e",
+        "Player.log": "f2939b5c7a8ca8b63a889cc5f2f183a2b73f9418b688903bd6e45e6efb632881",
+        "stream_end.json": "72eec0822ede8a32510191b130d32b57eb18ddff73043ddbe33cef4201be1206",
+        "summary.json": "3af282c7df45e547f683e1d48f53e6869618700ae0def383c3a8dc8696a7d76d",
+        "launcher.log": "dd9bfa01b5edca68559c1902db73aa35f1db82e62bfd83530f4f89da965a8cd6"
+      }
+    },
+    {
+      "run": "102806_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "worktree_run_path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-overtake-window-c99a335\\logs\\runs\\102806_zuocechedaochaoche_r1",
+      "source_revision": "83ab7728e62ad8a92caa23e253fed2bfacef7a8c",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "python -B -u run_scene.py --scene zuocechedaochaoche --task overtake-speed-observe --v-cruise 6 --timeout 17 --settlement-wait 18 --rounds 1 --no-record --tag overtake-speed-observe-14",
+      "files_sha256": {
+        "01_start_00pct.jpg": "5ec47dd130db12d38641555acb7353096048de94b7893aa56e0947c563f81a86",
+        "control_report.png": "3052f37fedc8392dfcfce777814ca5030920c4559f85c7756cfcf34eae76e6f0",
+        "frames.csv": "3fc08e0ca4fdb40c87c8314046c5678e5acd4f0939c710c9181fc1b00016ec9d",
+        "Player.log": "0fe6e587cce4c59d40560027d4daa0093101840f21ff1a05e5c0b6ca7268f0b9",
+        "stream_end.json": "bc889b9c5ffc7247b674a8393676a1c976c372d34ea5f8508dbd0c58fb485ccc",
+        "summary.json": "35f5925774c36c9e9b29c50daaccc5279cf830024a8ce870998741244e1d3b2b",
+        "launcher.log": "e272cb56a8fa824c342cf865d27daa5a4b4bc0909e290d97cb8184d462083a8e"
+      }
+    },
+    {
+      "run": "102906_lianxu4_r1",
+      "scene": "lianxu4",
+      "worktree_run_path": "F:\\aic-l45-recovery-codex\\logs\\runs\\102906_lianxu4_r1",
+      "source_revision": "010db654d14107b9de518072680cae71412f3119",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "python -B -u run_scene.py --scene lianxu4 --continuous-recovery-probe guarded-route-epoch --v-cruise 5.3 --a-lat 1.5 --timeout 275 --settlement-wait 18 --rounds 1 --no-record --tag l4-guarded-route-epoch",
+      "files_sha256": {
+        "01_start_00pct.jpg": "b3548400bbb047f584512738b4ff85de99efe9fbf23bf2ae384fadea9b519f97",
+        "continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+        "control_report.png": "981cf9fda8d97513a57ccb69eb7be3af9b8578c34b0b29cceaf530f970823bbc",
+        "frames.csv": "205b3002828fe555cff75b44f2475ecfb87602f69337df86be67a1b52b90feb5",
+        "Player.log": "103ce720eeee4744187c45720bcfde6ca02b835f9fc31d1924ec10fd603de104",
+        "recovery_request.json": "d5ffb748ba2b6294a9827c13439eaa50ae1aac0f47db2386890950b3efb2513e",
+        "stream_end.json": "467ae2ac9fb513bfd424a8b0bd1827977d818d405a889cc8f3ef61ac5f9719a3",
+        "summary.json": "25682aa0bc40dad8bca990583e09c1368c5a5305208c4dd7b6fd8c1c9d48a647",
+        "launcher.log": "9d1410638946cd0e2ed0a519e1e96ca93bd6e99aaeba270fc80a48f6caa8a988"
+      }
+    },
+    {
+      "run": "20261206_103359_343210_vla_IllegalParkingDetection",
+      "scene": "vla_IllegalParkingDetection",
+      "worktree_run_path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-signal-vla-c99a335\\logs\\vla\\20261206_103359_343210_vla_IllegalParkingDetection",
+      "source_revision": "8e202038200a2ef60d0cd24eb3a6508eac02d8d4",
+      "training_score_in_log": 0.0,
+      "sdk_end": null,
+      "launcher_command": "python -B -u tools/run_vla.py --scene vla_IllegalParkingDetection --capture-only --approach-parking 2 --blend-approach --settle-after-survey --secs 14 --max-images 48",
+      "files_sha256": {
+        "000_000.00s.png": "fea54debc8106c1070c0c039ddbad0e6857b230687b6e750eabd27eea4626de0",
+        "001_000.00s.png": "e9692cfcc0d2a9ff5b7bad210cd7cd6804e9b7beb98d9daedb557144efbdf15e",
+        "002_000.00s.png": "ad82604f5eb739acd600b9f8a672f54a3374cd7751bb99fca9a10de3abf92f63",
+        "003_000.00s.png": "f741e0ddcb8655c55904522ab69528079600afce3e67b9f0db3438e631874e16",
+        "004_000.84s.png": "4cca274349daa48f6c2d06ee2ebfed3b1bb88e72eb26bb16fa43019dce8392d0",
+        "005_001.64s.png": "e99ffecc10e5c1ff4c0de89069627463ce7fc3827035f1eb5d81d8be256bd387",
+        "006_001.64s.png": "922fadd1319bf0cfd8020affa69fa2961c4bad6c0ad4a8f3d2da25d42fdc9f50",
+        "007_001.64s.png": "2a7193fce19667d4ff5ccf8a7279c75c8dc9ec38f4f7dd6d22ae3a60c403ad04",
+        "008_002.35s.png": "0ac480406f3e27221a44090412f9b73fb4849c871be152534809dea8c8ba9b05",
+        "009_002.48s.png": "961826bc8c2474f36b31ad1ba272365c64df1fdb84505185f49c83f7cd944f78",
+        "010_002.48s.png": "66df2e8653b4101b717d2281d380d4f605b449c12e95c753fca4ae4c9a3335c6",
+        "011_002.48s.png": "0d4750255ec8ee61930f916729daa76d2035caf99cf992b05a9ed0360fe66e33",
+        "012_003.18s.png": "ad3917cbb96522c6d76af7927fa41612c625ba6867e0deb87d99c86cbaaca9da",
+        "013_003.32s.png": "dc6028f5f4755365d2314cbaeb73b2738944a840ba5969e92afe303dd8139b40",
+        "014_003.32s.png": "54b21911b2bb0b2705bf60ca2ae0f10bee8a2201256bb800fd3c2fa66a684e46",
+        "015_003.32s.png": "ffc1e96186d792a73cd2a932e1483d9d7d776c73c75f77eaefb2b1a342ca0d0d",
+        "016_004.02s.png": "ce437fb649f9060c135294ddf06fb672c75e09a9810c300a6ca5746442692d6b",
+        "017_004.12s.png": "69decd321c8c988d020223bf84da7234dabacc426ce43d9d8e5bf935524462f0",
+        "018_004.12s.png": "f45303ed5f2e1ca53dc25ac22ee3b71be43ff6c98e23f1bf60501754ab17ed39",
+        "019_004.12s.png": "415693427251f1f846ec5d44f16f8a7aff4459c89b239fbffc56a9f8afa67e23",
+        "navigation_inputs.json": "00e7442d52c76526c6b151d396986ff8ae5eee1cb0c385ddc84cd60717423083",
+        "ocr.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "Player.log": "e7f45d31d51751e7c7ed46679472cbd0c258e4bad9b1c69c5179f24d6fc2f3af",
+        "stream_end.json": "b17bbe71af6c4e0be35229105097183bef365e2f6a2105a02bcb808fd5d6a4b9",
+        "summary.json": "8bfa4dc2261efa3bb4817895fb8361659f6525156fad2777a421cca757a08e98",
+        "launcher.log": "c71d7860adf99fdd04bf0e56836fe04e907b6e0a43adf15984c20e2095b5fa3b"
+      }
+    }
+  ]
+}

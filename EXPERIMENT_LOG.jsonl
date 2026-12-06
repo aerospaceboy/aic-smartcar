@@ -57,3 +57,8 @@
 {"run": "165245_lianxu2_r1", "training_score_confirmed": 520, "basic_plus_continuous": 4240, "receipt": "ui_confirmation.json"}
 {"run": "171218_lianxu5_r1", "completed": 4, "skipped": 1, "retry": 0, "score": null, "postupdate": ["lianxu3", "lianxu4"]}
 {"L3_postupdate": "172342", "vla_text_second_variant": "173024", "positive_scores": 0}
+{"run": "102654_zuocechedaochaoche_r1", "candidate": "speed-probe", "score": null, "peak_after_brake_mps": 5.182, "guard": "measured_acceleration_guard"}
+{"run": "102806_zuocechedaochaoche_r1", "candidate": "speed-observe", "score": null, "peak_mps": 4.994}
+{"run": "102906_lianxu4_r1", "candidate": "guarded-route-epoch", "skip": 1, "retry": 0, "score": null, "stopped_route_epoch_verified": true}
+{"run": "103440_fuzalukuangchaoche_r1", "candidate": "early-window-review", "score": null, "early_windows_surveyed": 166}
+{"run": "20261206_103359_343210_vla_IllegalParkingDetection", "candidate": "brake-preload", "score": 0, "travel_m": 0.238, "peak_difference_acc_mps2": 5.192}

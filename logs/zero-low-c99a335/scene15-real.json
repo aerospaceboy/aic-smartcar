@@ -1,0 +1,25 @@
+{
+  "archive": "logs/zero-low-c99a335/scene15-real.zip",
+  "archive_sha256": "7db4ed1304e650fbfc3bd6054ce565825d3dd0d52a7772a20afe3e18837a0d5a",
+  "runs": [
+    {
+      "run": "103440_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "worktree_run_path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-overtake-window-c99a335\\logs\\runs\\103440_fuzalukuangchaoche_r1",
+      "source_revision": "ba9522247cf6ca59e3b30721997cda400d761c25",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "python -B -u run_scene.py --scene fuzalukuangchaoche --task overtake-early-window-review --v-cruise 6 --timeout 17 --settlement-wait 18 --rounds 1 --no-record --tag overtake-early-window-survey-15",
+      "files_sha256": {
+        "01_start_00pct.jpg": "8330148fb85ea718aebd4f7df0c45dd933521c8128c54cb99659cd0bd70c6864",
+        "02_q1_25pct.jpg": "43bac3778682c22fc5075c1d5a9f60e32223e6ef59288e59d0d627fa617751fd",
+        "control_report.png": "6718d44a21c4e36d83832908412fa8bacb22935efb3086c14913cfaf3b5885f4",
+        "frames.csv": "692696c9fc44038545e67fd6ae4f42efa3b24599972f8a95ae2c962feefaac4e",
+        "Player.log": "ffb3bac6124bae6e435bd260365dcd02044cf28fb5ebeacd7de5e3eafb6c9875",
+        "stream_end.json": "7b6f256790e163eccd284d57d6d31db6a079a74ee3717e37441780f5438884cd",
+        "summary.json": "da35121160601a781685fbf5e3d2011deb2af379ea79018227a670fd6de8ec92",
+        "launcher.log": "845f065ccbd0bd2c91f4ef73e48b6b92996d08cd120244fb66993140649fe204"
+      }
+    }
+  ]
+}
