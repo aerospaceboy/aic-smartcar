@@ -1,0 +1,5 @@
+[
+  {"frame_id": 424, "camera_id": "0", "visible_base_u_px": {"left": 84, "far_center": 349, "near_right": 577}},
+  {"frame_id": 490, "camera_id": "0", "visible_base_u_px": {"left": 66, "far_center": 352, "near_right": 618}},
+  {"frame_id": 559, "camera_id": "0", "visible_base_u_px": {"left": 33, "far_center": 354}}
+]

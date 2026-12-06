@@ -1,0 +1,33 @@
+{
+  "assumptions": "水平地面、理想针孔、镜头无遮挡、定位中心到车头为车长一半。仅界定取景条件；车头遮挡和地面起伏可进一步缩小视野。",
+  "runs": [
+    {
+      "run": "20261205_211558_286904_vla_TextNavParking",
+      "original_image": "000_000.00s.png",
+      "image_sha256": "ddf6af765c39a4b4a6a4c44668301effd46015d4355bccc6adf6acd5ee29ed6d",
+      "actual_image_observation": {
+        "pavement_fraction": 1.0,
+        "other_max_area_fraction": 0.0,
+        "board_px": [
+          0,
+          240,
+          640,
+          240
+        ],
+        "clear": true
+      },
+      "aperture_xyxy_inclusive": [
+        224,
+        286,
+        415,
+        412
+      ],
+      "front_bumper_m": 2.407,
+      "tested_body_width_m": 2.18,
+      "nearest_evaluated_ground_ahead_of_bumper_m": 0.802,
+      "full_car_width_first_within_aperture_ahead_of_bumper_m": 1.383,
+      "farthest_ground_in_aperture_ahead_of_bumper_m": 5.016,
+      "full_width_stationary_blind_strip_for_full_frame_m": 0.37
+    }
+  ]
+}

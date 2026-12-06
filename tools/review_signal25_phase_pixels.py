@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -88,6 +89,43 @@ def _bearing_pixel(row, camera, light):
     return cx - fx * lateral / forward if forward > 0 else None
 
 
+def approach_projection(run, anchors):
+    """Compare visible pole-base horizontal coordinates with published light positions."""
+    directory = run / "signal25_diagnostics" / "phase_capture"
+    sdk = {row["frame_id"]: row for row in _rows(directory / "frames.jsonl")}
+    approach = {row["frame_id"]: row for row in _rows(directory / "approach_views.jsonl")}
+    photos = {(row["frame_id"], row["camera_id"]): row for row in _rows(directory / "images.jsonl")}
+    views = []
+    for anchor in anchors:
+        frame, camera_id = anchor["frame_id"], anchor["camera_id"]
+        row, photo, stage = sdk[frame], photos[(frame, camera_id)], approach[frame]
+        camera = next(item for item in row["camera_metadata"] if item["id"] == camera_id)
+        pixels = anchor["visible_base_u_px"]
+        height, width = photo["shape"][:2]
+        if (photo["sim_t"] != row["sim_t"] or camera_id not in stage["camera_ids"]
+                or not pixels or not all(0 <= u < width for u in pixels.values())):
+            raise ValueError(f"Inconsistent image, SDK frame or annotated base at frame {frame}")
+        source = directory / photo["file"]
+        published = []
+        for group in row["traffic_light_groups"]:
+            for light in group["traffic_lights"]:
+                u = _bearing_pixel(row, camera, light)
+                in_frame = u is not None and 0 <= u < width
+                published.append({"group": group["id"], "head": light["id"], "road": light["road_id"],
+                                  "straight_state": light["straight_state"],
+                                  "projected_base_u_px": round(u, 2) if u is not None else None,
+                                  "horizontal_in_frame": in_frame,
+                                  "absolute_error_to_visible_bases_px": {name: round(abs(u - px), 2)
+                                      for name, px in pixels.items()} if in_frame else None})
+        views.append({"frame_id": frame, "camera_id": camera_id, "image": photo["file"],
+                      "image_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "image_hw": [height, width],
+                      "front_to_line_m": stage["front_to_line_m"], "approach_road": row["approach_road_id"],
+                      "visible_base_u_px": pixels, "published_lights": published})
+    return {"run": run.name, "views": views, "authorizes_release": False,
+            "limits": "Manually marked visible pole bases. Horizontal projection only compares published locations "
+                      "under the pinhole/mount model. Residuals do not identify a lamp head, orientation or traffic phase."}
+
+
 def review(run, road, minimum=6.0):
     directory = run / "signal25_diagnostics" / "phase_capture"
     sdk = {row["frame_id"]: row for row in _rows(directory / "frames.jsonl")}
@@ -143,11 +181,15 @@ def review(run, road, minimum=6.0):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--road", required=True, help="Road identifier of the signal candidate under review")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--road", help="Road identifier of the signal candidate under review")
+    source.add_argument("--approach-anchors", type=Path, help="JSON list of manually marked visible pole-base columns")
     parser.add_argument("--min-chroma", type=float, default=6.0)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = json.dumps(review(args.run, args.road, args.min_chroma), ensure_ascii=False, indent=2) + "\n"
+    evidence = (approach_projection(args.run, json.loads(args.approach_anchors.read_bytes()))
+                if args.approach_anchors else review(args.run, args.road, args.min_chroma))
+    result = json.dumps(evidence, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(result, encoding="utf-8")
     else:

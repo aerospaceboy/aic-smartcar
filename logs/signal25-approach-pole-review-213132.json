@@ -1,0 +1,182 @@
+{
+  "run": "213132_lvdengjinxing_r1",
+  "views": [
+    {
+      "frame_id": 424,
+      "camera_id": "0",
+      "image": "frame_000424_0.png",
+      "image_sha256": "2150feea0dd8f5f1a263fd08355e690acff02ec847869262112b31cff0714bad",
+      "image_hw": [
+        480,
+        640
+      ],
+      "front_to_line_m": 9.901,
+      "approach_road": "0",
+      "visible_base_u_px": {
+        "left": 84,
+        "far_center": 349,
+        "near_right": 577
+      },
+      "published_lights": [
+        {
+          "group": "0",
+          "head": "0",
+          "road": "1",
+          "straight_state": 1,
+          "projected_base_u_px": 364.46,
+          "horizontal_in_frame": true,
+          "absolute_error_to_visible_bases_px": {
+            "left": 280.46,
+            "far_center": 15.46,
+            "near_right": 212.54
+          }
+        },
+        {
+          "group": "0",
+          "head": "1",
+          "road": "4",
+          "straight_state": 1,
+          "projected_base_u_px": -491.86,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "2",
+          "road": "3",
+          "straight_state": 2,
+          "projected_base_u_px": 706.99,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "3",
+          "road": "6",
+          "straight_state": 2,
+          "projected_base_u_px": -35.04,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        }
+      ]
+    },
+    {
+      "frame_id": 490,
+      "camera_id": "0",
+      "image": "frame_000490_0.png",
+      "image_sha256": "72ba50c8e5d739f076ba9f2a8998de3d5e01e760904d6f7dd943484729c7a961",
+      "image_hw": [
+        480,
+        640
+      ],
+      "front_to_line_m": 6.995999999999999,
+      "approach_road": "0",
+      "visible_base_u_px": {
+        "left": 66,
+        "far_center": 352,
+        "near_right": 618
+      },
+      "published_lights": [
+        {
+          "group": "0",
+          "head": "0",
+          "road": "1",
+          "straight_state": 2,
+          "projected_base_u_px": 367.16,
+          "horizontal_in_frame": true,
+          "absolute_error_to_visible_bases_px": {
+            "left": 301.16,
+            "far_center": 15.16,
+            "near_right": 250.84
+          }
+        },
+        {
+          "group": "0",
+          "head": "1",
+          "road": "4",
+          "straight_state": 2,
+          "projected_base_u_px": -805.78,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "2",
+          "road": "3",
+          "straight_state": 1,
+          "projected_base_u_px": 769.22,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "3",
+          "road": "6",
+          "straight_state": 1,
+          "projected_base_u_px": -62.61,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        }
+      ]
+    },
+    {
+      "frame_id": 559,
+      "camera_id": "0",
+      "image": "frame_000559_0.png",
+      "image_sha256": "f78e02dc5a38153a9ada73907947317ded2a2d2c5b3906966871a494f3060014",
+      "image_hw": [
+        480,
+        640
+      ],
+      "front_to_line_m": 2.7409999999999997,
+      "approach_road": "0",
+      "visible_base_u_px": {
+        "left": 33,
+        "far_center": 354
+      },
+      "published_lights": [
+        {
+          "group": "0",
+          "head": "0",
+          "road": "1",
+          "straight_state": 2,
+          "projected_base_u_px": 371.75,
+          "horizontal_in_frame": true,
+          "absolute_error_to_visible_bases_px": {
+            "left": 338.75,
+            "far_center": 17.75
+          }
+        },
+        {
+          "group": "0",
+          "head": "1",
+          "road": "4",
+          "straight_state": 2,
+          "projected_base_u_px": -2276.06,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "2",
+          "road": "3",
+          "straight_state": 1,
+          "projected_base_u_px": 907.65,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        },
+        {
+          "group": "0",
+          "head": "3",
+          "road": "6",
+          "straight_state": 1,
+          "projected_base_u_px": -111.73,
+          "horizontal_in_frame": false,
+          "absolute_error_to_visible_bases_px": null
+        }
+      ]
+    }
+  ],
+  "authorizes_release": false,
+  "limits": "Manually marked visible pole bases. Horizontal projection only compares published locations under the pinhole/mount model. Residuals do not identify a lamp head, orientation or traffic phase."
+}

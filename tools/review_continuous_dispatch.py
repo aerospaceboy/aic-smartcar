@@ -77,6 +77,11 @@ class Archive:
         return {"name": row["element"], "t": float(row["sim_t"]), "used": float(row["element_t"]),
                 "deadline": float(row["element_time_limit"]), "route_s": float(row["s"]),
                 "xy": (float(row["x"]), float(row["y"])), "speed": float(row["v"]),
+                "yaw_sdk_deg": float(row["yaw_deg"]) if row.get("yaw_deg") else None,
+                "acceleration": float(row["a"]) if row.get("a") else None,
+                "sent_control": ({"gear": row["gear"], "throttle": float(row["thr"]),
+                                  "brake": float(row["brk"]), "steering": float(row["steer"])}
+                                 if all(row.get(key) for key in ("gear", "thr", "brk", "steer")) else None),
                 "gear": row["gear_feedback"], "throttle": float(row["throttle_feedback"]),
                 "brake": float(row["brake_feedback"]), "hard_line_overlap": bool(row.get("boundary_overlap"))}
 
@@ -174,6 +179,63 @@ class Archive:
             result.append({"t_s": row["elapsed_s"], "element": _ref_obj(target), "trajectory_sha256": digest,
                            "new_public_trajectory_verified": bool(all(linked) and near_route and pose_ok and heading_ok)})
         return result
+
+    def transition_motion(self, routes):
+        rec = self.recovery
+        ack = rec.get("confirmation_pose")
+        if not ack:
+            return None
+        target = _ref(ack["sdk_element"], ack["sdk_checkpoint_xy"])
+        first = self.nearest(ack["elapsed_s"])
+        if first is None or self.active(first) != target:
+            return None
+        upstream_index = bisect.bisect_left(self.times, first["t"])
+        prior = self.frames[upstream_index - 1] if upstream_index else None
+        lo = bisect.bisect_right(self.times, first["t"])
+        hi = bisect.bisect_right(self.times, first["t"] + 1.5)
+        post = []
+        previous = first
+        for frame in self.frames[lo:hi]:
+            if (self.active(frame) != target or frame["used"] < previous["used"] - .1
+                    or frame["t"] - previous["t"] > .25):
+                break
+            post.append(frame)
+            previous = frame
+
+        def sample(frame, preceding):
+            if frame is None:
+                return None
+            return {"t_s": frame["t"], "element_t_s": frame["used"], "xy_m": frame["xy"],
+                    "yaw_sdk_deg": frame["yaw_sdk_deg"], "speed_mps": frame["speed"],
+                    "raw_logged_acceleration_mps2": frame["acceleration"],
+                    "gear_feedback": frame["gear"], "throttle_feedback": frame["throttle"],
+                    "brake_feedback": frame["brake"], "current_frame_sent_control": frame["sent_control"],
+                    "previous_frame_sent_control": preceding["sent_control"] if preceding else None}
+
+        start = _xy(rec.get("target_start_xy"))
+        relocated = next((i for i, frame in enumerate(post)
+                          if start and math.dist(first["xy"], start) > 3.0 and math.dist(frame["xy"], start) <= 3.0), None)
+        stopped = next((i for i, frame in enumerate(post) if relocated is not None and i > relocated
+                        and _feedback_park(frame)), None)
+        old_motion = [frame for frame in [first, *post] if frame["sent_control"] is not None
+                      and (frame["sent_control"]["gear"] != "PARKING" or frame["sent_control"]["throttle"] > .002)]
+        complete_commands = all(frame["sent_control"] is not None for frame in [first, *post])
+        return {"ack": sample(first, prior), "element": _ref_obj(target), "target_start_xy": start,
+                "archive_sha256": {name: hashlib.sha256((self.directory / name).read_bytes()).hexdigest()
+                                   for name in ("summary.json", "frames.csv")},
+                "ack_to_target_start_m": round(math.dist(first["xy"], start), 3) if start else None,
+                "first_relocated": sample(post[relocated], first if relocated == 0 else post[relocated - 1])
+                if relocated is not None else None,
+                "first_relocated_park_sample": sample(post[stopped], post[stopped - 1]) if stopped is not None else None,
+                "travel_after_relocation_to_first_park_m": round(math.dist(post[relocated]["xy"], post[stopped]["xy"]), 3)
+                if stopped is not None else None,
+                "first_verified_route_after_ack_s": next((row["t_s"] for row in routes
+                    if row["new_public_trajectory_verified"] and row["t_s"] > first["t"]), None),
+                "post_ack_frames": len(post), "first_nonpark_or_power_command_s": old_motion[0]["t"] if old_motion else None,
+                "sampled_commands_complete": complete_commands,
+                "scope": "1.5 s replay window, not a runtime delay. CSV records feedback before the command sent on the same row. "
+                         "Command logs do not establish that the simulator invalidated queued controls. "
+                         "The logged derivative is preserved across the relocation discontinuity and does not measure physical acceleration on that frame."}
 
     def _signal_binding_source(self, frame_id, snapshot_sha, element, road, action, group_id, signal_id):
         expected = {"run": self.directory.name, "frame_id": frame_id, "public_frame_sha256": snapshot_sha,
@@ -282,9 +344,13 @@ class Archive:
                     checks["retry_near_public_origin"] = bool(ack_frame and origin and math.dist(ack_frame["xy"], origin) <= 2.5)
         if correct and action in {"resume", "approach_stop_line", "enter_junction"}:
             rec = self.recovery
-            checks["fresh_route_after_reentry"] = any(r["new_public_trajectory_verified"] and r["t_s"] <= frame["t"]
+            checks["fresh_route_after_reentry"] = any(r["new_public_trajectory_verified"]
+                and r["t_s"] <= min(frame["t"], float(proposal["t_s"]))
                 and identity(r["element"]) == element and self.same_clock_epoch(self.nearest(r["t_s"]), frame, element)
                 for r in routes)
+            if action in {"resume", "approach_stop_line"}:
+                checks["feedback_precedes_action"] = frame["t"] <= float(proposal["t_s"])
+                checks["park_feedback_at_resume"] = _feedback_park(frame)
             lane = rec.get("verified_entry_lane", {})
             checks["verified_entry_footprint"] = (checks["fresh_route_after_reentry"]
                                                    and lane.get("min_border_clearance_m", -math.inf) >= .15)
@@ -309,6 +375,7 @@ class Archive:
                 "target": _ref_obj(_ref(rec.get("target_sdk_name"), rec.get("target_checkpoint_xy")))}, routes, observed=True))
         return {"run": self.directory.name, "scene": self.summary["scene"],
                 "progress": [self.element_progress(key) for _, key in self.entries], "route_samples": routes,
+                "transition_motion": self.transition_motion(routes),
                 "observed_requests": observed, "reported_sdk_calls": rec.get("sdk_calls", 0),
                 "training_rule_effect": ({"observed_skipped_element_points": 0, "whole_scenario_time_bonus_eligible": False}
                 if any(row["evidence_review_passed"] and row["input"]["action"] == "skip" for row in observed) else None),

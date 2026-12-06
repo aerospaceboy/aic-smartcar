@@ -1,0 +1,108 @@
+{
+  "run": "141536_yixingchedaoboche_r1",
+  "archive_sha256": {
+    "summary.json": "f37a177c924331795c56513b5b657b7448a5477e729f9b603c1b5f06914a9bf6",
+    "parking_geometry.json": "1dff658fde6b6d21971ff4f7d9bfa1f437e6f6cee3d36624ed7622ae55220918"
+  },
+  "arc_input_sha256": "14a343e0fc2129e171beaee4fc4b67e39e2ffa62fc9c169275868f944b10b539",
+  "rear_axle_to_body_center_m": 1.45,
+  "arcs": [
+    {
+      "arc": 1,
+      "gear": "D",
+      "length_m": 19.178,
+      "lines": {
+        "MIDDLE_LINE": {
+          "segments": 251,
+          "overlap_frames": 0,
+          "first_overlap_sample": null,
+          "sampled_min_lower_bound_m": 6.426618516315669,
+          "first_overlap_station_m": null,
+          "first_overlap_center_xy_m": null,
+          "nearest_sample_station_m": 0.0,
+          "swept_min_lower_bound_m": 6.412394015424914
+        },
+        "SIDE_LINE": {
+          "segments": 247,
+          "overlap_frames": 337,
+          "first_overlap_sample": 251,
+          "sampled_min_lower_bound_m": -1.4740187909657814,
+          "first_overlap_station_m": 6.2678098958333335,
+          "first_overlap_center_xy_m": [
+            -9.206923580597188,
+            7.55887230601272
+          ],
+          "nearest_sample_station_m": 11.7615078125,
+          "swept_min_lower_bound_m": -1.4882432918565367
+        }
+      },
+      "sampled_min_visible_obstacle_gap_m": 0.2881081413249046,
+      "swept_visible_obstacle_gap_lower_bound_m": 0.27388364043414926
+    },
+    {
+      "arc": 2,
+      "gear": "R",
+      "length_m": 4.78,
+      "lines": {
+        "MIDDLE_LINE": {
+          "segments": 251,
+          "overlap_frames": 0,
+          "first_overlap_sample": null,
+          "sampled_min_lower_bound_m": 9.524072223567888,
+          "first_overlap_station_m": null,
+          "first_overlap_center_xy_m": null,
+          "nearest_sample_station_m": 4.78,
+          "swept_min_lower_bound_m": 9.499168370753408
+        },
+        "SIDE_LINE": {
+          "segments": 247,
+          "overlap_frames": 49,
+          "first_overlap_sample": 144,
+          "sampled_min_lower_bound_m": -1.119180231311517,
+          "first_overlap_station_m": 3.5850000000000004,
+          "first_overlap_center_xy_m": [
+            -13.416183817944454,
+            -0.7602048135737925
+          ],
+          "nearest_sample_station_m": 4.78,
+          "swept_min_lower_bound_m": -1.1440840841259976
+        }
+      },
+      "sampled_min_visible_obstacle_gap_m": 0.3378144742287509,
+      "swept_visible_obstacle_gap_lower_bound_m": 0.31291062141427023
+    },
+    {
+      "arc": 3,
+      "gear": "R",
+      "length_m": 3.95,
+      "lines": {
+        "MIDDLE_LINE": {
+          "segments": 251,
+          "overlap_frames": 0,
+          "first_overlap_sample": null,
+          "sampled_min_lower_bound_m": 5.869177397025367,
+          "first_overlap_station_m": null,
+          "first_overlap_center_xy_m": null,
+          "nearest_sample_station_m": 3.95,
+          "swept_min_lower_bound_m": 5.856677397025367
+        },
+        "SIDE_LINE": {
+          "segments": 247,
+          "overlap_frames": 159,
+          "first_overlap_sample": 0,
+          "sampled_min_lower_bound_m": -1.1453329479343568,
+          "first_overlap_station_m": 0.0,
+          "first_overlap_center_xy_m": [
+            -12.159428562823024,
+            -0.60323089848017
+          ],
+          "nearest_sample_station_m": 2.4000000000000004,
+          "swept_min_lower_bound_m": -1.1578329479343568
+        }
+      },
+      "sampled_min_visible_obstacle_gap_m": 0.42690234514933123,
+      "swept_visible_obstacle_gap_lower_bound_m": 0.4144023451493312
+    }
+  ],
+  "scope": "The sweep bounds apply to the supplied constant-curvature arcs and archived static shapes. Marking widths, tracking and perception errors, surface contact and unobserved objects remain unverified."
+}

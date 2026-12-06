@@ -117,3 +117,18 @@ def test_resume_fails_closed_if_same_element_clock_restarts_after_route_capture(
     assert reviewed[1]["checks"]["active_public_element"]
     assert not reviewed[1]["checks"]["fresh_route_after_reentry"]
     assert not reviewed[1]["evidence_review_passed"]
+
+
+def test_resume_needs_current_park_feedback_after_new_route(tmp_path):
+    _, dst = _archive(tmp_path, ("west", "east", "middle"), {"west": 1, "east": 2, "middle": 3})
+    replay = Archive(tmp_path)
+    replay.recovery["verified_entry_lane"] = {"min_border_clearance_m": .25}
+    stopped = replay.frames[-1]
+    replay.frames.append(dict(stopped, t=.55, used=.45, speed=2.9))
+    replay.times = [frame["t"] for frame in replay.frames]
+    resume = {"action": "resume", "element": dst}
+    early, stationary, moving = replay.report([dict(resume, t_s=time) for time in (.49, .5, .55)])["participant_actions"]
+    assert not early["checks"]["feedback_precedes_action"] and not early["evidence_review_passed"]
+    assert stationary["evidence_review_passed"]
+    assert moving["checks"]["fresh_route_after_reentry"] and not moving["checks"]["park_feedback_at_resume"]
+    assert not moving["evidence_review_passed"]

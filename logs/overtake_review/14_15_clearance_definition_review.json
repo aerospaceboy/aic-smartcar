@@ -1,0 +1,41 @@
+{
+  "sources": {
+    "logs/overtake_review/14_15_relative_motion_audit.json": "08743e292c445d5532d1869875e69b11d211318f8ec462f222aff69fded16705",
+    "logs/runs/152732_zuocechedaochaoche_r1/summary.json": "3b522ec41b66e34df679ee5ee883da05b4a96cdaf888705eb7a2b7147a017ee5"
+  },
+  "threshold_origin": {
+    "first_git_commit": "fe81c73",
+    "clearance_reference": "signed difference of target and ego projected center stations",
+    "section_2_14_2_15_numeric_15m_requirement": false,
+    "rule_page": "https://www.aicomp.cn/tracks/6181.html",
+    "pass_guard_m": 15.0,
+    "collision_buffer_net_m": 1.5,
+    "geometry_combination": "The forecast takes max(PASS_CLEAR, sum of half-lengths + buffer). It does not add those two thresholds.",
+    "overlap": "Outbound relative gain already reduces the forecast passing distance. PASS/CHECK_RETURN reuse the same threshold. The measured-alignment stability interval follows the nominal return time. Simultaneous lateral and longitudinal motion under different candidate trajectories was not established."
+  },
+  "scene14": {
+    "run": "152732_zuocechedaochaoche_r1",
+    "available_m": 53.07,
+    "forecast_m": 125.46,
+    "body_lengths_m": [
+      4.814,
+      4.0
+    ],
+    "aligned_projected_half_length_sum_m": 4.407,
+    "pass_guard_equivalent_bumper_clearance_m": 10.593,
+    "center_gap_for_existing_aligned_body_buffer_m": 5.907,
+    "optimistic_center_lead_without_return_distance_m": 4.9,
+    "optimistic_bumper_clearance_without_return_distance_m": 0.493,
+    "shortfall_against_aligned_body_buffer_alone_m": 1.007,
+    "conditions": "Same archived target-track motion, aligned lengths from public footprints, instant observed peak ego speed, archived protection station. No lateral return travel is reserved."
+  },
+  "scene15": {
+    "run": "152833_fuzalukuangchaoche_r1",
+    "last_left_conflict_cleared_s": 24.69,
+    "remaining_sdk_s": 5.31,
+    "target_gap_at_reopening_m": 8.009,
+    "observed_peak_speed_mps": 5.012,
+    "optimistic_time_to_pass_guard_and_stability_s": 5.591,
+    "conditions": "Target held stationary and ego allowed to jump to observed peak. The return maneuver itself takes additional time under the archived sequential candidate."
+  }
+}
