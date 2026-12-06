@@ -82,15 +82,15 @@ def run(key, pedal, attempt):
                         phase, throttle, brake = "coast", 0., 0.
                 else:
                     ready = None
-            if phase == "coast" and st.v <= 4.43 and car.throttle <= .001 and car.brake <= .001:
+            if phase == "coast" and st.v <= 4.52 and car.throttle <= .001 and car.brake <= .001:
                 phase = "recover"
             if phase == "recover":
                 if abs(st.a) < 1.8:
-                    requested = min(pedal, requested + .028 * min(.05, dt))
+                    requested = min(pedal, requested + (pedal / .70) * min(.05, dt))
                 throttle = requested
                 if requested == pedal and abs(car.throttle - pedal) < .0006:
                     echo = st.sim_t if echo is None else echo
-                    if st.sim_t - echo >= 1.3:
+                    if st.sim_t - echo >= .90:
                         reason, phase = "pedal_hold_complete", "stop"
             if phase == "stop":
                 throttle, brake = 0., .13 if risk and risk != "remaining_braking_distance" else .045
