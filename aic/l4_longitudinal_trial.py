@@ -132,3 +132,46 @@ class LowSpeedDrivePacing:
             self.wait_until = st.sim_t + .27
             return min(throttle, .008)
         return throttle
+
+
+class StraightCoastProbe:
+    """Observe speed recovery below the plateau without increasing normal effort."""
+
+    def __init__(self):
+        self.phase = "waiting"
+        self.held_since = None
+        self.initial_speed = None
+        self.started = None
+        self.reapply_started = None
+        self.command = 0.
+
+    def limit(self, st, throttle, feedback, dt, *, clear):
+        if self.phase == "done":
+            return throttle
+        if not clear:
+            self.held_since = None
+            if self.phase != "waiting":
+                self.phase = "done"
+            return throttle
+        if self.phase == "waiting":
+            if feedback < .0335 or st.v < 4.65 or abs(st.a) > .20:
+                self.held_since = None
+                return throttle
+            if self.held_since is None:
+                self.held_since = st.sim_t
+            if st.sim_t - self.held_since < .60:
+                return throttle
+            self.initial_speed = st.v
+            self.started = st.sim_t
+            self.command = throttle
+            self.phase = "coast"
+        if self.phase == "coast":
+            self.command = max(0., self.command - .05 * min(dt, .05))
+            if st.v <= self.initial_speed - .32 or st.sim_t - self.started >= 2.6:
+                self.phase = "reapply"
+                self.reapply_started = st.sim_t
+        elif self.phase == "reapply":
+            self.command += .018 * min(dt, .05) if st.a < 1.3 else 0.
+            if self.command >= throttle and st.sim_t - self.reapply_started >= 2.0:
+                self.phase = "done"
+        return min(throttle, self.command)

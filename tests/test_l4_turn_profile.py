@@ -331,6 +331,17 @@ def test_moving_recovery_requires_sustained_clear_fresh_drive_frames():
     assert not sample(13)
 
 
+def test_rolling_recovery_refuses_a_speed_that_wont_survive_brake_release():
+    from dataclasses import replace
+    from aic.l4_clean_turn_trial import RollingFreshness
+
+    window = RollingFreshness()
+    brake = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+    st = VehicleState(0., 0., 0., 0., .984, -5.12, 0., 0., 30., 0.)
+    assert not any(window.ready(replace(st, sim_t=i * .04, x=i * .03, s=i * .03), brake, .04, i * .04)
+                   for i in range(8))
+
+
 def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     from aic.l4_clean_turn_trial import BacklogBrakeFeedback, FrameBacklog, MAX_FRAME_BACKLOG_S
 
@@ -353,6 +364,26 @@ def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     probe.record_command(release, release, 26.3, 26.55, backlog_braking=False)
     probe.record_command(brake, release, 27., 27.25, backlog_braking=True)
     assert probe.confirmed_send_time(brake, 27.133, 27.39) is None
+
+
+def test_coast_probe_reapplies_no_more_than_the_normal_controller():
+    from dataclasses import replace
+    from aic.l4_longitudinal_trial import StraightCoastProbe
+
+    probe = StraightCoastProbe()
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 90., 0.)
+    assert probe.limit(st, .034, .034, .033, clear=True) == .034
+    command = probe.limit(replace(st, sim_t=.65), .034, .034, .033, clear=True)
+    assert command < .034 and probe.phase == "coast"
+    for i in range(1, 24):
+        probe.limit(replace(st, sim_t=.65+i*.033), .034, .02, .033, clear=True)
+    lower = replace(st, sim_t=1.50, v=4.43)
+    assert probe.limit(lower, .034, 0., .033, clear=True) == 0.
+    assert probe.phase == "reapply"
+    command = probe.limit(replace(lower, sim_t=1.54), .034, 0., .033, clear=True)
+    assert 0. < command < .001
+    assert probe.limit(replace(lower, sim_t=1.57), 0., command, .033, clear=False) == 0.
+    assert probe.phase == "done"
 
 
 def test_preturn_freshness_probe_requires_a_sustained_pedal_and_a_new_echo():

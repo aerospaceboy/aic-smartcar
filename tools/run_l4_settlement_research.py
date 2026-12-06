@@ -80,6 +80,8 @@ def main():
                         help="Run a gradual multi-level driving pedal calibration on a verified straight")
     parser.add_argument("--pace-low-speed-drive", action="store_true",
                         help="Pause repeated low-speed pedal increases while torque builds")
+    parser.add_argument("--probe-straight-coast", action="store_true",
+                        help="Measure recovery from a brief coast below the observed speed plateau")
     args = parser.parse_args()
     if args.track_speed_cap and not args.clean_turn:
         parser.error("--track-speed-cap requires --clean-turn")
@@ -95,6 +97,8 @@ def main():
         parser.error("--calibrate-straight-drive requires --straight-30 alone for pedal testing")
     if args.pace_low_speed_drive and not args.clean_turn:
         parser.error("--pace-low-speed-drive requires --clean-turn")
+    if args.probe_straight_coast and (not args.straight_30 or args.probe_straight_pedal or args.calibrate_straight_drive):
+        parser.error("--probe-straight-coast requires --straight-30 and a separate pedal run")
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(main / "tools"))
     from unified_regression_queue import (
@@ -147,6 +151,8 @@ def main():
             env["AIC_L4_CALIBRATE_STRAIGHT"] = "1"
         if args.pace_low_speed_drive:
             env["AIC_L4_PACE_LOW_SPEED"] = "1"
+        if args.probe_straight_coast:
+            env["AIC_L4_STRAIGHT_COAST"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

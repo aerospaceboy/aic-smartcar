@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
-from .l4_longitudinal_trial import LowSpeedDrivePacing, ObservedLongitudinal, StraightDriveCalibration
+from .l4_longitudinal_trial import LowSpeedDrivePacing, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
 from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
@@ -63,7 +63,10 @@ class RollingFreshness:
         self.count = 0
 
     def ready(self, st, car, age, now):
+        release_time = .08 + car.brake / .50
+        estimated_rolling_speed = st.v + min(0., st.a) * release_time
         if (age > FRESH_FRAME_BACKLOG_S or car.gear != GearMode.DRIVE or st.v < .65
+                or estimated_rolling_speed < .65
                 or not 0 <= car.throttle <= .002 or car.brake < .02):
             self.first = self.last = None
             self.count = 0
@@ -201,11 +204,13 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
-                 probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False):
+                 probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
+                 probe_straight_coast=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
         self.drive_calibration = StraightDriveCalibration() if calibrate_straight_drive else None
         self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
+        self.coast_probe = StraightCoastProbe() if probe_straight_coast else None
         self.command_trace = {}
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
@@ -415,6 +420,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self._calibrate_straight_drive(msg, st, local, dt, out)
         if self.low_speed_pacing is not None:
             self._pace_low_speed_drive(st, car, out)
+        if self.coast_probe is not None:
+            self._probe_straight_coast(msg, st, local, dt, out)
         return out
 
     def _pace_low_speed_drive(self, st, car, out):
@@ -427,15 +434,19 @@ class L4CleanTurnTrial(ContinuousTask):
             out.note += " 等待低速驱动力建立"
             self.command_trace["low_speed_drive_paced"] = True
 
+    def _straight_calibration_clear(self, msg, st, local, out):
+        car = msg.main_vehicle
+        return (out.vc.gear == car.gear == GearMode.DRIVE and out.vc.brake == 0. and car.brake < .01
+                and out.gap is None and self.frame_age_s <= FRESH_FRAME_BACKLOG_S
+                and out.v_target >= 7.75 and self.clearance_cap >= 7.75 and abs(local.e) <= .16
+                and self.profile.geometry.max_curvature_ahead(local.s, 18.) <= .005
+                and not any(math.hypot(obj.pos_x - st.x, obj.pos_y - st.y) < 30. + 2. * math.hypot(obj.vel_x, obj.vel_y)
+                            for obj in msg.obstacles if obj.type not in NON_SOLID))
+
     def _calibrate_straight_drive(self, msg, st, local, dt, out):
         cal = self.drive_calibration
         car = msg.main_vehicle
-        clear = (out.vc.gear == car.gear == GearMode.DRIVE and out.vc.brake == 0. and car.brake < .01
-                 and out.gap is None and self.frame_age_s <= FRESH_FRAME_BACKLOG_S and st.v >= 4.5
-                 and out.v_target >= 7.75 and self.clearance_cap >= 7.75 and abs(local.e) <= .16
-                 and self.profile.geometry.max_curvature_ahead(local.s, 18.) <= .005
-                 and not any(math.hypot(obj.pos_x - st.x, obj.pos_y - st.y) < 30. + 2. * math.hypot(obj.vel_x, obj.vel_y)
-                             for obj in msg.obstacles if obj.type not in NON_SOLID))
+        clear = st.v >= 4.5 and self._straight_calibration_clear(msg, st, local, out)
         command = cal.update(st, car.throttle, dt, clear=clear, speed_target=out.v_target)
         if command is not None:
             self.route_trial.setdefault("straight_drive_calibration_entry", round(st.sim_t, 3))
@@ -445,6 +456,15 @@ class L4CleanTurnTrial(ContinuousTask):
         if cal.result is not None:
             self.route_trial.setdefault("straight_drive_calibration_exit", {"sim_t": round(st.sim_t, 3),
                                                                              "reason": cal.result})
+
+    def _probe_straight_coast(self, msg, st, local, dt, out):
+        probe = self.coast_probe
+        clear = st.v >= 4.0 and self._straight_calibration_clear(msg, st, local, out)
+        throttle = probe.limit(st, out.vc.throttle, msg.main_vehicle.throttle, dt, clear=clear)
+        if probe.started is not None and probe.phase != "done":
+            self.command_trace["straight_coast_phase"] = probe.phase
+            out.vc.throttle = throttle
+            out.note += " 直道回油复速标定"
 
     def _straight_pedal_limit(self, out, st, local, car):
         if (not self.straight_speed_trial or out.v_target <= PLANNED_VELOCITY_MPS + .1
@@ -552,6 +572,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
         if self.drive_calibration is not None:
             self.drive_calibration.stop("stale_telemetry")
+        if self.coast_probe is not None and self.coast_probe.started is not None:
+            self.coast_probe.phase = "done"
         self.rolling_brake = None
         self.rolling_fresh = RollingFreshness() if self.rolling_backlog_recovery and not terminal else None
         self.park_since = None
@@ -566,6 +588,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
         if self.drive_calibration is not None:
             self.drive_calibration.stop("safety_guard")
+        if self.coast_probe is not None and self.coast_probe.started is not None:
+            self.coast_probe.phase = "done"
         self.rolling_brake = None
         if conflict is not None:
             self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1
