@@ -8,6 +8,7 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .l5_junction_survey import L5GuardedJunctionSurvey
 from .overtake_task import OvertakeTask
 from .parking_maneuver import NON_SOLID, obstacle_shapes
 from .parking_marking import ParkingMarkingAudit, _Lane
@@ -19,7 +20,9 @@ from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
 L4_FOLLOW_SURVEY = "guarded-l4-follow-survey"
 L4_FOLLOW_SURVEY_LOW_CAP = "guarded-l4-follow-survey-low-cap"
 L4_FOLLOW_REUSE_03 = "guarded-l4-follow-reuse-03"
-L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6, L4_FOLLOW_REUSE_03: 1.6}
+L4_FOLLOW_REUSE_JUNCTION = "guarded-l4-follow-reuse-junction"
+L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6, L4_FOLLOW_REUSE_03: 1.6,
+                         L4_FOLLOW_REUSE_JUNCTION: 1.6}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
 _ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
@@ -40,6 +43,7 @@ class L4FollowSurvey:
         self.mode = mode
         self.ring = RouteEpochRecovery("lianxu4", ROUTE_EPOCH_MODES[0])
         self.follow = None
+        self.capture_config = None
         self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
                          "maximum_commanded_speed_mps": L4_FOLLOW_SURVEY_CAPS[mode],
                          "maximum_observed_speed_guard_mps": _ACTUAL_SPEED_MAX,
@@ -48,6 +52,18 @@ class L4FollowSurvey:
     @property
     def owns_control(self):
         return self.follow is not None or self.ring.owns_control
+
+    @property
+    def signal(self):
+        junction = self.follow.junction if self.follow is not None else None
+        return junction.signal if junction is not None else None
+
+    def configure_capture(self, folder, geometry, save_image):
+        self.capture_config = (folder, geometry, save_image)
+
+    def observe_camera(self, msg, frames):
+        if self.follow is not None and self.follow.junction is not None:
+            self.follow.junction.observe_camera(msg, frames)
 
     def record_control_sent(self):
         if self.follow is None:
@@ -102,7 +118,7 @@ class L4FollowSurvey:
         if corridor is None:
             self.evidence["state"] = "successor_corridor_unverified"
             return out
-        self.follow = _FollowEpoch(body, corridor, section, self.mode)
+        self.follow = _FollowEpoch(body, corridor, section, self.mode, self.capture_config)
         self.evidence["follow_handoff"] = self.follow.evidence
         return TaskOutput(out.vc, note="环岛通道拒绝已留证，重新等待当前元素的真实驻车反馈")
 
@@ -125,7 +141,7 @@ class L4FollowSurvey:
 
 
 class _FollowEpoch(RouteEpochRecovery):
-    def __init__(self, body, corridor, section, mode):
+    def __init__(self, body, corridor, section, mode, capture_config=None):
         super().__init__("lianxu4", ROUTE_EPOCH_MODES[0])
         self.body, self.expected_section = body, section
         self.marking, self.lane, margin = corridor
@@ -137,6 +153,12 @@ class _FollowEpoch(RouteEpochRecovery):
                              next_element_authorized=False)
         self.follower = None
         self.conflict_probe = None
+        self.junction = None
+        self.junction_conflict_probe = None
+        self.capture_config = capture_config
+        self.successor_since = None
+        self.successor_stop = ParkedWindow()
+        self.last_follow_prefix = ()
         self.leader_stop = ParkedWindow()
         self.final_stop = ParkedWindow()
         self.leader_id = None
@@ -193,7 +215,7 @@ class _FollowEpoch(RouteEpochRecovery):
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
                                    replace(task.sp, v_cruise=self.cap))
         goal = self.follower.goal
-        if self.mode == L4_FOLLOW_REUSE_03:
+        if self.mode in {L4_FOLLOW_REUSE_03, L4_FOLLOW_REUSE_JUNCTION}:
             self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)
         self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
         self.handoff_at = now
@@ -247,9 +269,50 @@ class _FollowEpoch(RouteEpochRecovery):
             return self._finish(control, "follower_parked", self.stop_reason)
         return TaskOutput(control, note=self.stop_reason)
 
+    def _successor(self, api, task, msg, st, normal, *, now, sdk_running):
+        junction = self.junction
+        if junction.signal is not None:
+            local = junction._state(st)
+            blocker = self.junction_conflict_probe
+            traffic = blocker._traffic(msg, local.s, st.sim_t)
+            speed = max(abs(st.v), junction.signal.ctrl.lon.v_cruise)
+            clear, _, ids = blocker._lane_conflicts(
+                traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
+            if not clear:
+                junction.evidence.setdefault("dynamic_approach_conflict", {"pose": self._pose(st, msg), "tracks": ids})
+                output = junction._hold_after_refusal(task, msg, st, now, "后继接近制动窗口有动态冲突")
+                self.evidence["state"] = junction.evidence["state"]
+                return output
+            output = junction.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            self.evidence["state"] = junction.evidence["state"]
+            return output
+
+        next_element = task.elements[junction.target_index]
+        if (not sdk_running or not self._matches(next_element, msg.scene_status) or
+                now - self.successor_since >= 5.0):
+            return self._stop(msg, st, now, "后继路口未获得连续的新路线和驻车证据")
+        control = self._safe_control(msg, st)
+        prefix = self._prefix(msg)
+        self.successor_stop.add(now, st, bool(prefix) and prefix != self.last_follow_prefix
+                                and self._park_feedback(msg, st), float(msg.scene_status.used_time))
+        if not self.successor_stop.ready(.30, 5):
+            return TaskOutput(control, note="后继元素已确认，等待新路线与连续驻车反馈")
+        readiness, reason = junction.entry._entry_geometry(task, msg, st)
+        if readiness is None:
+            junction.evidence["entry_refusal"] = reason
+            return TaskOutput(control, note=reason)
+        output = junction._start_stop_line_survey(task, msg, st, control, readiness)
+        if junction.signal is not None:
+            self.junction_conflict_probe = OvertakeTask(
+                junction.signal.path, junction.signal.goal, junction.signal.sp, static=task.static)
+        self.evidence["state"] = junction.evidence["state"]
+        return output
+
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         if self.follower is None:
             return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        if self.junction is not None and self.stop_reason is None:
+            return self._successor(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         target = task.elements[self.target_index]
         status = msg.scene_status
         if self.stop_reason or not sdk_running or not self._matches(target, status):
@@ -257,6 +320,18 @@ class _FollowEpoch(RouteEpochRecovery):
             if (self.stop_reason is None and next_index < len(task.elements) and self._matches(task.elements[next_index], status)
                     and self.gap_observations and self.evidence.get("nearest_live_checkpoint_m", math.inf) <= 2.5):
                 self.evidence["sdk_advanced_after_live_following"] = self._pose(st, msg)
+                successor = task.elements[next_index]
+                if (self.mode == L4_FOLLOW_REUSE_JUNCTION and successor.name == "十字路口通行"
+                        and self.capture_config is not None):
+                    section = self._locate_route(task.sections, successor)
+                    if section is not None:
+                        self.junction = L5GuardedJunctionSurvey()
+                        self.junction.target_index = self.junction.entry.target_index = next_index
+                        self.junction.target_route = self.junction.entry.moved_route = section
+                        self.junction.configure_capture(*self.capture_config)
+                        self.successor_since = now
+                        self.evidence["successor_junction"] = self.junction.evidence
+                        return self._successor(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
             return self._stop(msg, st, now, self.stop_reason or "跟车元素结束或SDK状态中断，停车拒绝接管下一元素")
 
         raw = float(status.used_time)
@@ -284,6 +359,7 @@ class _FollowEpoch(RouteEpochRecovery):
         if (not live_prefix or math.dist((st.x, st.y), live_prefix[0][:2]) > 3.0 or
                 any(abs(self.follower.path.project(*point[:2])[1]) > .60 for point in live_prefix[:3])):
             return self._stop(msg, st, now, "当前SDK跟车轨迹不再覆盖现场位姿")
+        self.last_follow_prefix = live_prefix
 
         lead = self._guarded_leader(msg, local, stop_distance)
         if self.drive_at is None:

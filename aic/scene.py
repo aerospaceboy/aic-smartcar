@@ -196,12 +196,14 @@ class SceneSession:
 
             recovery = junction_survey = L5GuardedJunctionSurvey()
         elif self.continuous_recovery in {"guarded-l4-follow-survey", "guarded-l4-follow-survey-low-cap",
-                                          "guarded-l4-follow-reuse-03"}:
+                                          "guarded-l4-follow-reuse-03", "guarded-l4-follow-reuse-junction"}:
             if self.scene_key != "lianxu4" or self.task_key not in ("", self.scene_key):
                 raise ValueError("环岛后跟车驻车核验仅用于L4原任务")
             from .l4_follow_survey import L4FollowSurvey
 
             recovery = L4FollowSurvey(self.continuous_recovery)
+            if self.continuous_recovery == "guarded-l4-follow-reuse-junction":
+                junction_survey = recovery
         elif self.continuous_recovery in {"guarded-route-epoch", "guarded-route-epoch-retry"}:
             if self.scene_key not in {"lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
                 raise ValueError("驻车路线世代实验只用于 L4/L5 原任务")
