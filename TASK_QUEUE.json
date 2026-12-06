@@ -2191,5 +2191,23 @@
     "last_attempt": "logs/zero-low-c99a335/105512-physical-esc.json",
     "next": "经参赛者明确恢复后，从8c1e80a低速跟车对照重开。105512是SDK接入前的用户中止，不评估候选效果。",
     "frozen_08_manual_confirmation": "zero_score_sprint.pending_ui"
+  },
+  "unified_offline_acceptance_4e1056e": {
+    "analysis_baseline": "4e1056e",
+    "baseline_worktree_commit": "e67b0bc",
+    "integrated_tools_commit": "d3dd736",
+    "candidate": "5ec458a",
+    "sdk": "0.4.0",
+    "baseline_historical_training_points": 4680,
+    "previous_same_candidate_confirmed": {"scenes": 6, "training_points": 1020},
+    "queue": "docs/unified-regression-25.json",
+    "operator_guide": "docs/TEAM_ACCEPTANCE_4e1056e.md",
+    "fixtures": "docs/team-interface-fixtures.json",
+    "platform_support": "docs/vla-finish-400-support.json",
+    "offline_validation": {"cli_and_installed_package_matches": 25, "accepted_fixtures": 27, "rejected_mutations": 27},
+    "new_real_runs": 0,
+    "new_confirmed_training_points": 0,
+    "status": "await_live_authorization_and_independent_team_implementations",
+    "first_live_task": "01"
   }
 }

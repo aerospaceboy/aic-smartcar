@@ -1,7 +1,23 @@
 {
   "title": "MetaCar training VLA finish request HTTP 400 — archived evidence",
   "sdk": "0.4.0",
+  "package_version_at_archived_environment_snapshot": {
+    "source": "logs/environment-afc04bd.json",
+    "vla_TextNavParking": 2,
+    "vla_IllegalParkingDetection": 2,
+    "vla_ZoneComplianceCheck": 2
+  },
   "phase": "finish request",
+  "offline_reproduction": [
+    "Verify the SHA-256 of each archived summary.json and Player.log.",
+    "Compare the first client finish-request status in each log with the public SDK end event and write count in that run.",
+    "Keep the zero-write case with no recorded HTTP status as an evidence control. No new requests are needed to reproduce the comparison."
+  ],
+  "questions_for_platform_support": [
+    "What server state and request validation produced the first HTTP 400 in each run?",
+    "What public identity or event distinguishes a sub-scene restart when its public name stays the same and its SDK clock resets?",
+    "Which client or SDK receipt confirms that training results were saved?"
+  ],
   "cases": [
     {
       "run": "20261205_162748_081432_vla_TextNavParking",

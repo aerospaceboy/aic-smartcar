@@ -8,9 +8,10 @@
 
 按 01 → 18 → 17 → 其余基础场景 → L1/L2/L3 串行。获得实跑授权后先核对训练包入口、5061/5063 和客户端状态。01 必须在同一批确认 110 分才推进。18 若握手前失败，只在确认场景入口和连接条件后复测一次；有握手、执行或结算异常就保存证据转人工诊断。17 保留正常结束画面与整车压线数据，有图时由参赛者确认训练分。 [MetaCar 场景 API](https://autodrive-api-python.readthedocs.io/zh-cn/latest/api/scene.html)
 
-`aic2026` 环境下，令 `$candidate` 指向现有的独立 `5ec458a` 工作区。下列检查只做源码、环境、注册场景版本和 CLI 解析，解析后在启动仿真前退出。
+`aic2026` 环境下，在项目根目录运行。现有独立候选工作区如下。如其已移除，先根据 `git worktree list` 核对登记位置，再用 `git worktree add --detach <独立目录> 5ec458a` 恢复并更新变量。检查在启动仿真前退出。
 
 ```powershell
+$candidate = Join-Path $env:LOCALAPPDATA 'Temp/aic-final-5ec458a-d6ace01d'
 python tools/unified_regression_queue.py --check --candidate "$candidate"
 ```
 
