@@ -3,7 +3,7 @@ from types import SimpleNamespace as N
 
 import pytest
 
-from aic.official_feedback_trial import OfficialFeedbackTrial, example_pedals, stopping_reserve, straight_reserve
+from aic.official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, example_pedals, stopping_reserve, straight_reserve
 
 
 def step(trial, t, v=4.783, a=0., throttle=.03365, brake=0., reason="", dt=1/30):
@@ -100,3 +100,20 @@ def test_precautionary_freshness_stop_always_withdraws_and_cannot_rearm():
         assert g.emergency == emergency
         assert g.command == 0.
         assert step(g,.667) is None
+
+
+def test_rolling_entry_crosses_under_identified_pedals_then_keeps_the_moderate_ceiling():
+    g = RollingFeedbackTrial()
+    assert step(g,0.) is None
+    assert step(g,.61)==(0.,0.)
+    step(g,.66,v=4.58,throttle=0.,a=-.2)
+    step(g,.70,v=4.52,throttle=0.,a=-.2)
+    for tick in range(1,11):
+        step(g,.70+tick/30,v=4.52+.018*tick,throttle=g.entry.command,a=.65)
+    u=step(g,.70+11/30,v=4.82,throttle=g.entry.command,a=1.1)
+    assert g.crossing["speed_mps"] == 4.82 and 0.<u[0]<.026
+    for tick in range(1,500):
+        u=step(g,1.07+tick/30,v=4.783,throttle=round(u[0],3))
+        assert u is not None and u[0] <= .634
+    assert g.phase=="feedback" and g.hold is None
+    assert step(g,18.,v=4.8,throttle=.8) is None and g.emergency

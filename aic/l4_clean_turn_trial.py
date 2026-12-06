@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
-from .official_feedback_trial import OfficialFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
+from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
@@ -223,7 +223,10 @@ class L4CleanTurnTrial(ContinuousTask):
             self.drive_calibration = None
         self.official_trial = None
         self.official_stop_since = None
-        if probe_drive_transition in ("example-25", "example-30"):
+        if probe_drive_transition == "example-25-rolling":
+            self.official_trial = RollingFeedbackTrial()
+            self.drive_calibration = None
+        elif probe_drive_transition in ("example-25", "example-30"):
             self.official_trial = OfficialFeedbackTrial(int(probe_drive_transition.split("-")[1]))
             self.drive_calibration = None
         self.diagnostic_brake = 0.
@@ -495,6 +498,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                   official_braking_reserve_m=reserve, official_request=demand,
                                   official_approaching_end=approaching_end,
                                   official_raw_a=raw_a, comfort_over_5=trial.comfort_over_5)
+        if isinstance(trial, RollingFeedbackTrial) and trial.crossing is not None:
+            self.route_trial.setdefault("official_rolling_crossing", trial.crossing)
         if trial.started is not None:
             self.route_trial.setdefault("official_start_s",trial.started)
         if trial.result is not None:

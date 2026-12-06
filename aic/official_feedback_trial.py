@@ -5,6 +5,7 @@ from collections import deque
 from dataclasses import replace
 from types import SimpleNamespace
 
+from .drive_history_trial import DriveHistoryTrial
 from .parking_maneuver import NON_SOLID
 
 
@@ -89,6 +90,8 @@ class OfficialFeedbackTrial:
         if target_kmh not in (25,30):
             raise ValueError("Unsupported example feedback reference")
         self.target=target_kmh/3.6
+        self.pedal_ceiling = MAX_RESEARCH_PEDAL
+        self.hold_min_speed = 20./3.6
         self.phase="waiting"
         self.command=self.brake=0.
         self.first=self.started=self.ready=self.cut=self.previous_speed=None
@@ -186,15 +189,15 @@ class OfficialFeedbackTrial:
         target=min(20.5/3.6,self.target) if self.phase=="capture" else self.target
         throttle,brake=example_pedals(v,target)
         self.raw_effort=throttle
-        if brake or car.brake>.002 or car.throttle>MAX_RESEARCH_PEDAL+.002:
+        if brake or car.brake>.002 or car.throttle>self.pedal_ceiling+.002:
             self.stop("pedals_or_reference_inconsistent",True)
             return None
-        ceiling=.24 if self.phase=="capture" else MAX_RESEARCH_PEDAL
+        ceiling=.24 if self.phase=="capture" else self.pedal_ceiling
         desired=min(ceiling,throttle)
         # Limit rising effort and require its echo before issuing more. Reductions are immediate.
         permitted=self.command+.058*min(.05,dt) if self.command-car.throttle<=.006 else self.command
         self.command=min(desired,permitted)
-        speed_qualified=(20./3.6<=v<=STAGE_SPEED_CEILING and abs(a)<.65)
+        speed_qualified=(self.hold_min_speed<=v<=STAGE_SPEED_CEILING and abs(a)<.65)
         if speed_qualified:
             if self.hold is None:self.hold=t
             if t-self.hold>=8.:
@@ -218,3 +221,37 @@ class OfficialFeedbackTrial:
         else:
             self.qualification=None
         return self.command,0.
+
+
+class RollingFeedbackTrial(OfficialFeedbackTrial):
+    """Observe moderate official feedback on the upper side of a normal reacceleration."""
+
+    def __init__(self):
+        super().__init__(25)
+        self.entry = DriveHistoryTrial("capture")
+        self.crossing = None
+        self.pedal_ceiling = .634  # Highest normal echo in run 205547; no high-effort onset.
+        self.hold_min_speed = 17.60 / 3.6  # Above the entire 17.18-17.26 reference band.
+
+    def step(self, st, car, dt, *, reason, limit, approaching_end=False):
+        if self.result is not None:
+            return None
+        if self.crossing is None:
+            previous_command = self.entry.command
+            clear = (not reason and not approaching_end and math.isfinite(limit)
+                     and st.v + IMPULSE_RESERVE_MPS <= limit and car.brake <= .002)
+            pedal = self.entry.update(st, car.throttle, dt, clear=clear)
+            self.phase = "rolling_" + self.entry.phase
+            self.started = self.entry.started
+            self.first = self.entry.first_trial_frame
+            if self.entry.result is not None:
+                self.result = reason or self.entry.result
+                self.emergency = self.started is not None
+                return None
+            if self.entry.capture is None:
+                return (pedal, 0.) if pedal is not None else None
+            self.crossing = dict(self.entry.capture)
+            self.phase = "feedback"
+            self.command = previous_command
+            self.previous_speed = st.v
+        return super().step(st, car, dt, reason=reason, limit=limit, approaching_end=approaching_end)
