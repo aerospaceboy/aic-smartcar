@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--approach-parking",
+    "1.5",
+    "--zero-torque-approach",
+    "--settle-after-survey",
+    "--secs",
+    "12",
+    "--max-images",
+    "20"
+  ],
+  "scene": "vla_IllegalParkingDetection",
+  "revision": "490629e88c432f80836f93d79c44e46726898150",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "sdk": "0.4.0",
+  "scene_version": 2,
+  "question": "Brake release at zero projected torque with unchanged camera and clearance guards"
+}

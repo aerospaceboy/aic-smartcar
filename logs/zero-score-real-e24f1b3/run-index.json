@@ -1,0 +1,209 @@
+{
+  "baseline": "e24f1b3",
+  "historical_confirmed_training_total": 4720,
+  "scene_08_pending_ui": {
+    "potential_training_total": 4830,
+    "new_points_in_this_batch": 0
+  },
+  "new_confirmed_training_points": 0,
+  "runs": [
+    {
+      "run": "113301_lianxu4_r1",
+      "revision": "44e8a478bf40d7d0d85f9048f6aa2cc9027c2828",
+      "sdk": "0.4.0",
+      "scene_version": 12,
+      "config": "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/config.json",
+      "summary": "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/summary.json",
+      "real_training_connection": true,
+      "training_score_observed": null,
+      "confirmed_new_points": 0,
+      "status": "diagnostic_run_no_platform_settlement",
+      "completed_elements": 1,
+      "lead_bound_frames": 701,
+      "remaining_m": 56.15600321426013,
+      "speed_guard_mps": 2.2,
+      "observed_stop": {
+        "sdk_element": "车辆跟随",
+        "sdk_checkpoint_xy": [
+          -2940.0,
+          -889.0
+        ],
+        "sdk_element_time_s": 25.031,
+        "elapsed_s": 255.084,
+        "xy_m": [
+          -2996.156,
+          -888.981
+        ],
+        "speed_mps": 1.5,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.0
+      },
+      "max_associated_speed_mps": 2.007,
+      "files_sha256": {
+        "client.json": "b886a4a32be43f807b271fef6e88a7e00693d98500d63c2b18b6295d2e9da731",
+        "config.json": "c3c66ba159433deed3fc78cc33a74630fcb23bc50c5bb2296b6e24f831f1e41b",
+        "execution.json": "947598c5b344d4a1ef77bd99e2c68a94908e69d7db8a7fa3b1b60f83f0674521",
+        "handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+        "launcher.log": "271c433893f0e62e23811cc25917a13a4434d73ba93825dfaafd63256d30bc01",
+        "log_start.json": "d553772fc1e3744f5866ffcc71fdabaac97cc1ae86ff123052d44e0f267361fd",
+        "runner.json": "6fc9de2179dd965ad63eba2ea65d1f8f6b92ad5e34707bc39e64e424545dee37",
+        "runs/113301_lianxu4_r1/01_start_00pct.jpg": "5f4fe23855392f519485b79dde3df115a4d8e836e5a3400178dd80d13fb51840",
+        "runs/113301_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+        "runs/113301_lianxu4_r1/control_report.png": "b2df33593e02e19696d6ada8d6f940ee52dcbbc296c1bb8367da7e5bdb616e3e",
+        "runs/113301_lianxu4_r1/frames.csv": "722f5debeceb5f2b92ddd26469214cbd4ad7908994b48fdc31b200af17187fbb",
+        "runs/113301_lianxu4_r1/Player.log": "1b06ef416d72313a1edf9f4cd1cad84a7e717aa25fd3acaf38c847cfb447435c",
+        "runs/113301_lianxu4_r1/recovery_request.json": "00ff6a137f80f13a3007c4996df43e3553f84c62c5297962e7cdbe877ff99709",
+        "runs/113301_lianxu4_r1/stream_end.json": "fb540c88e6be3910c45f5ddbf98d5e4120a51c069ad50b6d44ff93b117849525",
+        "runs/113301_lianxu4_r1/summary.json": "ad3938b965bf78e5e2932e0191005c209070d419603e8a666b9902453c4797bf",
+        "runs/last_lianxu4.json": "7aaf23e398afa685b35a841440cee4c1ef069dde53709015f9a998635d6bb806"
+      }
+    },
+    {
+      "run": "112416_lianxu4_r1",
+      "revision": "8c1e80a1fca61f319b4c9c85a03b0152fbf45b76",
+      "sdk": "0.4.0",
+      "scene_version": 12,
+      "config": "logs/zero-score-real-e24f1b3/l4-low-cap-20261206-112414/config.json",
+      "summary": "logs/zero-score-real-e24f1b3/l4-low-cap-20261206-112414/runs/112416_lianxu4_r1/summary.json",
+      "real_training_connection": true,
+      "training_score_observed": null,
+      "confirmed_new_points": 0,
+      "status": "diagnostic_run_no_platform_settlement",
+      "completed_elements": 1,
+      "lead_bound_frames": 583,
+      "remaining_m": 56.252006968640636,
+      "speed_guard_mps": 2.2,
+      "observed_stop": {
+        "sdk_element": "车辆跟随",
+        "sdk_checkpoint_xy": [
+          -2940.0,
+          -889.0
+        ],
+        "sdk_element_time_s": 21.045,
+        "elapsed_s": 252.027,
+        "xy_m": [
+          -2996.252,
+          -888.972
+        ],
+        "speed_mps": 1.671,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.023
+      },
+      "max_associated_speed_mps": 2.023,
+      "files_sha256": {
+        "client.json": "5fb29f3176fd91e3fed096a53604254904d79bc0b0fdcc93a8d3262d6adea671",
+        "config.json": "fd1e9526f4fe38369460e5d7faec7806cca310f631abbc5fb311dbb0c0782460",
+        "execution.json": "9497fd10acf081c13ba0019065d99a893da4738d4735aed07737ed914b7ff989",
+        "handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+        "launcher.log": "a78a1d27ef25163fe80425344613574c1bdbbba2e162d3f086859afcb06696d7",
+        "log_start.json": "0b21aa104fc381af0a964f902486fc5371cf41a14eac40d45d727f33a611b7c2",
+        "runner.json": "2d39d403de0c2fc04014e629746968cb86ba875aebbea0569cb731183453b05e",
+        "runs/112416_lianxu4_r1/01_start_00pct.jpg": "b11165b1914efc7a6321f1ff7808df20343546da41d0914e67c88735b669d9c3",
+        "runs/112416_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+        "runs/112416_lianxu4_r1/control_report.png": "3033098c76601edda7fd2a0f33331d22d9fe129addf11f8f4effa1365755fbc1",
+        "runs/112416_lianxu4_r1/frames.csv": "e07620f4842b5e8d6e1f5e988ddb78b173f6b2b094d82525df9032161b355441",
+        "runs/112416_lianxu4_r1/Player.log": "56c31e1d52d248e4933a9445c48ee0dc8aa63315466951b78bfc6cee298a53b3",
+        "runs/112416_lianxu4_r1/recovery_request.json": "a0edb59be1d0d095dd556c5fcc89a1cfd03a4973283d3f07058424c41c1cdf4b",
+        "runs/112416_lianxu4_r1/stream_end.json": "cc9dc7aaf46d084c7c94009237bf7495b547766c3e72d74845267b24a1a1cf91",
+        "runs/112416_lianxu4_r1/summary.json": "1f26fe9991d57cd07995c0c729cc70f140a71dfd98d599dfa088d3459c932636",
+        "runs/last_lianxu4.json": "71d4f3c1c9156fd004fc194cbce86e6cef18ff67c260ad4d70d96b2302b36a80"
+      }
+    },
+    {
+      "run": "20261206_113139_350625_vla_IllegalParkingDetection",
+      "revision": "490629e88c432f80836f93d79c44e46726898150",
+      "sdk": "0.4.0",
+      "scene_version": 2,
+      "config": "logs/zero-score-real-e24f1b3/vla-zero-parking-20261206-113138/config.json",
+      "summary": "logs/zero-score-real-e24f1b3/vla-zero-parking-20261206-113138/logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/summary.json",
+      "real_training_connection": true,
+      "training_score_observed": 0.0,
+      "confirmed_new_points": 0,
+      "status": "zero_torque_probe_completed_no_task_submission",
+      "samples": 45,
+      "max_reported_throttle": 0.0,
+      "max_excursion_m": 0.001,
+      "max_probe_speed_mps": 0.032,
+      "brake_feedback_reached_zero": true,
+      "max_abs_acceleration_mps2": 3.81,
+      "images": 20,
+      "files_sha256": {
+        "client.json": "aec479443b9c1162d3f1c8638b85ec5e2c23f4887ef8bcc785ddbb6cd213a7cd",
+        "config.json": "a7f4382dc796839d0145c347bea39fd99d856395dc63d0b93dc0a5bfa422cdf9",
+        "execution.json": "a3b0c9af3f63944ba6f2ecac52b09635b264c2af8a8d66d7772dafa11eff1d6c",
+        "handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+        "launcher.log": "c652f95210b445f44fe1278509ea0f183265a583e22b97b6ff1bcc3f99dd374a",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/000_000.00s.png": "f755b922a7c18921b79a627ba35aea50154f380349523b525100ed3515230c7a",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/001_000.00s.png": "e9692cfcc0d2a9ff5b7bad210cd7cd6804e9b7beb98d9daedb557144efbdf15e",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/002_000.00s.png": "ad82604f5eb739acd600b9f8a672f54a3374cd7751bb99fca9a10de3abf92f63",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/003_000.00s.png": "f741e0ddcb8655c55904522ab69528079600afce3e67b9f0db3438e631874e16",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/004_000.84s.png": "79fa495c758b1a948a1fcafcbebffc46a44a5b6209df3114eec035fd2d64cfb3",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/005_001.64s.png": "54c984d9b3c46ebf81353687172bd2f8caa8b9951581b1c8b2c10e07c286d771",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/006_001.64s.png": "faa4a0961191b8cddc463272a4144fcfcf71c60555ddfd869d7cb6c59ee5e39f",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/007_001.64s.png": "6ccdcccd7ff5cfbc37dad15e3d473c4fd8959c76c1cf4bb45d4e641d8ea5d100",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/008_002.45s.png": "1dd4ee5990ebbae3652f8f173435cddcf0e5954527e60df62d00eee723375e40",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/009_003.29s.png": "88f3dae5eedf96b1255be51cb752e8c7b6bf427c48c9d94a2bb87997a3c3c839",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/010_003.29s.png": "b5813700be0269561383f0e1f696fff843f7a2a5903f99052ec3cace28c8bf54",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/011_003.29s.png": "b04f8b883ca5df6d5948c7e82c14efa2c9a3dce884924b8a7a3e949d65c4a2df",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/012_003.35s.png": "e6f79a56c73f09d704b0cf9eb5a9ef4de1819b4fdfeb2dc8747912facba3c454",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/013_004.09s.png": "eba53ecb725a4d23dde69d02a9dc3e2e83834b095f6bb83286868a01e767a5e6",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/014_004.09s.png": "06e680d427757aeb26b315fd5a551b4a0dc8d427070b2b23b8a2a6e63842437d",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/015_004.09s.png": "8a5e9dfcb5cce95447159afdb28aa6f6d3302ae85a741c7c10a3965759a76df5",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/016_004.16s.png": "b19109d666ff0f6954e170e30f303872122f2240f0b5bf27fff170d772121d02",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/017_004.94s.png": "3bade12996c011d4806b9c28f7c90e2c808540031f3cb1aa99ebf09154ad0011",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/018_004.94s.png": "54bd1e61a94559ac353c7a6250fe49d2eb0ca7694c7a044b432b6799b45fb498",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/019_004.94s.png": "c60aa5b87a24460a6cd1f68ce1fede3b8a618237235ba79d01b1f5e03f71299d",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/navigation_inputs.json": "00e7442d52c76526c6b151d396986ff8ae5eee1cb0c385ddc84cd60717423083",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/ocr.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/Player.log": "557b085a97486a7cadce7547d6f2ffd2640d893e3e404cb3c0175de9d0030ff2",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/stream_end.json": "b17bbe71af6c4e0be35229105097183bef365e2f6a2105a02bcb808fd5d6a4b9",
+        "logs/vla/20261206_113139_350625_vla_IllegalParkingDetection/summary.json": "9e0b060cbde1cfa70a2ea3a49e8897e012177f36399547ba2223428b242132d6",
+        "runner.json": "078c3048d3aecfe7d3a704691e1d4edf3dadd8a5d4570efa9e2ee93eabb80f58"
+      }
+    },
+    {
+      "run": "20261206_113007_267920_vla_IllegalParkingDetection",
+      "revision": "218c92b0976a3c3fc6bc81a282fd36f75d1595d8",
+      "sdk": "0.4.0",
+      "scene_version": 2,
+      "config": "logs/zero-score-real-e24f1b3/vla-zero-throttle-20261206-113006/config.json",
+      "summary": "logs/zero-score-real-e24f1b3/vla-zero-throttle-20261206-113006/logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/summary.json",
+      "real_training_connection": true,
+      "training_score_observed": 0.0,
+      "confirmed_new_points": 0,
+      "status": "runner_integration_failure_before_probe",
+      "failure": "AttributeError: 'BoardApproach' object has no attribute 'blend'",
+      "files_sha256": {
+        "client.json": "be56b4da5086d04c0fa4d5a5b6e196221bcb1e5a6d83918573acf6187005512a",
+        "config.json": "b3470f07d4bec95440afef9773c386b71314e7777dc290217a00cdb723acc737",
+        "execution.json": "9b890eb6659ff1b055af0d768d5f9329f9a284c0f184790035941aaa3dd76a7f",
+        "handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+        "launcher.log": "9b30cb0b8dd94854cbf1771b63ab033f53541f9e43155f29b844160992de2b58",
+        "log_start.json": "c1a56e2a422c8e627051f264e415c71f682d916a28d1e87bdaf2afcee464feb5",
+        "logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/navigation_inputs.json": "5e21a5951e928e459ad875b10084c68687d098d94032f8504a08cd763ae1e861",
+        "logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/ocr.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/Player.log": "b1467f484ae4dfd57a0395b1f841ff2fef5674a180755fa8610be09a80f2b4df",
+        "logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/stream_end.json": "1ec02a855017f86c5d0f0f752d61006a3f63526c7b406ba816288be316a7ff22",
+        "logs/vla/20261206_113007_267920_vla_IllegalParkingDetection/summary.json": "7114cc017fae4702793e01d2b67e0be3bc43b5e8553fe54074e54bb2c5b576b4",
+        "runner.json": "eadec874be9477dedc41c3605fe86b6fa9db7fca8bde7f6d1c7e77a54e8850d0"
+      }
+    }
+  ],
+  "targeted_findings": {
+    "L4": "L4-leader-loss-replay.json",
+    "14_15": "14-15-deadline-bound.json",
+    "23": [
+      "23-spawn-to-prefix-sweep.json",
+      "23-prefix-connector.json"
+    ]
+  },
+  "remaining_inputs": {
+    "L4": "Team-owned design for a lead exiting downstream and verified successor handoff. Original guard 2.20 m/s stays in place.",
+    "L5_25": "Authoritative inbound signal binding or a team-owned lawful recovery dispatcher with successor route verification.",
+    "23": "A candidate with a complete approach-to-slot sweep, passing published side-line semantics and obstacle and tracking reserves.",
+    "14_15": "Safely validated relative dynamics or earlier safety-interlocked trajectory with observed return feasibility.",
+    "VLA": "Team-owned low-speed launch and closed-loop navigation or inspection. The zero-torque probe only isolates static movement."
+  }
+}

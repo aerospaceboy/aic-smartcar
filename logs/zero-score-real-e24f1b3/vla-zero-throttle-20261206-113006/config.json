@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--approach-parking",
+    "1.5",
+    "--zero-torque-approach",
+    "--settle-after-survey",
+    "--secs",
+    "12",
+    "--max-images",
+    "20"
+  ],
+  "revision": "218c92b0976a3c3fc6bc81a282fd36f75d1595d8",
+  "scene_version": 2,
+  "sdk": "0.4.0",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "start_local": "2026-12-06T11:30:06.589862",
+  "question": "D feedback and brake release with applied throttle held at zero",
+  "stop_conditions": "existing vision, terrain and clearance guards, 0.20 m/s or 0.12 m, operator Esc, bounded startup"
+}

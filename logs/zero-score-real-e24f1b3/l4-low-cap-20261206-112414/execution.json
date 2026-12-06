@@ -1,0 +1,9 @@
+{
+  "stop_reason": null,
+  "handshake": true,
+  "exit_code": 0,
+  "wall_s": 291.188,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-real-e24f1b3\\l4-low-cap-20261206-112414\\runs\\112416_lianxu4_r1\\summary.json"
+  ]
+}

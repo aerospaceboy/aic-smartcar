@@ -1,0 +1,69 @@
+{
+  "run": "134527_yixingchedaoboche_r1",
+  "frames": 555,
+  "body_m": [
+    4.814,
+    2.18
+  ],
+  "lines": {
+    "MIDDLE_LINE": {
+      "segments": 251,
+      "overlap_frames": 0,
+      "first_overlap_sample": null,
+      "sampled_min_lower_bound_m": 5.236337957592595,
+      "nearest_sim_t": 5.049,
+      "interpolated_min_lower_bound_m": 5.220409055724393
+    },
+    "SIDE_LINE": {
+      "segments": 247,
+      "overlap_frames": 0,
+      "first_overlap_sample": null,
+      "sampled_min_lower_bound_m": 2.3520182964795042,
+      "nearest_sim_t": 18.156,
+      "interpolated_min_lower_bound_m": 2.332616339084543
+    }
+  },
+  "method": "SAT lower bounds against all SDK segments, using recorded GNSS body centers. Between-sample bound assumes linear position and unwrapped yaw, plus 0.01 m rounding reserve. Marking widths and true inter-frame poses are unknown.",
+  "inputs": {
+    "logs/runs/134527_yixingchedaoboche_r1/frames.csv": "4d9a0aeb47e9f3f039dea4b91d75025575f3896ceb68ae1fedac7184bc00e099",
+    "logs/runs/134527_yixingchedaoboche_r1/parking_geometry.json": "1dff658fde6b6d21971ff4f7d9bfa1f437e6f6cee3d36624ed7622ae55220918",
+    "logs/runs/134527_yixingchedaoboche_r1/summary.json": "7fd450da6a71bfd352c8cd51725d3f82efb5fbcff8db6ef786ed5815e8d60cab"
+  },
+  "original_code_revision": "e08dd5bd3bf62bf84185fd261c5c35c8c31abcf3",
+  "static_obstacle_count": 2,
+  "archived_neighbor_sample_min_m": 13.243029548439738,
+  "archived_neighbor_swept_lower_m": 13.23102954843974,
+  "measured_parked_end": {
+    "sim_t": 18.525,
+    "center_xy_yaw": [
+      -7.372,
+      17.615,
+      -1.6521286699378324
+    ],
+    "actual_gear": "PARKING",
+    "speed_mps": 0.003
+  },
+  "matching_existing_prefixes": {
+    "single_road_same_x": {
+      "sha256": "c1de9f9a4acc777cec99fe715a709392b778838e891e38ab83b879b375f029c2",
+      "join_position_error_m": 0.0,
+      "join_heading_error_rad": 3.49065850397956e-05,
+      "end_center_xy_yaw": [
+        -7.372,
+        12.697,
+        -1.5707963267948966
+      ]
+    },
+    "single_road_toward_outer_lane": {
+      "sha256": "c1de9f9a4acc777cec99fe715a709392b778838e891e38ab83b879b375f029c2",
+      "join_position_error_m": 0.0,
+      "join_heading_error_rad": 3.49065850397956e-05,
+      "end_center_xy_yaw": [
+        -8.311,
+        12.697,
+        -1.5707963267948966
+      ]
+    }
+  },
+  "scope": "The archived real approach to the parked pose links to both offline prefixes with exact pose agreement. Their later motions and the final route into the slot remain unverified. The obstacle calculation covers the two archived neighbors."
+}

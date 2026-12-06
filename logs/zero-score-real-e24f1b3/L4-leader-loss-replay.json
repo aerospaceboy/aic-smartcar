@@ -1,0 +1,215 @@
+{
+  "run": "113301_lianxu4_r1",
+  "revision": "44e8a478bf40d7d0d85f9048f6aa2cc9027c2828",
+  "inputs": {
+    "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/summary.json": "ad3938b965bf78e5e2932e0191005c209070d419603e8a666b9902453c4797bf",
+    "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75"
+  },
+  "first_rejected_frame": {
+    "pose": {
+      "sdk_element": "车辆跟随",
+      "sdk_checkpoint_xy": [
+        -2940.0,
+        -889.0
+      ],
+      "sdk_element_time_s": 25.031,
+      "elapsed_s": 255.084,
+      "xy_m": [
+        -2996.156,
+        -888.981
+      ],
+      "speed_mps": 1.5,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0
+    },
+    "active_element": 3,
+    "previous_verified": [
+      {
+        "sim_t": 254.41171091333487,
+        "gap_m": 48.962062129775525,
+        "speed_mps": 14.5785036,
+        "x": -2948.36,
+        "y": -889.06
+      },
+      {
+        "sim_t": 254.44504571333488,
+        "gap_m": 49.388061593870965,
+        "speed_mps": 14.451086,
+        "x": -2947.88,
+        "y": -889.06
+      },
+      {
+        "sim_t": 254.4788022133349,
+        "gap_m": 49.81006107203638,
+        "speed_mps": 14.4280853,
+        "x": -2947.4,
+        "y": -889.06
+      },
+      {
+        "sim_t": 254.51213481333488,
+        "gap_m": 50.23006056138099,
+        "speed_mps": 14.2480583,
+        "x": -2946.91,
+        "y": -889.06
+      },
+      {
+        "sim_t": 254.55050221333488,
+        "gap_m": 50.64807644916058,
+        "speed_mps": 14.5533733,
+        "x": -2946.43,
+        "y": -889.07
+      },
+      {
+        "sim_t": 254.5839064133349,
+        "gap_m": 51.13307745481374,
+        "speed_mps": 12.4911118,
+        "x": -2945.88,
+        "y": -889.07
+      },
+      {
+        "sim_t": 254.6172297133349,
+        "gap_m": 51.54807683124538,
+        "speed_mps": 16.4740677,
+        "x": -2945.4,
+        "y": -889.07
+      },
+      {
+        "sim_t": 254.65056631333488,
+        "gap_m": 51.95307452884764,
+        "speed_mps": 14.322999,
+        "x": -2944.93,
+        "y": -889.07
+      },
+      {
+        "sim_t": 254.6838972133349,
+        "gap_m": 52.36909169538856,
+        "speed_mps": 14.3179188,
+        "x": -2944.45,
+        "y": -889.08
+      },
+      {
+        "sim_t": 254.7172300133349,
+        "gap_m": 52.776090988249436,
+        "speed_mps": 14.2467775,
+        "x": -2943.98,
+        "y": -889.08
+      },
+      {
+        "sim_t": 254.7505622133349,
+        "gap_m": 53.19309212670403,
+        "speed_mps": 14.2753057,
+        "x": -2943.5,
+        "y": -889.08
+      },
+      {
+        "sim_t": 254.78433821333488,
+        "gap_m": 53.60311082390609,
+        "speed_mps": 14.2240791,
+        "x": -2943.03,
+        "y": -889.09
+      },
+      {
+        "sim_t": 254.81770221333488,
+        "gap_m": 54.02510995824035,
+        "speed_mps": 13.9944782,
+        "x": -2942.55,
+        "y": -889.09
+      },
+      {
+        "sim_t": 254.85102861333488,
+        "gap_m": 54.43810912403195,
+        "speed_mps": 14.3940229,
+        "x": -2942.08,
+        "y": -889.09
+      },
+      {
+        "sim_t": 254.88436341333488,
+        "gap_m": 54.864108276723165,
+        "speed_mps": 14.1315346,
+        "x": -2941.6,
+        "y": -889.09
+      },
+      {
+        "sim_t": 254.9177000133349,
+        "gap_m": 55.28012808414948,
+        "speed_mps": 14.2160292,
+        "x": -2941.13,
+        "y": -889.1
+      },
+      {
+        "sim_t": 254.9510309133349,
+        "gap_m": 55.688127145739166,
+        "speed_mps": 14.1636572,
+        "x": -2940.67,
+        "y": -889.1
+      },
+      {
+        "sim_t": 254.9843638133349,
+        "gap_m": 56.11712617374459,
+        "speed_mps": 13.9388838,
+        "x": -2940.19,
+        "y": -889.1
+      },
+      {
+        "sim_t": 255.01769661333492,
+        "gap_m": 56.52612526080292,
+        "speed_mps": 14.1801329,
+        "x": -2939.73,
+        "y": -889.1
+      },
+      {
+        "sim_t": 255.05102941333493,
+        "gap_m": 56.94614385540069,
+        "speed_mps": 13.9897337,
+        "x": -2939.26,
+        "y": -889.11
+      }
+    ],
+    "expected_id": -18884,
+    "guard_result_id": null,
+    "raw_objects_of_interest": [
+      {
+        "id": -18884,
+        "type": "CAR",
+        "x": -2938.66,
+        "y": -889.1,
+        "yaw_deg": 346.39,
+        "vx": 13.9380579,
+        "vy": 0.0,
+        "length_m": 4.0,
+        "width_m": 1.81,
+        "station_m": 79.3383572902522,
+        "cross_track_m": -0.2055560872236255,
+        "route_yaw_rad": 0.010308913146236035,
+        "gap_m": 57.49612314756544
+      }
+    ],
+    "route_length_m": 102.0004477300046,
+    "braking_distance_m": 0.8025,
+    "self_station_m": 21.84414854004562,
+    "sdk_trajectory_point_count": 20
+  },
+  "body_heading_delta_deg": 13.610000000000019,
+  "velocity_heading_delta_deg": 0.0,
+  "heading_gate_deg": 12.0,
+  "body_footprint_lane_gate_would_pass": false,
+  "corner_clearance_by_border_m": [
+    [
+      1.0097889516767964,
+      2.7689640534555338,
+      3.710211048323231,
+      1.9510359465444937
+    ],
+    [
+      2.7502110483231945,
+      0.9910359465444571,
+      0.04978895167676001,
+      1.8089640534554976
+    ]
+  ],
+  "required_center_gap_m": 5.4695,
+  "actual_center_gap_m": 57.49612314756544,
+  "candidate_follower_remaining_m": 56.15600321426013,
+  "conclusion": "The same SDK obstacle was still present downstream of the checkpoint. Its measured body heading exceeded the local 12 degree gate. The separate body containment gate and signed border margins are included, along with the much larger than required gap."
+}

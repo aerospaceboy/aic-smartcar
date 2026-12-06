@@ -1,0 +1,30 @@
+{
+  "task": "lianxu4",
+  "argv": [
+    "--scene",
+    "lianxu4",
+    "--continuous-recovery-probe",
+    "guarded-l4-follow-survey-low-cap",
+    "--v-cruise",
+    "5.3",
+    "--a-lat",
+    "1.5",
+    "--timeout",
+    "360",
+    "--settlement-wait",
+    "18",
+    "--launch-mode",
+    "pulse",
+    "--rounds",
+    "1",
+    "--no-record",
+    "--tag",
+    "l4-lead-origin-20261206-113300"
+  ],
+  "scene": "lianxu4",
+  "revision": "44e8a478bf40d7d0d85f9048f6aa2cc9027c2828",
+  "source": "F:\\aic-l4-follow-survey",
+  "sdk": "0.4.0",
+  "scene_version": 12,
+  "question": "Distinguish lead disappearance in SDK from local association rejection with the 1.6/2.20 m/s settings unchanged"
+}

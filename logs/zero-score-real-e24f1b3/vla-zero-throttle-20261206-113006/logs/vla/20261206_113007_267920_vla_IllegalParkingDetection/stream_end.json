@@ -1,0 +1,4 @@
+{
+  "sdk_event": null,
+  "reason": "AttributeError: 'BoardApproach' object has no attribute 'blend'"
+}

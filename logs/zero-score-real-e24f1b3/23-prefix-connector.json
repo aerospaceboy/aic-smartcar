@@ -1,0 +1,23 @@
+{
+  "scope": "Existing parking maneuver with the two proven approach endpoints as inputs. Public geometry only. First obstacle-safe candidate independently swept against SDK hard lines. No simulated movement.",
+  "candidates": {
+    "single_road_same_x": {
+      "start_center_xy_yaw": [
+        -7.372,
+        12.697,
+        -1.5707963267948966
+      ],
+      "planner_result": "no checked arc family with reserved swept-body clearance",
+      "segments": null
+    },
+    "single_road_toward_outer_lane": {
+      "start_center_xy_yaw": [
+        -8.311,
+        12.697,
+        -1.5707963267948966
+      ],
+      "planner_result": "no checked arc family with reserved swept-body clearance",
+      "segments": null
+    }
+  }
+}

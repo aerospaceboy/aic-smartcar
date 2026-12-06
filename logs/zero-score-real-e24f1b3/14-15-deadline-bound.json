@@ -1,0 +1,60 @@
+{
+  "scope": "Observed straight-route gap reconstruction. At all times, require the existing 15 m center-station lead before the fixed route bound. Ignore acceleration, lane-change and return-stability costs to obtain an optimistic lower bound; both archived trajectories remain separate.",
+  "inputs": {
+    "logs/runs/152732_zuocechedaochaoche_r1/frames.csv": "fb44774f4254109820a4c440f5292068041bba0161c23cb96aa5637b7e39d197",
+    "logs/runs/120211_zuocechedaochaoche_r1/frames.csv": "0d86c7750db73d03d336d54a3ef30067326c752a4c4bc7a35fa92da9d5a5c6ab",
+    "logs/overtake_review/14_15_clearance_definition_review.json": "bc29ed5f379d641dfe147cdf98a76eca91e164e4b4d7b0d803c50280fcf01988"
+  },
+  "scene14": {
+    "152732_zuocechedaochaoche_r1": [
+      {
+        "bound_m": 77.49,
+        "latest_deadline_s": 11.056,
+        "minimum_required_average_mps": 7.009,
+        "measured_earliest_time_optimistic_at_5_182_mps_s": 14.954
+      },
+      {
+        "bound_m": 80.0,
+        "latest_deadline_s": 11.893,
+        "minimum_required_average_mps": 6.726,
+        "measured_earliest_time_optimistic_at_5_182_mps_s": 15.438
+      }
+    ],
+    "120211_zuocechedaochaoche_r1": [
+      {
+        "bound_m": 77.49,
+        "latest_deadline_s": 11.242,
+        "minimum_required_average_mps": 6.893,
+        "measured_earliest_time_optimistic_at_5_182_mps_s": 14.954
+      },
+      {
+        "bound_m": 80.0,
+        "latest_deadline_s": 12.079,
+        "minimum_required_average_mps": 6.623,
+        "measured_earliest_time_optimistic_at_5_182_mps_s": 15.438
+      }
+    ]
+  },
+  "existing_threshold": {
+    "first_git_commit": "fe81c73",
+    "clearance_reference": "signed difference of target and ego projected center stations",
+    "section_2_14_2_15_numeric_15m_requirement": false,
+    "rule_page": "https://www.aicomp.cn/tracks/6181.html",
+    "pass_guard_m": 15.0,
+    "collision_buffer_net_m": 1.5,
+    "geometry_combination": "The forecast takes max(PASS_CLEAR, sum of half-lengths + buffer). It does not add those two thresholds.",
+    "overlap": "Outbound relative gain already reduces the forecast passing distance. PASS/CHECK_RETURN reuse the same threshold. The measured-alignment stability interval follows the nominal return time. Simultaneous lateral and longitudinal motion under different candidate trajectories was not established."
+  },
+  "scene15_limiting_record": {
+    "run": "152833_fuzalukuangchaoche_r1",
+    "last_left_conflict_cleared_s": 24.69,
+    "remaining_sdk_s": 5.31,
+    "target_gap_at_reopening_m": 8.009,
+    "observed_peak_speed_mps": 5.012,
+    "optimistic_time_to_pass_guard_and_stability_s": 5.591,
+    "conditions": "Target held stationary and ego allowed to jump to observed peak. The return maneuver itself takes additional time under the archived sequential candidate."
+  },
+  "latest_measured_speed_peak_mps": 5.182,
+  "source_latest_speed": "logs/zero-low-c99a335/stage1-real.zip!102654_zuocechedaochaoche_r1/frames.csv",
+  "official_rule": "https://www.aicomp.cn/tracks/6181.html"
+}
