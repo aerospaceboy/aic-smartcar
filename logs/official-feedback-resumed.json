@@ -1,0 +1,641 @@
+{
+  "205547_lianxu4_r1": {
+    "commit": "2f463ced65c6910b0bb733e2f30afbd73918a260",
+    "sdk": "0.4.0",
+    "scene_version": 12,
+    "config": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-205546\\config.json",
+    "frames": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-205546\\runs\\205547_lianxu4_r1\\frames.csv",
+    "frames_sha256": "be5fda9419e2f72acf35411c5b07cf487655c5fcb11b9ddfd1f3052e96012748",
+    "study_exit": "braking_corridor_bends",
+    "safe_exit_guard": null,
+    "raw_full_acceleration_exceedances": [
+      [
+        37.1049271,
+        -5.36021,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.1715927,
+        -6.51012,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.241333,
+        -5.28005,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.2746658,
+        -7.14011,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.308,
+        -5.33986,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.34133,
+        -5.31053,
+        "official_guard_braking_corridor_bends"
+      ],
+      [
+        37.3746643,
+        -7.13979,
+        "official_guard_braking_corridor_bends"
+      ]
+    ],
+    "whole_car_prohibited_overlap_count": 0,
+    "official_score": null,
+    "global_esc": "global",
+    "esc_event": null,
+    "phases": {
+      "feedback": {
+        "seconds": 30.3392,
+        "n": 905,
+        "sdk_median_kmh": 17.2188,
+        "gnss_kmh": 17.2266,
+        "sdk_range_kmh": [
+          17.1828,
+          17.2584
+        ],
+        "raw_accel": [
+          -0.3604,
+          0.48
+        ],
+        "command": [
+          0.035933,
+          0.634289
+        ],
+        "echo": [
+          0.034,
+          0.634
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 25.891,
+        "age_max_ms": 47.312
+      }
+    },
+    "longest_contiguous_power_trial_by_threshold": {
+      "17.6": null,
+      "18.0": null,
+      "19.0": null,
+      "20.0": null
+    },
+    "dwell_high_moderate": {
+      "n": 601,
+      "duration_s": 20.149214,
+      "sdk_kmh": 17.2152,
+      "gnss_kmh": 17.22675,
+      "echo_range": [
+        0.625,
+        0.634
+      ]
+    },
+    "last_five_feedback": {
+      "n": 149,
+      "duration_s": 4.966768,
+      "sdk_kmh": 17.2188,
+      "gnss_kmh": 17.22677,
+      "echo_range": [
+        0.63,
+        0.634
+      ]
+    },
+    "withdrawal": null,
+    "coast_and_reengage": []
+  },
+  "210143_lianxu4_r1": {
+    "commit": "17ab502acfa6a7ba192daeeb4a3508bbb6143658",
+    "sdk": "0.4.0",
+    "scene_version": 12,
+    "config": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-210141\\config.json",
+    "frames": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-210141\\runs\\210143_lianxu4_r1\\frames.csv",
+    "frames_sha256": "6d9206abc6d6880b527d15c506f92ddc727873e916f4058af421ee6e9d873cb1",
+    "study_exit": "route_speed_gear_or_clearance",
+    "safe_exit_guard": null,
+    "raw_full_acceleration_exceedances": [
+      [
+        13.3588552,
+        -6.22158,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.3923807,
+        -5.01111,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.4257145,
+        -7.0199,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.45938,
+        -5.25761,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.4927139,
+        -5.33991,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.5260468,
+        -7.11009,
+        "official_guard_route_speed_gear_or_clearance"
+      ],
+      [
+        13.5593805,
+        -5.33994,
+        "official_guard_route_speed_gear_or_clearance"
+      ]
+    ],
+    "whole_car_prohibited_overlap_count": 0,
+    "official_score": null,
+    "global_esc": "global",
+    "esc_event": null,
+    "phases": {
+      "feedback": {
+        "seconds": 6.4594,
+        "n": 193,
+        "sdk_median_kmh": 17.2188,
+        "gnss_kmh": 17.226,
+        "sdk_range_kmh": [
+          17.1936,
+          17.2476
+        ],
+        "raw_accel": [
+          -0.36,
+          0.36
+        ],
+        "command": [
+          0.035933,
+          0.410576
+        ],
+        "echo": [
+          0.034,
+          0.409
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 25.912,
+        "age_max_ms": 53.392
+      }
+    },
+    "longest_contiguous_power_trial_by_threshold": {
+      "17.6": null,
+      "18.0": null,
+      "19.0": null,
+      "20.0": null
+    },
+    "dwell_high_moderate": null,
+    "last_five_feedback": {
+      "n": 149,
+      "duration_s": 4.980791,
+      "sdk_kmh": 17.2188,
+      "gnss_kmh": 17.22596,
+      "echo_range": [
+        0.12,
+        0.409
+      ]
+    },
+    "withdrawal": null,
+    "coast_and_reengage": []
+  },
+  "210510_lianxu4_r1": {
+    "commit": "8fd2758ace4ac2723e9436a5d9c3663be7d1178f",
+    "sdk": "0.4.0",
+    "scene_version": 12,
+    "config": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-210509\\config.json",
+    "frames": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-210509\\runs\\210510_lianxu4_r1\\frames.csv",
+    "frames_sha256": "a227e9e62dd766712fe331df97fb982a56a8e74cad90c4c4f500bf22f6b417e9",
+    "study_exit": "withdrawal_below_capture_speed",
+    "safe_exit_guard": null,
+    "raw_full_acceleration_exceedances": [
+      [
+        19.3706856,
+        9.60344,
+        "元素=连续转弯 2/12 κ=+0.000 speed_constraint=l4_verified_turn_profile"
+      ]
+    ],
+    "whole_car_prohibited_overlap_count": 0,
+    "official_score": null,
+    "global_esc": "global",
+    "esc_event": null,
+    "phases": {
+      "feedback": {
+        "seconds": 13.5022,
+        "n": 403,
+        "sdk_median_kmh": 17.2188,
+        "gnss_kmh": 17.2261,
+        "sdk_range_kmh": [
+          17.1792,
+          17.262
+        ],
+        "raw_accel": [
+          -0.3601,
+          0.51
+        ],
+        "command": [
+          0.035933,
+          0.819058
+        ],
+        "echo": [
+          0.034,
+          0.817
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 25.883,
+        "age_max_ms": 53.026
+      },
+      "withdraw": {
+        "seconds": 0.3343,
+        "n": 11,
+        "sdk_median_kmh": 19.512,
+        "gnss_kmh": 19.59,
+        "sdk_range_kmh": [
+          17.6472,
+          19.6704
+        ],
+        "raw_accel": [
+          -0.06,
+          9.6034
+        ],
+        "command": [
+          0.0,
+          0.0
+        ],
+        "echo": [
+          0.0,
+          0.819
+        ],
+        "max_brake_echo": 0.027,
+        "reserve_min": 26.842,
+        "age_max_ms": 35.461
+      }
+    },
+    "longest_contiguous_power_trial_by_threshold": {
+      "17.6": {
+        "s": 0.33427,
+        "sdk_kmh": 19.512,
+        "gnss_kmh": 19.59,
+        "n": 11,
+        "clock": [
+          19.33736,
+          19.67164
+        ],
+        "pedal_range": [
+          0.0,
+          0.819
+        ]
+      },
+      "18.0": {
+        "s": 0.30095,
+        "sdk_kmh": 19.5498,
+        "gnss_kmh": 19.6536,
+        "n": 10,
+        "clock": [
+          19.37069,
+          19.67164
+        ],
+        "pedal_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "19.0": {
+        "s": 0.26715,
+        "sdk_kmh": 19.5876,
+        "gnss_kmh": 19.7415,
+        "n": 9,
+        "clock": [
+          19.40449,
+          19.67164
+        ],
+        "pedal_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "20.0": null
+    },
+    "dwell_high_moderate": {
+      "n": 5,
+      "duration_s": 0.133685,
+      "sdk_kmh": 17.19,
+      "gnss_kmh": 17.23464,
+      "echo_range": [
+        0.626,
+        0.634
+      ]
+    },
+    "last_five_feedback": {
+      "n": 150,
+      "duration_s": 4.997773,
+      "sdk_kmh": 17.2152,
+      "gnss_kmh": 17.22506,
+      "echo_range": [
+        0.527,
+        0.817
+      ]
+    },
+    "withdrawal": {
+      "initial_redispatched_throttle": 0.0,
+      "initial_echo": 0.819,
+      "first_raw_acceleration": 3.8301662707838187,
+      "first_zero_echo_delay_s": 0.033321,
+      "peak_delay_s": 0.300932,
+      "peak_sdk_kmh": 19.6704,
+      "peak_displacement_m": 1.622
+    },
+    "coast_and_reengage": []
+  },
+  "211017_lianxu4_r1": {
+    "commit": "26dcedc61198883bdd6aafc6c4384c2daa2c2a55",
+    "sdk": "0.4.0",
+    "scene_version": 12,
+    "config": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-211016\\config.json",
+    "frames": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-211016\\runs\\211017_lianxu4_r1\\frames.csv",
+    "frames_sha256": "51df9d0b99ebf9b5d924be590eee6d088122538ca04865ce7f993b0fb45e39cb",
+    "study_exit": "feedback_dwell_on_plateau",
+    "safe_exit_guard": null,
+    "raw_full_acceleration_exceedances": [],
+    "whole_car_prohibited_overlap_count": 0,
+    "official_score": null,
+    "global_esc": "global",
+    "esc_event": null,
+    "phases": {
+      "rolling_coast": {
+        "seconds": 1.4771,
+        "n": 45,
+        "sdk_median_kmh": 16.7436,
+        "gnss_kmh": 16.7409,
+        "sdk_range_kmh": [
+          16.2864,
+          17.2224
+        ],
+        "raw_accel": [
+          -0.2697,
+          0.03
+        ],
+        "command": [
+          0.0,
+          0.0
+        ],
+        "echo": [
+          0.0,
+          0.034
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 24.105,
+        "age_max_ms": 36.188
+      },
+      "rolling_reapply": {
+        "seconds": 0.4403,
+        "n": 14,
+        "sdk_median_kmh": 16.443,
+        "gnss_kmh": 16.5819,
+        "sdk_range_kmh": [
+          16.236,
+          17.3016
+        ],
+        "raw_accel": [
+          -0.18,
+          1.5605
+        ],
+        "command": [
+          0.001245,
+          0.017599
+        ],
+        "echo": [
+          0.0,
+          0.016
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 24.007,
+        "age_max_ms": 39.499
+      },
+      "feedback": {
+        "seconds": 18.5622,
+        "n": 553,
+        "sdk_median_kmh": 17.2224,
+        "gnss_kmh": 17.2407,
+        "sdk_range_kmh": [
+          17.1108,
+          18.0072
+        ],
+        "raw_accel": [
+          -0.7403,
+          1.8303
+        ],
+        "command": [
+          0.019532,
+          0.634
+        ],
+        "echo": [
+          0.018,
+          0.634
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 25.745,
+        "age_max_ms": 53.889
+      }
+    },
+    "longest_contiguous_power_trial_by_threshold": {
+      "17.6": {
+        "s": 0.26768,
+        "sdk_kmh": 17.7624,
+        "gnss_kmh": 17.8195,
+        "n": 9,
+        "clock": [
+          7.85263,
+          8.12031
+        ],
+        "pedal_range": [
+          0.02,
+          0.035
+        ]
+      },
+      "18.0": null,
+      "19.0": null,
+      "20.0": null
+    },
+    "dwell_high_moderate": {
+      "n": 241,
+      "duration_s": 8.057051,
+      "sdk_kmh": 17.2152,
+      "gnss_kmh": 17.22738,
+      "echo_range": [
+        0.626,
+        0.634
+      ]
+    },
+    "last_five_feedback": {
+      "n": 150,
+      "duration_s": 4.999296,
+      "sdk_kmh": 17.2152,
+      "gnss_kmh": 17.22846,
+      "echo_range": [
+        0.63,
+        0.634
+      ]
+    },
+    "withdrawal": null,
+    "coast_and_reengage": []
+  },
+  "211606_lianxu4_r1": {
+    "commit": "27f26a7877fa6329aa315ba193c1a5f868c21623",
+    "sdk": "0.4.0",
+    "scene_version": 12,
+    "config": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-211604\\config.json",
+    "frames": "F:\\aic智能驾驶\\logs\\l4-settlement-research\\20261206-211604\\runs\\211606_lianxu4_r1\\frames.csv",
+    "frames_sha256": "f5cf21e9cca857673d4cc0fe6421b6d4e81d9376b2bae16581f7d0a763892fea",
+    "study_exit": "feedback_dwell_on_plateau",
+    "safe_exit_guard": null,
+    "raw_full_acceleration_exceedances": [],
+    "whole_car_prohibited_overlap_count": 0,
+    "official_score": null,
+    "global_esc": "global",
+    "esc_event": null,
+    "phases": {
+      "rolling_coast": {
+        "seconds": 1.4802,
+        "n": 45,
+        "sdk_median_kmh": 16.7472,
+        "gnss_kmh": 16.7428,
+        "sdk_range_kmh": [
+          16.29,
+          17.2188
+        ],
+        "raw_accel": [
+          -0.27,
+          0.0
+        ],
+        "command": [
+          0.0,
+          0.0
+        ],
+        "echo": [
+          0.0,
+          0.034
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 24.112,
+        "age_max_ms": 47.501
+      },
+      "rolling_reapply": {
+        "seconds": 0.4338,
+        "n": 14,
+        "sdk_median_kmh": 16.4484,
+        "gnss_kmh": 16.5813,
+        "sdk_range_kmh": [
+          16.2432,
+          17.2836
+        ],
+        "raw_accel": [
+          -0.2099,
+          1.56
+        ],
+        "command": [
+          0.001239,
+          0.017351
+        ],
+        "echo": [
+          0.0,
+          0.016
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 24.021,
+        "age_max_ms": 35.497
+      },
+      "feedback": {
+        "seconds": 19.0628,
+        "n": 569,
+        "sdk_median_kmh": 17.2188,
+        "gnss_kmh": 17.2405,
+        "sdk_range_kmh": [
+          17.1072,
+          18.018
+        ],
+        "raw_accel": [
+          -0.8069,
+          1.8305
+        ],
+        "command": [
+          0.0,
+          0.634
+        ],
+        "echo": [
+          0.0,
+          0.634
+        ],
+        "max_brake_echo": 0.0,
+        "reserve_min": 25.737,
+        "age_max_ms": 58.43
+      }
+    },
+    "longest_contiguous_power_trial_by_threshold": {
+      "17.6": {
+        "s": 0.26921,
+        "sdk_kmh": 17.7624,
+        "gnss_kmh": 17.8124,
+        "n": 9,
+        "clock": [
+          7.8523,
+          8.12151
+        ],
+        "pedal_range": [
+          0.0,
+          0.021
+        ]
+      },
+      "18.0": null,
+      "19.0": null,
+      "20.0": null
+    },
+    "dwell_high_moderate": {
+      "n": 241,
+      "duration_s": 8.079206,
+      "sdk_kmh": 17.2152,
+      "gnss_kmh": 17.22782,
+      "echo_range": [
+        0.625,
+        0.634
+      ]
+    },
+    "last_five_feedback": {
+      "n": 150,
+      "duration_s": 4.99361,
+      "sdk_kmh": 17.2188,
+      "gnss_kmh": 17.22934,
+      "echo_range": [
+        0.63,
+        0.634
+      ]
+    },
+    "withdrawal": null,
+    "coast_and_reengage": [
+      [
+        "upper_coast_at",
+        7.88563,
+        17.8596,
+        0.021,
+        0.0
+      ],
+      [
+        "upper_zero_echo_at",
+        7.92104,
+        18.018,
+        0.0,
+        0.0
+      ],
+      [
+        "upper_reengaged_at",
+        8.02151,
+        17.7624,
+        0.0,
+        0.0019329079999999854
+      ]
+    ]
+  }
+}
