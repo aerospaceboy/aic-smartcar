@@ -221,7 +221,10 @@ class PedalOnsetTrial(StraightDriveCalibration):
                 return None
         else:
             self.echo_since = None
-        rate = .045 if self.command < .735 else .008
+        # Run 192235 verified the approach through 0.778. Use the archived
+        # 185945 rise rate only below that verified band to leave straight
+        # distance for the slow approach and measured hold.
+        rate = .058 if self.command < .770 else .008
         # Allow for delayed pedal echo. The upper envelope is independent of dt.
         if abs(st.a) < .60 and self.command - pedal <= .004:
             self.command = min(self.ceiling, self.command + rate * min(dt, .05))
