@@ -91,7 +91,13 @@ def main():
     parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
+    parser.add_argument("--drive-history", choices=("settled", "recovered"),
+                        help="Run one low-effort rolling-entry experiment on the protected long straight")
     args = parser.parse_args()
+    if args.drive_history and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
+                               or args.calibrate_high_drive or args.probe_straight_coast
+                               or args.calibrate_straight_drive or args.probe_straight_pedal or args.matched_scene):
+        parser.error("--drive-history requires the isolated guarded straight-speed configuration")
     if bool(args.matched_scene) != bool(args.matched_pedal):
         parser.error("Matched experiments require both scene and pedal")
     if args.track_speed_cap and not args.clean_turn:
@@ -184,6 +190,8 @@ def main():
             env["AIC_L4_DRIVE_TRANSITION"] = "wide" if args.drive_transition_wide else "1"
         if args.onset_ceiling:
             env["AIC_L4_DRIVE_TRANSITION"] = "onset-" + args.onset_ceiling
+        if args.drive_history:
+            env["AIC_L4_DRIVE_TRANSITION"] = "history-" + args.drive_history
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
