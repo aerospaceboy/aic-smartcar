@@ -1,0 +1,191 @@
+[
+  {
+    "run": "202459_lianxu4_r1",
+    "code": "cc5eb5f16084735717b3a3ece5d7bc053e0a001f",
+    "frames": 1633,
+    "frames_sha256": "eef1a56f32ec8fa090018e8e7855d774107ee3d54176425b4fe3af9887e4ef61",
+    "closure": "候选任务未完成：straight_drive_diagnostic_history_hold_complete",
+    "score": null,
+    "run_abs_accel_over_5": 0,
+    "raw_run_acceleration": [
+      -2.16,
+      2.64
+    ],
+    "observed_line_frames": 0,
+    "protocol": "settled",
+    "sdk_duration": 8.2105875,
+    "test_raw_accel": [
+      -0.05999610025347738,
+      0.06001608431058597
+    ],
+    "minimum_speed_mps": 4.782,
+    "peak_mps": 4.785,
+    "max_age_ms": 89.898,
+    "limit_cause": "history_hold_complete",
+    "prehold_peak_kmh": 17.226000000000003,
+    "max_raw_positive_horizon_prediction_mps2": null,
+    "hold_valid": true,
+    "hold_duration_s": 8.0075664,
+    "raw_same_frame_pose_error_max_m": 0.20182801529989686,
+    "independent_fixed_lag_pose_error_max_m": 0.001421694700094761,
+    "raw_same_frame_error_over_15cm": 3,
+    "mean_sdk_kmh": 17.220448623581817,
+    "gnss_kmh": 17.226845459775973,
+    "hold_distance_m": 38.31808580047073,
+    "hold_speed_kmh_range": [
+      17.2152,
+      17.226000000000003
+    ],
+    "hold_raw_accel": [
+      -0.05999610025347738,
+      0.06001608431058597
+    ],
+    "hold_grade_delta_m": 0.0,
+    "echo_range": [
+      0.026,
+      0.026
+    ],
+    "max_brake_echo": 0.0,
+    "min_clearance_speed_cap_mps": 8.3333,
+    "longest_held_input_above_kmh": {
+      "17.22": 0.10421179999999985,
+      "17.45": 0.0,
+      "18.0": 0.0,
+      "20.0": 0.0,
+      "21.0": 0.0,
+      "22.0": 0.0,
+      "25.0": 0.0,
+      "30.0": 0.0
+    },
+    "entire_trial_longest_above_17_45_s": 0.0,
+    "last_5s_sdk_kmh": 17.22053709364092,
+    "last_5s_gnss_kmh": 17.22604827391214,
+    "status": "eight_second_dwell"
+  },
+  {
+    "run": "202733_lianxu4_r1",
+    "code": "cc5eb5f16084735717b3a3ece5d7bc053e0a001f",
+    "frames": 1710,
+    "frames_sha256": "364ec7995e7bf2c30799e65801aa85b266ebfcec3bd974aed263c3abb2368251",
+    "closure": "候选任务未完成：straight_drive_diagnostic_history_hold_complete",
+    "score": null,
+    "run_abs_accel_over_5": 0,
+    "raw_run_acceleration": [
+      -2.16,
+      1.98
+    ],
+    "observed_line_frames": 0,
+    "protocol": "recovered",
+    "sdk_duration": 10.266081799999998,
+    "test_raw_accel": [
+      -1.0498372752222558,
+      1.98349260482905
+    ],
+    "minimum_speed_mps": 4.511,
+    "peak_mps": 5.006,
+    "max_age_ms": 47.72,
+    "limit_cause": "history_hold_complete",
+    "prehold_peak_kmh": 18.021600000000003,
+    "max_raw_positive_horizon_prediction_mps2": 2.591374496963253,
+    "hold_valid": true,
+    "hold_duration_s": 8.016737,
+    "raw_same_frame_pose_error_max_m": 0.08148925730013845,
+    "independent_fixed_lag_pose_error_max_m": 0.001259156400205963,
+    "raw_same_frame_error_over_15cm": 0,
+    "mean_sdk_kmh": 17.232723504520607,
+    "gnss_kmh": 17.23766581547771,
+    "hold_distance_m": 38.38606481571536,
+    "hold_speed_kmh_range": [
+      17.1108,
+      17.6508
+    ],
+    "hold_raw_accel": [
+      -0.36001656076175304,
+      1.200156020282696
+    ],
+    "hold_grade_delta_m": 0.0,
+    "echo_range": [
+      0.026,
+      0.026
+    ],
+    "max_brake_echo": 0.0,
+    "min_clearance_speed_cap_mps": 8.3333,
+    "longest_held_input_above_kmh": {
+      "17.22": 0.5507163999999989,
+      "17.45": 0.20278550000000095,
+      "18.0": 0.0,
+      "20.0": 0.0,
+      "21.0": 0.0,
+      "22.0": 0.0,
+      "25.0": 0.0,
+      "30.0": 0.0
+    },
+    "entire_trial_longest_above_17_45_s": 0.47010039999999975,
+    "last_5s_sdk_kmh": 17.22060395883348,
+    "last_5s_gnss_kmh": 17.226385932219806,
+    "status": "eight_second_dwell"
+  },
+  {
+    "run": "203453_lianxu4_r1",
+    "code": "72454f95f015ca2cb421c5a8f2754f32e33d71c5",
+    "frames": 1714,
+    "frames_sha256": "04e3f666dc64f3580304e67203e332ec70921519b8a2f0f69cb3b1eeb119f5bc",
+    "closure": "候选任务未完成：straight_drive_diagnostic_history_hold_complete",
+    "score": null,
+    "run_abs_accel_over_5": 0,
+    "raw_run_acceleration": [
+      -2.16,
+      2.61
+    ],
+    "observed_line_frames": 0,
+    "protocol": "capture",
+    "sdk_duration": 10.467738,
+    "test_raw_accel": [
+      -0.750183044662958,
+      1.8905350214110972
+    ],
+    "minimum_speed_mps": 4.511,
+    "peak_mps": 4.997,
+    "max_age_ms": 45.399,
+    "limit_cause": "history_hold_complete",
+    "prehold_peak_kmh": 17.9892,
+    "max_raw_positive_horizon_prediction_mps2": 3.1799003740845984,
+    "hold_valid": true,
+    "hold_duration_s": 8.0189159,
+    "raw_same_frame_pose_error_max_m": 0.019391295350150745,
+    "independent_fixed_lag_pose_error_max_m": 0.001466028800104352,
+    "raw_same_frame_error_over_15cm": 0,
+    "mean_sdk_kmh": 17.224592043079042,
+    "gnss_kmh": 17.229841161173987,
+    "hold_distance_m": 38.37906867828126,
+    "hold_speed_kmh_range": [
+      17.1144,
+      17.46
+    ],
+    "hold_raw_accel": [
+      -0.30000480007679337,
+      1.1699520319666703
+    ],
+    "hold_grade_delta_m": 0.0,
+    "echo_range": [
+      0.044,
+      0.044
+    ],
+    "max_brake_echo": 0.0,
+    "min_clearance_speed_cap_mps": 8.3333,
+    "longest_held_input_above_kmh": {
+      "17.22": 0.33468810000000104,
+      "17.45": 0.0,
+      "18.0": 0.0,
+      "20.0": 0.0,
+      "21.0": 0.0,
+      "22.0": 0.0,
+      "25.0": 0.0,
+      "30.0": 0.0
+    },
+    "entire_trial_longest_above_17_45_s": 0.46869410000000045,
+    "last_5s_sdk_kmh": 17.220541405212,
+    "last_5s_gnss_kmh": 17.2248592010678,
+    "status": "eight_second_dwell"
+  }
+]
