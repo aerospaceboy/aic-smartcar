@@ -54,6 +54,25 @@ def test_profile_reduces_repeated_braking_without_changing_unverified_interval()
         assert plan.speed[i] <= old_limit(s) + 1e-9
 
 
+def test_checked_turn_speed_drops_before_the_approach_requires_hard_braking():
+    plan = L4TurnProfile.__new__(L4TurnProfile)
+    plan.path = _Path([(float(i), 0.) for i in range(81)])
+    plan.cumulative = np.asarray(plan.path.cum)
+    plan.guarded = np.ones(81, dtype=bool)
+    plan.geometry = SimpleNamespace(curvature_at=lambda s, _window: .09 if 42 <= s <= 48 else 0.)
+    plan.guard = SimpleNamespace(route_pose=PublicCorridor.route_pose, straight_sweep_clear=lambda *_: True)
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 80., 0.)
+    params = SceneParams(v_cruise=5.3, a_lat_max=1.5)
+    speeds = plan._speed_envelope(params, [5.3] * 81, st)
+
+    assert speeds[22] == 5.65
+    assert speeds[35] < st.v
+    assert speeds[42]**2 * .09 <= params.a_lat_max
+    slopes = np.diff(speeds**2) / 2.
+    assert np.max(slopes) <= params.a_lim + 1e-9
+    assert np.min(slopes) >= -params.a_dec - 1e-9
+
+
 def test_extra_cruise_trim_is_rate_limited_and_absent_under_braking_or_high_lateral_demand():
     st = VehicleState(0., 0., 0., 0., 4.784, 0., 0., .0, 80., 1.0)
     feedback = SimpleNamespace(gear=GearMode.DRIVE, brake=0.)

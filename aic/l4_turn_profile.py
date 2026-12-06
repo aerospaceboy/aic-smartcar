@@ -16,6 +16,8 @@ SPACING_M = .25
 BLEND_M = 8.0
 SMOOTH_SIGMA_M = 2.1
 PLANNED_VELOCITY_MPS = 5.65
+COMFORT_LATERAL_MPS2 = 1.0
+TURN_SPEED_RESPONSE_S = .65
 
 
 class L4TurnProfile:
@@ -62,6 +64,8 @@ class L4TurnProfile:
             "max_offset_m": round(float(np.max(np.linalg.norm(displacement * weight[:, None], axis=1))), 3),
             "baseline_intervals_m": self.intervals,
             "planned_speed_ceiling_mps": round(float(max(self.speed)), 3),
+            "comfort_lateral_cap_mps2": min(params.a_lat_max, COMFORT_LATERAL_MPS2),
+            "turn_speed_response_s": TURN_SPEED_RESPONSE_S,
             "baseline_command_time_s": round(self.travel_time(self.station, baseline_caps), 3),
             "planned_time_s": round(predicted_time, 3),
             "live_profile_frames": 0,
@@ -82,16 +86,27 @@ class L4TurnProfile:
 
     def _speed_envelope(self, params, baseline_caps, state):
         squares = []
-        for baseline, local, guarded in zip(baseline_caps, self.cumulative, self.guarded):
+        comfort = np.full(len(self.cumulative), PLANNED_VELOCITY_MPS**2)
+        for i, (baseline, local, guarded) in enumerate(zip(baseline_caps, self.cumulative, self.guarded)):
             if guarded:
                 curvature = max(abs(self.geometry.curvature_at(local, w))
                                 for w in (1.35, params.smooth_window, 3.6))
                 cap = min(PLANNED_VELOCITY_MPS, math.sqrt(params.a_lat_max / max(1e-9, curvature)))
+                comfort[i] = min(comfort[i], min(params.a_lat_max, COMFORT_LATERAL_MPS2) / max(1e-9, curvature))
                 pose = self.guard.route_pose(self.path, state, local)
                 limit = self._swept_stop_cap(pose, cap)**2
             else:
                 limit = baseline**2
             squares.append(limit)
+        # Reserve distance for speed tracking before curvature builds up. Only
+        # use preview within the same continuously verified stretch of route.
+        preview_s = np.minimum(self.cumulative[-1], self.cumulative + PLANNED_VELOCITY_MPS * TURN_SPEED_RESPONSE_S)
+        next_index = np.searchsorted(self.cumulative, preview_s)
+        verified_run = np.cumsum(~self.guarded)
+        preview_allowed = self.guarded & (verified_run == verified_run[next_index])
+        preview = np.interp(preview_s, self.cumulative, comfort)
+        comfort = np.where(preview_allowed, np.minimum(comfort, preview), comfort)
+        squares = np.where(self.guarded, np.minimum(squares, comfort), squares)
         ds = np.diff(self.cumulative)
         for i, distance in enumerate(ds, 1):
             squares[i] = min(squares[i], squares[i - 1] + 2 * params.a_lim * distance)
