@@ -205,10 +205,11 @@ class L4CleanTurnTrial(ContinuousTask):
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
                  probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
-                 probe_straight_coast=False):
+                 probe_straight_coast=False, calibrate_high_drive=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
-        self.drive_calibration = StraightDriveCalibration() if calibrate_straight_drive else None
+        self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive)
+                                  if calibrate_straight_drive or calibrate_high_drive else None)
         self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
         self.coast_probe = StraightCoastProbe() if probe_straight_coast else None
         self.command_trace = {}

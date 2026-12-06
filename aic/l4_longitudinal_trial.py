@@ -52,10 +52,13 @@ class StraightDriveCalibration:
     """One bounded ramp with measured holds, using only a certified straight."""
 
     LEVELS = (.034, .037, .040, .043, .046, .048)
+    EXTENDED_LEVELS = (.048, .052, .056, .060, .064, .068)
     RISE_PER_SECOND = .0025
     HOLD_SECONDS = 1.7
 
-    def __init__(self):
+    def __init__(self, *, extended=False):
+        self.extended = extended
+        self.levels = self.EXTENDED_LEVELS if extended else self.LEVELS
         self.level = 0
         self.command = self.LEVELS[0]
         self.ready_since = None
@@ -65,7 +68,7 @@ class StraightDriveCalibration:
 
     @property
     def target(self):
-        return self.LEVELS[self.level]
+        return self.levels[self.level]
 
     def stop(self, reason):
         self.ready_since = None
@@ -75,7 +78,9 @@ class StraightDriveCalibration:
     def update(self, st, pedal, dt, *, clear, speed_target):
         if self.result is not None:
             return None
-        if not clear or abs(st.a) >= 2.5 or st.v >= speed_target - .65:
+        velocity_limit = min(speed_target, 25. / 3.6) if self.extended else speed_target
+        acceleration_limit = 1.8 if self.extended else 2.5
+        if not clear or abs(st.a) >= acceleration_limit or st.v >= velocity_limit - .65:
             self.stop("safety_margin")
             return None
         if self.started is None:
@@ -93,8 +98,8 @@ class StraightDriveCalibration:
         if abs(pedal - self.target) < .0006 and self.command == self.target:
             if self.echo_since is None:
                 self.echo_since = st.sim_t
-            elif st.sim_t - self.echo_since >= self.HOLD_SECONDS:
-                if self.level == len(self.LEVELS) - 1:
+            elif st.sim_t - self.echo_since >= (1.15 if self.extended else self.HOLD_SECONDS):
+                if self.level == len(self.levels) - 1:
                     self.stop("last_hold_complete")
                     return None
                 if abs(st.a) < .45:
@@ -103,7 +108,8 @@ class StraightDriveCalibration:
         else:
             self.echo_since = None
         if abs(st.a) < .65:
-            self.command = min(self.target, self.command + self.RISE_PER_SECOND * min(.05, dt))
+            rise = .006 if self.extended and self.level == 0 else self.RISE_PER_SECOND
+            self.command = min(self.target, self.command + rise * min(.05, dt))
         return self.command
 
 

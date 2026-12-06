@@ -168,6 +168,20 @@ def test_straight_calibration_advances_only_after_a_feedback_hold_and_yields_to_
     assert update(2.466) is None and cal.result == "safety_margin"
 
 
+def test_extended_calibration_transits_the_measured_range_without_a_pedal_step():
+    from dataclasses import replace
+    from aic.l4_longitudinal_trial import StraightDriveCalibration
+
+    cal = StraightDriveCalibration(extended=True)
+    st = VehicleState(0., 0., 0., 0., 4.784, 0., 0., 0., 80., 0.)
+    assert cal.target == .048
+    assert cal.update(st, .034, .033, clear=True, speed_target=8.33) is None
+    first = cal.update(replace(st, sim_t=.70), .034, .033, clear=True, speed_target=8.33)
+    assert .034 < first < .0343
+    assert cal.update(replace(st, sim_t=.733, a=1.9), .034, .033, clear=True, speed_target=8.33) is None
+    assert cal.result == "safety_margin"
+
+
 def test_low_speed_drive_waits_through_the_observed_pedal_response_delay():
     from dataclasses import replace
     from aic.l4_longitudinal_trial import LowSpeedDrivePacing
