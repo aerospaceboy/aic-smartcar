@@ -89,6 +89,22 @@ class ForwardEnvelope:
         body = SimpleNamespace(length=self.line_car.length + distance, width=self.line_car.width)
         return self._clear_lines(center, body)
 
+    def approach_speed_cap(self, st, upper):
+        """Reserve room for ordinary braking from the measured pose."""
+        def room(speed):
+            return self.straight_sweep_clear(st, .40 * speed + speed**2 / 2.0)
+
+        if room(upper):
+            return upper
+        lower = 0.
+        for _ in range(6):
+            middle = (lower + upper) / 2.0
+            if room(middle):
+                lower = middle
+            else:
+                upper = middle
+        return lower
+
     def _clear_lines(self, st, footprint):
         # Prospective checks have their own observer, separate from actual telemetry.
         if self.lines.observe(SimpleNamespace(main_vehicle=footprint), st):

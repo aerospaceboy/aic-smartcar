@@ -86,6 +86,18 @@ def test_curve_brake_catches_up_to_a_falling_cap_before_the_hard_guard():
     assert _curve_approach_brake(st, 4.762, 4.762, second, .033) == 0.
 
 
+def test_measured_pose_cap_allows_nonzero_speed_with_finite_braking_room():
+    from aic.l4_forward_envelope import ForwardEnvelope
+
+    guard = ForwardEnvelope.__new__(ForwardEnvelope)
+    guard.straight_sweep_clear = lambda st, distance: st.x + distance <= 12.
+    st = VehicleState(8., 0., 0., 0., 4.8, .0, 0., 0., 20., 0.)
+    cap = guard.approach_speed_cap(st, 4.8)
+    assert 2.3 < cap < 2.5
+    assert .40 * cap + cap**2 / 2.0 <= 4.0
+    assert guard.approach_speed_cap(st, 1.) == 1.
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)

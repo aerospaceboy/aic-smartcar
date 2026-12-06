@@ -262,7 +262,8 @@ class SceneSession:
             from .l4_clean_turn_trial import L4CleanTurnTrial
 
             task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static,
-                                             track_speed_cap=os.getenv("AIC_L4_TRACK_SPEED_CAP") == "1")
+                                             track_speed_cap=os.getenv("AIC_L4_TRACK_SPEED_CAP") == "1",
+                                             track_clearance_cap=os.getenv("AIC_L4_TRACK_CLEARANCE_CAP") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:
@@ -412,6 +413,7 @@ class SceneSession:
                         raw_acceleration_mps2=st.a,
                         steering_feedback=msg.main_vehicle.steering,
                         sdk_relative_age_ms=round(task.frame_age_s * 1000, 3),
+                        measured_pose_cap_mps=(round(task.clearance_cap, 4) if math.isfinite(task.clearance_cap) else ""),
                         turn_state=task.route_trial["state"],
                         guard_conflict=json.dumps(task.frame_conflict, ensure_ascii=False) if task.frame_conflict else "",
                         public_obstacles=json.dumps([

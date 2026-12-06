@@ -130,11 +130,13 @@ def _curve_approach_brake(st, target, upcoming, previous, dt):
 class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
-    def __init__(self, path, goal, sp, *, static, track_speed_cap=False):
+    def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False):
         super().__init__(path, goal, sp, static=static)
         self.track_speed_cap = track_speed_cap
+        self.track_clearance_cap = track_clearance_cap
+        self.clearance_cap = math.inf
         self.route_trial = {"state": "profile_unavailable", "experimental": True,
-                            "track_speed_cap": track_speed_cap}
+                            "track_speed_cap": track_speed_cap, "track_clearance_cap": track_clearance_cap}
         self.profile = None
         self.local = None
         self.trim = 0.
@@ -179,7 +181,10 @@ class L4CleanTurnTrial(ContinuousTask):
         baseline, source = super()._route_speed_command(section, s)
         if self.profile is None or self.observed_index != self.turn_index or self.local is None:
             return baseline, source
-        return self.profile.limit_at(s), "l4_verified_turn_profile"
+        planned = self.profile.limit_at(s)
+        if self.clearance_cap < planned:
+            return self.clearance_cap, "l4_measured_pose_braking_room"
+        return planned, "l4_verified_turn_profile"
 
     def _hold(self, msg, st, reason):
         self.stop_reason = self.stop_reason or reason
@@ -200,6 +205,7 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def step(self, msg, st, dt):
         self.local = None
+        self.clearance_cap = math.inf
         self.frame_conflict = None
         index = self.observed_index
         now = time.monotonic()
@@ -244,6 +250,8 @@ class L4CleanTurnTrial(ContinuousTask):
         probe_speed = max(RESTART_SPEED_MPS if rearming else .35, st.v)
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
+        if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
+            self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
         self.frame_age_s = age
@@ -286,7 +294,11 @@ class L4CleanTurnTrial(ContinuousTask):
                 or out.gap is not None or out.v_target <= 0.):
             return
         upcoming = self.profile.braking_preview_at(st.s, st.v)
-        self.approach_brake = _curve_approach_brake(st, out.v_target, upcoming, previous, dt)
+        target = out.v_target
+        if self.clearance_cap <= target:
+            upcoming = min(upcoming, self.clearance_cap)
+            target = self.profile.limit_at(st.s)
+        self.approach_brake = _curve_approach_brake(st, target, upcoming, previous, dt)
         if out.vc.brake >= self.approach_brake:
             return
         if previous == 0.:

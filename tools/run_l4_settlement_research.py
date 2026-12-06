@@ -66,9 +66,13 @@ def main():
                         help="Once SmartCar starts, accept Escape from its foreground window only")
     parser.add_argument("--track-speed-cap", action="store_true",
                         help="Evaluate earlier normal braking for a falling L4 turn speed cap")
+    parser.add_argument("--track-clearance-cap", action="store_true",
+                        help="Add a normal braking cap from the measured vehicle pose")
     args = parser.parse_args()
     if args.track_speed_cap and not args.clean_turn:
         parser.error("--track-speed-cap requires --clean-turn")
+    if args.track_clearance_cap and not args.track_speed_cap:
+        parser.error("--track-clearance-cap requires --track-speed-cap")
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(main / "tools"))
     from unified_regression_queue import (
@@ -107,6 +111,8 @@ def main():
         env["AIC_L4_WIDE_SIGNAL_VIEW"] = "1"
         if args.track_speed_cap:
             env["AIC_L4_TRACK_SPEED_CAP"] = "1"
+        if args.track_clearance_cap:
+            env["AIC_L4_TRACK_CLEARANCE_CAP"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
