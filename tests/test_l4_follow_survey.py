@@ -96,6 +96,13 @@ def test_reused_follow_controller_tracks_then_continues_after_current_target_exi
     assert out.vc.throttle == 0 and out.vc.brake > 0
 
 
+def test_l4_archive_adapter_allows_no_junction_capture():
+    probe, _, frame = _setup(mode=L4_FOLLOW_REUSE_03)
+    assert probe.signal is None and probe.capture is None
+    _arrive_follow(frame)
+    assert probe.signal is None and probe.capture is None
+
+
 def test_real_ring_refusal_then_two_bound_skips_only_and_no_leader_means_park():
     probe, calls, frame = _setup()
     out = _arrive_follow(frame)

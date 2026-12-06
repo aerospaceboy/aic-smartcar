@@ -2,6 +2,7 @@
 
 from collections import deque
 from dataclasses import replace
+import json
 import math
 
 from metacar import GearMode, VehicleControl
@@ -44,6 +45,7 @@ class L4FollowSurvey:
         self.ring = RouteEpochRecovery("lianxu4", ROUTE_EPOCH_MODES[0])
         self.follow = None
         self.capture_config = None
+        self.archived_junction_state = None
         self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
                          "maximum_commanded_speed_mps": L4_FOLLOW_SURVEY_CAPS[mode],
                          "maximum_observed_speed_guard_mps": _ACTUAL_SPEED_MAX,
@@ -57,6 +59,11 @@ class L4FollowSurvey:
     def signal(self):
         junction = self.follow.junction if self.follow is not None else None
         return junction.signal if junction is not None else None
+
+    @property
+    def capture(self):
+        junction = self.follow.junction if self.follow is not None else None
+        return junction.capture if junction is not None else None
 
     def configure_capture(self, folder, geometry, save_image):
         self.capture_config = (folder, geometry, save_image)
@@ -75,6 +82,8 @@ class L4FollowSurvey:
 
     def record_stream_end(self, event):
         (self.follow or self.ring).record_stream_end(event)
+        if self.follow is not None and self.follow.junction is not None:
+            self.follow.junction.record_stream_end(event)
         self.evidence["sdk_stream_event"] = event
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
@@ -84,6 +93,17 @@ class L4FollowSurvey:
             self.evidence.update(state=self.follow.evidence["state"],
                                  sdk_calls=1 + self.follow.evidence["sdk_calls"],
                                  driving_resumed=self.follow.evidence["driving_resumed"])
+            follow = self.follow.evidence
+            if self.capture_config is not None and "sdk_advanced_after_live_following" in follow:
+                junction = follow.get("successor_junction", {})
+                key = follow["state"], junction.get("entry_refusal"), out.failure
+                if key != self.archived_junction_state:
+                    destination = self.capture_config[0] / "l4_checkpoint_handoff.json"
+                    try:
+                        destination.write_text(json.dumps(follow, ensure_ascii=False, indent=2), encoding="utf-8")
+                    except OSError as error:
+                        self.evidence["checkpoint_evidence_archive_error"] = str(error)
+                    self.archived_junction_state = key
             return out
 
         out = self.ring.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
