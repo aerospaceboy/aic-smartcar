@@ -1,0 +1,264 @@
+{
+  "baseline_revision": "0bc2e96",
+  "execution_paused": "physical_escape; fresh explicit authorization required for training and desktop operations",
+  "historical_confirmed_training_total": 4720,
+  "new_confirmed_training_points": 0,
+  "scene08": "frozen_pending_participant_score_confirmation",
+  "real_sdk_connections_this_iteration": 1,
+  "whole_tasks_completed_this_iteration": 0,
+  "new_continuous_elements": 0,
+  "l4": {
+    "run": "130235_lianxu4_r1",
+    "summary": "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/summary.json",
+    "source_revision": "114627a6c17b0d530b6b6bced9855b5fcd52037e",
+    "scene_version": 12,
+    "sdk": "0.4.0",
+    "config": "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/config.json",
+    "operator_stop": "physical_escape",
+    "actual_sdk_connected": true,
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "duration_s": 131.692,
+    "elements_observed": [
+      "车辆直行",
+      "连续转弯"
+    ],
+    "checkpoint_observed": {
+      "elapsed_s": 26.789,
+      "next_sdk_name": "连续转弯",
+      "next_clock_reset": true,
+      "outcome": "sdk_advanced_after_checkpoint_proximity"
+    },
+    "elements_completed": 1,
+    "elements_completed_in_new_stage": 0,
+    "whole_task_completed": false,
+    "official_training_score": null,
+    "native_lamp_phase_frames": 0,
+    "file_sha256": {
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/client.json": "dce7d4f7976ca198e79eba864d062b9e24b309792c4d42620a39166ff00816f5",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/config.json": "697bfa606b9d1b5005d16aad162ac0eee1501f8029440f2bbb25b8a34eadb376",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/execution.json": "68dddf49c9663c2b2382838f823a8c7f20b9a833c1e3bfc21968f9b89b7c8d25",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/launcher.log": "447971069cfe5dd3bc9fee12b58afcc065bfc4525ab4b525ae939ea1dc841b8d",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/log_start.json": "83c86cc8837fcf767f4aa87f0657d293628294b278e05ac0866c4a7ded4746fa",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runner.json": "d0ef175ea83efa59bcc225d7c85816cba5bae66d70163a2a52d207d278f44d12",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/01_start_00pct.jpg": "5aa7c7950bbc39849e522279b1d91dcb043dd33dfde75ddf92423369e6e6c3e5",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/control_report.png": "dfa9ce07325296665af383438a79e4db68c4347d2f691cabc78781bc4f911c96",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/frames.csv": "a47c82a34b50347e9e4312a42b16a667221482b7e28b73d65770eb6222dee19b",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/Player.log": "d275981863033b4633e8bf42be19987afbb8ddc8f5290e6fde05295f11325a90",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/stream_end.json": "f8b3207940b6f9c5a574418a791718840a9d585047c08beef93eda9b62a0faa1",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/130235_lianxu4_r1/summary.json": "6a1b3aa9aac40e1f8cd8313343916df3b941fade824ebacedf367a5f965a2008",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/runs/last_lianxu4.json": "7dc1715577aad1c1f78fbd19d8b2753b9b58bf0caeb474ae457d7d6c7c81d316",
+      "logs/zero-score-real-0bc2e96/l4-native-signal-phase-20261206-130234/stop.json": "00d518fd0a0411f1e2d1e718c82bb39c3a9a35e0e028580dbb76ff07da76a2a1"
+    }
+  },
+  "vla": {
+    "real_runs_this_iteration": 0,
+    "verified_sticker_ids": [],
+    "submissions_this_iteration": 0,
+    "archive_observations": [
+      {
+        "run": "20261206_123520_265693_vla_IllegalParkingDetection",
+        "summary": "logs/zero-score-real-128b5ce/vla-plain007-parking-20261206-123519/logs/vla/20261206_123520_265693_vla_IllegalParkingDetection/summary.json",
+        "sha256": "7b80e17405d40b7bfedc55056d61b216631c0160d25165ed028afcbc9aac8ce4",
+        "first_over_5_dt_s": 0.03333308399999996,
+        "first_over_5_speed_derivative_mps2": 6.570049143967605,
+        "frame_displacement_m": 0.0010000000000000009,
+        "pedal_or_gear_changed": false,
+        "frames_including_neighbours": [
+          {
+            "sim_t": 0.3007873,
+            "wall_s": 0.40599999998812564,
+            "phase": "wait_visual",
+            "xy": [
+              -0.151,
+              0.0
+            ],
+            "speed_mps": -0.131,
+            "gear_feedback": "DRIVE",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.367611,
+            "wall_s": 0.46899999998277053,
+            "phase": "wait_visual",
+            "xy": [
+              -0.152,
+              0.0
+            ],
+            "speed_mps": -0.214,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.400944084,
+            "wall_s": 0.5159999999741558,
+            "phase": "wait_visual",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.005,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.469281465,
+            "wall_s": 0.5629999999946449,
+            "phase": "wait_visual",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.007,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.5384932,
+            "wall_s": 0.625,
+            "phase": "stopping",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.004,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          }
+        ],
+        "first_protection_stop": {
+          "sim_t": 0.5384932,
+          "distance_m": 0.0,
+          "signed_speed_mps": 0.004,
+          "max_frame_speed_derivative_mps2": 6.57
+        }
+      },
+      {
+        "run": "20261206_124753_879754_vla_IllegalParkingDetection",
+        "summary": "logs/zero-score-real-128b5ce/vla-inspection2m007-parking-20261206-124753/logs/vla/20261206_124753_879754_vla_IllegalParkingDetection/summary.json",
+        "sha256": "f34134aa56e6c4b456efd3796c083414163c71b6c53d05b362179e54d06c512f",
+        "first_over_5_dt_s": 0.033333689,
+        "first_over_5_speed_derivative_mps2": 6.569929898847979,
+        "frame_displacement_m": 0.0010000000000000009,
+        "pedal_or_gear_changed": false,
+        "frames_including_neighbours": [
+          {
+            "sim_t": 0.3018952,
+            "wall_s": 0.39000000001396984,
+            "phase": "wait_visual",
+            "xy": [
+              -0.151,
+              0.0
+            ],
+            "speed_mps": -0.131,
+            "gear_feedback": "DRIVE",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.368553579,
+            "wall_s": 0.46900000001187436,
+            "phase": "wait_visual",
+            "xy": [
+              -0.152,
+              0.0
+            ],
+            "speed_mps": -0.214,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.401887268,
+            "wall_s": 0.5,
+            "phase": "wait_visual",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.005,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.468552649,
+            "wall_s": 0.5620000000053551,
+            "phase": "wait_visual",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.007,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          },
+          {
+            "sim_t": 0.5352228,
+            "wall_s": 0.6400000000139698,
+            "phase": "stopping",
+            "xy": [
+              -0.153,
+              0.0
+            ],
+            "speed_mps": 0.004,
+            "gear_feedback": "PARKING",
+            "throttle_feedback": 0.0,
+            "brake_feedback": 1.0,
+            "sent_gear": "PARKING",
+            "sent_throttle": 0.0,
+            "sent_brake": 0.0
+          }
+        ],
+        "first_protection_stop": {
+          "sim_t": 0.5352228,
+          "distance_m": 0.0,
+          "signed_speed_mps": 0.004,
+          "max_frame_speed_derivative_mps2": 6.57
+        }
+      }
+    ],
+    "finding": "Two feedback spikes precede the first positive throttle. SDK clock intervals are nominal. The speed signal reverses during parking engagement, while reported pose moves 1 mm. These traces cannot distinguish a brief motion rebound from a feedback transient.",
+    "candidate_unchanged": {
+      "speed_handoff_mps": 0.4,
+      "throttle_limit": 0.007
+    },
+    "new_discriminating_test": "Compare full SDK PoseGnss velocity and pose with signed speed while holding P and sending zero throttle. Compare brake commands 0 and 1 separately; keep all driving guards and withhold any result submission.",
+    "new_test_executed": false
+  }
+}

@@ -2209,5 +2209,14 @@
     "new_confirmed_training_points": 0,
     "status": "await_live_authorization_and_independent_team_implementations",
     "first_live_task": "01"
+  },
+  "zero_score_0bc2e96": {
+    "status": "paused_by_physical_escape",
+    "training_and_desktop_resume_requires_operator_authorization": true,
+    "result": "logs/zero-score-real-0bc2e96/run-index.json",
+    "historical_confirmed_training_points": 4720,
+    "new_confirmed_training_points": 0,
+    "freeze_08": true,
+    "next": "L4 路口灯面和 SDK 相位同步取证尚未进入采样阶段。VLA 可用零油门 P 挡与原生 GNSS 速度验证起始瞬态，待授权；所有加速度保护保留。"
   }
 }
