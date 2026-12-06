@@ -1,0 +1,394 @@
+"""AI-assisted L4 settlement experiment, isolated from the scored baseline."""
+
+import math
+from dataclasses import replace
+
+from metacar import GearMode, VehicleControl
+
+from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminalSkipProbe
+from .geometry import RoutePath
+from .l3_recovery import L3GuardedRecovery
+from .l4_forward_envelope import ForwardEnvelope
+from .l4_skip_policy import decide_skip, Refusal
+from .overtake_task import _project, OvertakeTask
+from .path_tools import project_segment
+from .parking_parallel import ParallelPastTask
+from .parking_plan import VehicleFootprint
+from .route_epoch_recovery import ParkedWindow, ROUTE_EPOCH_MODES, RouteEpochRecovery
+from .tasks import EmergencyStopTask, TaskOutput, TurnTask, read_speed_limit
+
+
+L4_SETTLEMENT_RESEARCH = "guarded-l4-settlement-research"
+ROAD_TASKS = {
+    "匝道行驶": TurnTask,
+    "车辆紧急停止": EmergencyStopTask,
+    "辅路驶入、驶出": TurnTask,
+    "车辆变道": TurnTask,
+    "车辆切出": TurnTask,
+}
+LANE_CHANGES = {"车辆变道", "车辆切出"}
+PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
+MAX_CRUISE_MPS = 4.8
+
+
+def _identity(element):
+    if element is None or element.end_point is None:
+        return None
+    return element.name, (element.end_point.x, element.end_point.y)
+
+
+class _VerifiedTransition(RouteEpochRecovery):
+    def __init__(self):
+        super().__init__("lianxu4", ROUTE_EPOCH_MODES[1])
+        self.readiness = None
+
+    def _handoff_verified_entry(self, task, msg, st, control, readiness, now):
+        self.readiness = readiness
+        return TaskOutput(control, note="New element, relocation, trajectory and parked feedback verified")
+
+
+class _SkipTransition(_VerifiedTransition):
+    def __init__(self, source_index):
+        super().__init__()
+        self.source_index = source_index
+
+    def _prepare(self, task, msg, st):
+        if self.current_index != self.source_index or self.current_index in task.elements_completed:
+            return "The refused element is no longer the current incomplete element"
+        return self._prepare_public_transition(task, msg, st, task.elements[self.source_index + 1])
+
+class _NaturalRetry(_VerifiedTransition):
+    def __init__(self, task, target_index, route, msg, st, now):
+        super().__init__()
+        self.target_index = self.entry.target_index = target_index
+        self.target_route = self.entry.moved_route = route
+        self.retry_at = now
+        self.retry_clock = float(msg.scene_status.used_time)
+        self.retry_prefix = self._prefix(msg)
+        self.evidence.update(state="waiting_for_retry_evidence", sdk_calls=1, active_retry_count=1,
+                             mode="retry_after_natural_advance", request_pose=self._pose(st, msg),
+                             target_index=target_index + 1)
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        control = self._safe_control(msg, st)
+        raw = float(msg.scene_status.used_time)
+        if (not sdk_running or not math.isfinite(raw) or raw < 0
+                or not self._matches(task.elements[self.target_index], msg.scene_status)):
+            return self._finish(control, "retry_identity_unverified", "Target identity changed during reentry")
+        return self._wait_for_retry(task, msg, st, control, now, raw)
+
+
+class _FinalSkip(ContinuousTerminalSkipProbe):
+    def _prepare(self, task, msg, st):
+        index = self.current_index
+        if (index != len(task.elements) - 1 or index in task.elements_completed
+                or not self._matches(task.elements[index], msg.scene_status)):
+            return "The parked final element is no longer the active incomplete element"
+        self.evidence["request_pose"] = self._pose(st, msg)
+        return None
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if self.request_at is None:
+            return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        control = self._safe_control(msg, st)
+        clock = float(msg.scene_status.used_time)
+        if (not sdk_running or not math.isfinite(clock)
+                or clock + .05 < self.evidence["request_pose"]["sdk_element_time_s"]
+                or not self._matches(task.elements[self.current_index], msg.scene_status)):
+            return self._finish(control, "terminal_state_changed", "The final request did not produce an observed platform end")
+        if now - self.request_at >= 8.0:
+            return self._finish(control, "terminal_end_unconfirmed", "Platform did not report an end after the final request")
+        return TaskOutput(control, note="Waiting for the actual platform end after final skip")
+
+
+class L4Settlement:
+    def __init__(self, index, reason, detail):
+        self.entry = L3GuardedRecovery()
+        self.index = index
+        self.refusal = reason, detail
+        self.stop = ParkedWindow()
+        self.pending = None
+        self.sent_for = set()
+        self.active = None
+        self.natural_since = None
+        self.natural_source_pose = None
+        self.fatal = None
+        self.final_hold_since = None
+        self.evidence = {"state": "parking_after_refusal", "transitions": [], "entries": [],
+                         "natural_advances": [], "refusals": [], "official_score": None}
+
+    def record_control_sent(self):
+        if self.pending is not None:
+            self.pending.record_control_sent()
+            if isinstance(self.pending, _FinalSkip) and self.pending.evidence.get("request_frame_send_completed"):
+                self.evidence["terminal_skip_frame_send_completed"] = True
+
+    def record_stream_end(self, event):
+        if self.pending is not None:
+            self.pending.record_stream_end(event)
+        self.evidence["sdk_stream_event"] = event
+        if isinstance(self.pending, _FinalSkip) and self.pending.evidence["state"] == "terminal_platform_end_observed":
+            self.evidence["state"] = "terminal_platform_end_observed"
+
+    def _park(self, msg, st, state, detail, *, failure=False):
+        self.evidence["state"] = state
+        return TaskOutput(self.entry._safe_control(msg, st), note=detail, failure=detail if failure else "")
+
+    def _refuse(self, msg, st, reason, detail):
+        self.refusal = reason, detail
+        self.stop = ParkedWindow()
+        return self._park(msg, st, "parking_after_refusal", detail)
+
+    def _request(self, api, task, msg, st, now, sdk_running):
+        reason, detail = self.refusal
+        current = task.elements[self.index]
+        final = self.index == len(task.elements) - 1
+        following = None if final else task.elements[self.index + 1]
+        raw = float(msg.scene_status.used_time)
+        limit = float(msg.scene_status.time_limit)
+        if (not sdk_running or self.index != task.observed_index or not self.entry._matches(current, msg.scene_status)
+                or self.index in task.elements_completed or self.index in self.sent_for):
+            return self._park(msg, st, "request_ineligible", detail, failure=True)
+        parked = RouteEpochRecovery._park_feedback(msg, st)
+        if task._distance(st.x, st.y, current.end_point) <= _GOAL_TOL:
+            # Let the platform finish a possible natural arrival or parking hold.
+            if self.final_hold_since is None and parked:
+                self.final_hold_since = now
+            expired = self.final_hold_since is not None and now - self.final_hold_since >= 8.0
+            return self._park(msg, st, "waiting_near_checkpoint", detail, failure=expired)
+        self.stop.add(now, st, parked, raw)
+        if not self.stop.ready(.20, 4):
+            return self._park(msg, st, "parking_after_refusal", detail)
+        next_ok = (following is not None and following.start_point is not None and following.end_point is not None
+                   and self.entry._locate_route(task.sections, following) is not None)
+        decision = decide_skip(current=_identity(current), successor=_identity(following), refusal_reason=reason,
+                               used_s=raw, limit_s=limit, parked_confirmed=parked,
+                               next_route_verified=next_ok, is_final=final)
+        self.evidence["refusals"].append({"element": self.index + 1, "identity": _identity(current),
+                                         "reason": reason, "detail": detail, "decision": decision,
+                                         "sdk_pose": self.entry._pose(st, msg)})
+        if decision != "skip_current":
+            return self._park(msg, st, "policy_kept_parked", detail, failure=True)
+        self.sent_for.add(self.index)
+        self.pending = _FinalSkip() if final else _SkipTransition(self.index)
+        self.evidence["transitions"].append(self.pending.evidence)
+        return self._advance_pending(api, task, msg, st, now, sdk_running)
+
+    def _advance_pending(self, api, task, msg, st, now, sdk_running):
+        reason = self.refusal[1] if self.refusal is not None else "Natural transition left the vehicle at the old pose"
+        hold = TaskOutput(self.entry._safe_control(msg, st), failure=reason)
+        if self.pending.request_at is None and not isinstance(self.pending, _NaturalRetry):
+            source = task.elements[self.index]
+            raw = float(msg.scene_status.used_time)
+            if (task.observed_index != self.index or self.index in task.elements_completed
+                    or not self.entry._matches(source, msg.scene_status)
+                    or not math.isfinite(raw) or not float(msg.scene_status.time_limit) > raw + 4.0
+                    or task._distance(st.x, st.y, source.end_point) <= _GOAL_TOL):
+                return self._park(msg, st, "request_evidence_changed", reason, failure=True)
+        out = self.pending.step(api, task, msg, st, hold, now=now, sdk_running=sdk_running)
+        self.evidence["state"] = self.pending.evidence["state"]
+        if getattr(self.pending, "readiness", None) is not None:
+            self.index = self.pending.target_index
+            self.entry.moved_route = self.pending.target_route
+            readiness = self.pending.readiness
+            self.pending = None
+            return self._activate(task, msg, st, now, readiness)
+        return out
+
+    def _activate(self, task, msg, st, now, readiness):
+        position, lane = readiness
+        self.entry._rebase(task, st, position)
+        self.evidence["entries"].append({"index": self.index + 1, "lane": lane, "pose": self.entry._pose(st, msg)})
+        self.refusal = None
+        self.active = None
+        self.natural_since = self.natural_source_pose = None
+        self.final_hold_since = None
+        current = task.elements[self.index]
+        _, path, lo, hi = self.entry.moved_route
+        route = RoutePath(_slice(path, lo, hi))
+        sp = replace(task.sp, v_cruise=min(MAX_CRUISE_MPS, task.sp.v_cruise))
+        if current.name in PARKING_NAMES:
+            controller = ParallelPastTask(route, current.end_point, replace(sp, v_cruise=min(2.5, sp.v_cruise)),
+                                          static=task.static)
+            controller.active_element = current
+            task.parking_tasks[self.index] = controller
+            guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
+        elif current.name == "复杂路况超车":
+            controller = OvertakeTask(route, current.end_point, sp, static=task.static, review_footprints=True)
+            controller._lanes(replace(st, s=route.project(st.x, st.y)[0]))
+            evidence = controller.maneuver_evidence()
+            if evidence["topology"] != "confirmed" or not evidence["checkpoint_in_home_lane_extent"]:
+                return self._refuse(msg, st, Refusal.OVERTAKE_UNBOUND,
+                                    "The overtake controller cannot verify the checkpoint on its published home lane")
+            # A continuous-task trial needs a swept envelope for the complete
+            # maneuver before reusing this adapter beyond the straight trials.
+            return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No verified continuous overtaking corridor")
+        elif current.name in ROAD_TASKS:
+            guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
+            raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
+            if not math.isfinite(limit) or sp.v_cruise <= 0 or route.length / sp.v_cruise >= limit - raw - 4.0:
+                return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
+                                    "Even the configured speed ceiling cannot fit the public remaining time")
+            first_bad = guard.audit_route(route, st)
+            if first_bad is not None:
+                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                    f"Public route fails full-vehicle line or motor-lane coverage at {first_bad:.2f} m")
+            if current.name in LANE_CHANGES:
+                start_lane = guard.lane_at(guard.route_pose(route, st, 0))
+                end_lane = guard.lane_at(guard.route_pose(route, st, route.length))
+                if start_lane == end_lane:
+                    return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The public checkpoints do not verify a lane change")
+            controller = ROAD_TASKS[current.name](route, current.end_point, sp)
+        else:
+            return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
+        self.active = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time))
+        return self._park(msg, st, "controller_armed", "New element verified; transfer with zero throttle")
+
+    def _natural_entry(self, api, task, msg, st, now):
+        raw = float(msg.scene_status.used_time)
+        if self.natural_since is None:
+            self.natural_since = now
+            self.stop = ParkedWindow()
+            self.evidence["natural_advances"].append({"to": self.index + 1, "sdk_pose": self.entry._pose(st, msg)})
+        control_reason = "Waiting for actual pose and a stable parked handoff after natural advance"
+        if now - self.natural_since >= 6:
+            return self._park(msg, st, "natural_entry_unverified", control_reason, failure=True)
+        self.stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if not self.stop.ready(.30, 5):
+            return self._park(msg, st, "waiting_for_natural_entry", control_reason)
+        self.entry.target_index = self.index
+        self.entry.moved_route = self.entry._locate_route(task.sections, task.elements[self.index])
+        readiness, detail = self.entry._entry_geometry(task, msg, st)
+        if readiness is not None:
+            return self._activate(task, msg, st, now, readiness)
+        route = self.entry.moved_route
+        previous_pose = self.natural_source_pose
+        target = task.elements[self.index]
+        if route is not None and previous_pose is not None and self.stop.ready(1.0, 6) and raw >= 1.0:
+            _, path, lo, hi = route
+            projected = project_segment(path, st.x, st.y, lo, hi)
+            position = st.x, st.y
+            stayed_at_source = math.dist(position, previous_pose) <= .30
+            wrong_route = projected is not None and math.dist(position, path.point_at(projected[0])) > 5.0
+            far_from_spawn = task._distance(st.x, st.y, target.start_point) > 5.0
+            if stayed_at_source and wrong_route and far_from_spawn and float(msg.scene_status.time_limit) > raw + 4:
+                self.pending = _NaturalRetry(task, self.index, route, msg, st, now)
+                self.evidence["transitions"].append(self.pending.evidence)
+                api.retry_level()
+                return self._park(msg, st, "waiting_for_retry_evidence", "Observed persistent old pose after natural advance")
+        return self._park(msg, st, "waiting_for_natural_entry", detail)
+
+    def step(self, api, task, msg, st, *, now, sdk_running):
+        if not sdk_running or api.get_scene_static_data() is not task.static:
+            return self._park(msg, st, "session_unavailable", "SDK stream or public map identity lost", failure=True)
+        if self.pending is not None:
+            return self._advance_pending(api, task, msg, st, now, sdk_running)
+        if self.fatal is not None:
+            self.stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), float(msg.scene_status.used_time))
+            return self._park(msg, st, "safety_stop", self.fatal, failure=self.stop.ready(.20, 4))
+        if self.refusal is not None:
+            return self._request(api, task, msg, st, now, sdk_running)
+        observed = task.observed_index
+        if self.active is not None and observed == self.index + 1 and self.active.started:
+            successor = task.elements[observed]
+            if self.entry._matches(successor, msg.scene_status):
+                self.natural_source_pose = self.active.last_position
+                self.active = None
+                self.index = observed
+        if observed != self.index or not self.entry._matches(task.elements[self.index], msg.scene_status):
+            return self._park(msg, st, "identity_unverified", "Current element and public checkpoint do not match", failure=True)
+        if self.active is None:
+            return self._natural_entry(api, task, msg, st, now)
+        action, refusal = self.active.step(msg, st, now)
+        if refusal is not None:
+            return self._refuse(msg, st, refusal, action.note)
+        if action.failure:
+            self.fatal = action.failure
+            self.stop = ParkedWindow()
+            return self._park(msg, st, "safety_stop", self.fatal)
+        self.evidence["state"] = "holding_after_controller" if action.done else "executing_element"
+        # Only the SDK may end the whole continuous scenario.
+        return replace(action, done=False)
+
+
+class _ElementDrive:
+    def __init__(self, controller, guard, now, sim_t, raw):
+        self.controller, self.guard = controller, guard
+        self.drive_at = now
+        self.last_clock, self.last_sim = raw, sim_t
+        self.last_position = None
+        self.since_progress = sim_t
+        self.anchor = 0.0
+        self.started = False
+        self.completed = False
+
+    def step(self, msg, st, now):
+        car = msg.main_vehicle
+        raw = float(msg.scene_status.used_time)
+        dt = st.sim_t - self.last_sim
+        pose = st.x, st.y
+        if (not all(map(math.isfinite, (*pose, st.v, st.a, st.yaw, raw, dt))) or not 0 < dt <= .20
+                or raw < self.last_clock or (self.last_position is not None
+                                             and math.dist(pose, self.last_position) > .25 + abs(st.v) * dt)):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Motion or frame continuity unverified"), None
+        self.last_clock, self.last_sim, self.last_position = raw, st.sim_t, pose
+        path = self.controller.path
+        s, e, yaw = _project(path, *pose)
+        local = replace(st, s=s, e=e, d_goal=math.hypot(st.x - self.controller.goal.x, st.y - self.controller.goal.y))
+        if (car.length, car.width) != (self.guard.body.length, self.guard.body.width):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Vehicle footprint changed after handoff"), None
+        if self.completed:
+            return TaskOutput(VehicleControl(gear=GearMode.PARKING), done=True, note="Hold for platform confirmation"), None
+        if isinstance(self.controller, ParallelPastTask):
+            self.started = True
+            out = self.controller.step(msg, local, dt)
+            self.completed = out.done
+            if out.failure:
+                return TaskOutput(out.vc, note=out.failure), Refusal.PARKING_FAILED
+            maneuver = self.controller.maneuver
+            if out.vc.gear == GearMode.DRIVE and maneuver.plan is None:
+                if car.gear != GearMode.DRIVE:
+                    return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06),
+                                      note="Await Drive feedback for parking approach"), None
+                if maneuver.marking is None:
+                    return TaskOutput(out.vc, failure="Parking approach geometry is missing"), None
+                approach = maneuver.marking.path
+                station = approach.project(st.x, st.y)[0]
+                if not self.guard.can_stop(msg, replace(local, s=station), approach, max(st.v, .35)):
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Parking approach is obstructed"), None
+            return out, None
+        if not self.started and car.gear != GearMode.DRIVE:
+            if now - self.drive_at >= 2.0:
+                return TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="Drive feedback missing"), None
+            return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="Await Drive feedback"), None
+        if not self.started and (abs(st.v) >= .06 or car.throttle > .002 or car.brake < .02):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Initial Drive feedback is not stationary"), None
+        cap = self.controller.ctrl.lon.v_cruise
+        posted = read_speed_limit(msg)
+        if posted is not None:
+            cap = min(cap, posted * self.controller.sp.speed_ratio)
+            self.controller.ctrl.lon.v_cruise = cap
+        if (st.v > cap + .20 or st.v < -.06 or abs(e) > .75
+                or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Route tracking or speed guard triggered"), None
+        if car.gear != GearMode.DRIVE and st.v >= .06:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
+        if not self.guard.legal_footprint(local):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Current footprint has no verified clearance"), None
+        if s >= self.anchor + .35:
+            self.anchor, self.since_progress = s, st.sim_t
+        stalled = st.sim_t - self.since_progress > 14 and abs(st.v) < .06
+        if not self.guard.can_stop(msg, local, path, max(st.v, .35)):
+            control = VehicleControl(gear=car.gear, brake=.13)
+            # A moving conflict is not itself a settled failure or a skip trigger.
+            return TaskOutput(control, note="Braking for a conflict in the stopping envelope"), None
+        if stalled:
+            return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="No progress in a bounded guarded attempt"), Refusal.STALLED
+        self.started = True
+        out = self.controller.step(msg, local, dt)
+        if out.vc.throttle > 0 and car.gear != GearMode.DRIVE:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Drive feedback missing under power"), None
+        if out.vc.gear == GearMode.PARKING and abs(st.v) >= .06:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="Brake before requesting Park"), None
+        self.completed = out.done
+        return out, None

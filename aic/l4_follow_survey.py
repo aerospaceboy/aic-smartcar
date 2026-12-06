@@ -10,6 +10,8 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .l4_settlement import L4_SETTLEMENT_RESEARCH, L4Settlement
+from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .overtake_task import OvertakeTask, TERMINAL_BUFFER_M
 from .parking_maneuver import NON_SOLID, obstacle_shapes
@@ -24,7 +26,8 @@ L4_FOLLOW_SURVEY_LOW_CAP = "guarded-l4-follow-survey-low-cap"
 L4_FOLLOW_REUSE_03 = "guarded-l4-follow-reuse-03"
 L4_FOLLOW_REUSE_JUNCTION = "guarded-l4-follow-reuse-junction"
 L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6, L4_FOLLOW_REUSE_03: 1.6,
-                         L4_FOLLOW_REUSE_JUNCTION: 1.6}
+                         L4_FOLLOW_REUSE_JUNCTION: 1.6, L4_SETTLEMENT_RESEARCH: 1.6}
+_JUNCTION_MODES = {L4_FOLLOW_REUSE_JUNCTION, L4_SETTLEMENT_RESEARCH}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
 _ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
@@ -80,19 +83,24 @@ class L4FollowSurvey:
                 self.evidence["request_frame_send_completed"] = True
         else:
             self.follow.record_control_sent()
+            if (self.follow.settlement is not None
+                    and self.follow.settlement.evidence.get("terminal_skip_frame_send_completed")):
+                self.evidence["terminal_skip_frame_send_completed"] = True
 
     def record_stream_end(self, event):
         (self.follow or self.ring).record_stream_end(event)
         if self.follow is not None and self.follow.junction is not None:
             self.follow.junction.record_stream_end(event)
         self.evidence["sdk_stream_event"] = event
+        if self.follow is not None and self.follow.settlement is not None:
+            self.evidence["state"] = self.follow.evidence["state"]
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         if self.follow is not None:
             refused = TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="当前公开环岛缺少整车通道")
             out = self.follow.step(api, task, msg, st, refused, now=now, sdk_running=sdk_running)
             self.evidence.update(state=self.follow.evidence["state"],
-                                 sdk_calls=1 + self.follow.evidence["sdk_calls"],
+                                 sdk_calls=1 + self.follow.evidence["sdk_calls"] + self.follow.evidence.get("settlement_sdk_calls", 0),
                                  driving_resumed=self.follow.evidence["driving_resumed"])
             follow = self.follow.evidence
             if self.capture_config is not None and "sdk_advanced_after_live_following" in follow:
@@ -174,7 +182,7 @@ class _FollowEpoch(RouteEpochRecovery):
                              next_element_authorized=False)
         self.follower = None
         self.conflict_probe = None
-        self.junction = None
+        self.junction = self.settlement = None
         self.junction_conflict_probe = None
         self.capture_config = capture_config
         self.successor_since = None
@@ -235,11 +243,11 @@ class _FollowEpoch(RouteEpochRecovery):
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
                                    replace(task.sp, v_cruise=self.cap))
         goal = self.follower.goal
-        if self.mode in {L4_FOLLOW_REUSE_03, L4_FOLLOW_REUSE_JUNCTION}:
+        if self.mode in _JUNCTION_MODES or self.mode == L4_FOLLOW_REUSE_03:
             self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)
         self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
         self.stop_boundary_s = self.checkpoint_s
-        if self.mode == L4_FOLLOW_REUSE_JUNCTION:
+        if self.mode in _JUNCTION_MODES:
             half_body = self.body.length / 2
             safe_hold = min(self.checkpoint_s + half_body + TERMINAL_BUFFER_M,
                             self.follower.path.length - half_body - self.marking.plan_margin)
@@ -297,7 +305,27 @@ class _FollowEpoch(RouteEpochRecovery):
             return self._finish(control, "follower_parked", self.stop_reason)
         return TaskOutput(control, note=self.stop_reason)
 
+    def record_control_sent(self):
+        super().record_control_sent()
+        if self.settlement is not None:
+            self.settlement.record_control_sent()
+
+    def record_stream_end(self, event):
+        super().record_stream_end(event)
+        if self.settlement is not None:
+            self.settlement.record_stream_end(event)
+            self.evidence["state"] = self.settlement.evidence["state"]
+
+    def _settle(self, api, task, msg, st, *, now, sdk_running):
+        output = self.settlement.step(api, task, msg, st, now=now, sdk_running=sdk_running)
+        self.evidence["state"] = self.settlement.evidence["state"]
+        self.evidence["settlement_sdk_calls"] = sum(
+            transition["sdk_calls"] for transition in self.settlement.evidence["transitions"])
+        return output
+
     def _successor(self, api, task, msg, st, normal, *, now, sdk_running):
+        if self.settlement is not None:
+            return self._settle(api, task, msg, st, now=now, sdk_running=sdk_running)
         junction = self.junction
         if junction.signal is not None:
             local = junction._state(st)
@@ -312,6 +340,13 @@ class _FollowEpoch(RouteEpochRecovery):
                 self.evidence["state"] = junction.evidence["state"]
                 return output
             output = junction.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            if (self.mode == L4_SETTLEMENT_RESEARCH and output.failure and sdk_running
+                    and junction.evidence["state"] == "junction_parked_after_refusal"
+                    and junction.evidence.get("stationary_dynamic_evidence_complete")
+                    and not junction.evidence["junction_crossing_authorized"]):
+                self.settlement = L4Settlement(junction.target_index, Refusal.SIGNAL_UNVERIFIED, output.failure)
+                self.evidence["settlement"] = self.settlement.evidence
+                return self._settle(api, task, msg, st, now=now, sdk_running=sdk_running)
             self.evidence["state"] = junction.evidence["state"]
             return output
 
@@ -371,7 +406,7 @@ class _FollowEpoch(RouteEpochRecovery):
                     and self.gap_observations and self.evidence.get("nearest_live_checkpoint_m", math.inf) <= 2.5):
                 self.evidence["sdk_advanced_after_live_following"] = self._pose(st, msg)
                 successor = task.elements[next_index]
-                if (self.mode == L4_FOLLOW_REUSE_JUNCTION and successor.name == "十字路口通行"
+                if (self.mode in _JUNCTION_MODES and successor.name == "十字路口通行"
                         and self.capture_config is not None):
                     section = self._natural_successor_section(task, successor)
                     if section is not None:

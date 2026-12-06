@@ -1,0 +1,150 @@
+from types import SimpleNamespace as Data
+
+from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleControl
+
+from aic.continuous import ContinuousTask
+from aic.controller import VehicleState
+from aic.geometry import RoutePath
+from aic.l4_settlement import L4Settlement
+from aic.l4_skip_policy import decide_skip, Refusal
+from aic.params import SceneParams
+from aic.parking_parallel import ParallelPastTask
+from aic.tasks import TaskOutput
+
+
+def _point(x, y=0):
+    return Data(x=x, y=y, z=0)
+
+
+def _fixture(*, parking_start=61):
+    elements = [
+        Data(name="十字路口通行", start_point=_point(0), end_point=_point(29)),
+        Data(name="匝道行驶", start_point=_point(30), end_point=_point(60)),
+        Data(name="平行车道泊车", start_point=_point(parking_start), end_point=_point(94)),
+    ]
+    border = lambda y: Data(type=LineType.SIDE_LINE, path_points=[_point(-5, y), _point(110, y)])
+    lane = Data(id="lane", width=5.0, path_points=[_point(-5), _point(110)],
+                left_lane_id="", right_lane_id="", left_border=border(2.5), right_border=border(-2.5))
+    road = Data(id="road", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED, lanes=[lane],
+                predecessor_ids=[], successor_ids=[], stop_line=[])
+    points = [_point(x) for x in range(101)]
+    static = Data(route=points, roads=[road], sub_scenes=elements)
+    task = ContinuousTask(RoutePath.from_route(points), elements[0].end_point, SceneParams(), static=static)
+    calls = []
+    api = Data(skip_level=lambda: calls.append("skip"), retry_level=lambda: calls.append("retry"),
+               get_scene_static_data=lambda: static)
+    recovery = L4Settlement(0, Refusal.SIGNAL_UNVERIFIED, "Observed signal did not establish permission")
+
+    def step(now, index, raw, x, *, v=0.0, gear=GearMode.PARKING, source=None, send=True, obstacles=()):
+        task.observed_index = task.element_index = index
+        element = elements[index]
+        car = Data(gear=gear, throttle=0., brake=1., length=4.814, width=2.18)
+        begin = x if source is None else source
+        trajectory = [_point(begin + i) for i in range(16)]
+        msg = Data(main_vehicle=car, scene_status=Data(used_time=raw, time_limit=200.,
+                   sub_scene_name=element.name, end_point=element.end_point),
+                   trajectory=trajectory, obstacles=obstacles, traffic_light_groups=[], pose_gnss=_point(x))
+        st = VehicleState(x, 0, 0, 0, v, 0, x, 0, abs(element.end_point.x-x), now)
+        result = recovery.step(api, task, msg, st, now=now, sdk_running=True)
+        if send:
+            recovery.record_control_sent()
+        return result
+
+    return recovery, task, calls, step
+
+
+def test_policy_uses_public_evidence_and_preserves_gates():
+    context = dict(current=("crossing", (-2617, -889)), successor=("overtake", (-2290, -888)),
+                   refusal_reason=Refusal.SIGNAL_UNVERIFIED, used_s=139.401, limit_s=200.0,
+                   parked_confirmed=True, next_route_verified=True, is_final=False)
+    assert decide_skip(**context) == "skip_current"
+    for unsupported in ({"parked_confirmed": False}, {"limit_s": float("inf")}, {"used_s": 196.0},
+                        {"next_route_verified": False}, {"successor": context["current"]},
+                        {"refusal_reason": "single_frame_conflict"}, {"successor": None}):
+        assert decide_skip(**(context | unsupported)) == "hold"
+    final = context | {"successor": None, "next_route_verified": False, "is_final": True}
+    assert decide_skip(**final) == "hold"
+    assert decide_skip(**(final | {"refusal_reason": Refusal.PARKING_FAILED})) == "skip_current"
+
+
+def _skip_and_reenter(recovery, calls, step):
+    for i in range(7):
+        assert step(i * .08, 0, 15.0 + i * .08, 10, send=False).vc.throttle == 0
+    assert calls == ["skip"]
+    assert not step(.56, 1, 0., 10, send=False).failure
+    assert recovery.pending.confirmed_at is None
+    recovery.record_control_sent()
+    assert step(.64, 1, .08, 10).vc.gear == GearMode.PARKING
+    assert recovery.pending.confirmed_at is not None
+    assert step(.72, 1, .16, 30, v=1.2, source=10).vc.throttle == 0
+    for i in range(5):
+        assert step(.80 + i * .08, 1, .24 + i * .08, 30, source=10).vc.throttle == 0
+    assert recovery.active is None
+    for i in range(6):
+        assert step(1.20 + i * .08, 1, .64 + i * .08, 30).vc.throttle == 0
+    assert recovery.active is not None
+    assert recovery.evidence["entries"][0]["index"] == 2
+    assert calls == ["skip"]
+
+
+def test_full_local_protocol_reaches_later_controller_and_final_platform_end(monkeypatch):
+    recovery, task, calls, step = _fixture()
+    _skip_and_reenter(recovery, calls, step)
+    assert step(1.68, 1, 1.12, 30).vc.gear == GearMode.DRIVE
+    for i in range(121):
+        now = 1.76 + i * .08
+        output = step(now, 1, now - .56, 30 + i * .25, gear=GearMode.DRIVE, v=1.5 if i else 0.0)
+        assert not output.failure and not output.done
+    assert recovery.active.started
+    assert step(now + .08, 2, 0, 60, v=1.0, gear=GearMode.DRIVE).vc.throttle == 0
+    for i in range(6):
+        out = step(now + .16 + i * .08, 2, .08 + i * .08, 61)
+        assert out.vc.throttle == 0
+    assert recovery.active is not None and recovery.evidence["entries"][-1]["index"] == 3
+    monkeypatch.setattr(ParallelPastTask, "step",
+                        lambda *_: TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="No safe parking arc"))
+    for i in range(11):
+        out = step(now + .64 + i * .08, 2, .56 + i * .08, 61)
+        assert out.vc.throttle == 0 and not out.done
+        if len(calls) == 2:
+            break
+    assert calls == ["skip", "skip"]
+    assert recovery.evidence["terminal_skip_frame_send_completed"]
+    assert recovery.evidence["state"] != "terminal_platform_end_observed"
+    delay = step(now + .64 + i * .08 + 4.5, 2, .56 + i * .08 + 4.5, 61)
+    assert not delay.failure and delay.vc.gear == GearMode.PARKING and calls == ["skip", "skip"]
+    recovery.record_stream_end("platform_end")
+    assert recovery.evidence["state"] == "terminal_platform_end_observed"
+    assert recovery.evidence["official_score"] is None and 0 not in task.elements_completed
+
+
+def test_projected_cut_in_brakes_without_becoming_skip_evidence():
+    recovery, _, calls, step = _fixture()
+    _skip_and_reenter(recovery, calls, step)
+    step(1.68, 1, 1.12, 30)
+    step(1.76, 1, 1.20, 30, gear=GearMode.DRIVE)
+    obj = Data(type=ObstacleType.CAR, pos_x=35., pos_y=1.8, vel_x=0., vel_y=-2.,
+               ori_z=0., length=4.814, width=2.18)
+    out = step(1.84, 1, 1.28, 30.16, v=1.6, gear=GearMode.DRIVE, obstacles=[obj])
+    assert out.vc.brake > 0 and out.vc.throttle == 0
+    assert recovery.refusal is None and calls == ["skip"]
+
+
+def test_natural_advance_with_persistent_old_pose_retries_once():
+    recovery, _, calls, step = _fixture(parking_start=75)
+    _skip_and_reenter(recovery, calls, step)
+    step(1.68, 1, 1.12, 30)
+    for i in range(121):
+        now = 1.76 + i * .08
+        step(now, 1, now - .56, 30 + i * .25, gear=GearMode.DRIVE, v=1.5 if i else 0.0)
+    for i in range(16):
+        t = now + .08 + i * .08
+        out = step(t, 2, i * .08, 60, source=60)
+        assert out.vc.throttle == 0
+    assert calls == ["skip", "retry"]
+    assert recovery.pending.evidence["state"] == "waiting_for_retry_evidence"
+    for i in range(6):
+        out = step(t + .08 + i * .08, 2, .08 * i, 75)
+        assert out.vc.throttle == 0
+    assert calls == ["skip", "retry"]
+    assert recovery.active is not None and recovery.evidence["entries"][-1]["index"] == 3

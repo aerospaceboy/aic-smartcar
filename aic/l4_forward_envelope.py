@@ -1,0 +1,118 @@
+"""Full-vehicle safety checks for the isolated L4 forward-driving candidate."""
+
+import math
+from dataclasses import replace
+from types import SimpleNamespace
+
+from .acceptance import _lines, _segment_hits_box, RoadObservations
+from .continuous import _angle_difference
+from .geometry import RoutePath
+from .parking_maneuver import NON_SOLID
+from .parking_plan import VehicleFootprint, to_local
+
+
+LINE_MARGIN_M = .15
+OBSTACLE_MARGIN_M = .26
+REACTION_S = .16
+STOP_DECEL_MPS2 = 2.0
+
+
+class ForwardEnvelope:
+    def __init__(self, static, body):
+        self.body = body
+        self.lines = RoadObservations(static, "lianxu4")
+        self.line_car = SimpleNamespace(length=body.length + 2 * LINE_MARGIN_M,
+                                        width=body.width + 2 * LINE_MARGIN_M)
+        self.lanes = []
+        self.stop_lines = []
+        for road in static.roads:
+            self.stop_lines.extend(_lines(getattr(road, "stop_line", ())))
+            if road.driving_type.name != "MOTOR_VEHICLE_ALLOWED":
+                continue
+            for lane in road.lanes:
+                if (len(lane.path_points) < 2 or not math.isfinite(lane.width) or lane.width <= 0
+                        or min(len(lane.left_border.path_points), len(lane.right_border.path_points)) < 2):
+                    continue
+                path = RoutePath.from_route(lane.path_points)
+                xs, ys = zip(*path.pts)
+                self.lanes.append((road.id, lane.id, lane.width / 2, path,
+                                   (min(xs), min(ys), max(xs), max(ys))))
+
+    def lane_at(self, st):
+        matches = []
+        for road_id, lane_id, half, path, bounds in self.lanes:
+            x0, y0, x1, y1 = bounds
+            if not (x0 - half <= st.x <= x1 + half and y0 - half <= st.y <= y1 + half):
+                continue
+            _, distance, yaw = path.project(st.x, st.y)
+            if abs(distance) <= half and abs(_angle_difference(st.yaw, yaw)) <= math.radians(35):
+                matches.append((abs(distance), road_id, lane_id))
+        return min(matches)[1:] if matches else None
+
+    def legal_footprint(self, st):
+        # RoadObservations receives a prospective footprint here. The runner's
+        # independent instance continues to report only actual frame overlaps.
+        if self.lane_at(st) is None or self.lines.observe(SimpleNamespace(main_vehicle=self.line_car), st):
+            return False
+        pose = st.x, st.y, st.yaw
+        radius = math.hypot(self.line_car.length / 2, self.line_car.width / 2)
+        for ax, ay, bx, by in self.stop_lines:
+            if (not min(ax, bx) - radius <= st.x <= max(ax, bx) + radius
+                    or not min(ay, by) - radius <= st.y <= max(ay, by) + radius):
+                continue
+            first, last = to_local(pose, ((ax, ay), (bx, by)))
+            if _segment_hits_box((*first, *last), self.line_car.length / 2, self.line_car.width / 2):
+                return False
+        return True
+
+    @staticmethod
+    def route_pose(path, st, s):
+        a, b = path.point_at(s - .25), path.point_at(s + .25)
+        x, y = path.point_at(s)
+        return replace(st, x=x, y=y, yaw=math.atan2(b[1] - a[1], b[0] - a[0]))
+
+    def audit_route(self, path, st):
+        steps = max(1, math.ceil(path.length / .25))
+        for i in range(steps + 1):
+            s = path.length * i / steps
+            if not self.legal_footprint(self.route_pose(path, st, s)):
+                return s
+        return None
+
+    def can_stop(self, msg, st, path, speed):
+        """Check the straight and route-following swept stops against observed traffic."""
+        horizon = REACTION_S + speed / STOP_DECEL_MPS2
+        distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
+        objects = []
+        for obj in msg.obstacles:
+            if obj.type in NON_SOLID:
+                continue
+            fields = (obj.pos_x, obj.pos_y, obj.vel_x, obj.vel_y, obj.ori_z, obj.length, obj.width)
+            if not all(map(math.isfinite, fields)) or min(obj.length, obj.width) <= 0:
+                return False
+            if math.hypot(st.x - obj.pos_x, st.y - obj.pos_y) <= 24 + horizon * math.hypot(obj.vel_x, obj.vel_y):
+                objects.append((obj, VehicleFootprint(obj.length, obj.width)))
+
+        samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
+        for i in range(samples + 1):
+            t = i * horizon / samples
+            braking_t = max(0.0, t - REACTION_S)
+            travel = speed * t - .5 * STOP_DECEL_MPS2 * braking_t**2
+            straight = replace(st, x=st.x + travel * math.cos(st.yaw), y=st.y + travel * math.sin(st.yaw))
+            # A braking rollout follows the reference with the current XY
+            # tracking error. Also retain the measured-heading rollout.
+            target = self.route_pose(path, st, st.s + travel)
+            base_x, base_y = path.point_at(st.s)
+            target.x += st.x - base_x
+            target.y += st.y - base_y
+            for pose in (straight, target) if travel > 0 else (st,):
+                if not self.legal_footprint(pose):
+                    return False
+                ego = pose.x, pose.y, pose.yaw
+                for obj, body in objects:
+                    heading = -math.radians(obj.ori_z)
+                    for offset in (0.0, t) if t > 0 else (0.0,):
+                        points = body.corners(obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset, heading)
+                        if self.body.aabb_overlap(to_local(ego, points)) < OBSTACLE_MARGIN_M:
+                            return False
+        return True
