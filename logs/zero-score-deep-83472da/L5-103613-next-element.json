@@ -1,0 +1,62 @@
+{
+  "scope": "Archived L5 geometry and pre-skip stationary pose. Successor state after a future skip was not observed.",
+  "source": "logs/zero-low-c99a335/sceneL5-real.zip",
+  "sha256": "e3f119ec627df1b6ffc6b7d1fc537a0b7de786b134c62f6ca0bca8878847f31a",
+  "runtime_stop": {
+    "element": "绿灯禁行",
+    "xy": [
+      1975.981,
+      -6.04
+    ],
+    "sim_t": 632.063,
+    "element_clock_s": 112.457,
+    "speed_mps": 0.0,
+    "gear": "PARKING",
+    "sdk_limit_s": 200.0
+  },
+  "past_platform_events": {
+    "locally_verified_previous_checkpoints": 4,
+    "skip_requests": 1,
+    "junction_crossing_authorized": false,
+    "settled": false
+  },
+  "next_element": {
+    "name": "上下坡驻车",
+    "start_xyz": [
+      2114.0,
+      -6.0,
+      0.0
+    ],
+    "end_xyz": [
+      2387.22,
+      -6.0,
+      5.45
+    ]
+  },
+  "old_to_new_origin_euclidean_m": 138.0190057963033,
+  "old_to_new_on_global_reference_m": 138.01909950248546,
+  "new_origin_to_checkpoint_on_global_reference_m": 273.2201479087548,
+  "altitude_difference_m": 5.45,
+  "new_origin_static_footprint": {
+    "two_boundary_lane_matches": [
+      {
+        "road": "97",
+        "lane": "220",
+        "min_clearance_m": 0.41
+      }
+    ],
+    "hard_line_reserve_hits": [],
+    "footprint_m": [
+      4.814,
+      2.18
+    ],
+    "footprint_source": "configured vehicle dimensions"
+  },
+  "missing_live_facts": [
+    "public action request is sent once from a safe state",
+    "ACK matches the intended next element",
+    "actual new pose/heading and route agree",
+    "settled feedback and fresh obstacles",
+    "team-owned uphill stop decision and later continuation"
+  ]
+}

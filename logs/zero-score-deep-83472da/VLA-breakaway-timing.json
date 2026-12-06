@@ -1,0 +1,259 @@
+{
+  "scope": "Read-only timing from raw SDK timestamps and known command order. This measures causality windows and displacement, not an identified actuator transfer function.",
+  "runs": [
+    {
+      "summary": "20261206_103359_343210_vla_IllegalParkingDetection/summary.json",
+      "source": "logs/zero-low-c99a335/stage1-real.zip",
+      "raw_summary_sha256": "8bfa4dc2261efa3bb4817895fb8361659f6525156fad2777a421cca757a08e98",
+      "first_positive_throttle": {
+        "sim_t": 0.908968449,
+        "wall_s": 1.0469999999913853,
+        "phase": "approach",
+        "xy": [
+          -0.148,
+          0.0
+        ],
+        "speed_mps": 0.012,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0009,
+        "sent_brake": 0.045
+      },
+      "first_positive_feedback": {
+        "sim_t": 0.975951731,
+        "wall_s": 1.1089999999967404,
+        "phase": "approach",
+        "xy": [
+          -0.148,
+          0.0
+        ],
+        "speed_mps": 0.01,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.001,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0018,
+        "sent_brake": 0.045
+      },
+      "first_brake_release_command": {
+        "sim_t": 2.147286,
+        "wall_s": 2.264999999984866,
+        "phase": "approach",
+        "xy": [
+          -0.147,
+          0.0
+        ],
+        "speed_mps": 0.033,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0165,
+        "sent_brake": 0.04325
+      },
+      "first_reduced_brake_feedback_under_load": {
+        "sim_t": 2.21395445,
+        "wall_s": 2.327999999979511,
+        "phase": "approach",
+        "xy": [
+          -0.145,
+          0.0
+        ],
+        "speed_mps": 0.059,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.043,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0165,
+        "sent_brake": 0.041499999999999995
+      },
+      "first_speed_above_point_one": {
+        "sim_t": 2.280797,
+        "wall_s": 2.4219999999913853,
+        "phase": "approach",
+        "xy": [
+          -0.13,
+          0.0
+        ],
+        "speed_mps": 0.317,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.042,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0165,
+        "sent_brake": 0.041499999999999995
+      },
+      "first_protection": {
+        "sim_t": 2.34762669,
+        "wall_s": 2.4679999999934807,
+        "phase": "stopping",
+        "xy": [
+          -0.094,
+          0.0
+        ],
+        "speed_mps": 0.664,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.042,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0,
+        "sent_brake": 0.08
+      },
+      "first_throttle_feedback_lag_s": 0.06698328200000003,
+      "first_brake_feedback_lag_s": 0.06666845000000032,
+      "breakaway_after_release_command_s": 0.13351100000000038,
+      "exceedance_windows": [
+        {
+          "start_sdk_t": 2.280797,
+          "end_sdk_t": 2.34762669,
+          "dt_s": 0.06682968999999961,
+          "observed_positive_accel_mps2": 5.192303001854446,
+          "lower_mps2_if_both_speed_samples_are_rounded_to_mmps": 5.1773395926272,
+          "forward_gnss_motion_m": 0.036000000000000004,
+          "trapezoidal_speed_estimate_m": 0.03277996294499981,
+          "prior_frame_commands": [
+            0.0165,
+            0.041499999999999995
+          ],
+          "receiving_frame_feedback": [
+            0.016,
+            0.042
+          ],
+          "command_after_receiving_frame": [
+            0.0,
+            0.08
+          ]
+        }
+      ]
+    },
+    {
+      "summary": "20261206_105244_101990_vla_IllegalParkingDetection/summary.json",
+      "source": "logs/zero-low-c99a335/vla-early-cut-real.zip",
+      "raw_summary_sha256": "24b30fb0e3bba5a18be74ea0c1832ad2fcbaa9e671a2f5af1257063160f80a8d",
+      "first_positive_throttle": {
+        "sim_t": 0.9544977,
+        "wall_s": 1.0780000000086147,
+        "phase": "approach",
+        "xy": [
+          -0.148,
+          0.0
+        ],
+        "speed_mps": 0.013,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0009,
+        "sent_brake": 0.045
+      },
+      "first_positive_feedback": {
+        "sim_t": 1.02116454,
+        "wall_s": 1.1400000000139698,
+        "phase": "approach",
+        "xy": [
+          -0.148,
+          0.0
+        ],
+        "speed_mps": -0.014,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.001,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0018,
+        "sent_brake": 0.045
+      },
+      "first_brake_release_command": {
+        "sim_t": 2.20116115,
+        "wall_s": 2.312000000005355,
+        "phase": "approach",
+        "xy": [
+          -0.147,
+          0.0
+        ],
+        "speed_mps": 0.021,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0165,
+        "sent_brake": 0.04325
+      },
+      "first_reduced_brake_feedback_under_load": {
+        "sim_t": 2.30374742,
+        "wall_s": 2.4210000000020955,
+        "phase": "approach",
+        "xy": [
+          -0.139,
+          0.0
+        ],
+        "speed_mps": 0.185,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.042,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0,
+        "sent_brake": 0.045
+      },
+      "first_speed_above_point_one": {
+        "sim_t": 2.30374742,
+        "wall_s": 2.4210000000020955,
+        "phase": "approach",
+        "xy": [
+          -0.139,
+          0.0
+        ],
+        "speed_mps": 0.185,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.016,
+        "brake_feedback": 0.042,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0,
+        "sent_brake": 0.045
+      },
+      "first_protection": {
+        "sim_t": 2.370416,
+        "wall_s": 2.5,
+        "phase": "stopping",
+        "xy": [
+          -0.111,
+          0.0
+        ],
+        "speed_mps": 0.529,
+        "gear_feedback": "DRIVE",
+        "throttle_feedback": 0.0,
+        "brake_feedback": 0.045,
+        "sent_gear": "DRIVE",
+        "sent_throttle": 0.0,
+        "sent_brake": 0.08
+      },
+      "first_throttle_feedback_lag_s": 0.06666684,
+      "first_brake_feedback_lag_s": 0.1025862700000002,
+      "breakaway_after_release_command_s": 0.1025862700000002,
+      "exceedance_windows": [
+        {
+          "start_sdk_t": 2.30374742,
+          "end_sdk_t": 2.370416,
+          "dt_s": 0.06666857999999998,
+          "observed_positive_accel_mps2": 5.1598519122501205,
+          "lower_mps2_if_both_speed_samples_are_rounded_to_mmps": 5.1448523427377655,
+          "forward_gnss_motion_m": 0.02800000000000001,
+          "trapezoidal_speed_estimate_m": 0.02380068305999999,
+          "prior_frame_commands": [
+            0.0,
+            0.045
+          ],
+          "receiving_frame_feedback": [
+            0.0,
+            0.045
+          ],
+          "command_after_receiving_frame": [
+            0.0,
+            0.08
+          ]
+        }
+      ]
+    }
+  ]
+}

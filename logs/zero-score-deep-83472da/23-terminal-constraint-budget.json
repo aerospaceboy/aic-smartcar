@@ -1,0 +1,85 @@
+{
+  "scope": "Endpoint bound with independent constraints and fixed existing protection. No search or motion.",
+  "source": "F:/aic-parking23-geometry/logs/parking23-euclidean-terminal-bound.json",
+  "source_sha256": "2392ab97a75308ee0deaeca4b9533a952bb3f8684a4002f2b6181d2518179ab7",
+  "revision": "8a2fe5a",
+  "body_length_width_m": [
+    4.814,
+    2.18
+  ],
+  "official_rule_printed_page": 13,
+  "official_rule": "https://www.aicomp.cn/tracks/6181.html",
+  "cap_is_conditional_on": {
+    "center_radius_m": 0.2,
+    "full_body_slot_inset_m": 0.025,
+    "slot_relative_yaw_limit_deg_from_width": 3.2571835648641905,
+    "other_local_heading_tolerance_deg": 5.0,
+    "uninterrupted_public_same_y_border": true,
+    "distance_metric": "Euclidean distance from whole body to a public zero-width polyline",
+    "neighbors_tracking_and_slot_length_relaxed_in_upper_bound": true
+  },
+  "side_line_euclidean_upper_m": 0.05360838602399731,
+  "absolute_lower_bound_center_offset_for_0_15m_if_other_geometry_kept_m": 0.29639161397600233,
+  "farther_static_witness": {
+    "pose": [
+      -8.149472923888233,
+      -2.0328347814404384,
+      -0.3722787294503906
+    ],
+    "center_offset_m": 0.3306047313636036,
+    "euclidean_side_line_clearance_m": 0.1577045986877929,
+    "nearest_observed_neighbor_m": 0.300002345149331,
+    "slot_containment_margin_m": 0.03309999999999946,
+    "axis_inflation_contacts_side_line": true
+  },
+  "witness_budget_by_constraint": {
+    "euclidean_side_line_budget_m": 0.007704598687792913,
+    "neighbor_budget_if_keep_0_18m_m": 0.120002345149331,
+    "remaining_slot_inset_budget_m": 0.008099999999999462,
+    "axis_inflated_footprint_intersects_line": true
+  },
+  "tested_tracking_examples": [
+    {
+      "run": "181836_chunzhichedaoboche_r1",
+      "observed_corner_metric": "p95",
+      "budget_m": 0.03591,
+      "needed_unperturbed_side_gap_m": 0.18591,
+      "width_possible": true,
+      "slot_inset_m": 0.06091,
+      "relative_heading_limit_deg": 2.3818216209404452,
+      "smallest_west_body_support_m": 2.630508047417257,
+      "side_clearance_upper_m": 0.04949195258274308,
+      "center_offset_needed_at_least_m": 0.30050804741725656
+    },
+    {
+      "run": "182008_pingxingchedaoboche_r1",
+      "observed_corner_metric": "p95",
+      "budget_m": 0.06602,
+      "needed_unperturbed_side_gap_m": 0.21602,
+      "width_possible": true,
+      "slot_inset_m": 0.09101999999999999,
+      "relative_heading_limit_deg": 1.6530138084287276,
+      "smallest_west_body_support_m": 2.6334669367215695,
+      "side_clearance_upper_m": 0.046533063278429765,
+      "center_offset_needed_at_least_m": 0.3034669367215699
+    },
+    {
+      "run": "182156_xiepoboche_r1",
+      "observed_corner_metric": "p95",
+      "budget_m": 0.09544,
+      "needed_unperturbed_side_gap_m": 0.24544,
+      "width_possible": true,
+      "slot_inset_m": 0.12043999999999999,
+      "relative_heading_limit_deg": 0.9452526338127495,
+      "smallest_west_body_support_m": 2.6359325706723387,
+      "side_clearance_upper_m": 0.0440674293276615,
+      "center_offset_needed_at_least_m": 0.30593257067233814
+    }
+  ],
+  "unknown": [
+    "current-packet entrance marking semantics and paint/physical curb position",
+    "scene-23 uncertainty of body reference point and tracking",
+    "independent end-to-end planner"
+  ],
+  "interpretation": "Even ignoring neighboring cars and tracking error, the local center radius and 25 mm inset do not accommodate the current 0.15 m side reserve. The farther offset witness lies outside the local center radius and leaves only a few mm of geometric tolerance. Retain all current guards pending evidence."
+}

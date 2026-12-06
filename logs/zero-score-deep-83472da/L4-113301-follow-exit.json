@@ -1,0 +1,113 @@
+{
+  "scope": "Read-only archived frame and public map checks. The standing-to-checkpoint chord is a geometry test, not a trajectory intended to drive or a clearance to proceed.",
+  "run": "113301_lianxu4_r1",
+  "files_sha256": {
+    "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/summary.json": "ad3938b965bf78e5e2932e0191005c209070d419603e8a666b9902453c4797bf",
+    "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+    "logs/zero-score-real-e24f1b3/l4-lead-origin-20261206-113300/runs/113301_lianxu4_r1/frames.csv": "722f5debeceb5f2b92ddd26469214cbd4ad7908994b48fdc31b200af17187fbb",
+    "logs/zero-score-real-e24f1b3/L4-leader-loss-replay.json": "dfc3da61e928164279414f06261b9c7b229c3136e775c11c6bb2e791205a4e2b"
+  },
+  "official_rule": "https://www.aicomp.cn/tracks/6181.html",
+  "official_printed_page": 25,
+  "lead_selection": {
+    "heading_gate_deg": 12.0,
+    "heading_deviation_deg": 13.610000000000019,
+    "box_runtime_margin_m": 0.05,
+    "observed_corner_min_m": 0.04978895167676001,
+    "scope": "Role gate: eligibility as the same-lane following reference. Retain failed references in conflict evaluation."
+  },
+  "conflict_observation": {
+    "ego_bumper_to_lead_rear_m": 52.931160114878125,
+    "lead_rear_minus_ego_known_braking_envelope_m": 52.12866011487812,
+    "lead_center_past_checkpoint_m": 1.3400339688523815,
+    "lead_rear_past_checkpoint_m": -0.8169021682132964,
+    "ego_future_traffic_and_obstacle_clearance_proven": false,
+    "evidence": "One SDK observation. No constant-velocity prediction authorizes subsequent motion.",
+    "ego_heading_rad_from_csv": -6.282661708403989
+  },
+  "route": {
+    "active_element": "车辆跟随",
+    "runtime_trajectory_points_at_failure": 20,
+    "parked_pose": [
+      -2995.806,
+      -888.981,
+      -6.282661708403989
+    ],
+    "gear_feedback": "PARKING",
+    "checked_route_span_m": 55.80600323441919,
+    "road_lane": [
+      "71",
+      "168"
+    ],
+    "two_boundary_swept_lower_m": 0.34926259720245717,
+    "hard_lines": {
+      "MIDDLE_LINE": {
+        "segments": 2986,
+        "overlap_frames": 0,
+        "first_overlap_sample": null,
+        "sampled_min_lower_bound_m": 4.889739847219558,
+        "interpolated_min_lower_bound_m": 4.829821880895355,
+        "nearest_path_sample_index": 0.0
+      },
+      "SIDE_LINE": {
+        "segments": 3292,
+        "overlap_frames": 0,
+        "first_overlap_sample": null,
+        "sampled_min_lower_bound_m": 0.40918056352663146,
+        "interpolated_min_lower_bound_m": 0.3492625972024265,
+        "nearest_path_sample_index": 559.0
+      },
+      "SOLID_LINE": {
+        "segments": 868,
+        "overlap_frames": 0,
+        "first_overlap_sample": null,
+        "sampled_min_lower_bound_m": 528.5847980602437,
+        "interpolated_min_lower_bound_m": 528.5248800939195,
+        "nearest_path_sample_index": 559.0
+      }
+    },
+    "minimum_road_margin_is_reviewed_at_each_pose": true,
+    "fresh_live_route_and_obstacle_evidence_required": true
+  },
+  "timing": {
+    "runtime_limit_s": 100.0,
+    "elapsed_when_parked_s": 25.832,
+    "remaining_at_park_s": 74.168,
+    "minimum_average_to_checkpoint_mps": 0.7524269662714268,
+    "nominal_1_6mps_without_start_or_stop_s": 34.87875202151199,
+    "observed_speed_guard_mps": 2.2,
+    "observed_associated_run_distance_m": 19.651008243853386,
+    "observed_associated_run_duration_s": 23.480999999999995,
+    "observed_associated_mean_mps": 0.8368897510265062,
+    "remaining_seconds_at_same_observed_mean": 66.6826223716673,
+    "nominal_reserve_at_same_observed_mean_s": 7.485377628332699
+  },
+  "handoff": {
+    "next_element": "十字路口通行",
+    "checkpoint_to_new_start_m": 1.0,
+    "road_successors": [
+      "15"
+    ],
+    "published_downstream_stop_lines": [
+      {
+        "road_id": "15",
+        "stop_segment": [
+          [
+            -2679.0,
+            -883.0
+          ],
+          [
+            -2679.0,
+            -891.0
+          ]
+        ],
+        "distance_along_x_from_successor_start_m": 260.0
+      }
+    ],
+    "requires": [
+      "SDK checkpoint acceptance and next element event",
+      "current pose and heading on fresh successor route",
+      "reviewable dynamic collision, signal and exit checks before entering the junction"
+    ]
+  }
+}

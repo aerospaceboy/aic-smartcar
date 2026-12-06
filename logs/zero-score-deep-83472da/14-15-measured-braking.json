@@ -1,0 +1,111 @@
+{
+  "scope": "Recorded ego braking and matched archived target dynamics. Restarts using historical acceleration are comparisons, not a speed cap imposed on future independent algorithms.",
+  "records": {
+    "14": {
+      "run": "152732_zuocechedaochaoche_r1",
+      "frames_sha256": "fb44774f4254109820a4c440f5292068041bba0161c23cb96aa5637b7e39d197",
+      "measured_brake_event": {
+        "issued_t_s": 14.583,
+        "feedback_t_s": 14.617,
+        "command_to_feedback_s": 0.034000000000000696,
+        "initial_speed_mps": 4.562,
+        "parked_window_start_t_s": 15.555,
+        "actual_stop_travel_m": 2.4399999999999906,
+        "duration_s": 0.9719999999999995,
+        "equivalent_constant_deceleration_mps2": 4.2647221311475585,
+        "minimum_measured_deceleration_mps2": -8.52,
+        "note": "One commanded and observed stop, not a guarantee for all grades or actors."
+      },
+      "existing_budget_diagnostic": {
+        "archived_budget": {
+          "t_s": 6.591,
+          "s_m": 24.23,
+          "target_track": 1,
+          "available_m": 53.07,
+          "sdk_time_left_s": 23.41,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 2.98,
+          "target_gap_m": 24.91,
+          "required_m": 125.46,
+          "required_s": 25.29,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 15.78,
+          "return_and_stabilize_time_s": 5.0,
+          "effective_pass_speed_mps": 5.0,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "summary_sha256": "3b522ec41b66e34df679ee5ee883da05b4a96cdaf888705eb7a2b7147a017ee5",
+        "station_reference": "projected centers",
+        "aligned_bumper_clearance_implied_by_15m_m": 10.593,
+        "rectangles_plus_existing_buffer_center_floor_m": 5.907,
+        "original_budget_uses_max_rather_than_addition": true,
+        "outbound_relative_gain_subtracted_once": true,
+        "hypothetical_forecast_distance_m_using_center_floor_only": 102.95257425742574,
+        "hypothetical_forecast_seconds_using_center_floor_only": 20.788514851485147,
+        "scope": "The hypothetical arithmetic is a lower-bar diagnostic. It does not alter the safety gate or represent a verified return curve."
+      }
+    },
+    "15": {
+      "run": "152833_fuzalukuangchaoche_r1",
+      "frames_sha256": "2fd9e5033de610b8a4c09ccdb5ca58bde6a98b70b6992f2e247210f7e6130b66",
+      "measured_brake_event": {
+        "issued_t_s": 18.768,
+        "feedback_t_s": 18.802,
+        "command_to_feedback_s": 0.03399999999999892,
+        "initial_speed_mps": 2.901,
+        "parked_window_start_t_s": 19.37,
+        "actual_stop_travel_m": 0.9939999999999998,
+        "duration_s": 0.6020000000000003,
+        "equivalent_constant_deceleration_mps2": 4.233300301810865,
+        "minimum_measured_deceleration_mps2": -8.4,
+        "note": "One commanded and observed stop, not a guarantee for all grades or actors."
+      },
+      "late_window_with_measured_start": {
+        "window_end_s": 30.0,
+        "left_unblocked_s": 24.69,
+        "stationary_target_assumption": true,
+        "original_stability_reserve_s": 1.0,
+        "ego_distance_reusing_original_launch_m": 13.302484848484847,
+        "ego_dist_to_positive_body_gap_m": 12.416,
+        "ego_dist_to_established_aligned_buffer_m": 13.916,
+        "full_return_maneuver_distance_included": false
+      },
+      "existing_budget_diagnostic": {
+        "archived_budget": {
+          "t_s": 6.589,
+          "s_m": 24.2,
+          "target_track": 1,
+          "available_m": 121.09,
+          "sdk_time_left_s": 23.41,
+          "entry_speed_mps": 4.78,
+          "target_speed_mps": 3.0,
+          "target_gap_m": 24.91,
+          "required_m": 125.94,
+          "required_s": 25.33,
+          "outbound_time_s": 4.48,
+          "passing_time_s": 15.83,
+          "return_and_stabilize_time_s": 4.99,
+          "effective_pass_speed_mps": 5.01,
+          "reason": "insufficient_checkpoint_space"
+        },
+        "summary_sha256": "262be6addbed611cb4ce034dd6b3793c71f6021b341875a4a6c8970aabcfb951",
+        "station_reference": "projected centers",
+        "aligned_bumper_clearance_implied_by_15m_m": 10.593,
+        "rectangles_plus_existing_buffer_center_floor_m": 5.907,
+        "original_budget_uses_max_rather_than_addition": true,
+        "outbound_relative_gain_subtracted_once": true,
+        "hypothetical_forecast_distance_m_using_center_floor_only": 103.27535820895523,
+        "hypothetical_forecast_seconds_using_center_floor_only": 20.806119402985072,
+        "scope": "The hypothetical arithmetic is a lower-bar diagnostic. It does not alter the safety gate or represent a verified return curve."
+      },
+      "early_window_before_first_left_conflict": {
+        "t_first_recorded_conflict_s": 7.526,
+        "target_station_at_conflict_m": 51.92,
+        "optimistic_ego_station_from_instant_measured_peak_m": 37.72031199999999,
+        "remaining_relative_gain_to_center_floor_m": 20.106688000000005,
+        "left_conflicts": "[(-344300, 2)]",
+        "qualification": "The archived early opening cannot contain this entire maneuver before the first local conflict prediction. A different joint trajectory crossing a different future phase still requires a new safety proof."
+      }
+    }
+  }
+}
