@@ -7,7 +7,7 @@ from .official_feedback_trial import OfficialFeedbackTrial, IMPULSE_RESERVE_MPS
 class NaturalCruiseEntry(OfficialFeedbackTrial):
     """Compare ascending entry from normal road speed with the archived shallow recovery."""
 
-    def __init__(self):
+    def __init__(self, *, wait_for_response=False):
         super().__init__(25)
         self.pedal_ceiling = .634
         self.hold_min_speed = 19./3.6
@@ -15,6 +15,27 @@ class NaturalCruiseEntry(OfficialFeedbackTrial):
         self.recovery_start = None
         self.crossing = None
         self.peak_mps = None
+        self.wait_for_response = wait_for_response
+        self.handoff_pedal = self.handoff_echo_at = self.handoff_released_at = None
+
+    def _drive_demand(self, st, car, desired):
+        if not self.wait_for_response or self.phase != "feedback" or self.handoff_released_at is not None:
+            return desired
+        if self.handoff_pedal is None:
+            # Both normal approaches 112416/113301 had ~0.023 echo near their
+            # upper side. In 214503 effort rose from .025 to .031 before the
+            # ordinary acceleration response had peaked, causing withdrawal.
+            self.handoff_pedal = min(.023, car.throttle, self.command)
+        if abs(car.throttle-self.handoff_pedal) <= .0006:
+            if self.handoff_echo_at is None:
+                self.handoff_echo_at = st.sim_t
+        else:
+            self.handoff_echo_at = None
+        if (self.handoff_echo_at is not None and st.sim_t-self.handoff_echo_at >= .14
+                and abs(st.a) <= .65):
+            self.handoff_released_at = st.sim_t
+            return desired
+        return min(self.handoff_pedal, desired)
 
     def step(self, st, car, dt, *, reason, limit, approaching_end=False):
         if self.result is not None:

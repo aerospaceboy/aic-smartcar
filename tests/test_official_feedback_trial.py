@@ -162,3 +162,17 @@ def test_natural_entry_rejects_misaligned_measurements(travel, dt, echo, reason,
     assert trial.step(st, car, dt, reason=reason, limit=30./3.6) is None
     assert trial.result and trial.emergency is emergency and trial.command == 0.
     assert trial.step(st, car, dt, reason="", limit=30./3.6) is None
+
+
+def test_normal_ascending_handoff_waits_for_motion_as_well_as_echo():
+    from aic.natural_cruise_entry import NaturalCruiseEntry
+    g = NaturalCruiseEntry(wait_for_response=True)
+    g.phase, g.command = "feedback", .024877
+    def demand(t, a, echo):
+        return g._drive_demand(N(sim_t=t, a=a), N(throttle=echo), .60)
+    assert demand(13.250, 2.521, .025) == .023
+    assert demand(13.283, 2.008, .023) == .023
+    assert demand(13.350, .2, .023) == .023
+    assert demand(13.451, 1.8, .023) == .023
+    assert demand(13.484, .40, .023) == .60
+    assert g.handoff_released_at == 13.484

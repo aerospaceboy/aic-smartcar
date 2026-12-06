@@ -223,9 +223,9 @@ class L4CleanTurnTrial(ContinuousTask):
             self.drive_calibration = None
         self.official_trial = None
         self.official_stop_since = None
-        if probe_drive_transition == "example-25-natural":
+        if probe_drive_transition in ("example-25-natural", "example-25-natural-wait"):
             from .natural_cruise_entry import NaturalCruiseEntry
-            self.official_trial = NaturalCruiseEntry()
+            self.official_trial = NaturalCruiseEntry(wait_for_response=probe_drive_transition.endswith("-wait"))
             self.drive_calibration = None
         elif probe_drive_transition in ("example-25-rolling", "example-25-upper-coast"):
             self.official_trial = RollingFeedbackTrial(upper_coast=probe_drive_transition.endswith("upper-coast"))
@@ -509,7 +509,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                           upper_reengaged_at=trial.reengaged_at)
         if hasattr(trial, "peak_mps") and trial.crossing is not None:
             self.route_trial.setdefault("ordinary_acceleration_entry", trial.crossing)
-            self.command_trace["ordinary_entry_peak_mps"] = trial.peak_mps
+            self.command_trace.update(ordinary_entry_peak_mps=trial.peak_mps, ordinary_handoff_pedal=trial.handoff_pedal,
+                                      ordinary_echo_at=trial.handoff_echo_at, ordinary_release_at=trial.handoff_released_at)
         if trial.started is not None:
             self.route_trial.setdefault("official_start_s",trial.started)
         if trial.result is not None:

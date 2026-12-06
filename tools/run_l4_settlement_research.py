@@ -98,6 +98,8 @@ def main():
     parser.add_argument("--official-feedback-kmh", choices=(25,30), type=int)
     parser.add_argument("--rolling-entry", action="store_true",
                         help="Apply moderate official feedback once a normal rolling recovery crosses the plateau")
+    parser.add_argument("--wait-entry-response", action="store_true",
+                        help="Wait for echoed ordinary torque and its motion response before increasing effort")
     parser.add_argument("--natural-cruise-entry", action="store_true",
                         help="Assess bounded feedback on normal acceleration from a single deeper coast")
     parser.add_argument("--upper-coast-once", action="store_true",
@@ -106,6 +108,8 @@ def main():
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
                                        if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
         parser.error("Stationary route survey accepts no driving or foreground-only options")
+    if args.wait_entry_response and not args.natural_cruise_entry:
+        parser.error("--wait-entry-response requires --natural-cruise-entry")
     if args.natural_cruise_entry and (args.official_feedback_kmh != 25 or args.rolling_entry):
         parser.error("--natural-cruise-entry requires its own guarded 25 km/h feedback configuration")
     if args.upper_coast_once and not args.rolling_entry:
@@ -226,7 +230,7 @@ def main():
         if args.official_feedback_kmh:
             entry_mode = "-rolling" if args.rolling_entry else ""
             if args.natural_cruise_entry:
-                entry_mode = "-natural"
+                entry_mode = "-natural-wait" if args.wait_entry_response else "-natural"
             if args.upper_coast_once:
                 entry_mode = "-upper-coast"
             env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + entry_mode
