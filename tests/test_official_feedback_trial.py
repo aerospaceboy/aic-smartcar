@@ -145,8 +145,8 @@ def test_unobserved_upper_side_cut_cannot_reapply_torque():
 
 
 @pytest.mark.parametrize(("travel","dt","echo","reason","emergency"), [
-    (.422, .03358507, 0., "", False),  # 214139: verified coasting, controlled final stop
     (2., .03358507, 0., "", True),
+    (-.422, .03358507, 0., "", True),
     (.422, .162, 0., "", True),
     (.422, .03358507, .02, "", True),
     (.422, .03358507, 0., "obstacle_in_braking_reserve", True),
@@ -157,7 +157,7 @@ def test_natural_entry_rejects_misaligned_measurements(travel, dt, echo, reason,
     trial.first = trial.started = 5.769
     trial.phase = "deep_coast"
     trial.last_pose = (7.68218231, 0., 0., 4.449)
-    st = N(sim_t=7.68218231+dt, x=travel, y=0., v=4.434, a=-.447)
+    st = N(sim_t=7.68218231+dt, x=travel, y=0., yaw=0., v=4.434, a=-.447)
     car = N(throttle=echo, brake=0.)
     assert trial.step(st, car, dt, reason=reason, limit=30./3.6) is None
     assert trial.result and trial.emergency is emergency and trial.command == 0.
@@ -176,3 +176,29 @@ def test_normal_ascending_handoff_waits_for_motion_as_well_as_echo():
     assert demand(13.451, 1.8, .023) == .023
     assert demand(13.484, .40, .023) == .60
     assert g.handoff_released_at == 13.484
+
+def test_coast_clock_disagreement_never_releases_torque_while_resolving():
+    from aic.natural_cruise_entry import NaturalCruiseEntry
+    g = NaturalCruiseEntry()
+    g.started, g.first, g.phase, g.last_pose = 1., 1., "deep_coast", (3., 0., 0., 4.4)
+    def coast(t, x, v=4.4):
+        dt = t-g.last_pose[0]
+        return g.step(N(sim_t=t, x=x, y=0., yaw=0., v=v, a=0.), N(throttle=0., brake=0.), dt, reason="", limit=9.)
+    assert coast(3.04, .04) == (0., 0.)
+    assert g.coast_gap_at == 3.04
+    for i in (1, 2, 3):
+        assert coast(3.04+i*.033, .04+i*.033*4.4) == (0., 0.)
+    assert g.coast_gap_at is None and g.coast_recovered_at > 3.13
+    assert coast(3.173, .04+.133*4.4, 3.64) is None
+    assert g.result == "no_clean_approach_after_clock_mismatch"
+
+def test_unresolved_coast_gap_has_a_160ms_deadline():
+    from aic.natural_cruise_entry import NaturalCruiseEntry
+    g = NaturalCruiseEntry()
+    g.started, g.first, g.phase, g.last_pose = 1., 1., "deep_coast", (3., 0., 0., 4.4)
+    for t, x in [(3.04, .04), (3.14, .19), (3.21, .3)]:
+        dt=t-g.last_pose[0]
+        demand = g.step(N(sim_t=t,x=x,y=0.,yaw=0.,v=4.4,a=0.),N(throttle=0.,brake=0.),dt,reason="",limit=9.)
+        if t < 3.21:
+            assert demand == (0., 0.)
+    assert demand is None and g.result == "coast_clock_mismatch_service_exit" and not g.emergency

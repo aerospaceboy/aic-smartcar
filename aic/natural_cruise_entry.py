@@ -1,5 +1,6 @@
 """Isolated normal-acceleration entry, with public SDK feedback and straight-line guards."""
 import math
+import time
 
 from .official_feedback_trial import OfficialFeedbackTrial, IMPULSE_RESERVE_MPS
 
@@ -17,6 +18,10 @@ class NaturalCruiseEntry(OfficialFeedbackTrial):
         self.peak_mps = None
         self.wait_for_response = wait_for_response
         self.handoff_pedal = self.handoff_echo_at = self.handoff_released_at = None
+        self.coast_gap_at = self.coast_gap_wall = self.coast_recovered_at = None
+        self.clean_coast_steps = 0
+        self.recheck_distance = self.recheck_integral = 0.
+        self.coast_gaps = 0
 
     def _drive_demand(self, st, car, desired):
         if not self.wait_for_response or self.phase != "feedback" or self.handoff_released_at is not None:
@@ -68,18 +73,39 @@ class NaturalCruiseEntry(OfficialFeedbackTrial):
                 return None
             self.started, self.phase = t, "deep_coast"
 
-        if not contiguous:
-            # A small clock/pose disagreement during verified zero-torque coasting
-            # ends the experiment. Use the checked service stop only within the
-            # existing stopping corridor and unchanged 160 ms physical envelope.
-            safe_exit = (previous is not None and finite and not reason and not approaching_end
-                         and self.phase == "deep_coast" and self.command == car.throttle == car.brake == 0.
-                         and .0 < dt <= .16 and .0 < sample_dt <= .16 and abs(dt-sample_dt)<.001
-                         and 3.45 <= v <= 4.83 and abs(a) <= .65 and v+IMPULSE_RESERVE_MPS <= limit
-                         and distance <= max(v, previous[3])*.16)
-            self.stop("coast_clock_mismatch_service_exit" if safe_exit else "entry_clock_or_gnss_discontinuity",
-                      emergency=not safe_exit)
-            return None
+        if not contiguous or self.coast_gap_at is not None:
+            # The SDK provides no GNSS acquisition timestamp. A driving sample
+            # with mismatched displacement cannot establish entry or continue an
+            # experiment under positive torque. Only a vehicle ALREADY coasting
+            # inside the full swept stopping corridor can wait for fresh samples.
+            safe_coast = (previous is not None and finite and not reason and not approaching_end
+                          and self.phase == "deep_coast" and self.command == car.throttle == car.brake == 0.
+                          and 0. < dt <= .16 and 0. < sample_dt <= .16 and abs(dt-sample_dt)<.001
+                          and 3.45 <= v <= 4.83 and abs(a) <= .65 and v+IMPULSE_RESERVE_MPS <= limit
+                          and distance <= max(v, previous[3])*.16
+                          and (st.x-previous[1])*math.cos(st.yaw)+(st.y-previous[2])*math.sin(st.yaw) >= -.025
+                          and abs((st.y-previous[2])*math.cos(st.yaw)-(st.x-previous[1])*math.sin(st.yaw)) <= .075)
+            if not safe_coast:
+                self.stop(reason or "entry_clock_or_gnss_discontinuity", emergency=True)
+                return None
+            wall = time.monotonic()
+            if self.coast_gap_at is None:
+                self.coast_gap_at, self.coast_gap_wall = t, wall
+                self.coast_gaps += 1
+            if max(t-self.coast_gap_at, wall-self.coast_gap_wall) >= .16 or v <= 3.65:
+                self.stop("coast_clock_mismatch_service_exit")
+                return None
+            if not contiguous:
+                self.clean_coast_steps = 0
+                self.recheck_distance = self.recheck_integral = 0.
+            else:
+                self.clean_coast_steps += 1
+                self.recheck_distance += distance
+                self.recheck_integral += .5*(previous[3]+v)*sample_dt
+                if self.clean_coast_steps >= 3 and abs(self.recheck_distance-self.recheck_integral) <= .075:
+                    self.coast_gap_at = self.coast_gap_wall = None
+                    self.coast_recovered_at = t
+            return 0., 0.
         if self.crossing is not None:
             self.peak_mps = max(self.peak_mps, v)
             # One attempt at the natural rising branch. A return to the old band
@@ -106,6 +132,9 @@ class NaturalCruiseEntry(OfficialFeedbackTrial):
                 return None
             if v > 3.65 or car.throttle != 0.:
                 return 0., 0.
+            if self.coast_recovered_at is not None and t-self.coast_recovered_at < 1.:
+                self.stop("no_clean_approach_after_clock_mismatch")
+                return None
             self.recovery_start, self.phase = t, "normal_recovery"
         if 4.70 <= v <= 4.95 and .35 <= a <= 2.7 and car.throttle > .002:
             self.crossing = {"clock": t, "speed_mps": v, "accel_mps2": a,

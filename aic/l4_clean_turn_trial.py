@@ -507,6 +507,9 @@ class L4CleanTurnTrial(ContinuousTask):
             if trial.upper_coast_enabled:
                 self.command_trace.update(upper_coast_at=trial.upper_coast_at, upper_zero_echo_at=trial.zero_echo_at,
                                           upper_reengaged_at=trial.reengaged_at)
+        if hasattr(trial, "coast_gaps"):
+            self.command_trace.update(coast_pose_gaps=trial.coast_gaps, coast_awaiting_sync=trial.coast_gap_at,
+                                      coast_last_sync=trial.coast_recovered_at)
         if hasattr(trial, "peak_mps") and trial.crossing is not None:
             self.route_trial.setdefault("ordinary_acceleration_entry", trial.crossing)
             self.command_trace.update(ordinary_entry_peak_mps=trial.peak_mps, ordinary_handoff_pedal=trial.handoff_pedal,
