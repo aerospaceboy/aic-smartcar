@@ -4,6 +4,8 @@ import math
 from dataclasses import replace
 from types import SimpleNamespace
 
+import numpy as np
+
 from .acceptance import _lines, _segment_hits_box, RoadObservations
 from .continuous import _angle_difference
 from .geometry import RoutePath
@@ -17,6 +19,26 @@ REACTION_S = .16
 STOP_DECEL_MPS2 = 2.0
 
 
+class _LaneProjection:
+    """Cache the exact segment projection for repeated whole-vehicle sweep samples."""
+
+    def __init__(self, path):
+        points = np.asarray(path.pts)
+        self.origins = points[:-1]
+        self.deltas = np.diff(points, axis=0)
+        squared = np.sum(self.deltas**2, axis=1)
+        self.reciprocal = np.divide(1., squared, out=np.zeros_like(squared), where=squared > 1e-12)
+        self.heading = np.arctan2(self.deltas[:, 1], self.deltas[:, 0])
+
+    def distance_heading(self, x, y):
+        offsets = (x, y) - self.origins
+        fraction = np.clip(np.einsum("ij,ij->i", offsets, self.deltas) * self.reciprocal, 0., 1.)
+        error = offsets - fraction[:, None] * self.deltas
+        squared = np.einsum("ij,ij->i", error, error)
+        best = int(np.argmin(squared))
+        return math.sqrt(float(squared[best])), float(self.heading[best])
+
+
 class ForwardEnvelope:
     def __init__(self, static, body):
         self.body = body
@@ -24,6 +46,7 @@ class ForwardEnvelope:
         self.line_car = SimpleNamespace(length=body.length + 2 * LINE_MARGIN_M,
                                         width=body.width + 2 * LINE_MARGIN_M)
         self.lanes = []
+        self._lane_projections = []
         self.stop_lines = []
         for road in static.roads:
             self.stop_lines.extend(_lines(getattr(road, "stop_line", ())))
@@ -37,14 +60,19 @@ class ForwardEnvelope:
                 xs, ys = zip(*path.pts)
                 self.lanes.append((road.id, lane.id, lane.width / 2, path,
                                    (min(xs), min(ys), max(xs), max(ys))))
+                self._lane_projections.append(_LaneProjection(path) if len(path.pts) >= 16 else None)
 
     def lane_at(self, st):
         matches = []
-        for road_id, lane_id, half, path, bounds in self.lanes:
+        for lane, projection in zip(self.lanes, self._lane_projections):
+            road_id, lane_id, half, path, bounds = lane
             x0, y0, x1, y1 = bounds
             if not (x0 - half <= st.x <= x1 + half and y0 - half <= st.y <= y1 + half):
                 continue
-            _, distance, yaw = path.project(st.x, st.y)
+            if projection is None:
+                _, distance, yaw = path.project(st.x, st.y)
+            else:
+                distance, yaw = projection.distance_heading(st.x, st.y)
             if abs(distance) <= half and abs(_angle_difference(st.yaw, yaw)) <= math.radians(35):
                 matches.append((abs(distance), road_id, lane_id))
         return min(matches)[1:] if matches else None
@@ -108,6 +136,7 @@ class ForwardEnvelope:
             if math.hypot(st.x - obj.pos_x, st.y - obj.pos_y) <= 24 + horizon * math.hypot(obj.vel_x, obj.vel_y):
                 objects.append((obj, VehicleFootprint(obj.length, obj.width)))
 
+        center_x, center_y = path.point_at(st.s)
         samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
         for i in range(samples + 1):
             t = i * horizon / samples
@@ -117,9 +146,8 @@ class ForwardEnvelope:
             # A braking rollout follows the reference with the current XY
             # tracking error. Also retain the measured-heading rollout.
             target = self.route_pose(path, st, st.s + travel)
-            base_x, base_y = path.point_at(st.s)
-            target.x += st.x - base_x
-            target.y += st.y - base_y
+            target.x += st.x - center_x
+            target.y += st.y - center_y
             for pose in (straight, target) if travel > 0 else (st,):
                 if not self.legal_footprint(pose):
                     return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),

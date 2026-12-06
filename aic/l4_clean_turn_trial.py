@@ -20,6 +20,21 @@ from .tasks import TaskOutput
 
 
 TURN_NAME = "连续转弯"
+MAX_FRAME_BACKLOG_S = .16
+
+
+class FrameBacklog:
+    """Estimate queued SDK time relative to the freshest frame in this run."""
+
+    def __init__(self):
+        self.best_offset = math.inf
+
+    def observe(self, sim_t, received_at):
+        offset = received_at - sim_t
+        if not math.isfinite(offset):
+            return math.inf
+        self.best_offset = min(self.best_offset, offset)
+        return offset - self.best_offset
 
 
 def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
@@ -47,6 +62,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.park_since = None
         self.guard_pause = None
         self.rearmed_station = None
+        self.frame_backlog = FrameBacklog()
         self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
         turns = [(i, el) for i, el in enumerate(self.elements) if el.name == TURN_NAME]
         if len(turns) != 1:
@@ -97,9 +113,12 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def step(self, msg, st, dt):
         self.local = None
+        index = self.observed_index
+        age = self.frame_backlog.observe(st.sim_t, time.monotonic())
+        if age > MAX_FRAME_BACKLOG_S and (index == self.turn_index or self.stop_reason == "turn_sdk_frame_stale"):
+            return self._brake_stale_frame(msg, st, age)
         if self.stop_reason:
             return self._hold(msg, st, self.stop_reason)
-        index = self.observed_index
         if index is not None and index > self.turn_index:
             return self._hold(msg, st, "turn_completed_checkpoint_observed"
                               if self.turn_index in self.elements_completed else "turn_transition_without_checkpoint")
@@ -126,6 +145,9 @@ class L4CleanTurnTrial(ContinuousTask):
         self.local = self.profile.state_on_profile(st) if guarded else None
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, max(.35, st.v)))
+        age = self.frame_backlog.observe(st.sim_t, time.monotonic())
+        if age > MAX_FRAME_BACKLOG_S:
+            return self._brake_stale_frame(msg, st, age)
         if conflict is not None or self.guard_pause is not None:
             paused = self._step_guard_pause(msg, st, conflict)
             if paused is not None:
@@ -148,6 +170,17 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
         return out
+
+    def _brake_stale_frame(self, msg, st, age):
+        self.stop_reason = "turn_sdk_frame_stale"
+        self.route_trial["state"] = self.stop_reason
+        self.route_trial.setdefault("first_stale_frame", {"sim_t": round(st.sim_t, 3),
+                                                          "backlog_s": round(age, 3) if math.isfinite(age) else None})
+        self.trim = 0.
+        self.park_since = None
+        # Old speed samples are not a basis for shifting gears or resuming.
+        gear = msg.main_vehicle.gear
+        return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=.13), note="遥测积压，保持当前档位安全制动")
 
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.

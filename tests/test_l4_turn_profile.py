@@ -110,3 +110,31 @@ def test_transient_conflict_rearms_only_with_clear_corridor_and_drive_feedback()
     assert no_feedback.vc.throttle == 0
     feedback = SimpleNamespace(gear=GearMode.DRIVE, throttle=0., brake=.06)
     assert pause.step(replace(st, sim_t=1.56), feedback, None, now=1.56) is None
+
+
+def test_cached_lane_projection_matches_scalar_geometry():
+    import math
+
+    import pytest
+
+    from aic.l4_forward_envelope import _LaneProjection
+
+    path = _Path([(float(i), 0.03 * i * i) for i in range(21)])
+    cached = _LaneProjection(path)
+    for x, y in ((1.2, 1.5), (6.1, 2.9), (11.8, 4.3), (16.7, 9.4), (22., 16.)):
+        _, signed_distance, heading = path.project(x, y)
+        distance, actual_heading = cached.distance_heading(x, y)
+        assert distance == pytest.approx(abs(signed_distance))
+        assert math.isclose(actual_heading, heading, abs_tol=1e-10)
+
+
+def test_sdk_backlog_detects_deterioration_before_observed_late_brake():
+    from aic.l4_clean_turn_trial import FrameBacklog, MAX_FRAME_BACKLOG_S
+
+    clock = FrameBacklog()
+    # Sim and wall samples from the stopping approach in the archived retest.
+    assert clock.observe(31.107, 31.178) == 0.
+    assert clock.observe(32.109, 32.294) < MAX_FRAME_BACKLOG_S
+    assert clock.observe(33.112, 33.827) > MAX_FRAME_BACKLOG_S
+    assert clock.observe(35.117, 37.255) > 2.0
+    assert clock.observe(37.457, 37.538) < MAX_FRAME_BACKLOG_S
