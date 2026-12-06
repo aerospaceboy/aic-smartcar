@@ -166,6 +166,68 @@ class StraightDriveCalibration:
         return self.command
 
 
+class PedalOnsetTrial(StraightDriveCalibration):
+    """Training-only observation below the archived abrupt torque transition."""
+
+    def __init__(self, ceiling):
+        super().__init__(transition=True)
+        if ceiling not in (.800, .814):
+            raise ValueError("Unsupported onset experiment")
+        self.ceiling = ceiling
+        self.phase = "approach"
+
+    @property
+    def target(self):
+        return self.ceiling
+
+    def update(self, st, pedal, dt, *, clear, speed_target):
+        if self.result is not None:
+            return None
+        if (not clear or not 0. < dt <= .16 or abs(st.a) >= 1.8
+                or st.v >= min(speed_target, 25. / 3.6) - .65):
+            self.stop("safety_margin")
+            return None
+        if self.started is None:
+            if pedal < .0335 or abs(st.a) > .25:
+                self.ready_since = None
+                return None
+            if self.ready_since is None:
+                self.ready_since = st.sim_t
+            if st.sim_t - self.ready_since < .65:
+                return None
+            self.started, self.entry_speed = st.sim_t, st.v
+        if st.sim_t - self.started > 45.:
+            self.stop("observation_timeout")
+            return None
+
+        # The archived pre-onset raw acceleration reached +0.55. An early
+        # departure from that band ends high effort, even below the speed ceiling.
+        if self.phase != "rollback" and (st.a > .72 or st.v > self.entry_speed + .045):
+            self.phase = "rollback"
+            self.rollback_started = st.sim_t
+            self.discovery = dict(sim_t=st.sim_t, speed_mps=st.v, pedal_feedback=pedal,
+                                  acceleration_mps2=st.a, preceding_command=self.command)
+        if self.phase == "rollback":
+            self.command = .034
+            if st.sim_t - self.rollback_started >= 3.:
+                self.stop("rollback_observed")
+                return None
+            return self.command
+        if self.command >= self.ceiling and abs(pedal - self.ceiling) <= .0006:
+            if self.echo_since is None:
+                self.echo_since = st.sim_t
+            if st.sim_t - self.echo_since >= 3.:
+                self.stop("subthreshold_hold_complete")
+                return None
+        else:
+            self.echo_since = None
+        rate = .045 if self.command < .735 else .008
+        # Allow for delayed pedal echo. The upper envelope is independent of dt.
+        if abs(st.a) < .60 and self.command - pedal <= .004:
+            self.command = min(self.ceiling, self.command + rate * min(dt, .05))
+        return self.command
+
+
 class LowSpeedDrivePacing:
     """Let a low-speed torque request settle before extending it."""
 

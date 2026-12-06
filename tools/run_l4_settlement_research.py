@@ -88,6 +88,7 @@ def main():
                         help="Measure a bounded higher-pedal transition, then stop the diagnostic run")
     parser.add_argument("--drive-transition-wide", action="store_true",
                         help="With the isolated probe, extend above the previously measured 0.104")
+    parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     args = parser.parse_args()
@@ -116,6 +117,8 @@ def main():
                                         or args.calibrate_straight_drive or args.probe_straight_coast
                                         or args.calibrate_high_drive):
         parser.error("--probe-drive-transition requires --straight-30 and a separate pedal run")
+    if args.onset_ceiling and (not args.probe_drive_transition or args.drive_transition_wide or args.matched_scene):
+        parser.error("--onset-ceiling requires an isolated transition probe")
     if args.drive_transition_wide and not args.probe_drive_transition:
         parser.error("--drive-transition-wide requires --probe-drive-transition")
     main = args.main_repo.resolve(strict=True)
@@ -179,6 +182,8 @@ def main():
             env["AIC_L4_CALIBRATE_HIGH"] = "1"
         if args.probe_drive_transition:
             env["AIC_L4_DRIVE_TRANSITION"] = "wide" if args.drive_transition_wide else "1"
+        if args.onset_ceiling:
+            env["AIC_L4_DRIVE_TRANSITION"] = "onset-" + args.onset_ceiling
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

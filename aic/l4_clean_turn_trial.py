@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
-from .l4_longitudinal_trial import LowSpeedDrivePacing, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
+from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
 from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
@@ -212,6 +212,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                                             transition=probe_drive_transition)
                                   if calibrate_straight_drive or calibrate_high_drive or probe_drive_transition
                                   else None)
+        if probe_drive_transition in ("onset-800", "onset-814"):
+            self.drive_calibration = PedalOnsetTrial(.800 if probe_drive_transition == "onset-800" else .814)
         self.diagnostic_brake = 0.
         self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
         self.coast_probe = StraightCoastProbe() if probe_straight_coast else None

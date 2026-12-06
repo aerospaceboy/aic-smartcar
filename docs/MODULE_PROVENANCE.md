@@ -135,3 +135,6 @@ Codex 添加 --drive-transition-wide 作为最后一个有界的高油门对照�
 运行 185213（6d03f59，场景 v12，SDK 0.4.0）收到 0.115、0.129、0.142 踏板反馈。0.142 保持 0.9698 秒，SDK 实速中位 17.2188 km/h，GNSS 位移复算 17.2237 km/h，制动反馈 0。标定过程中原始加速度绝对峰值 0.300 m/s²。入场标定前有一次遥测积压制动和一次超限，正常前进恢复后才开始标定；本轮无压线和主动跳关。诊断按计划减速驻车并退出，无元素完成和新增训练分。规则区分 480 秒整场时间附加分基准和 200 秒元素自动重开。最小核对材料、输出及逐帧证据在主仓 logs/l4-settlement-research/20261206-185211。
 
 从训练研究检查点 51a86de 创建 codex/l4-matched-transients。Codex 编写直道滑行复速工具、独立整车制动走廊监督和结果复核脚本，正式参赛版本须独立审查。运行 190710 为 01 预试，末端制动距离优先，未完成计划保持。4b2383a 在 MetaCar 0.4.0 用相同程序依次完成 01 v6 的 190840/190917、L4 v12 第一元素直道的 190956/191037。初始前进挡 4.515–4.520 m/s，油门 0.026 与 0.044，每级每场各一轮。两场复速至 4.78 m/s 分别约 0.435 与 0.336–0.338 秒。四轮末速 4.786–4.790 m/s，保持窗口约 0.87 秒，不能外推高速稳态或内部传动状态。原始加速度、GNSS、踏板与每帧发送时刻保存在主仓 logs/l4-settlement-research 下，汇总、原始瞬态曲线及待核实问题在 matched-response-4b2383a。训练分无变化。后续隔离分支的 185945 在回显 0.821 时已实测速度瞬态超过平台及两帧超限，不能把低油门速度平台当作绝对极速。
+
+## L4 pedal onset training experiment
+AI-authored isolated experiment based on the public 185945 command/echo trace. Uses a slower SDK-time ramp above 0.735, bounded pedal ceilings below the historical 0.821 echo, and early withdrawal on raw motion change. No internal transmission signal or simulator modification. Training research only.
