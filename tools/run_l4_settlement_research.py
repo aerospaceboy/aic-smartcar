@@ -93,7 +93,12 @@ def main():
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     parser.add_argument("--drive-history", choices=("settled", "recovered", "capture"),
                         help="Run one low-effort rolling-entry experiment on the protected long straight")
+    parser.add_argument("--official-feedback-kmh", choices=(25,30), type=int)
     args = parser.parse_args()
+    if args.official_feedback_kmh and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
+                                       or args.drive_history or args.calibrate_high_drive or args.probe_straight_coast
+                                       or args.calibrate_straight_drive or args.probe_straight_pedal or args.matched_scene):
+        parser.error("--official-feedback-kmh requires the isolated guarded long straight")
     if args.drive_history and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
                                or args.calibrate_high_drive or args.probe_straight_coast
                                or args.calibrate_straight_drive or args.probe_straight_pedal or args.matched_scene):
@@ -192,6 +197,8 @@ def main():
             env["AIC_L4_DRIVE_TRANSITION"] = "onset-" + args.onset_ceiling
         if args.drive_history:
             env["AIC_L4_DRIVE_TRANSITION"] = "history-" + args.drive_history
+        if args.official_feedback_kmh:
+            env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh)
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

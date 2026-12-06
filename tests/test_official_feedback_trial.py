@@ -1,0 +1,81 @@
+from dataclasses import dataclass
+from types import SimpleNamespace as N
+
+import pytest
+
+from aic.official_feedback_trial import OfficialFeedbackTrial, example_pedals, stopping_reserve, straight_reserve
+
+
+def step(trial, t, v=4.783, a=0., throttle=.03365, brake=0., reason="", dt=1/30):
+    return trial.step(N(sim_t=t,v=v,a=a), N(throttle=throttle,brake=brake), dt,
+                      reason=reason, limit=30/3.6)
+
+
+def active():
+    trial=OfficialFeedbackTrial(30)
+    assert step(trial,0.) is None
+    assert step(trial,.6)[0] < .036
+    return trial
+
+
+def test_units_and_cut_to_rest_reserve():
+    assert example_pedals(4.783,25/3.6)[0] == pytest.approx(.63228889)
+    assert example_pedals(7.,5.) == pytest.approx((0.,.10))
+    assert stopping_reserve(4.783)[0]>13.321
+    assert stopping_reserve(5.77)[0]>stopping_reserve(4.783)[0]
+
+
+def test_raw_bonus_separate_from_torque_withdrawal_and_positive_drive_requires_echo():
+    g=active()
+    u=step(g,.633,v=5.093,a=9.43,throttle=.803)
+    assert g.phase=="withdraw" and u[0]==0 and 0<u[1]<.003
+    assert g.comfort_over_5==1 and g.result is None
+    step(g,.666,v=5.51,a=12.51,throttle=0,brake=.0027)
+    step(g,.926,v=5.74,a=-.1,throttle=0,brake=.020)
+    step(g,.960,v=5.73,a=-.2,throttle=0,brake=.023)
+    assert g.phase=="release"
+    assert step(g,.993,v=5.72,a=-.22,throttle=0,brake=.021)==(0.,0.)
+    step(g,1.026,v=5.70,a=-.2,throttle=0,brake=0.)
+    assert g.phase=="capture"
+    u=step(g,1.059,v=5.69,a=-.22,throttle=0,brake=0.)
+    assert 0<u[0]<.003
+    assert step(g,1.092,v=5.29,a=2.8,throttle=u[0]) is None
+    assert g.emergency and g.result=="second_impulse"
+
+
+@pytest.mark.parametrize("change",[dict(v=5.9),dict(dt=.161),dict(reason="obstacle_in_braking_reserve"),dict(a=14)])
+def test_trial_cannot_restart_after_a_guard(change):
+    g=active()
+    assert step(g,.633,**change) is None and g.emergency
+    assert step(g,.666) is None
+
+
+def test_no_entry_does_not_dispatch_torque():
+    g=OfficialFeedbackTrial(25)
+    step(g,0.,reason="unverified_braking_lane")
+    assert step(g,42.1,reason="unverified_braking_lane") is None
+    assert g.result=="no_qualified_official_entry"
+
+
+@dataclass
+class Pose:
+    x:float=0.
+    y:float=0.
+    yaw:float=0.
+    s:float=0.
+    v:float=4.783
+
+
+def test_swept_rectangle_rejects_approach_and_crossing_and_obeys_line_check():
+    path=N(length=100.,pts=[(0.,0.),(100.,0.)],cum=[0.,100.],point_at=lambda s:(s,0.))
+    guard=N(line_car=N(length=5.12,width=2.48),body=N(length=4.814),
+            _rollout_lane_candidates=lambda *a:[],lane_at=lambda *a:1,
+            route_pose=lambda path,st,s:Pose(x=s),_clear_lines=lambda *a:True)
+    def check(x,y,vy):
+        o=N(pos_x=x,pos_y=y,vel_x=0.,vel_y=vy,type=None,length=4.,width=2.)
+        return straight_reserve(N(obstacles=[o]),Pose(),path,guard)[0]
+    assert check(15.,0.,0.)=="obstacle_in_braking_reserve"
+    assert check(15.,8.,-1.)=="obstacle_in_braking_reserve"
+    assert check(15.,8.,0.)==""
+    guard._clear_lines=lambda *a:False
+    assert check(15.,8.,0.)=="road_or_stop_line_in_reserve"

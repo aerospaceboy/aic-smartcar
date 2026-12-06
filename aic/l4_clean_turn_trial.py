@@ -12,6 +12,8 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
+from .official_feedback_trial import OfficialFeedbackTrial, straight_reserve
+from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
 from .l4_turn_pause import TurnGuardPause
@@ -218,6 +220,10 @@ class L4CleanTurnTrial(ContinuousTask):
         self.history_trial = None
         if probe_drive_transition in ("history-settled", "history-recovered", "history-capture"):
             self.history_trial = DriveHistoryTrial(probe_drive_transition.removeprefix("history-"))
+            self.drive_calibration = None
+        self.official_trial = None
+        if probe_drive_transition in ("example-25", "example-30"):
+            self.official_trial = OfficialFeedbackTrial(int(probe_drive_transition.split("-")[1]))
             self.drive_calibration = None
         self.diagnostic_brake = 0.
         self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
@@ -431,6 +437,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self._calibrate_straight_drive(msg, st, local, dt, out)
             if self.drive_calibration.transition and self.drive_calibration.result is not None:
                 return self._finish_drive_diagnostic(msg, st, dt, out)
+        if self.official_trial is not None:
+            return self._official_feedback(msg, st, local, dt, out)
         if self.history_trial is not None:
             trial = self.history_trial
             command = trial.update(st, car.throttle, dt, clear=self._straight_calibration_clear(msg, st, local, out))
@@ -446,6 +454,49 @@ class L4CleanTurnTrial(ContinuousTask):
             self._pace_low_speed_drive(st, car, out)
         if self.coast_probe is not None:
             self._probe_straight_coast(msg, st, local, dt, out)
+        return out
+
+    def _official_feedback(self, msg, st, local, dt, out):
+        trial, car = self.official_trial, msg.main_vehicle
+        clock = float(msg.scene_status.used_time)
+        old = trial.raw_previous
+        trial.raw_previous = clock, st.v
+        raw_dt = clock-old[0] if old is not None else dt
+        raw_a = (st.v-old[1])/raw_dt if old is not None and raw_dt>0 else st.a
+        raw = replace(st,sim_t=clock,a=raw_a)
+        reserve = None
+        reason = ""
+        permitted = min(60./3.6 if self.speed_limit is None else self.speed_limit, out.v_target, self.clearance_cap)
+        if trial.result is None:
+            if (out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.gap is not None
+                    or self.frame_age_s > FRESH_FRAME_BACKLOG_S or permitted < 7.50 or abs(local.e)>.16):
+                reason = "route_speed_gear_or_clearance"
+            else:
+                reason,reserve = straight_reserve(msg,local,self.profile.path,self.profile.guard)
+                self.frame_age_s = self.frame_backlog.observe(st.sim_t,time.monotonic())
+                if self.frame_age_s>FRESH_FRAME_BACKLOG_S:
+                    reason="reserve_telemetry_freshness"
+                if self.frame_age_s>MAX_FRAME_BACKLOG_S:
+                    return self._brake_stale_frame(msg,st,self.frame_age_s)
+        demand = trial.step(raw,car,raw_dt,reason=reason,limit=permitted)
+        self.command_trace.update(official_phase=trial.phase, official_goal_kmh=3.6*trial.target,
+                                  official_raw_throttle=trial.raw_effort, official_condition=reason,
+                                  official_braking_reserve_m=reserve, official_request=demand,
+                                  official_raw_a=raw_a, comfort_over_5=trial.comfort_over_5)
+        if trial.started is not None:
+            self.route_trial.setdefault("official_start_s",trial.started)
+        if trial.result is not None:
+            self.route_trial["official_result"] = trial.result
+            if trial.emergency:
+                return self._hold(msg,st,"official_guard_"+trial.result)
+            return self._finish_drive_diagnostic(msg,st,dt,out,trial.result)
+        if demand is not None:
+            throttle,brake=demand
+            if throttle and out.vc.brake>0.:
+                trial.stop("independent_brake_requested",True)
+                return self._hold(msg,st,"official_guard_independent_brake")
+            out.vc.throttle = throttle
+            out.vc.brake = max(out.vc.brake,brake)
         return out
 
     def _pace_low_speed_drive(self, st, car, out):
@@ -615,6 +666,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self.drive_calibration.stop("stale_telemetry")
         if self.history_trial is not None:
             self.history_trial.stop("stale_telemetry")
+        if self.official_trial is not None:
+            self.official_trial.stop("stale_telemetry",True)
         if self.coast_probe is not None and self.coast_probe.started is not None:
             self.coast_probe.phase = "done"
         self.rolling_brake = None
@@ -633,6 +686,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self.drive_calibration.stop("safety_guard")
         if self.history_trial is not None:
             self.history_trial.stop("safety_guard")
+        if self.official_trial is not None:
+            self.official_trial.stop("safety_guard",True)
         if self.coast_probe is not None and self.coast_probe.started is not None:
             self.coast_probe.phase = "done"
         self.rolling_brake = None
