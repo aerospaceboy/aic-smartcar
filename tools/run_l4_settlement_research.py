@@ -90,6 +90,8 @@ def main():
                         help="With the isolated probe, extend above the previously measured 0.104")
     parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
+    parser.add_argument("--public-grade-scene", choices=("lianxu5", "lianxu4", "lianxu1", "shangxiapotingche"),
+                        help="Stationary survey of public XYZ route, lanes and stop lines")
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     parser.add_argument("--drive-history", choices=("settled", "recovered", "capture"),
                         help="Run one low-effort rolling-entry experiment on the protected long straight")
@@ -99,6 +101,9 @@ def main():
     parser.add_argument("--upper-coast-once", action="store_true",
                         help="Within rolling entry, withdraw once near its peak and verify the zero echo before re-engaging")
     args = parser.parse_args()
+    if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
+                                       if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
+        parser.error("Stationary route survey accepts no driving or foreground-only options")
     if args.upper_coast_once and not args.rolling_entry:
         parser.error("--upper-coast-once requires --rolling-entry")
     if args.rolling_entry and args.official_feedback_kmh != 25:
@@ -159,13 +164,22 @@ def main():
     if args.matched_scene:
         row = {"scene": args.matched_scene, "task": args.matched_scene, "argv": ["--scene", args.matched_scene]}
         argv = [sys.executable, "-m", "tools.matched_sdk_drive", args.matched_scene, str(args.matched_pedal)]
+    if args.public_grade_scene:
+        key = args.public_grade_scene
+        row = {"scene": key, "task": key, "argv": ["--scene", key]}
+        argv = [sys.executable, "-m", "tools.survey_power_route", key]
+    if not args.authorized_training and args.public_grade_scene:
+        scene_registry(row)
+        print("Public route survey ready; no simulator started.")
+        return
     if not args.authorized_training:
         subprocess.run(child_argv(row, live=False), cwd=CANDIDATE, check=True)
         print("L4 research CLI validated offline; simulator and training ports untouched.")
         return
 
     scene_dir, scene_version = scene_registry(row)
-    log_root = main / "logs" / "l4-settlement-research"
+    direct_child = bool(args.matched_scene or args.public_grade_scene)
+    log_root = main / "logs" / ("power-route-research" if args.public_grade_scene else "l4-settlement-research")
     log_root.mkdir(exist_ok=True)
     # Use the established shared lock as well as the live port check.
     lock = main / "logs" / "unified25-live" / "active"
@@ -224,7 +238,7 @@ def main():
             if escape.check() is not None:
                 save(attempt / "stop.json", {"reason": "operator_escape", "escape_event": escape.escape})
                 return
-            command = (argv + [str(attempt)] if args.matched_scene else
+            command = (argv + [str(attempt)] if direct_child else
                        child_argv(row, live=True, attempt=str(attempt), scene_root=str(scene_dir.parent)))
             child = subprocess.Popen(command,
                                      cwd=CANDIDATE, stdout=output, stderr=subprocess.STDOUT, env=env)
@@ -240,7 +254,7 @@ def main():
                         stop_reason = "operator_escape"
                         break
                     elapsed = time.monotonic() - started
-                    if elapsed > (95 if args.matched_scene else TIMEOUT_S * 2 + STARTUP_WALL_S + 45):
+                    if elapsed > (95 if direct_child else TIMEOUT_S * 2 + STARTUP_WALL_S + 45):
                         stop_reason = "wall_budget"
                         break
                     if elapsed > STARTUP_WALL_S and not (attempt / "handshake.json").is_file():
