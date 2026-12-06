@@ -73,6 +73,21 @@ def test_checked_turn_speed_drops_before_the_approach_requires_hard_braking():
     assert np.min(slopes) >= -params.a_dec - 1e-9
 
 
+def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
+    raw = _Path([(float(i), 0.) for i in range(81)])
+    plan = L4TurnProfile.__new__(L4TurnProfile)
+    plan.guarded = np.array([10 <= s <= 50 for s in raw.cum])
+    guard = SimpleNamespace(route_pose=PublicCorridor.route_pose,
+                            legal_footprint=lambda st: -.15 <= st.y <= .45)
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 80., 0.)
+    adjusted, shift = plan._with_tracking_room(raw, st, guard, 1., plan.guarded.astype(float))
+
+    assert shift > 0.
+    assert adjusted.pts[30][1] > .15
+    assert np.all(plan._checked(adjusted, st, guard))
+    assert all(adjusted.pts[i] == raw.pts[i] for i in np.flatnonzero(~plan.guarded))
+
+
 def test_extra_cruise_trim_is_rate_limited_and_absent_under_braking_or_high_lateral_demand():
     st = VehicleState(0., 0., 0., 0., 4.784, 0., 0., .0, 80., 1.0)
     feedback = SimpleNamespace(gear=GearMode.DRIVE, brake=0.)

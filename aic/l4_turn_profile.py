@@ -18,6 +18,8 @@ SMOOTH_SIGMA_M = 2.1
 PLANNED_VELOCITY_MPS = 5.65
 COMFORT_LATERAL_MPS2 = 1.0
 TURN_SPEED_RESPONSE_S = .65
+TRACKING_ROOM_PROBE_M = .24
+TRACKING_CENTER_SHIFT_M = .20
 
 
 class L4TurnProfile:
@@ -47,11 +49,11 @@ class L4TurnProfile:
         if not np.any(weight > 0.):
             raise ValueError("No map-certified interval for the turn profile")
 
-        self.path = current
-        self.geometry = PathTools(current, params.smooth_window)
         self.guarded = weight > 0.
+        self.path, tracking_shift = self._with_tracking_room(current, state, guard, step, weight)
+        self.geometry = PathTools(self.path, params.smooth_window)
         self.guard = guard
-        self.cumulative = np.array(current.cum)
+        self.cumulative = np.array(self.path.cum)
         self.intervals = self._excluded_intervals(self.station, self.guarded)
         baseline_caps = [baseline_speed(s) for s in self.station]
         self.speed = self._speed_envelope(params, baseline_caps, state)
@@ -61,7 +63,8 @@ class L4TurnProfile:
         self.evidence = {
             "public_length_m": round(end - start, 3),
             "planned_length_m": round(self.path.length, 3),
-            "max_offset_m": round(float(np.max(np.linalg.norm(displacement * weight[:, None], axis=1))), 3),
+            "max_offset_m": round(float(np.max(np.linalg.norm(np.asarray(self.path.pts) - base, axis=1))), 3),
+            "tracking_room_adjustment_m": round(tracking_shift, 3),
             "baseline_intervals_m": self.intervals,
             "planned_speed_ceiling_mps": round(float(max(self.speed)), 3),
             "comfort_lateral_cap_mps2": min(params.a_lat_max, COMFORT_LATERAL_MPS2),
@@ -74,6 +77,31 @@ class L4TurnProfile:
     @staticmethod
     def _checked(path, state, guard):
         return np.array([guard.legal_footprint(guard.route_pose(path, state, s)) for s in path.cum])
+
+    def _with_tracking_room(self, path, state, guard, step, weight):
+        """Prefer the side that can absorb more tracking error after body inflation."""
+        offsets = np.zeros((len(path.pts), 2))
+        for i, station in enumerate(path.cum):
+            if not self.guarded[i]:
+                continue
+            pose = guard.route_pose(path, state, station)
+            nx, ny = -math.sin(pose.yaw), math.cos(pose.yaw)
+            left = replace(pose, x=pose.x + TRACKING_ROOM_PROBE_M * nx, y=pose.y + TRACKING_ROOM_PROBE_M * ny)
+            right = replace(pose, x=pose.x - TRACKING_ROOM_PROBE_M * nx, y=pose.y - TRACKING_ROOM_PROBE_M * ny)
+            bias = int(guard.legal_footprint(left)) - int(guard.legal_footprint(right))
+            offsets[i] = bias * TRACKING_CENTER_SHIFT_M * nx, bias * TRACKING_CENTER_SHIFT_M * ny
+        offsets = gaussian_filter1d(offsets, SMOOTH_SIGMA_M / step, axis=0, mode="nearest")
+        points = np.asarray(path.pts)
+        for _ in range(3):
+            shifted = offsets * weight[:, None]
+            if not np.any(shifted):
+                break
+            candidate = _Path((points + shifted).tolist())
+            invalid = self.guarded & ~self._checked(candidate, state, guard)
+            if not np.any(invalid):
+                return candidate, float(np.max(np.linalg.norm(shifted, axis=1)))
+            weight = weight * np.minimum(1.0, distance_transform_edt(~invalid) * step / BLEND_M)
+        return path, 0.
 
     @staticmethod
     def _excluded_intervals(stations, guarded):
