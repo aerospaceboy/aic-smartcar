@@ -88,7 +88,11 @@ def main():
                         help="Measure a bounded higher-pedal transition, then stop the diagnostic run")
     parser.add_argument("--drive-transition-wide", action="store_true",
                         help="With the isolated probe, extend above the previously measured 0.104")
+    parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
+    parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     args = parser.parse_args()
+    if bool(args.matched_scene) != bool(args.matched_pedal):
+        parser.error("Matched experiments require both scene and pedal")
     if args.track_speed_cap and not args.clean_turn:
         parser.error("--track-speed-cap requires --clean-turn")
     if args.track_clearance_cap and not args.track_speed_cap:
@@ -130,6 +134,9 @@ def main():
         argv[2:4] = ["--l4-clean-turn"]
         argv[-1] = "l4-clean-turn-research"
     row = {"scene": "lianxu4", "task": "lianxu4", "argv": argv}
+    if args.matched_scene:
+        row = {"scene": args.matched_scene, "task": args.matched_scene, "argv": ["--scene", args.matched_scene]}
+        argv = [sys.executable, "-m", "tools.matched_sdk_drive", args.matched_scene, str(args.matched_pedal)]
     if not args.authorized_training:
         subprocess.run(child_argv(row, live=False), cwd=CANDIDATE, check=True)
         print("L4 research CLI validated offline; simulator and training ports untouched.")
@@ -186,7 +193,9 @@ def main():
             if escape.check() is not None:
                 save(attempt / "stop.json", {"reason": "operator_escape", "escape_event": escape.escape})
                 return
-            child = subprocess.Popen(child_argv(row, live=True, attempt=str(attempt), scene_root=str(scene_dir.parent)),
+            command = (argv + [str(attempt)] if args.matched_scene else
+                       child_argv(row, live=True, attempt=str(attempt), scene_root=str(scene_dir.parent)))
+            child = subprocess.Popen(command,
                                      cwd=CANDIDATE, stdout=output, stderr=subprocess.STDOUT, env=env)
             started = time.monotonic()
             try:
@@ -200,7 +209,7 @@ def main():
                         stop_reason = "operator_escape"
                         break
                     elapsed = time.monotonic() - started
-                    if elapsed > TIMEOUT_S * 2 + STARTUP_WALL_S + 45:
+                    if elapsed > (95 if args.matched_scene else TIMEOUT_S * 2 + STARTUP_WALL_S + 45):
                         stop_reason = "wall_budget"
                         break
                     if elapsed > STARTUP_WALL_S and not (attempt / "handshake.json").is_file():
