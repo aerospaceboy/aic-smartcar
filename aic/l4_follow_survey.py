@@ -321,7 +321,12 @@ class _FollowEpoch(RouteEpochRecovery):
         control = self._safe_control(msg, st)
         prefix = self._prefix(msg)
         raw_clock = float(msg.scene_status.used_time)
-        self.successor_stop.add(now, st, bool(prefix) and self._park_feedback(msg, st), raw_clock)
+        parked = self._park_feedback(msg, st)
+        self.successor_stop.add(now, st, bool(prefix) and parked, raw_clock)
+        junction.evidence["last_entry_sample"] = {
+            "pose": self._pose(st, msg), "route_prefix_points": len(prefix),
+            "parked_feedback": parked, "consecutive_samples": self.successor_stop.count,
+        }
         if not self.successor_stop.ready(.30, 5):
             return TaskOutput(control, note="后继元素已确认，等待新路线与连续驻车反馈")
         readiness, reason = junction.entry._entry_geometry(task, msg, st)
