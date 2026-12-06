@@ -178,7 +178,6 @@ class _FollowEpoch(RouteEpochRecovery):
         self.capture_config = capture_config
         self.successor_since = None
         self.successor_stop = ParkedWindow()
-        self.last_follow_prefix = ()
         self.leader_stop = ParkedWindow()
         self.final_stop = ParkedWindow()
         self.leader_id = None
@@ -321,8 +320,8 @@ class _FollowEpoch(RouteEpochRecovery):
             return self._stop(msg, st, now, "后继路口未获得连续的新路线和驻车证据")
         control = self._safe_control(msg, st)
         prefix = self._prefix(msg)
-        self.successor_stop.add(now, st, bool(prefix) and prefix != self.last_follow_prefix
-                                and self._park_feedback(msg, st), float(msg.scene_status.used_time))
+        raw_clock = float(msg.scene_status.used_time)
+        self.successor_stop.add(now, st, bool(prefix) and self._park_feedback(msg, st), raw_clock)
         if not self.successor_stop.ready(.30, 5):
             return TaskOutput(control, note="后继元素已确认，等待新路线与连续驻车反馈")
         readiness, reason = junction.entry._entry_geometry(task, msg, st)
@@ -335,6 +334,23 @@ class _FollowEpoch(RouteEpochRecovery):
                 junction.signal.path, junction.signal.goal, junction.signal.sp, static=task.static)
         self.evidence["state"] = junction.evidence["state"]
         return output
+
+    def _natural_successor_section(self, task, successor):
+        section = self._locate_route(task.sections, successor)
+        if section is None:
+            return None
+        index, path, start, end = section
+        # Natural transitions can be acknowledged before the original stopping
+        # point reaches the successor's nominal spawn. Keep the verified overlap.
+        lead_in = max(0.0, start - 3.0)
+        for _, pose in _samples(path, lead_in, start, .25):
+            station, error, yaw = self.follower.path.project(*pose[:2])
+            if (abs(error) > .60 or math.dist(self.follower.path.point_at(station), pose[:2]) > .60
+                    or abs(_angle_difference(pose[2], yaw)) > math.radians(12)
+                    or not self.marking.pose_safe(self.body.corners(*pose), self.body, pose,
+                                                  on_approach=True, margin=self.marking.plan_margin)):
+                return section
+        return index, path, lead_in, end
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         if self.follower is None:
@@ -351,7 +367,7 @@ class _FollowEpoch(RouteEpochRecovery):
                 successor = task.elements[next_index]
                 if (self.mode == L4_FOLLOW_REUSE_JUNCTION and successor.name == "十字路口通行"
                         and self.capture_config is not None):
-                    section = self._locate_route(task.sections, successor)
+                    section = self._natural_successor_section(task, successor)
                     if section is not None:
                         self.junction = L5GuardedJunctionSurvey()
                         self.junction.target_index = self.junction.entry.target_index = next_index
@@ -389,7 +405,6 @@ class _FollowEpoch(RouteEpochRecovery):
         if (not live_prefix or math.dist((st.x, st.y), live_prefix[0][:2]) > 3.0 or
                 any(abs(self.follower.path.project(*point[:2])[1]) > .60 for point in live_prefix[:3])):
             return self._stop(msg, st, now, "当前SDK跟车轨迹不再覆盖现场位姿")
-        self.last_follow_prefix = live_prefix
 
         lead = self._guarded_leader(msg, local, stop_distance)
         if self.drive_at is None:
