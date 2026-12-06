@@ -16,6 +16,7 @@ SPACING_M = .25
 BLEND_M = 8.0
 SMOOTH_SIGMA_M = 2.1
 PLANNED_VELOCITY_MPS = 5.65
+STRAIGHT_TRIAL_VELOCITY_MPS = 30. / 3.6
 COMFORT_LATERAL_MPS2 = 1.0
 TURN_SPEED_RESPONSE_S = .65
 TRACKING_ROOM_PROBE_M = .24
@@ -23,7 +24,8 @@ TRACKING_CENTER_SHIFT_M = .20
 
 
 class L4TurnProfile:
-    def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed):
+    def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed, *,
+                 straight_ceiling=PLANNED_VELOCITY_MPS):
         _, raw_path, start, end = section
         self.start, self.end = start, end
         count = max(1, math.ceil((end - start) / SPACING_M))
@@ -56,7 +58,8 @@ class L4TurnProfile:
         self.cumulative = np.array(self.path.cum)
         self.intervals = self._excluded_intervals(self.station, self.guarded)
         baseline_caps = [baseline_speed(s) for s in self.station]
-        self.speed = self._speed_envelope(params, baseline_caps, state)
+        self.straight_ceiling = straight_ceiling
+        self.speed = self._speed_envelope(params, baseline_caps, state, straight_ceiling=straight_ceiling)
         predicted_time = self.travel_time(self.cumulative, self.speed)
         if not math.isfinite(predicted_time):
             raise ValueError("The route has no finite speed through a checked interval")
@@ -67,6 +70,7 @@ class L4TurnProfile:
             "tracking_room_adjustment_m": round(tracking_shift, 3),
             "baseline_intervals_m": self.intervals,
             "planned_speed_ceiling_mps": round(float(max(self.speed)), 3),
+            "straight_speed_ceiling_mps": round(straight_ceiling, 3),
             "comfort_lateral_cap_mps2": min(params.a_lat_max, COMFORT_LATERAL_MPS2),
             "turn_speed_response_s": TURN_SPEED_RESPONSE_S,
             "baseline_command_time_s": round(self.travel_time(self.station, baseline_caps), 3),
@@ -112,15 +116,21 @@ class L4TurnProfile:
             result.append([round(float(stations[a]), 3), round(float(stations[b]), 3)])
         return result
 
-    def _speed_envelope(self, params, baseline_caps, state):
+    def _speed_envelope(self, params, baseline_caps, state, *, straight_ceiling=PLANNED_VELOCITY_MPS):
         squares = []
-        comfort = np.full(len(self.cumulative), PLANNED_VELOCITY_MPS**2)
+        curvature = np.array([max(abs(self.geometry.curvature_at(local, w))
+                                  for w in (1.35, params.smooth_window, 3.6)) if guarded else math.inf
+                              for local, guarded in zip(self.cumulative, self.guarded)])
+        straight = self.guarded & (curvature <= .005)
+        ds = np.diff(self.cumulative)
+        clearance_from_bend = distance_transform_edt(straight) * float(np.median(ds))
+        ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)
+        comfort = ceilings**2
         for i, (baseline, local, guarded) in enumerate(zip(baseline_caps, self.cumulative, self.guarded)):
             if guarded:
-                curvature = max(abs(self.geometry.curvature_at(local, w))
-                                for w in (1.35, params.smooth_window, 3.6))
-                cap = min(PLANNED_VELOCITY_MPS, math.sqrt(params.a_lat_max / max(1e-9, curvature)))
-                comfort[i] = min(comfort[i], min(params.a_lat_max, COMFORT_LATERAL_MPS2) / max(1e-9, curvature))
+                curve = max(1e-9, curvature[i])
+                cap = min(ceilings[i], math.sqrt(params.a_lat_max / curve))
+                comfort[i] = min(comfort[i], min(params.a_lat_max, COMFORT_LATERAL_MPS2) / curve)
                 pose = self.guard.route_pose(self.path, state, local)
                 limit = self._swept_stop_cap(pose, cap)**2
             else:
@@ -135,7 +145,6 @@ class L4TurnProfile:
         preview = np.interp(preview_s, self.cumulative, comfort)
         comfort = np.where(preview_allowed, np.minimum(comfort, preview), comfort)
         squares = np.where(self.guarded, np.minimum(squares, comfort), squares)
-        ds = np.diff(self.cumulative)
         for i, distance in enumerate(ds, 1):
             squares[i] = min(squares[i], squares[i - 1] + 2 * params.a_lim * distance)
         for i in range(len(ds) - 1, -1, -1):

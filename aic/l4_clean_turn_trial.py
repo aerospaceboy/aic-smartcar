@@ -13,7 +13,7 @@ from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_turn_pause import TurnGuardPause
-from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS
+from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
 from .path_tools import AdaptivePurePursuit
 from .route_epoch_recovery import ParkedWindow
@@ -168,7 +168,7 @@ class PreturnThrottleFeedback:
         return None
 
 
-def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
+def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt, actuator_limit=P.THR_MAX):
     cruise_eligible = (out.vc.gear == GearMode.DRIVE and feedback.gear == GearMode.DRIVE
                        and out.gap is None and out.vc.brake == 0. and feedback.brake < .01
                        and out.vc.throttle >= P.THR_DEAD and st.v >= 4.0 and abs(st.a) < 1.25
@@ -176,7 +176,7 @@ def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
     if not cruise_eligible:
         return 0.
     deficit = max(0., out.v_target - st.v - .12)
-    desired = min(.004, P.THR_MAX - out.vc.throttle, .012 * deficit)
+    desired = min(.004 + actuator_limit - P.THR_MAX, actuator_limit - out.vc.throttle, .012 * deficit)
     return max(0., min(desired, previous_trim + .004 * dt))
 
 
@@ -198,11 +198,12 @@ class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
-                 rolling_backlog_recovery=False, verify_preturn_freshness=False):
+                 rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False):
         super().__init__(path, goal, sp, static=static)
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
         self.rolling_backlog_recovery = rolling_backlog_recovery
+        self.straight_speed_trial = straight_speed_trial
         self.preturn_freshness = PreturnThrottleFeedback() if verify_preturn_freshness else None
         self.rolling_fresh = None
         self.rolling_brake = None
@@ -241,7 +242,9 @@ class L4CleanTurnTrial(ContinuousTask):
         guard = ForwardEnvelope(static, VehicleFootprint(P.VEH_LEN, P.VEH_W))
         baseline_speed = super()._route_speed_command
         try:
-            self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0])
+            ceiling = STRAIGHT_TRIAL_VELOCITY_MPS if straight_speed_trial else PLANNED_VELOCITY_MPS
+            self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0],
+                                         straight_ceiling=ceiling)
         except ValueError as exc:
             self.route_trial["refusal"] = str(exc)
         else:
@@ -327,10 +330,11 @@ class L4CleanTurnTrial(ContinuousTask):
             return self._hold(msg, st, "turn_vehicle_dimensions_changed")
         if not all(map(math.isfinite, (st.s, st.x, st.y, st.yaw, st.v, st.a, dt))) or dt <= 0.:
             return self._hold(msg, st, "turn_pose_unavailable")
-        if st.v > PLANNED_VELOCITY_MPS + .20:
+        guarded = self.profile.is_guarded_ahead(st)
+        ceiling = self.profile.straight_ceiling if guarded else PLANNED_VELOCITY_MPS
+        if st.v > ceiling + .20:
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
-        guarded = self.profile.is_guarded_ahead(st)
         if (not guarded and self.guard_pause is None and self.backlog_recovery.since is None
                 and self.restart_progress is None):
             self.trim = 0.
@@ -384,11 +388,16 @@ class L4CleanTurnTrial(ContinuousTask):
             self._track_falling_speed_cap(out, st, car, dt)
         if self.rolling_brake is not None:
             self._release_rolling_brake(out, car, dt)
-        self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt,
+        actuator_limit = P.THR_MAX
+        if (self.straight_speed_trial and out.v_target > PLANNED_VELOCITY_MPS + .1
+                and out.v_target <= self.clearance_cap and st.v >= 4.4 and abs(st.a) < .8
+                and self.profile.geometry.max_curvature_ahead(local.s, 15.) <= .005):
+            actuator_limit = .034
+        self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt, actuator_limit=actuator_limit,
                                          curvature=self.profile.geometry.max_curvature_ahead(local.s, 7.0))
         if self.trim > 0.:
             self.route_trial["trim_frames"] += 1
-            out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
+            out.vc.throttle = min(actuator_limit, out.vc.throttle + self.trim)
         return out
 
     def _track_falling_speed_cap(self, out, st, car, dt):

@@ -72,6 +72,8 @@ def main():
                         help="Allow safe rolling recovery after a verified transient SDK backlog")
     parser.add_argument("--verify-preturn-freshness", action="store_true",
                         help="Check a bounded throttle response before entering the L4 turn")
+    parser.add_argument("--straight-30", action="store_true",
+                        help="Try a 30 km/h target on verified straights with the measured-pose cap active")
     args = parser.parse_args()
     if args.track_speed_cap and not args.clean_turn:
         parser.error("--track-speed-cap requires --clean-turn")
@@ -79,6 +81,8 @@ def main():
         parser.error("--track-clearance-cap requires --track-speed-cap")
     if (args.rolling_backlog_recovery or args.verify_preturn_freshness) and not args.clean_turn:
         parser.error("L4 telemetry recovery options require --clean-turn")
+    if args.straight_30 and not args.track_clearance_cap:
+        parser.error("--straight-30 requires --track-clearance-cap")
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(main / "tools"))
     from unified_regression_queue import (
@@ -123,6 +127,8 @@ def main():
             env["AIC_L4_ROLLING_BACKLOG"] = "1"
         if args.verify_preturn_freshness:
             env["AIC_L4_PRETURN_FRESHNESS"] = "1"
+        if args.straight_30:
+            env["AIC_L4_STRAIGHT_30"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

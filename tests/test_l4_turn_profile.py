@@ -98,6 +98,24 @@ def test_measured_pose_cap_allows_nonzero_speed_with_finite_braking_room():
     assert guard.approach_speed_cap(st, 1.) == 1.
 
 
+def test_straight_speed_trial_still_decels_before_a_certified_bend():
+    from aic.l4_turn_profile import STRAIGHT_TRIAL_VELOCITY_MPS
+
+    plan = L4TurnProfile.__new__(L4TurnProfile)
+    plan.path = _Path([(float(i), 0.) for i in range(161)])
+    plan.cumulative = np.asarray(plan.path.cum)
+    plan.guarded = (plan.cumulative > 0.) & (plan.cumulative < 156.)
+    plan.geometry = SimpleNamespace(curvature_at=lambda s, _window: .14 if 90 <= s <= 98 else 0.)
+    plan.guard = SimpleNamespace(route_pose=PublicCorridor.route_pose, straight_sweep_clear=lambda *_: True)
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 160., 0.)
+    params = SceneParams(v_cruise=5.3, a_lat_max=1.5)
+    baseline = plan._speed_envelope(params, [5.3] * 161, st)
+    trial = plan._speed_envelope(params, [5.3] * 161, st, straight_ceiling=STRAIGHT_TRIAL_VELOCITY_MPS)
+    assert trial[50] >= 8.3
+    assert trial[86] < 5.65 and trial[91] == baseline[91]
+    assert np.all(trial[~plan.guarded] <= 5.3)
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)
