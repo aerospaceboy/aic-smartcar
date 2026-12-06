@@ -1,0 +1,68 @@
+{
+  "runs": [
+    {
+      "run": "20261206_140138_949246_vla_IllegalParkingDetection",
+      "source": "logs/zero-score-stop-fix-ce5ae15/vla-closer-retest-parking-20261206-140138/logs/vla/20261206_140138_949246_vla_IllegalParkingDetection/summary.json",
+      "sdk_time_s": [
+        0.268062,
+        0.3013955
+      ],
+      "dt_s": 0.03333349999999996,
+      "reported_speed_mps": [
+        0.152,
+        -0.131
+      ],
+      "delta_speed_divided_by_sdk_dt_mps2": -8.48995755021226,
+      "horizontal_change_in_logged_gnss_m": 0.0,
+      "reported_feedback_gear": [
+        "DRIVE",
+        "DRIVE"
+      ],
+      "prior_sent_control": {
+        "gear": "PARKING",
+        "throttle": 0.0,
+        "brake": 0.0
+      },
+      "feedback_brake": [
+        1.0,
+        1.0
+      ],
+      "acceleration_gate_rejection_time_s": 0.502449036,
+      "first_positive_throttle": null
+    },
+    {
+      "run": "20261206_140029_332512_vla_IllegalParkingDetection",
+      "source": "logs/zero-score-stop-fix-ce5ae15/vla-closer-view-parking-20261206-140028/logs/vla/20261206_140029_332512_vla_IllegalParkingDetection/summary.json",
+      "sdk_time_s": [
+        0.2000029,
+        0.233530089
+      ],
+      "dt_s": 0.033527188999999985,
+      "reported_speed_mps": [
+        -0.087,
+        0.235
+      ],
+      "delta_speed_divided_by_sdk_dt_mps2": 9.604145459376273,
+      "horizontal_change_in_logged_gnss_m": 0.0030000000000000027,
+      "reported_feedback_gear": [
+        "DRIVE",
+        "DRIVE"
+      ],
+      "prior_sent_control": {
+        "gear": "PARKING",
+        "throttle": 0.0,
+        "brake": 0.0
+      },
+      "feedback_brake": [
+        1.0,
+        1.0
+      ],
+      "acceleration_gate_rejection_time_s": 0.53691566,
+      "first_positive_throttle": null
+    }
+  ],
+  "code_reference": "a1dac2a:aic/vla_observe.py",
+  "finding": "The maximum includes samples in wait_visual, the approach rejects at the first armed frame, and PlainLaunchObservation has not sent forward gear or positive throttle. The reported derivatives are preserved.",
+  "known_limit": "The archived GNSS xy rounds to millimeters. Same-frame unrounded independent body motion is unavailable in these two runs. No evidence proves a time-unit/interface defect.",
+  "disposition": "Keep the acceleration protection and 0.007 candidate. Require simulator confirmation of the initial speed channel or an independently supplied safe initialization approach before a new motion trial."
+}

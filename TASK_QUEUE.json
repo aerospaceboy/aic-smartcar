@@ -2247,6 +2247,18 @@
     "historical_confirmed_training_points": 4720,
     "new_confirmed_training_points": 0,
     "freeze_08": true,
-    "next": "L4 已完成远位取景。进向仍无法确认，后续用参赛队独立的放行或跳关及安全接管候选。VLA 两轮在首次给油前被真实加速度保护拦住，保留保护，等待独立巡检和起步改进。"
+    "next": "见后续路线切换 zero_score_route_switch_1e21e9c。"
+  },
+  "zero_score_route_switch_1e21e9c": {
+    "status": "offline_checks_complete_awaiting_live_authorization_and_team_candidates",
+    "historical_confirmed_training_points": 4720,
+    "new_confirmed_training_points": 0,
+    "real_runs": 0,
+    "freeze_08": true,
+    "archive": "logs/zero-score-route-switch-1e21e9c",
+    "transport_fix": "1414fe0",
+    "l4_candidate": "f25b9c8",
+    "l5_candidate": "6eafbcb",
+    "next": "实跑须等明确授权。L4/L5 优先测试队员独立跳关或通行决定下的发送、重定位、旧状态重置与结算。14/15等待独立联合轨迹。23保持物理路缘与安全净空，25冻结旧取景，VLA保留原加速度保护。"
   }
 }

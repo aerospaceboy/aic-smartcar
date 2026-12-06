@@ -1,0 +1,49 @@
+{
+  "scene15": {
+    "run": "103440_fuzalukuangchaoche_r1",
+    "sha256": "da35121160601a781685fbf5e3d2011deb2af379ea79018227a670fd6de8ec92",
+    "observed_frames": 389,
+    "array_order_checks": [
+      {
+        "array_order": "recorded",
+        "retained_physical_tracks": 3,
+        "renumbering_or_identity_break_frames": 0,
+        "max_world_velocity_delta_vs_recorded_order_mps": 0.0,
+        "sampled_vehicle_velocity_vectors": 972
+      },
+      {
+        "array_order": "reversed_each_frame",
+        "retained_physical_tracks": 3,
+        "renumbering_or_identity_break_frames": 0,
+        "max_world_velocity_delta_vs_recorded_order_mps": 0.0,
+        "sampled_vehicle_velocity_vectors": 972
+      },
+      {
+        "array_order": "alternating_each_frame",
+        "retained_physical_tracks": 3,
+        "renumbering_or_identity_break_frames": 0,
+        "max_world_velocity_delta_vs_recorded_order_mps": 0.0,
+        "sampled_vehicle_velocity_vectors": 972
+      }
+    ]
+  },
+  "scene14": [
+    {
+      "id": "102654_zuocechedaochaoche_r1",
+      "sha256": "3af282c7df45e547f683e1d48f53e6869618700ae0def383c3a8dc8696a7d76d",
+      "first_measured_lead_presence_s": 2.875777,
+      "lead_gap_at_first_measured_presence_m": 33.62500000000001,
+      "raw_independent_traffic_footprints_in_probe_supplied": false
+    },
+    {
+      "id": "102806_zuocechedaochaoche_r1",
+      "sha256": "35f5925774c36c9e9b29c50daaccc5279cf830024a8ce870998741244e1d3b2b",
+      "first_measured_lead_presence_s": 2.87449813,
+      "lead_gap_at_first_measured_presence_m": 33.16700000000001,
+      "raw_independent_traffic_footprints_in_probe_supplied": false
+    }
+  ],
+  "team_independent_candidate_available": false,
+  "live_test": false,
+  "scope": "Only existing perception association and observed inputs were checked. No new maneuver, threshold, path or safety release."
+}

@@ -1,0 +1,90 @@
+{
+  "historical_runs": {
+    "165245_lianxu2_r1": {
+      "source_files_verified": 30,
+      "revision": "992e04a826291cd450125373cdb32ce348d0e6a3",
+      "participant_ui_score": 520.0,
+      "sdk_end": "platform_end",
+      "sent_request_markers": [
+        "request_frame_send_completed"
+      ],
+      "skips_with_observed_next_element": [],
+      "end_state": "terminal_platform_end_observed"
+    },
+    "174404_lianxu3_r1": {
+      "source_files_verified": 33,
+      "revision": "6b7c5741b49f80d25359d53fd11a368ba8049d7d",
+      "participant_ui_score": 440,
+      "sdk_end": "platform_end",
+      "sent_request_markers": [
+        "request_frame_send_completed",
+        "second_skip_frame_send_completed",
+        "lane_skip_frame_send_completed",
+        "terminal_skip_frame_send_completed"
+      ],
+      "skips_with_observed_next_element": [
+        3,
+        4,
+        7
+      ],
+      "end_state": "terminal_platform_end_observed",
+      "first_ack_retains_pre_request_location": true,
+      "arrival_residual_speed_mps": 7.733,
+      "ramp_handoff_drive_source": "existing controller",
+      "ramp_handoff_gear": "PARKING",
+      "ramp_handoff_speed_mps": -0.006
+    }
+  },
+  "offline_sdk": {
+    "sockets_opened": 0,
+    "records": [
+      {
+        "park": true,
+        "skip_counter": 1,
+        "retry_counter": 0
+      },
+      {
+        "park": true,
+        "skip_counter": 1,
+        "retry_counter": 0
+      },
+      {
+        "park": true,
+        "skip_counter": 1,
+        "retry_counter": 1
+      }
+    ]
+  },
+  "transferable_transport": "Successful set_vehicle_control return precedes response matching. Intermediate transitions also need relocated stopped pose, new route and a reset projection/PP/longitudinal state.",
+  "decision_policy": "Historical L3 hard-codes scenario element indices. No authorized independent L4/L5 skip or release rule was supplied.",
+  "whole_scene_live_validation": false,
+  "transport_fix": "1414fe0",
+  "isolated_candidates": {
+    "L4": {
+      "revision": "f25b9c8",
+      "targeted_offline_checks": 46
+    },
+    "L5": {
+      "revision": "6eafbcb",
+      "targeted_offline_checks": 39
+    }
+  },
+  "controller_state": {
+    "reset_at_verified_L3_handoff": [
+      "projection and heading",
+      "last pose",
+      "failure and stall timers",
+      "pure pursuit",
+      "longitudinal controller"
+    ],
+    "unchanged": [
+      "cumulative scene time",
+      "previous public speed limit until a replacement is read"
+    ],
+    "note": "Do not remove a still-applicable restriction when relocating. Controller and score behavior are unchanged."
+  },
+  "remaining_handoffs": {
+    "L4_first_unpassed": "unbound intersection, then complex overtaking",
+    "L5_first_unpassed": "signal and exit gate, then hill parking"
+  }
+}

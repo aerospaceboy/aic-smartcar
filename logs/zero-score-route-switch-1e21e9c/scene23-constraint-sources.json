@@ -1,0 +1,19 @@
+{
+  "native_archive_image": {
+    "path": "logs/runs/141536_yixingchedaoboche_r1/04_q3_75pct.jpg",
+    "sha256": "871987899a1ab8ca878ea392cd323745c512fcc4d361d9b2f60bebbc5110591e",
+    "observation": "A raised curb is visible beside the painted stall boundary and neighboring vehicles.",
+    "metric_registration_to_sdk_side_line": false
+  },
+  "scene_sdk_border_fields": [
+    "type",
+    "path_points"
+  ],
+  "physical": "The image cannot establish the exact curb height/profile along the hypothetical alternate entrance.",
+  "marking": "SDK SIDE_LINE is type and polyline. Do not infer which parts are permitted entry space from curb appearance or from a slot polygon alone.",
+  "slot_and_engineering_guard": {
+    "archived_axis_inflated_clearance_upper_m": -0.007562128946875468,
+    "archived_terminal_audit": "logs/zero-score-real-5b04162/scene23-terminal-guard-check.json"
+  },
+  "decision": "The current full-size protected terminal set is empty. There is no trajectory search to repeat under those same conditions."
+}
