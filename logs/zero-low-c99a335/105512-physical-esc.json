@@ -1,0 +1,20 @@
+{
+  "run": "105512_lianxu4_r1",
+  "scene": "lianxu4",
+  "source_revision": "8c1e80a1fca61f319b4c9c85a03b0152fbf45b76",
+  "worktree_run_path": "F:\\aic-l4-follow-survey\\logs\\runs\\105512_lianxu4_r1",
+  "interruption": "physical_escape",
+  "candidate": "guarded-l4-follow-survey-low-cap",
+  "stage": "waiting_for_sdk_connection",
+  "transport_connected": false,
+  "frames_archived": 0,
+  "training_score": null,
+  "cleanup": {
+    "smartcar_processes": 0,
+    "listening_ports_5061_5063": 0
+  },
+  "launcher_output": [
+    "[lianxu4 r1] 监听 127.0.0.1:5061/5063，等待场景接入…"
+  ],
+  "source_launcher_sha256": "1e12ba60c6f513da8e1ca6cd94bbfd7074567aaa680488105c572693db1faa3d"
+}

@@ -2140,7 +2140,7 @@
     "routed_branch": "aerospaceboy",
     "historical_confirmed_training_points": 4720,
     "new_confirmed_training_points": 0,
-    "phase": "awaiting_guarded_follow_speed_continuation",
+    "phase": "stopped_by_physical_escape",
     "running": false,
     "active_trial": null,
     "staged_evidence": [
@@ -2173,7 +2173,7 @@
       "L4_suffix": {
         "branch": "codex/l4-follow-survey",
         "path": "F:/aic-l4-follow-survey",
-        "revision": "803dfd1"
+        "revision": "8c1e80a"
       },
       "VLA_geometry": {
         "branch": "codex/vla-staging-geometry",
@@ -2181,6 +2181,15 @@
         "revision": "c3f2b01"
       }
     },
-    "freeze_08": true
+    "freeze_08": true,
+    "continued_training_awaits_resume": true,
+    "completed_real_diagnostic_runs": 8,
+    "aborted_startups": 1,
+    "effective_settlements": 0,
+    "stable_baseline_offline_tests": 183,
+    "l4_low_cap_offline_tests": 196,
+    "last_attempt": "logs/zero-low-c99a335/105512-physical-esc.json",
+    "next": "经参赛者明确恢复后，从8c1e80a低速跟车对照重开。105512是SDK接入前的用户中止，不评估候选效果。",
+    "frozen_08_manual_confirmation": "zero_score_sprint.pending_ui"
   }
 }
