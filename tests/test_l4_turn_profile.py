@@ -138,3 +138,29 @@ def test_sdk_backlog_detects_deterioration_before_observed_late_brake():
     assert clock.observe(33.112, 33.827) > MAX_FRAME_BACKLOG_S
     assert clock.observe(35.117, 37.255) > 2.0
     assert clock.observe(37.457, 37.538) < MAX_FRAME_BACKLOG_S
+
+
+def test_transient_sdk_backlog_can_clear_without_disabling_the_stop_interlock():
+    from dataclasses import replace
+
+    from aic.l4_clean_turn_trial import FrameBacklogRecovery
+
+    recovery = FrameBacklogRecovery()
+    assert not recovery.reject(.173, 34.941)
+    st = VehicleState(-4063.688, -889.059, 0., 0., 0., 0., 101.312, 0., 668.688, 36.2)
+    assert recovery.waiting(st, .095, 36.25)
+    assert recovery.waiting(replace(st, sim_t=36.24), .058, 36.29)
+    for i in range(5):
+        t = 36.27 + i * .05
+        waiting = recovery.waiting(replace(st, sim_t=t), .058, t + .05)
+    assert not waiting
+    assert recovery.since is None
+
+
+def test_persistent_or_severe_queue_backlog_remains_terminal():
+    from aic.l4_clean_turn_trial import FrameBacklogRecovery
+
+    recurring = FrameBacklogRecovery()
+    assert not recurring.reject(.17, 10.)
+    assert recurring.reject(.22, 10.8)
+    assert FrameBacklogRecovery().reject(.51, 10.)

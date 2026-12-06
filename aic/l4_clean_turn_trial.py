@@ -16,11 +16,36 @@ from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
 from .path_tools import AdaptivePurePursuit
+from .route_epoch_recovery import ParkedWindow
 from .tasks import TaskOutput
 
 
 TURN_NAME = "连续转弯"
 MAX_FRAME_BACKLOG_S = .16
+FRESH_FRAME_BACKLOG_S = .09
+
+
+class FrameBacklogRecovery:
+    """Keep the stop latched until fresh SDK frames and a separate gear handoff."""
+
+    def __init__(self):
+        self.since = None
+        self.fresh = ParkedWindow()
+
+    def reject(self, age, now):
+        if self.since is None:
+            self.since = now
+        self.fresh = ParkedWindow()
+        return age >= .50 or now - self.since >= .75
+
+    def waiting(self, st, age, now):
+        if self.since is None:
+            return False
+        self.fresh.add(now, st, age <= FRESH_FRAME_BACKLOG_S, st.sim_t)
+        if not self.fresh.ready(.20, 5):
+            return True
+        self.since = None
+        return False
 
 
 class FrameBacklog:
@@ -63,6 +88,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.guard_pause = None
         self.rearmed_station = None
         self.frame_backlog = FrameBacklog()
+        self.backlog_recovery = FrameBacklogRecovery()
         self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer)
         turns = [(i, el) for i, el in enumerate(self.elements) if el.name == TURN_NAME]
         if len(turns) != 1:
@@ -139,15 +165,19 @@ class L4CleanTurnTrial(ContinuousTask):
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
         guarded = self.profile.is_guarded_ahead(st)
-        if not guarded and self.guard_pause is None:
+        if not guarded and self.guard_pause is None and self.backlog_recovery.since is None:
             self.trim = 0.
             return super().step(msg, st, dt)
         self.local = self.profile.state_on_profile(st) if guarded else None
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, max(.35, st.v)))
-        age = self.frame_backlog.observe(st.sim_t, time.monotonic())
+        now = time.monotonic()
+        age = self.frame_backlog.observe(st.sim_t, now)
         if age > MAX_FRAME_BACKLOG_S:
             return self._brake_stale_frame(msg, st, age)
+        if self.backlog_recovery.waiting(st, age, now):
+            # An actual footprint failure still takes precedence over telemetry jitter.
+            conflict = conflict or {"kind": "awaiting_fresh_sdk_frames"}
         if conflict is not None or self.guard_pause is not None:
             paused = self._step_guard_pause(msg, st, conflict)
             if paused is not None:
@@ -172,12 +202,16 @@ class L4CleanTurnTrial(ContinuousTask):
         return out
 
     def _brake_stale_frame(self, msg, st, age):
-        self.stop_reason = "turn_sdk_frame_stale"
-        self.route_trial["state"] = self.stop_reason
+        terminal = self.backlog_recovery.reject(age, time.monotonic())
+        if terminal:
+            self.stop_reason = "turn_sdk_frame_stale"
+        self.route_trial["state"] = self.stop_reason or "braking_for_sdk_backlog"
         self.route_trial.setdefault("first_stale_frame", {"sim_t": round(st.sim_t, 3),
                                                           "backlog_s": round(age, 3) if math.isfinite(age) else None})
+        self.route_trial["stale_brake_frames"] = self.route_trial.get("stale_brake_frames", 0) + 1
         self.trim = 0.
         self.park_since = None
+        self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
         # Old speed samples are not a basis for shifting gears or resuming.
         gear = msg.main_vehicle.gear
         return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=.13), note="遥测积压，保持当前档位安全制动")
