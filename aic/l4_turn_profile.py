@@ -1,0 +1,149 @@
+"""Geometry-checked spatial speed planning for the L4 continuous-turn experiment."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+import math
+
+import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
+
+from .continuous import _Path
+from .l4_forward_envelope import ForwardEnvelope, REACTION_S, STOP_DECEL_MPS2
+from .path_tools import PathTools, project_segment
+
+SPACING_M = .25
+BLEND_M = 8.0
+SMOOTH_SIGMA_M = 2.1
+PLANNED_VELOCITY_MPS = 5.65
+
+
+class L4TurnProfile:
+    def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed):
+        _, raw_path, start, end = section
+        self.start, self.end = start, end
+        count = max(1, math.ceil((end - start) / SPACING_M))
+        self.station = np.linspace(start, end, count + 1)
+        step = float(self.station[1] - self.station[0])
+        base = np.array([raw_path.point_at(s) for s in self.station])
+        proposed = gaussian_filter1d(base, SMOOTH_SIGMA_M / step, axis=0, mode="nearest")
+        displacement = proposed - base
+
+        available = np.ones(len(base), dtype=bool)
+        available[[0, -1]] = False
+        current = _Path(proposed.tolist())
+        available &= self._checked(current, state, guard)
+        for _ in range(3):
+            weight = np.minimum(1.0, distance_transform_edt(available) * step / BLEND_M)
+            current = _Path((base + displacement * weight[:, None]).tolist())
+            checked = self._checked(current, state, guard)
+            if np.all(checked | (weight == 0.)):
+                break
+            available &= checked
+        else:
+            raise ValueError("Smoothed reference did not pass the footprint clearance checks")
+        if not np.any(weight > 0.):
+            raise ValueError("No map-certified interval for the turn profile")
+
+        self.path = current
+        self.geometry = PathTools(current, params.smooth_window)
+        self.guarded = weight > 0.
+        self.guard = guard
+        self.cumulative = np.array(current.cum)
+        self.intervals = self._excluded_intervals(self.station, self.guarded)
+        baseline_caps = [baseline_speed(s) for s in self.station]
+        self.speed = self._speed_envelope(params, baseline_caps, state)
+        predicted_time = self.travel_time(self.cumulative, self.speed)
+        if not math.isfinite(predicted_time):
+            raise ValueError("The route has no finite speed through a checked interval")
+        self.evidence = {
+            "public_length_m": round(end - start, 3),
+            "planned_length_m": round(self.path.length, 3),
+            "max_offset_m": round(float(np.max(np.linalg.norm(displacement * weight[:, None], axis=1))), 3),
+            "baseline_intervals_m": self.intervals,
+            "planned_speed_ceiling_mps": round(float(max(self.speed)), 3),
+            "baseline_command_time_s": round(self.travel_time(self.station, baseline_caps), 3),
+            "planned_time_s": round(predicted_time, 3),
+            "live_profile_frames": 0,
+        }
+
+    @staticmethod
+    def _checked(path, state, guard):
+        return np.array([guard.legal_footprint(guard.route_pose(path, state, s)) for s in path.cum])
+
+    @staticmethod
+    def _excluded_intervals(stations, guarded):
+        result = []
+        beginnings = np.flatnonzero(~guarded & np.r_[True, guarded[:-1]])
+        endings = np.flatnonzero(~guarded & np.r_[guarded[1:], True])
+        for a, b in zip(beginnings, endings):
+            result.append([round(float(stations[a]), 3), round(float(stations[b]), 3)])
+        return result
+
+    def _speed_envelope(self, params, baseline_caps, state):
+        squares = []
+        for baseline, local, guarded in zip(baseline_caps, self.cumulative, self.guarded):
+            if guarded:
+                curvature = max(abs(self.geometry.curvature_at(local, w))
+                                for w in (1.35, params.smooth_window, 3.6))
+                cap = min(PLANNED_VELOCITY_MPS, math.sqrt(params.a_lat_max / max(1e-9, curvature)))
+                pose = self.guard.route_pose(self.path, state, local)
+                limit = self._swept_stop_cap(pose, cap)**2
+            else:
+                limit = baseline**2
+            squares.append(limit)
+        ds = np.diff(self.cumulative)
+        for i, distance in enumerate(ds, 1):
+            squares[i] = min(squares[i], squares[i - 1] + 2 * params.a_lim * distance)
+        for i in range(len(ds) - 1, -1, -1):
+            squares[i] = min(squares[i], squares[i + 1] + 2 * params.a_dec * ds[i])
+        return np.sqrt(squares)
+
+    def _swept_stop_cap(self, pose, cap):
+        def room(speed):
+            distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
+            return self.guard.straight_sweep_clear(pose, distance)
+
+        if room(cap):
+            return cap
+        lower, upper = 0., cap
+        for _ in range(6):
+            mid = (lower + upper) / 2
+            if room(mid):
+                lower = mid
+            else:
+                upper = mid
+        return lower
+
+    @staticmethod
+    def travel_time(stations, speeds):
+        return sum(2 * (b - a) / (u + v) if u + v > 0 else math.inf
+                   for a, b, u, v in zip(stations, stations[1:], speeds, speeds[1:]))
+
+    def limit_at(self, station):
+        return float(np.interp(station, self.station, self.speed))
+
+    def is_guarded_ahead(self, st):
+        speed = max(.35, st.v)
+        distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2) + .75
+        if not self.start <= st.s or st.s + distance >= self.end:
+            return False
+        first = int(np.searchsorted(self.station, st.s, side="right")) - 1
+        last = int(np.searchsorted(self.station, st.s + distance))
+        return bool(np.all(self.guarded[first:last + 1]))
+
+    def state_on_profile(self, st):
+        if not self.start <= st.s < self.end:
+            return None
+        i = int(np.searchsorted(self.station, st.s, side="right")) - 1
+        if not (self.guarded[i] and self.guarded[i + 1]):
+            return None
+        expected = float(np.interp(st.s, self.station, self.cumulative))
+        limit = float(self.cumulative[-1])
+        pose = project_segment(self.path, st.x, st.y, max(0., expected - 1.4), min(limit, expected + 2.4))
+        if pose is None:
+            return None
+        s, e, yaw = pose
+        if abs(e) > .55 or abs((st.yaw - yaw + math.pi) % (2 * math.pi) - math.pi) > math.radians(15):
+            return None
+        return replace(st, s=s, e=e)

@@ -50,18 +50,29 @@ class ForwardEnvelope:
         return min(matches)[1:] if matches else None
 
     def legal_footprint(self, st):
-        # RoadObservations receives a prospective footprint here. The runner's
-        # independent instance continues to report only actual frame overlaps.
-        if self.lane_at(st) is None or self.lines.observe(SimpleNamespace(main_vehicle=self.line_car), st):
+        return self.lane_at(st) is not None and self._clear_lines(st, self.line_car)
+
+    def straight_sweep_clear(self, st, distance):
+        forward_x, forward_y = math.cos(st.yaw), math.sin(st.yaw)
+        end = replace(st, x=st.x + distance * forward_x, y=st.y + distance * forward_y)
+        if self.lane_at(end) is None:
+            return False
+        center = replace(st, x=st.x + .5 * distance * forward_x, y=st.y + .5 * distance * forward_y)
+        body = SimpleNamespace(length=self.line_car.length + distance, width=self.line_car.width)
+        return self._clear_lines(center, body)
+
+    def _clear_lines(self, st, footprint):
+        # Prospective checks have their own observer, separate from actual telemetry.
+        if self.lines.observe(SimpleNamespace(main_vehicle=footprint), st):
             return False
         pose = st.x, st.y, st.yaw
-        radius = math.hypot(self.line_car.length / 2, self.line_car.width / 2)
+        radius = math.hypot(footprint.length / 2, footprint.width / 2)
         for ax, ay, bx, by in self.stop_lines:
             if (not min(ax, bx) - radius <= st.x <= max(ax, bx) + radius
                     or not min(ay, by) - radius <= st.y <= max(ay, by) + radius):
                 continue
             first, last = to_local(pose, ((ax, ay), (bx, by)))
-            if _segment_hits_box((*first, *last), self.line_car.length / 2, self.line_car.width / 2):
+            if _segment_hits_box((*first, *last), footprint.length / 2, footprint.width / 2):
                 return False
         return True
 

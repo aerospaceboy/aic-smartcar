@@ -166,6 +166,7 @@ class SceneSession:
     settlement_wait: float = 8.0
     continuous_recovery: str | None = None
     signal25_diagnostics: bool = False
+    l4_clean_turn: bool = False
 
     def run(self, rnd: int = 1) -> dict[str, Any]:
         from .continuous import (
@@ -178,6 +179,9 @@ class SceneSession:
             raise ValueError(f"连续泊车候选 {self.task_key} 仅用于 {expected_scene}")
         if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
             raise ValueError("停止线诊断仅用于场景25的停车等待候选")
+        if self.l4_clean_turn and (self.scene_key != "lianxu4" or self.task_key not in ("", "lianxu4")
+                                   or self.continuous_recovery is not None):
+            raise ValueError("L4 clean-turn research requires the original L4 task without SDK skips")
         recovery = junction_survey = None
         if self.continuous_recovery == "terminal-skip":
             if (self.scene_key, self.task_key) != ("lianxu2", L2_PARK_AUDIT_KEY):
@@ -230,6 +234,7 @@ class SceneSession:
                         "requested_timeout_s": self.timeout, "settlement_wait_s": self.settlement_wait,
                         "continuous_recovery": self.continuous_recovery,
                         "signal25_diagnostics": self.signal25_diagnostics,
+                        "l4_clean_turn": self.l4_clean_turn,
                         "signal25_phase_capture": os.getenv("AIC_SIGNAL25_PHASE_CAPTURE") == "1",
                         "result_audit": os.getenv("AIC_RESULT_AUDIT") == "1"}
         started = time.time()
@@ -253,8 +258,14 @@ class SceneSession:
         goal = sub.end_point
         path = build_path(static, goal)
         task_key = self.task_key or self.scene_key
-        task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
-                          if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
+        if self.l4_clean_turn:
+            from .l4_clean_turn_trial import L4CleanTurnTrial
+
+            task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static)
+        elif expected_scene is not None:
+            task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
+        else:
+            task = build_task(task_key, path, goal, self.sp, static=static)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)

@@ -48,6 +48,7 @@ def main() -> int:
                                                             "l3-guarded-recovery", "l5-junction-survey", *ROUTE_EPOCH_MODES,
                                                             *L4_FOLLOW_SURVEY_CAPS),
                     help="连续道路训练诊断，包括L2末项结算、L3安全续驶与L5路口驻车取证")
+    ap.add_argument("--l4-clean-turn", action="store_true", help="L4连续转弯不跳关的专项训练实验")
     ap.add_argument("--signal25-diagnostics", action="store_true", help="保存场景25的公开灯态、障碍和停稳后相机图像")
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
     ap.add_argument("--launch-mode", choices=("pulse", "plain"), help="单次运行的起步策略")
@@ -87,6 +88,10 @@ def main() -> int:
         elif a.scene not in CONTINUOUS_KEYS or a.task not in ("", a.scene) or a.rounds != 1:
             ap.error("恢复诊断仅用于原始连续场景且只运行一轮")
         a.no_record = True
+    if a.l4_clean_turn:
+        if a.scene != "lianxu4" or a.task not in ("", a.scene) or a.continuous_recovery_probe or a.rounds != 1:
+            ap.error("L4连续转弯实验只用于原始L4的单轮不跳关训练")
+        a.no_record = True
     if a.signal25_diagnostics:
         if a.scene != "lvdengjinxing" or a.task != "signal-wait-25" or a.rounds != 1:
             ap.error("停止线诊断仅用于场景25停车等待候选，且只运行一轮")
@@ -107,7 +112,8 @@ def main() -> int:
         for i in range(a.rounds):
             sess = SceneSession(scene_key=a.scene, task_key=a.task, sp=sp,
                                 auto_launch=not a.no_launch, timeout=a.timeout, tag=a.tag, settlement_wait=a.settlement_wait,
-                                continuous_recovery=a.continuous_recovery_probe, signal25_diagnostics=a.signal25_diagnostics)
+                                continuous_recovery=a.continuous_recovery_probe, signal25_diagnostics=a.signal25_diagnostics,
+                                l4_clean_turn=a.l4_clean_turn)
             res = sess.run(rnd=i + 1)
             if not a.no_record:
                 report.record(res)

@@ -19,6 +19,7 @@ STARTUP_WALL_S = 75
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main-repo", type=Path, required=True)
+    parser.add_argument("--clean-turn", action="store_true", help="Evaluate the separate L4 no-skip turn trial")
     parser.add_argument("--authorized-training", action="store_true")
     args = parser.parse_args()
     main = args.main_repo.resolve(strict=True)
@@ -33,6 +34,9 @@ def main():
         "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "18",
         "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l4-settlement-research",
     ]
+    if args.clean_turn:
+        argv[2:4] = ["--l4-clean-turn"]
+        argv[-1] = "l4-clean-turn-research"
     row = {"scene": "lianxu4", "task": "lianxu4", "argv": argv}
     if not args.authorized_training:
         subprocess.run(child_argv(row, live=False), cwd=CANDIDATE, check=True)
