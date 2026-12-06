@@ -26,6 +26,8 @@ FRESH_FRAME_BACKLOG_S = .09
 TURN_TRACKING_STEER_GAIN = 6.0
 RESTART_SPEED_MPS = 1.2
 RESTART_STEER_LIMIT = .35
+PRETURN_COAST_THROTTLE = .014
+PRETURN_AGE_WARNING_S = .10
 
 
 class FrameBacklogRecovery:
@@ -93,7 +95,7 @@ class FrameBacklog:
         self.best_offset = min(self.best_offset, offset)
         return offset - self.best_offset
 
-    def bound_with_brake_feedback(self, sim_t, sent_at):
+    def bound_with_fresh_feedback(self, sim_t, sent_at):
         # The matching report can have been generated no earlier than the
         # command. Use the full wall-time exchange as its age upper bound.
         self.best_offset = sent_at - sim_t
@@ -130,6 +132,42 @@ class BacklogBrakeFeedback:
         return None
 
 
+class PreturnThrottleFeedback:
+    """A short lift of an existing pedal command can confirm fresh feedback."""
+
+    def __init__(self):
+        self.held_since = None
+        self.request = None
+
+    def coast_requested(self, out, car, st, age, now):
+        if (st.v < 2.5 or out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE
+                or out.vc.brake > 0. or car.brake >= .01 or out.vc.throttle <= PRETURN_COAST_THROTTLE):
+            return False
+        return self.request is not None or (age >= PRETURN_AGE_WARNING_S and self.held_since is not None
+                                            and now - self.held_since >= .40)
+
+    def record(self, control, car, sim_t, now, *, probe):
+        if probe and self.request is None:
+            self.request = sim_t, now
+        if min(control.throttle, car.throttle) >= .020 and max(control.brake, car.brake) < .01:
+            if self.held_since is None:
+                self.held_since = now
+        else:
+            self.held_since = None
+
+    def confirmed_send_time(self, car, sim_t, now):
+        if self.request is None:
+            return None
+        prior_sim_t, sent_at = self.request
+        if not 0 <= now - sent_at <= FRESH_FRAME_BACKLOG_S:
+            self.request = None
+        elif (sim_t > prior_sim_t and car.gear == GearMode.DRIVE and car.brake < .01
+                and abs(car.throttle - PRETURN_COAST_THROTTLE) < .0005):
+            self.request = None
+            return sent_at
+        return None
+
+
 def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
     cruise_eligible = (out.vc.gear == GearMode.DRIVE and feedback.gear == GearMode.DRIVE
                        and out.gap is None and out.vc.brake == 0. and feedback.brake < .01
@@ -160,17 +198,19 @@ class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
-                 rolling_backlog_recovery=False):
+                 rolling_backlog_recovery=False, verify_preturn_freshness=False):
         super().__init__(path, goal, sp, static=static)
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
         self.rolling_backlog_recovery = rolling_backlog_recovery
+        self.preturn_freshness = PreturnThrottleFeedback() if verify_preturn_freshness else None
         self.rolling_fresh = None
         self.rolling_brake = None
         self.clearance_cap = math.inf
         self.route_trial = {"state": "profile_unavailable", "experimental": True,
                             "track_speed_cap": track_speed_cap, "track_clearance_cap": track_clearance_cap,
-                            "rolling_backlog_recovery": rolling_backlog_recovery}
+                            "rolling_backlog_recovery": rolling_backlog_recovery,
+                            "verify_preturn_freshness": verify_preturn_freshness}
         self.profile = None
         self.local = None
         self.trim = 0.
@@ -241,13 +281,24 @@ class L4CleanTurnTrial(ContinuousTask):
         self.local = None
         self.clearance_cap = math.inf
         self.frame_conflict = None
+        self.preturn_coast = False
         index = self.observed_index
         now = time.monotonic()
-        sent_at = self.backlog_brake_feedback.confirmed_send_time(msg.main_vehicle, st.sim_t, now)
-        if sent_at is not None and self.stop_reason is None and index == self.turn_index:
-            self.frame_backlog.bound_with_brake_feedback(st.sim_t, sent_at)
+        car = msg.main_vehicle
+        sent_at = self.backlog_brake_feedback.confirmed_send_time(car, st.sim_t, now)
+        if sent_at is not None and self.stop_reason in (None, "turn_sdk_frame_stale") and index == self.turn_index:
+            self.frame_backlog.bound_with_fresh_feedback(st.sim_t, sent_at)
             self.route_trial.setdefault("backlog_brake_feedback", []).append(
                 {"sim_t": round(st.sim_t, 3), "wall_response_ms": round((now - sent_at) * 1000, 3)})
+            if self.stop_reason == "turn_sdk_frame_stale":
+                self.stop_reason = None
+                self.route_trial["late_frame_latch_released_by_brake_feedback"] = round(st.sim_t, 3)
+        if self.preturn_freshness is not None:
+            sent_at = self.preturn_freshness.confirmed_send_time(car, st.sim_t, now)
+            if sent_at is not None and index is not None and index < self.turn_index:
+                self.frame_backlog.bound_with_fresh_feedback(st.sim_t, sent_at)
+                self.route_trial.setdefault("preturn_throttle_feedback", []).append(
+                    {"sim_t": round(st.sim_t, 3), "wall_response_ms": round((now - sent_at) * 1000, 3)})
         age = self.frame_backlog.observe(st.sim_t, now)
         self.frame_age_s = age
         if age > MAX_FRAME_BACKLOG_S and (index == self.turn_index or self.stop_reason == "turn_sdk_frame_stale"):
@@ -258,7 +309,13 @@ class L4CleanTurnTrial(ContinuousTask):
             return self._hold(msg, st, "turn_completed_checkpoint_observed"
                               if self.turn_index in self.elements_completed else "turn_transition_without_checkpoint")
         if index != self.turn_index:
-            return super().step(msg, st, dt)
+            out = super().step(msg, st, dt)
+            if (self.preturn_freshness is not None and index is not None and index < self.turn_index
+                    and self.preturn_freshness.coast_requested(out, car, st, age, now)):
+                self.ctrl.lon.thr = out.vc.throttle = PRETURN_COAST_THROTTLE
+                self.preturn_coast = True
+                out.note += " 入弯前核验踏板反馈"
+            return out
         if self.element_records[index].timeout_observed:
             return self._hold(msg, st, "turn_sdk_timeout")
         if self.profile is None:
@@ -358,6 +415,8 @@ class L4CleanTurnTrial(ContinuousTask):
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.backlog_brake_feedback.record_command(
             control, car, sim_t, sent_at, backlog_braking=self.backlog_recovery.since is not None)
+        if self.preturn_freshness is not None and self.observed_index is not None and self.observed_index < self.turn_index:
+            self.preturn_freshness.record(control, car, sim_t, sent_at, probe=self.preturn_coast)
 
     def _release_rolling_brake(self, out, car, dt):
         if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.v_target <= 0.:

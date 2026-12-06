@@ -261,7 +261,7 @@ def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     assert probe.confirmed_send_time(brake, 26.182, 26.441) is None
     sent = probe.confirmed_send_time(brake, 26.215, 26.466)
     assert sent == 26.426
-    clock.bound_with_brake_feedback(26.215, sent)
+    clock.bound_with_fresh_feedback(26.215, sent)
     assert 0.039 < clock.observe(26.215, 26.466) < .041
 
     probe.record_command(brake, release, 26.23, 26.48, backlog_braking=True)
@@ -269,6 +269,24 @@ def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     probe.record_command(release, release, 26.3, 26.55, backlog_braking=False)
     probe.record_command(brake, release, 27., 27.25, backlog_braking=True)
     assert probe.confirmed_send_time(brake, 27.133, 27.39) is None
+
+
+def test_preturn_freshness_probe_requires_a_sustained_pedal_and_a_new_echo():
+    from aic.l4_clean_turn_trial import PRETURN_COAST_THROTTLE, PreturnThrottleFeedback
+
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 20., 0.)
+    drive = VehicleControl(gear=GearMode.DRIVE, throttle=.026)
+    coast = VehicleControl(gear=GearMode.DRIVE, throttle=PRETURN_COAST_THROTTLE)
+    probe = PreturnThrottleFeedback()
+    out = TaskOutput(drive)
+    probe.record(drive, drive, 17., 17.05, probe=False)
+    assert not probe.coast_requested(out, drive, st, .370, 17.35)
+    assert not probe.coast_requested(out, drive, st, .075, 17.60)
+    assert probe.coast_requested(out, drive, st, .370, 17.60)
+    probe.record(coast, drive, 17.48, 17.60, probe=True)
+    assert probe.confirmed_send_time(coast, 17.48, 17.62) is None
+    assert probe.confirmed_send_time(coast, 17.513, 17.641) == 17.60
+    assert probe.confirmed_send_time(coast, 17.546, 17.661) is None
 
 
 def test_restart_steers_gently_and_parks_if_drive_feedback_yields_no_progress():
