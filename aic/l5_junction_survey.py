@@ -16,7 +16,7 @@ from .parking_maneuver import obstacle_shapes
 from .parking_parallel import ParallelRoad
 from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
 from .signal_diagnostics_25 import Signal25Diagnostics
-from .signal_wait_25 import SignalWait25Task
+from .signal_wait_25 import FRONT_STOP_BUFFER_M, SignalWait25Task
 from .tasks import TaskOutput, read_speed_limit
 
 
@@ -28,9 +28,19 @@ _OBSERVATION_SECONDS = 25.0
 class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
     """Observe one acknowledged skip, then stop before the verified L5 junction."""
 
-    def __init__(self):
+    def __init__(self, *, wide_signal_view=False):
         super().__init__()
         self.evidence.update(mode=L5_JUNCTION_SURVEY, junction_crossing_authorized=False, driving_resumed=False)
+        self.front_stop_buffer_m = 9.4 if wide_signal_view else FRONT_STOP_BUFFER_M
+        self.stationary_window = (8.0, 10.0) if wide_signal_view else (0.0, 3.0)
+        self.observation_seconds = 42.0 if wide_signal_view else _OBSERVATION_SECONDS
+        if wide_signal_view:
+            self.evidence["wide_signal_view"] = {
+                "requested_front_buffer_m": self.front_stop_buffer_m,
+                "observation_window_m": self.stationary_window,
+                "observation_seconds": self.observation_seconds,
+                "purpose": "compare lamp visibility at the more distant stationary viewpoint",
+            }
         self.entry = L3GuardedRecovery()
         self.signal = self.marking = self.capture = self._capture_input = None
         self.last_state = self.last_clock = self.stop_since = self.refusal = None
@@ -104,7 +114,8 @@ class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
             if self._capture_input is None:
                 raise ValueError("未配置第6元素本地公开证据归档")
             directory, geometry, save_image = self._capture_input
-            self.capture = Signal25Diagnostics(directory, dict(geometry, route_xy=self.signal.path.pts), save_image)
+            self.capture = Signal25Diagnostics(directory, dict(geometry, route_xy=self.signal.path.pts), save_image,
+                                               stationary_window=self.stationary_window)
         except (OSError, ValueError) as error:
             self.signal = None
             return self._finish(control, "junction_capture_unavailable", str(error))
@@ -117,7 +128,8 @@ class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
         _, global_path, lo, hi = self.target_route
         path = RoutePath(_slice(global_path, lo, hi))
         local_static = SimpleNamespace(route=[Vector3(x, y, 0.0) for x, y in path.pts], roads=task.static.roads)
-        self.signal = SignalWait25Task(path, task.elements[self.target_index].end_point, task.sp, static=local_static)
+        self.signal = SignalWait25Task(path, task.elements[self.target_index].end_point, task.sp, static=local_static,
+                                       front_stop_buffer_m=self.front_stop_buffer_m)
         local = self._state(st)
         car = msg.main_vehicle
         self.body = VehicleFootprint(car.length, car.width)
@@ -225,10 +237,11 @@ class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
             if self.stationary_sdk_since is None:
                 self.stationary_sdk_since = local.sim_t
             stationary_duration = local.sim_t - self.stationary_sdk_since
-            in_stop_window = distance is not None and 0.0 <= distance <= 3.0
+            lower, upper = self.stationary_window
+            in_stop_window = distance is not None and lower <= distance <= upper
             if stationary_duration >= 1.0 and not in_stop_window:
-                return self._hold_after_refusal(task, msg, st, now, "前车或保护使车辆在0–3米停止窗口之外停稳")
-            if stationary_duration >= _OBSERVATION_SECONDS:
+                return self._hold_after_refusal(task, msg, st, now, f"前车或保护使车辆在{lower:g}–{upper:g}米观测窗口之外停稳")
+            if stationary_duration >= self.observation_seconds:
                 self.evidence["stationary_dynamic_evidence_complete"] = True
                 return self._hold_after_refusal(task, msg, st, now, "第6动态观测窗口结束，未取得通行授权")
         else:

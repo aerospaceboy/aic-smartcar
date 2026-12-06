@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import replace
 import json
 import math
+import os
 
 from metacar import GearMode, VehicleControl
 
@@ -374,7 +375,8 @@ class _FollowEpoch(RouteEpochRecovery):
                         and self.capture_config is not None):
                     section = self._natural_successor_section(task, successor)
                     if section is not None:
-                        self.junction = L5GuardedJunctionSurvey()
+                        self.junction = L5GuardedJunctionSurvey(
+                            wide_signal_view=os.environ.get("AIC_L4_WIDE_SIGNAL_VIEW") == "1")
                         self.junction.target_index = self.junction.entry.target_index = next_index
                         self.junction.target_route = self.junction.entry.moved_route = section
                         self.junction.configure_capture(*self.capture_config)

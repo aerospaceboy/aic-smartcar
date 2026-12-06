@@ -38,8 +38,9 @@ def sdk_camera(camera):
 
 
 class Signal25Diagnostics:
-    def __init__(self, directory, geometry, save_image):
+    def __init__(self, directory, geometry, save_image, *, stationary_window=(0.0, 3.0)):
         self.directory = directory
+        self.stationary_window = stationary_window
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "geometry.json").write_text(json.dumps(geometry, ensure_ascii=False), encoding="utf-8")
         self.timeline = directory / "observations.jsonl"
@@ -88,7 +89,8 @@ class Signal25Diagnostics:
         else:
             status = f"matched_{matching[0].straight_state.name}"
 
-        stopped = front_m is not None and 0.0 <= front_m <= 3.0 and abs(state.v) <= 0.08
+        lo, hi = self.stationary_window
+        stopped = front_m is not None and lo <= front_m <= hi and abs(state.v) <= 0.08
         self.counts[status] += 1
         if stopped:
             self.counts[f"stop_window_{status}"] += 1
@@ -143,6 +145,7 @@ class Signal25Diagnostics:
     @property
     def evidence(self):
         result = {"phase_publication_frames": dict(self.counts), "samples": self.samples,
+                  "stationary_observation_window_m": self.stationary_window,
                   "stationary_camera_frames": dict(self.camera_counts),
                   "stationary_ego_images": self.images, "first_error": self.first_error}
         if self.phase_capture is not None:

@@ -55,8 +55,9 @@ class SignalWait25Task(StopTask):
     title = "25 绿灯禁行保守停车等待候选"
     manages_completion = True
 
-    def __init__(self, path, goal, sp, *, static):
+    def __init__(self, path, goal, sp, *, static, front_stop_buffer_m=FRONT_STOP_BUFFER_M):
         super().__init__(path, goal, sp)
+        self.front_stop_buffer_m = front_stop_buffer_m
         self.ctrl.lon.v_cruise = min(sp.v_cruise, APPROACH_SPEED_CAP_MPS)
         self._observer = RoadObservations(static, "lvdengjinxing")
         self._roads = {road.id: road for road in static.roads}
@@ -221,10 +222,10 @@ class SignalWait25Task(StopTask):
 
         # Forward collision protection may stop the candidate earlier than the line.
         leader = find_leader(msg, self.path, st.s)
-        self.target_s = stop_s - car.length / 2 - FRONT_STOP_BUFFER_M
+        self.target_s = stop_s - car.length / 2 - self.front_stop_buffer_m
         if leader is not None:
             gap, _, obj = leader
-            minimum = max(self.sp.gap_min, (car.length + max(0.0, obj.length)) / 2 + FRONT_STOP_BUFFER_M)
+            minimum = max(self.sp.gap_min, (car.length + max(0.0, obj.length)) / 2 + self.front_stop_buffer_m)
             self.target_s = min(self.target_s, st.s + gap - minimum)
         output = self._wait(st, dt) if self.hold is not None or self.target_s <= st.s else super().step(msg, st, dt)
         # A stop/hold does not end the training scene or stand in for an exit-clear signal.
