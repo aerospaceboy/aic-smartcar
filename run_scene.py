@@ -19,7 +19,7 @@ import time
 from aic import params, report
 from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L2_PARK_AUDIT_KEY
 from aic.params import SceneParams
-from aic.l4_follow_survey import L4_FOLLOW_SURVEY
+from aic.l4_follow_survey import L4_FOLLOW_SURVEY_CAPS
 from aic.route_epoch_recovery import RECOVERY_PAIRS, ROUTE_EPOCH_MODES
 from aic.scene import ROOT, RUNS, SceneSession
 
@@ -46,7 +46,7 @@ def main() -> int:
                     help="SDK 结束后等待自发退出的秒数")
     ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip", "skip-retry-route",
                                                             "l3-guarded-recovery", "l5-junction-survey", *ROUTE_EPOCH_MODES,
-                                                            L4_FOLLOW_SURVEY),
+                                                            *L4_FOLLOW_SURVEY_CAPS),
                     help="连续道路训练诊断，包括L2末项结算、L3安全续驶与L5路口驻车取证")
     ap.add_argument("--signal25-diagnostics", action="store_true", help="保存场景25的公开灯态、障碍和停稳后相机图像")
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
@@ -75,7 +75,7 @@ def main() -> int:
         elif a.continuous_recovery_probe == "l5-junction-survey":
             if a.scene != "lianxu5" or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("第6路口驻车取证仅用于L5原始连续道路任务且只运行一轮")
-        elif a.continuous_recovery_probe == L4_FOLLOW_SURVEY:
+        elif a.continuous_recovery_probe in L4_FOLLOW_SURVEY_CAPS:
             if a.scene != "lianxu4" or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("环岛后跟车驻车核验仅用于L4原任务单轮")
         elif a.continuous_recovery_probe in ROUTE_EPOCH_MODES:

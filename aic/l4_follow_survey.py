@@ -15,8 +15,10 @@ from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
 
 
 L4_FOLLOW_SURVEY = "guarded-l4-follow-survey"
+L4_FOLLOW_SURVEY_LOW_CAP = "guarded-l4-follow-survey-low-cap"
+L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
-_FOLLOW_CAP = 2.0
+_ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
 
 
@@ -31,10 +33,13 @@ def _samples(path, lo, hi, maximum_step):
 
 
 class L4FollowSurvey:
-    def __init__(self):
+    def __init__(self, mode=L4_FOLLOW_SURVEY):
+        self.mode = mode
         self.ring = RouteEpochRecovery("lianxu4", ROUTE_EPOCH_MODES[0])
         self.follow = None
-        self.evidence = {"mode": L4_FOLLOW_SURVEY, "state": "awaiting_initial_recovery", "sdk_calls": 0,
+        self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
+                         "maximum_commanded_speed_mps": L4_FOLLOW_SURVEY_CAPS[mode],
+                         "maximum_observed_speed_guard_mps": _ACTUAL_SPEED_MAX,
                          "roundabout_reentry": self.ring.evidence, "driving_resumed": False}
 
     @property
@@ -94,7 +99,7 @@ class L4FollowSurvey:
         if corridor is None:
             self.evidence["state"] = "successor_corridor_unverified"
             return out
-        self.follow = _FollowEpoch(body, corridor, section)
+        self.follow = _FollowEpoch(body, corridor, section, self.mode)
         self.evidence["follow_handoff"] = self.follow.evidence
         return TaskOutput(out.vc, note="环岛通道拒绝已留证，重新等待当前元素的真实驻车反馈")
 
@@ -117,17 +122,19 @@ class L4FollowSurvey:
 
 
 class _FollowEpoch(RouteEpochRecovery):
-    def __init__(self, body, corridor, section):
+    def __init__(self, body, corridor, section, mode):
         super().__init__("lianxu4", ROUTE_EPOCH_MODES[0])
         self.body, self.expected_section = body, section
         self.marking, self.lane, margin = corridor
-        self.evidence.update(mode=L4_FOLLOW_SURVEY, full_path_lane=self.lane, sampled_margin_m=margin,
-                             maximum_commanded_speed_mps=_FOLLOW_CAP, next_element_authorized=False)
+        self.cap = L4_FOLLOW_SURVEY_CAPS[mode]
+        self.posted_cap = math.inf
+        self.evidence.update(mode=mode, full_path_lane=self.lane, sampled_margin_m=margin,
+                             maximum_commanded_speed_mps=self.cap, maximum_observed_speed_guard_mps=_ACTUAL_SPEED_MAX,
+                             next_element_authorized=False)
         self.follower = None
         self.leader_stop = ParkedWindow()
         self.final_stop = ParkedWindow()
         self.leader_id = None
-        self.cap = _FOLLOW_CAP
         self.sweep = GeometricPlanner(min_clearance=_CLEARANCE)
         self.handoff_at = self.drive_at = self.last_sim = self.last_raw = None
         self.last_position = None
@@ -156,7 +163,7 @@ class _FollowEpoch(RouteEpochRecovery):
                 break
             preview_end = s
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
-                                   replace(task.sp, v_cruise=_FOLLOW_CAP))
+                                   replace(task.sp, v_cruise=self.cap))
         goal = self.follower.goal
         self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
         self.handoff_at = now
@@ -236,9 +243,10 @@ class _FollowEpoch(RouteEpochRecovery):
         self.evidence["nearest_live_checkpoint_m"] = min(distance, self.evidence.get("nearest_live_checkpoint_m", math.inf))
         posted = read_speed_limit(msg)
         if posted is not None:
-            self.cap = min(self.cap, posted * self.follower.sp.speed_ratio)
-        self.follower.ctrl.lon.v_cruise = self.cap
-        if (not -.06 <= st.v <= self.cap + .20 or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)
+            self.posted_cap = min(self.posted_cap, posted * self.follower.sp.speed_ratio)
+        observed_speed_max = min(_ACTUAL_SPEED_MAX, self.posted_cap + .20)
+        self.follower.ctrl.lon.v_cruise = min(self.cap, self.posted_cap)
+        if (not -.06 <= st.v <= observed_speed_max or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)
                 or (s > self.checkpoint_s - 4.0 and goal_ahead < stop_distance + .10)
                 or not self._can_stop(msg, st, stop_distance)):
             return self._stop(msg, st, now, "跟车速度、朝向或整车制动包络保护触发")
@@ -274,7 +282,7 @@ class _FollowEpoch(RouteEpochRecovery):
         dt = 1.0 / 30 if self.last_sim is None else st.sim_t - self.last_sim
         position = st.x, st.y
         if (not 0 < dt <= .20 or (self.last_position is not None and
-                                 math.dist(position, self.last_position) > .25 + (self.cap + .20) * dt)):
+                                 math.dist(position, self.last_position) > .25 + observed_speed_max * dt)):
             return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
         self.last_sim, self.last_position = st.sim_t, position
         out = self.follower.step(msg, local, dt)

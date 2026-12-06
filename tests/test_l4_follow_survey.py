@@ -5,7 +5,7 @@ from metacar import GearMode, ObstacleType, VehicleControl
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
-from aic.l4_follow_survey import L4FollowSurvey
+from aic.l4_follow_survey import L4_FOLLOW_SURVEY, L4_FOLLOW_SURVEY_LOW_CAP, L4FollowSurvey
 from aic.params import SceneParams
 from aic.tasks import TaskOutput
 
@@ -24,7 +24,7 @@ def _road(rid, left, right):
                 predecessor_ids=[], successor_ids=[], stop_line=[])
 
 
-def _setup(*, ring_gap=True):
+def _setup(*, ring_gap=True, mode=L4_FOLLOW_SURVEY):
     elements = [Data(name=name, start_point=_point(a), end_point=_point(b)) for name, a, b in (
         ("车辆直行", 0, 15), ("连续转弯", 16, 55), ("环岛驶入、驶出", 56, 128),
         ("车辆跟随", 129, 200), ("十字路口通行", 201, 230),
@@ -38,7 +38,7 @@ def _setup(*, ring_gap=True):
     calls = []
     api = Data(skip_level=lambda: calls.append("skip"), retry_level=lambda: calls.append("retry"),
                get_scene_static_data=lambda: static)
-    probe = L4FollowSurvey()
+    probe = L4FollowSurvey(mode)
 
     def frame(now, index, clock, x, *, trajectory_x=None, leader=None, gear=GearMode.PARKING, speed=0.0):
         task.observed_index = index
@@ -125,3 +125,18 @@ def test_replaced_leader_id_triggers_brake_even_within_same_lane():
     out = frame(1.92, 3, .84, 130.1, leader=7, gear=GearMode.DRIVE, speed=0.5)
     assert out.vc.throttle == 0 and out.vc.brake > 0
     assert "身份变化" in out.note and calls == ["skip", "skip"]
+
+
+def test_one_point_six_command_keeps_measured_two_point_two_guard():
+    probe, calls, frame = _setup(mode=L4_FOLLOW_SURVEY_LOW_CAP)
+    _arrive_follow(frame)
+    for t in (1.57, 1.64, 1.71, 1.78):
+        frame(t, 3, t - 1.08, 130, leader=5)
+    armed = frame(1.85, 3, .77, 130, leader=5, gear=GearMode.DRIVE)
+    assert 0 < armed.v_target <= 1.6
+    below_guard = frame(1.95, 3, .87, 130.22, leader=5, gear=GearMode.DRIVE, speed=2.20)
+    assert not below_guard.note.startswith("跟车速度") and below_guard.v_target <= 1.6
+    assert probe.follow.stop_reason is None
+    above_guard = frame(2.05, 3, .97, 130.44, leader=5, gear=GearMode.DRIVE, speed=2.204)
+    assert above_guard.vc.throttle == 0 and above_guard.vc.brake > 0
+    assert "保护触发" in above_guard.note and calls == ["skip", "skip"]
