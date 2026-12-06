@@ -200,6 +200,30 @@ def test_persistent_or_severe_queue_backlog_remains_terminal():
     assert FrameBacklogRecovery().reject(.51, 10.)
 
 
+def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
+    from aic.l4_clean_turn_trial import BacklogBrakeFeedback, FrameBacklog, MAX_FRAME_BACKLOG_S
+
+    clock = FrameBacklog()
+    clock.observe(0., .067)
+    assert clock.observe(26.182, 26.426) > MAX_FRAME_BACKLOG_S
+    release = VehicleControl(gear=GearMode.DRIVE, throttle=.026)
+    brake = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+    probe = BacklogBrakeFeedback()
+    probe.record_command(release, release, 25.6, 25.85, backlog_braking=False)
+    probe.record_command(brake, release, 26.182, 26.426, backlog_braking=True)
+    assert probe.confirmed_send_time(brake, 26.182, 26.441) is None
+    sent = probe.confirmed_send_time(brake, 26.215, 26.466)
+    assert sent == 26.426
+    clock.bound_with_brake_feedback(26.215, sent)
+    assert 0.039 < clock.observe(26.215, 26.466) < .041
+
+    probe.record_command(brake, release, 26.23, 26.48, backlog_braking=True)
+    assert probe.confirmed_send_time(brake, 26.25, 26.5) is None
+    probe.record_command(release, release, 26.3, 26.55, backlog_braking=False)
+    probe.record_command(brake, release, 27., 27.25, backlog_braking=True)
+    assert probe.confirmed_send_time(brake, 27.133, 27.39) is None
+
+
 def test_restart_steers_gently_and_parks_if_drive_feedback_yields_no_progress():
     from dataclasses import replace
 

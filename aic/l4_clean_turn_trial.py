@@ -64,6 +64,42 @@ class FrameBacklog:
         self.best_offset = min(self.best_offset, offset)
         return offset - self.best_offset
 
+    def bound_with_brake_feedback(self, sim_t, sent_at):
+        # The matching report can have been generated no earlier than the
+        # command. Use the full wall-time exchange as its age upper bound.
+        self.best_offset = sent_at - sim_t
+
+
+class BacklogBrakeFeedback:
+    """Use a new brake response only after a sustained released command."""
+
+    def __init__(self):
+        self.released_since = None
+        self.request = None
+
+    def record_command(self, control, car, sim_t, sent_at, *, backlog_braking):
+        drive = control.gear == car.gear == GearMode.DRIVE
+        if drive and control.brake < .01 and 0 <= car.brake < .01:
+            if self.released_since is None:
+                self.released_since = sent_at
+            return
+        if (backlog_braking and drive and control.brake == .13 and 0 <= car.brake < .01
+                and self.released_since is not None and sent_at - self.released_since >= .50):
+            self.request = sim_t, sent_at
+        self.released_since = None
+
+    def confirmed_send_time(self, car, sim_t, now):
+        if self.request is None:
+            return None
+        prior_sim_t, sent_at = self.request
+        if not 0 <= now - sent_at <= FRESH_FRAME_BACKLOG_S:
+            self.request = None
+        elif (sim_t > prior_sim_t and car.gear == GearMode.DRIVE
+                and abs(car.brake - .13) < .005 and 0 <= car.throttle <= .002):
+            self.request = None
+            return sent_at
+        return None
+
 
 def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
     cruise_eligible = (out.vc.gear == GearMode.DRIVE and feedback.gear == GearMode.DRIVE
@@ -96,6 +132,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.rearmed_station = None
         self.frame_backlog = FrameBacklog()
         self.backlog_recovery = FrameBacklogRecovery()
+        self.backlog_brake_feedback = BacklogBrakeFeedback()
         self.experimental_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=min(sp.k_steer, TURN_TRACKING_STEER_GAIN))
         self.route_trial["tracking_steer_gain"] = self.experimental_pp.k_steer
         self.restart_pp = AdaptivePurePursuit(k_k=sp.k_k, k_steer=sp.k_steer,
@@ -151,7 +188,13 @@ class L4CleanTurnTrial(ContinuousTask):
     def step(self, msg, st, dt):
         self.local = None
         index = self.observed_index
-        age = self.frame_backlog.observe(st.sim_t, time.monotonic())
+        now = time.monotonic()
+        sent_at = self.backlog_brake_feedback.confirmed_send_time(msg.main_vehicle, st.sim_t, now)
+        if sent_at is not None and self.stop_reason is None and index == self.turn_index:
+            self.frame_backlog.bound_with_brake_feedback(st.sim_t, sent_at)
+            self.route_trial.setdefault("backlog_brake_feedback", []).append(
+                {"sim_t": round(st.sim_t, 3), "wall_response_ms": round((now - sent_at) * 1000, 3)})
+        age = self.frame_backlog.observe(st.sim_t, now)
         if age > MAX_FRAME_BACKLOG_S and (index == self.turn_index or self.stop_reason == "turn_sdk_frame_stale"):
             return self._brake_stale_frame(msg, st, age)
         if self.stop_reason:
@@ -216,6 +259,10 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
         return out
+
+    def record_control_sent(self, control, car, sim_t, sent_at):
+        self.backlog_brake_feedback.record_command(
+            control, car, sim_t, sent_at, backlog_braking=self.backlog_recovery.since is not None)
 
     def _control_restart(self, out, msg, st, local, dt):
         self.trim = 0.

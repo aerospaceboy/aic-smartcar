@@ -336,8 +336,10 @@ class SceneSession:
                 vc = out_t.vc
                 if self.l4_clean_turn:
                     control_done = time.perf_counter()
+                    control_sent_at = time.monotonic()
                     api.set_vehicle_control(vc)
                     send_done = time.perf_counter()
+                    task.record_control_sent(vc, msg.main_vehicle, st.sim_t, control_sent_at)
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 if road_observer is not None and hasattr(task, "observe_boundary"):
