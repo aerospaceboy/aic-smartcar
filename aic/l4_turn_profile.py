@@ -166,6 +166,14 @@ class L4TurnProfile:
     def limit_at(self, station):
         return float(np.interp(station, self.station, self.speed))
 
+    def braking_preview_at(self, station, speed):
+        end = min(self.end, station + .85 * speed)
+        first = int(np.searchsorted(self.station, station, side="right")) - 1
+        last = int(np.searchsorted(self.station, end))
+        if not np.all(self.guarded[first:last + 1]):
+            return self.limit_at(station)
+        return min(self.limit_at(station), self.limit_at(end), float(min(self.speed[first:last + 1])))
+
     def is_guarded_ahead(self, st):
         speed = max(.35, st.v)
         distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2) + .75

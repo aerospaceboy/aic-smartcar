@@ -73,6 +73,19 @@ def test_checked_turn_speed_drops_before_the_approach_requires_hard_braking():
     assert np.min(slopes) >= -params.a_dec - 1e-9
 
 
+def test_curve_brake_catches_up_to_a_falling_cap_before_the_hard_guard():
+    from aic.l4_clean_turn_trial import _curve_approach_brake
+    from aic.params import A_LIM, K_BRK
+
+    # At the archived approach the requested cap was falling but the pedal was
+    # still released on the frame before the static stopping corridor rejected.
+    st = VehicleState(0., 0., 0., 0., 4.784, .0, 361.987, .024, 433.011, 103.927)
+    first = _curve_approach_brake(st, 4.762, 3.70, 0., .033)
+    second = _curve_approach_brake(st, 4.762, 3.70, first, .033)
+    assert 0. < first < second <= A_LIM / K_BRK
+    assert _curve_approach_brake(st, 4.762, 4.762, second, .033) == 0.
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)

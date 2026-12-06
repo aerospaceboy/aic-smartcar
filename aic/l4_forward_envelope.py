@@ -152,9 +152,11 @@ class ForwardEnvelope:
             target = self.route_pose(path, st, st.s + travel)
             target.x += st.x - center_x
             target.y += st.y - center_y
-            for pose in (straight, target) if travel > 0 else (st,):
+            poses = (("measured_heading", straight), ("reference_with_error", target)) if travel > 0 else (("current", st),)
+            for rollout, pose in poses:
                 if not self.legal_footprint(pose):
                     return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
+                            "rollout": rollout,
                             "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}
                 ego = pose.x, pose.y, pose.yaw
                 for obj, body, heading, clearance_radius_sq in objects:
@@ -169,5 +171,6 @@ class ForwardEnvelope:
                         if clearance < OBSTACLE_MARGIN_M:
                             return {"kind": "predicted_obstacle_clearance", "obstacle_id": getattr(obj, "id", None),
                                     "obstacle_type": obj.type.name, "prediction_s": round(t, 3),
+                                    "rollout": rollout,
                                     "clearance_m": round(clearance, 3)}
         return None

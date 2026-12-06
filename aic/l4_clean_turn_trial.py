@@ -117,15 +117,28 @@ def _restart_steering(requested):
     return max(-RESTART_STEER_LIMIT, min(RESTART_STEER_LIMIT, requested))
 
 
+def _curve_approach_brake(st, target, upcoming, previous, dt):
+    """Track a falling spatial cap before the hard stopping envelope rejects it."""
+    error = st.v - upcoming
+    if (st.v < 2.0 or st.a < -2.5 or target - upcoming < .04
+            or error <= (-.05 if previous > 0. else .10)):
+        return 0.
+    demand = min(P.A_LIM, .30 + 1.2 * max(0., error)) / P.K_BRK
+    return min(demand, max(.012, previous + .16 * dt))
+
+
 class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
-    def __init__(self, path, goal, sp, *, static):
+    def __init__(self, path, goal, sp, *, static, track_speed_cap=False):
         super().__init__(path, goal, sp, static=static)
-        self.route_trial = {"state": "profile_unavailable", "experimental": True}
+        self.track_speed_cap = track_speed_cap
+        self.route_trial = {"state": "profile_unavailable", "experimental": True,
+                            "track_speed_cap": track_speed_cap}
         self.profile = None
         self.local = None
         self.trim = 0.
+        self.approach_brake = 0.
         self.stop_reason = None
         self.park_since = None
         self.guard_pause = None
@@ -187,6 +200,7 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def step(self, msg, st, dt):
         self.local = None
+        self.frame_conflict = None
         index = self.observed_index
         now = time.monotonic()
         sent_at = self.backlog_brake_feedback.confirmed_send_time(msg.main_vehicle, st.sim_t, now)
@@ -195,6 +209,7 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial.setdefault("backlog_brake_feedback", []).append(
                 {"sim_t": round(st.sim_t, 3), "wall_response_ms": round((now - sent_at) * 1000, 3)})
         age = self.frame_backlog.observe(st.sim_t, now)
+        self.frame_age_s = age
         if age > MAX_FRAME_BACKLOG_S and (index == self.turn_index or self.stop_reason == "turn_sdk_frame_stale"):
             return self._brake_stale_frame(msg, st, age)
         if self.stop_reason:
@@ -231,11 +246,13 @@ class L4CleanTurnTrial(ContinuousTask):
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
+        self.frame_age_s = age
         if age > MAX_FRAME_BACKLOG_S:
             return self._brake_stale_frame(msg, st, age)
         if self.backlog_recovery.waiting(st, age, now):
             # An actual footprint failure still takes precedence over telemetry jitter.
             conflict = conflict or {"kind": "awaiting_fresh_sdk_frames"}
+        self.frame_conflict = conflict
         if conflict is not None or self.guard_pause is not None:
             paused = self._step_guard_pause(msg, st, conflict)
             if paused is not None:
@@ -253,12 +270,31 @@ class L4CleanTurnTrial(ContinuousTask):
         if out.vc.gear == GearMode.DRIVE:
             out.vc.steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
                                                             st.v, st.yaw, dt, st.x, st.y)
+        if self.track_speed_cap:
+            self._track_falling_speed_cap(out, st, car, dt)
         self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt,
                                          curvature=self.profile.geometry.max_curvature_ahead(local.s, 7.0))
         if self.trim > 0.:
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(P.THR_MAX, out.vc.throttle + self.trim)
         return out
+
+    def _track_falling_speed_cap(self, out, st, car, dt):
+        previous = self.approach_brake
+        self.approach_brake = 0.
+        if (out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE
+                or out.gap is not None or out.v_target <= 0.):
+            return
+        upcoming = self.profile.braking_preview_at(st.s, st.v)
+        self.approach_brake = _curve_approach_brake(st, out.v_target, upcoming, previous, dt)
+        if out.vc.brake >= self.approach_brake:
+            return
+        if previous == 0.:
+            self.ctrl.lon.sync_to(st.v)
+        self.ctrl.lon.thr = out.vc.throttle = 0.
+        self.ctrl.lon.brk = out.vc.brake = self.approach_brake
+        out.note += " 弯前连续减速"
+        self.route_trial["approach_brake_frames"] = self.route_trial.get("approach_brake_frames", 0) + 1
 
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.backlog_brake_feedback.record_command(
@@ -293,10 +329,12 @@ class L4CleanTurnTrial(ContinuousTask):
         if terminal:
             self.stop_reason = "turn_sdk_frame_stale"
         self.route_trial["state"] = self.stop_reason or "braking_for_sdk_backlog"
+        self.frame_conflict = {"kind": "stale_sdk_frame"}
         self.route_trial.setdefault("first_stale_frame", {"sim_t": round(st.sim_t, 3),
                                                           "backlog_s": round(age, 3) if math.isfinite(age) else None})
         self.route_trial["stale_brake_frames"] = self.route_trial.get("stale_brake_frames", 0) + 1
         self.trim = 0.
+        self.approach_brake = 0.
         self.park_since = None
         self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
         # Old speed samples are not a basis for shifting gears or resuming.
@@ -305,6 +343,7 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.
+        self.approach_brake = 0.
         if conflict is not None:
             self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1
             record = dict(conflict, sim_t=round(st.sim_t, 3), s_m=round(st.s, 3),

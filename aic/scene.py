@@ -261,7 +261,8 @@ class SceneSession:
         if self.l4_clean_turn:
             from .l4_clean_turn_trial import L4CleanTurnTrial
 
-            task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static)
+            task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static,
+                                             track_speed_cap=os.getenv("AIC_L4_TRACK_SPEED_CAP") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:
@@ -405,6 +406,19 @@ class SceneSession:
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
                 if self.l4_clean_turn:
+                    rows[-1].update(
+                        sdk_element_time_s=msg.scene_status.used_time,
+                        sdk_speed_mps=st.v,
+                        raw_acceleration_mps2=st.a,
+                        steering_feedback=msg.main_vehicle.steering,
+                        sdk_relative_age_ms=round(task.frame_age_s * 1000, 3),
+                        turn_state=task.route_trial["state"],
+                        guard_conflict=json.dumps(task.frame_conflict, ensure_ascii=False) if task.frame_conflict else "",
+                        public_obstacles=json.dumps([
+                            [obj.id, obj.type.name, obj.pos_x, obj.pos_y, obj.vel_x, obj.vel_y,
+                             obj.ori_z, obj.length, obj.width] for obj in msg.obstacles
+                        ], ensure_ascii=False, separators=(",", ":")),
+                    )
                     record_done = time.perf_counter()
                     rows[-1].update(
                         sdk_receive_gap_ms=round((received - previous_frame_done) * 1000, 3),
