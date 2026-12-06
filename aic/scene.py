@@ -268,7 +268,8 @@ class SceneSession:
                                              verify_preturn_freshness=os.getenv("AIC_L4_PRETURN_FRESHNESS") == "1",
                                              straight_speed_trial=os.getenv("AIC_L4_STRAIGHT_30") == "1",
                                              probe_straight_pedal=os.getenv("AIC_L4_STRAIGHT_PEDAL_PROBE") == "1",
-                                             calibrate_straight_drive=os.getenv("AIC_L4_CALIBRATE_STRAIGHT") == "1")
+                                             calibrate_straight_drive=os.getenv("AIC_L4_CALIBRATE_STRAIGHT") == "1",
+                                             pace_low_speed_drive=os.getenv("AIC_L4_PACE_LOW_SPEED") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:

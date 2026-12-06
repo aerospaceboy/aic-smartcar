@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .l4_forward_envelope import ForwardEnvelope
-from .l4_longitudinal_trial import ObservedLongitudinal, StraightDriveCalibration
+from .l4_longitudinal_trial import LowSpeedDrivePacing, ObservedLongitudinal, StraightDriveCalibration
 from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
@@ -201,10 +201,11 @@ class L4CleanTurnTrial(ContinuousTask):
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
-                 probe_straight_pedal=False, calibrate_straight_drive=False):
+                 probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
         self.drive_calibration = StraightDriveCalibration() if calibrate_straight_drive else None
+        self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
         self.command_trace = {}
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
@@ -265,9 +266,8 @@ class L4CleanTurnTrial(ContinuousTask):
         return dict(super().acceptance, l4_clean_turn_trial=self.route_trial)
 
     def _route_speed_command(self, section, s):
-        baseline, source = super()._route_speed_command(section, s)
         if self.profile is None or self.observed_index != self.turn_index or self.local is None:
-            return baseline, source
+            return super()._route_speed_command(section, s)
         planned = self.profile.limit_at(s)
         if self.clearance_cap < planned:
             return self.clearance_cap, "l4_measured_pose_braking_room"
@@ -413,7 +413,19 @@ class L4CleanTurnTrial(ContinuousTask):
                                   pre_calibration_throttle=out.vc.throttle)
         if self.drive_calibration is not None:
             self._calibrate_straight_drive(msg, st, local, dt, out)
+        if self.low_speed_pacing is not None:
+            self._pace_low_speed_drive(st, car, out)
         return out
+
+    def _pace_low_speed_drive(self, st, car, out):
+        enabled = (out.vc.gear == car.gear == GearMode.DRIVE and 1.30 <= st.v <= 2.65
+                   and out.vc.brake == 0. and car.brake < .01 and out.gap is None
+                   and out.v_target > st.v and self.ctrl.lon.trace.get("mode") == "closed_loop")
+        throttle = self.low_speed_pacing.limit(st, out.vc.throttle, enabled=enabled)
+        if throttle < out.vc.throttle:
+            self.ctrl.lon.thr = out.vc.throttle = throttle
+            out.note += " 等待低速驱动力建立"
+            self.command_trace["low_speed_drive_paced"] = True
 
     def _calibrate_straight_drive(self, msg, st, local, dt, out):
         cal = self.drive_calibration

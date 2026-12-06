@@ -29,14 +29,25 @@ class _LaneProjection:
         squared = np.sum(self.deltas**2, axis=1)
         self.reciprocal = np.divide(1., squared, out=np.zeros_like(squared), where=squared > 1e-12)
         self.heading = np.arctan2(self.deltas[:, 1], self.deltas[:, 0])
+        self.lower = np.minimum(points[:-1], points[1:])
+        self.upper = np.maximum(points[:-1], points[1:])
 
-    def distance_heading(self, x, y):
-        offsets = (x, y) - self.origins
-        fraction = np.clip(np.einsum("ij,ij->i", offsets, self.deltas) * self.reciprocal, 0., 1.)
-        error = offsets - fraction[:, None] * self.deltas
+    def segments_in_square(self, x, y, radius):
+        selected = ((self.lower[:, 0] <= x + radius) & (self.upper[:, 0] >= x - radius)
+                    & (self.lower[:, 1] <= y + radius) & (self.upper[:, 1] >= y - radius))
+        if not np.any(selected):
+            return None
+        return self.origins[selected], self.deltas[selected], self.reciprocal[selected], self.heading[selected]
+
+    def distance_heading(self, x, y, segments=None):
+        origins, deltas, reciprocal, heading = ((self.origins, self.deltas, self.reciprocal, self.heading)
+                                               if segments is None else segments)
+        offsets = (x, y) - origins
+        fraction = np.clip(np.einsum("ij,ij->i", offsets, deltas) * reciprocal, 0., 1.)
+        error = offsets - fraction[:, None] * deltas
         squared = np.einsum("ij,ij->i", error, error)
         best = int(np.argmin(squared))
-        return math.sqrt(float(squared[best])), float(self.heading[best])
+        return math.sqrt(float(squared[best])), float(heading[best])
 
 
 class ForwardEnvelope:
@@ -61,10 +72,29 @@ class ForwardEnvelope:
                 self.lanes.append((road.id, lane.id, lane.width / 2, path,
                                    (min(xs), min(ys), max(xs), max(ys))))
                 self._lane_projections.append(_LaneProjection(path) if len(path.pts) >= 16 else None)
+        self._rollout_lines = np.concatenate((self.lines.lines, np.asarray(self.stop_lines).reshape(-1, 4)))
+        first, last = self._rollout_lines[:, :2], self._rollout_lines[:, 2:]
+        self._rollout_line_lower = np.minimum(first, last)
+        self._rollout_line_upper = np.maximum(first, last)
+        self._line_radius = math.hypot(self.line_car.length / 2., self.line_car.width / 2.)
 
-    def lane_at(self, st):
-        matches = []
+    def _rollout_lane_candidates(self, st, distance):
+        candidates = []
         for lane, projection in zip(self.lanes, self._lane_projections):
+            half, (x0, y0, x1, y1) = lane[2], lane[4]
+            radius = distance + half + 1e-6
+            if not (x0 - radius <= st.x <= x1 + radius and y0 - radius <= st.y <= y1 + radius):
+                continue
+            segments = None if projection is None else projection.segments_in_square(st.x, st.y, radius)
+            if projection is None or segments is not None:
+                candidates.append((lane, projection, segments))
+        return candidates
+
+    def lane_at(self, st, candidates=None):
+        matches = []
+        if candidates is None:
+            candidates = ((lane, projection, None) for lane, projection in zip(self.lanes, self._lane_projections))
+        for lane, projection, segments in candidates:
             road_id, lane_id, half, path, bounds = lane
             x0, y0, x1, y1 = bounds
             if not (x0 - half <= st.x <= x1 + half and y0 - half <= st.y <= y1 + half):
@@ -72,13 +102,34 @@ class ForwardEnvelope:
             if projection is None:
                 _, distance, yaw = path.project(st.x, st.y)
             else:
-                distance, yaw = projection.distance_heading(st.x, st.y)
+                distance, yaw = projection.distance_heading(st.x, st.y, segments)
             if abs(distance) <= half and abs(_angle_difference(st.yaw, yaw)) <= math.radians(35):
                 matches.append((abs(distance), road_id, lane_id))
         return min(matches)[1:] if matches else None
 
-    def legal_footprint(self, st):
-        return self.lane_at(st) is not None and self._clear_lines(st, self.line_car)
+    def legal_footprint(self, st, candidates=None, lines=None):
+        if self.lane_at(st, candidates) is None:
+            return False
+        if lines is None:
+            return self._clear_lines(st, self.line_car)
+        segments, lower, upper = lines
+        position = np.array((st.x, st.y))
+        near = ((lower <= position + self._line_radius + 1e-6)
+                & (upper >= position - self._line_radius - 1e-6)).all(axis=1)
+        pose = st.x, st.y, st.yaw
+        for ax, ay, bx, by in segments[near]:
+            first, last = to_local(pose, ((ax, ay), (bx, by)))
+            if _segment_hits_box((*first, *last), self.line_car.length / 2, self.line_car.width / 2):
+                return False
+        return True
+
+    def _rollout_line_candidates(self, st, distance):
+        # The expanded rectangle stays inside a disc around its centre.
+        edge = distance + self._line_radius + 1e-6
+        position = np.array((st.x, st.y))
+        selected = ((self._rollout_line_lower <= position + edge)
+                    & (self._rollout_line_upper >= position - edge)).all(axis=1)
+        return self._rollout_lines[selected], self._rollout_line_lower[selected], self._rollout_line_upper[selected]
 
     def straight_sweep_clear(self, st, distance):
         forward_x, forward_y = math.cos(st.yaw), math.sin(st.yaw)
@@ -157,6 +208,10 @@ class ForwardEnvelope:
                                 -math.radians(obj.ori_z), clearance_radius_sq))
 
         center_x, center_y = path.point_at(st.s)
+        # Both rollouts move by at most this arclength from the measured pose.
+        # Farther segments cannot be the nearest segment of any in-lane sample.
+        lanes = self._rollout_lane_candidates(st, distance)
+        lines = self._rollout_line_candidates(st, distance)
         samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
         for i in range(samples + 1):
             t = i * horizon / samples
@@ -170,7 +225,7 @@ class ForwardEnvelope:
             target.y += st.y - center_y
             poses = (("measured_heading", straight), ("reference_with_error", target)) if travel > 0 else (("current", st),)
             for rollout, pose in poses:
-                if not self.legal_footprint(pose):
+                if not self.legal_footprint(pose, lanes, lines):
                     return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
                             "rollout": rollout,
                             "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}

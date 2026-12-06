@@ -105,3 +105,30 @@ class StraightDriveCalibration:
         if abs(st.a) < .65:
             self.command = min(self.target, self.command + self.RISE_PER_SECOND * min(.05, dt))
         return self.command
+
+
+class LowSpeedDrivePacing:
+    """Let a low-speed torque request settle before extending it."""
+
+    def __init__(self):
+        self.effort_started = None
+        self.wait_until = None
+
+    def limit(self, st, throttle, *, enabled):
+        if not enabled:
+            self.effort_started = self.wait_until = None
+            return throttle
+        if self.wait_until is not None:
+            if st.sim_t < self.wait_until or st.a > .8:
+                return min(throttle, .008)
+            self.wait_until = None
+        if throttle < P.THR_DEAD:
+            self.effort_started = None
+            return throttle
+        if self.effort_started is None:
+            self.effort_started = st.sim_t
+        if st.sim_t - self.effort_started >= .085 or st.a >= 1.2:
+            self.effort_started = None
+            self.wait_until = st.sim_t + .27
+            return min(throttle, .008)
+        return throttle

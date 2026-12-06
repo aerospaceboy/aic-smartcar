@@ -168,6 +168,20 @@ def test_straight_calibration_advances_only_after_a_feedback_hold_and_yields_to_
     assert update(2.466) is None and cal.result == "safety_margin"
 
 
+def test_low_speed_drive_waits_through_the_observed_pedal_response_delay():
+    from dataclasses import replace
+    from aic.l4_longitudinal_trial import LowSpeedDrivePacing
+
+    pacing = LowSpeedDrivePacing()
+    st = VehicleState(0., 0., 0., 0., 1.74, .0, 0., 0., 80., 0.)
+    assert pacing.limit(st, .014, enabled=True) == .014
+    assert pacing.limit(replace(st, sim_t=.067), .014, enabled=True) == .014
+    assert pacing.limit(replace(st, sim_t=.10), .014, enabled=True) < .012
+    assert pacing.limit(replace(st, sim_t=.36), .014, enabled=True) < .012
+    assert pacing.limit(replace(st, sim_t=.38), .014, enabled=True) == .014
+    assert pacing.limit(replace(st, sim_t=.40), 0., enabled=False) == 0.
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)
@@ -396,7 +410,9 @@ def test_forward_obstacle_prefilter_retains_moving_obstacles_that_enter_stopping
 
     guard = ForwardEnvelope.__new__(ForwardEnvelope)
     guard.body = VehicleFootprint()
-    guard.legal_footprint = lambda st: True
+    guard._rollout_lane_candidates = lambda st, distance: ()
+    guard._rollout_line_candidates = lambda st, distance: ()
+    guard.legal_footprint = lambda st, candidates, lines: True
     st = VehicleState(0., 0., 0., 0., 4., 0., 0., 0., 100., 0.)
     path = _Path([(0., 0.), (100., 0.)])
     crossing = SimpleNamespace(type=ObstacleType.CAR, pos_x=8., pos_y=5., vel_x=0., vel_y=0.,
@@ -407,3 +423,26 @@ def test_forward_obstacle_prefilter_retains_moving_obstacles_that_enter_stopping
     conflict = guard.first_stop_conflict(msg, st, path, st.v)
     assert conflict["kind"] == "predicted_obstacle_clearance"
     assert conflict["prediction_s"] > 0.
+
+
+def test_prepared_rollout_geometry_keeps_line_and_lane_rejections():
+    from dataclasses import replace
+    from aic.l4_forward_envelope import ForwardEnvelope
+    from aic.parking_plan import VehicleFootprint
+
+    def points(y):
+        return [SimpleNamespace(x=float(x), y=y) for x in range(50)]
+    def border(y):
+        return SimpleNamespace(type=SimpleNamespace(name="SIDE_LINE"), path_points=points(y))
+    lane = SimpleNamespace(id="lane", width=4., left_border=border(2.), right_border=border(-2.),
+                           path_points=points(0.))
+    road = SimpleNamespace(id="road", driving_type=SimpleNamespace(name="MOTOR_VEHICLE_ALLOWED"),
+                           lanes=[lane], stop_line=[])
+    guard = ForwardEnvelope(SimpleNamespace(roads=[road]), VehicleFootprint())
+    st = VehicleState(12., 0., 0., 0., 4., 0., 12., 0., 40., 0.)
+    lanes = guard._rollout_lane_candidates(st, 5.)
+    lines = guard._rollout_line_candidates(st, 5.)
+    assert guard.legal_footprint(st, lanes, lines)
+    for pose in (replace(st, x=15., y=1.25), replace(st, x=14., y=-1.25), replace(st, yaw=1.2),
+                 replace(st, x=14., y=.65, yaw=.1)):
+        assert guard.legal_footprint(pose, lanes, lines) == guard.legal_footprint(pose)
