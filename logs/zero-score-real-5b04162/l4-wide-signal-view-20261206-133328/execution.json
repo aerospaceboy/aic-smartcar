@@ -1,0 +1,8 @@
+{
+  "reason": "physical_escape",
+  "exit_code": 0,
+  "handshake": true,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-real-5b04162\\l4-wide-signal-view-20261206-133328\\runs\\133329_lianxu4_r1\\summary.json"
+  ]
+}

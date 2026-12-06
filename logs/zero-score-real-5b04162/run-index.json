@@ -1,0 +1,105 @@
+{
+  "baseline": "5b04162",
+  "training_authorization_state": "paused_by_physical_escape",
+  "historical_confirmed_training_points": 4720,
+  "new_confirmed_training_points": 0,
+  "whole_tasks_completed": 0,
+  "new_continuous_elements": 0,
+  "scene08": "frozen_pending_confirmation",
+  "real_sdk_connections": 1,
+  "l4": {
+    "runtime_revision": "0cd7969f96a9b51ce892a3587150efaeb5c8789b",
+    "sdk_version": "0.4.0",
+    "scene_version": 12,
+    "run": "133329_lianxu4_r1",
+    "summary": "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/summary.json",
+    "config": "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/config.json",
+    "execution_status": "physical_escape",
+    "sdk_end_event": "platform_end",
+    "task_time_s": 372.852,
+    "whole_task_completed": false,
+    "confirmed_training_score": null,
+    "guarded_follow_checkpoint_transition": {
+      "sdk_element": "十字路口通行",
+      "sdk_checkpoint_xy": [
+        -2617.0,
+        -889.0
+      ],
+      "sdk_element_time_s": 0.0,
+      "elapsed_s": 285.031,
+      "xy_m": [
+        -2940.875,
+        -888.882
+      ],
+      "speed_mps": 1.904,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.034
+    },
+    "last_published_approach_observation": {
+      "sim_t": 372.0701766166606,
+      "route_s_m": 218.37734922296755,
+      "ego_speed_mps": 2.775,
+      "front_to_stop_line_m": null,
+      "stationary_in_stop_window": false
+    },
+    "wide_stop_captured": false,
+    "native_signal_images": 0,
+    "host_approach_phase_verified": false
+  },
+  "scene23": {
+    "review": "scene23-terminal-guard-check.json",
+    "changed_runtime_safety_guards": false,
+    "complete_admissible_route": false,
+    "real_runs": 0
+  },
+  "vla": {
+    "isolated_revision": "a1dac2a",
+    "cli_verified": true,
+    "real_runs": 0,
+    "result_submissions": 0,
+    "planned_args": [
+      "--scene",
+      "vla_IllegalParkingDetection",
+      "--capture-only",
+      "--approach-parking",
+      "4.0",
+      "--plain-approach",
+      "--plain-launch-throttle",
+      "0.007",
+      "--plain-follow-through",
+      "--settle-after-survey",
+      "--secs",
+      "18",
+      "--max-images",
+      "56"
+    ],
+    "runtime_control_diff": false
+  },
+  "L5_14_15_25_real_runs": 0,
+  "file_sha256": {
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/client.json": "9acb45cdc59efa6a9fac071e800217d5e9e541de12a9e2d1589145a7608cd12c",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/config.json": "00510da81626fa92eb6f8271e7755702010f8475f58682e793c40678faaf1703",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/execution.json": "1dd46cc0e49fb6791591d84eacf4300b2ba3814bfebba68ae2028cf5ccf727a5",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/handshake.json": "21b391460de0049c9b687a8c9c690f46e1c8228d41dd8605de45d16220cc2d08",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/launcher.log": "c130b48943784f62572b703c1e81f354a587d1136c7b846dac4f3c916e3a60f3",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/log_start.json": "0abbf76287bdcd62814e9683e63ec4c4af5b16c601649178a4968fdeb0f1451e",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runner.json": "740ef2d232b2fd43180f93c3a4617c7700e3f7fbe9ecb77c108f2b0ee54467ba",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/01_start_00pct.jpg": "da77fc43fa8bcb2e364f13b1170761dff635f5330453135fc40348fe62161a71",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/continuous_geometry.json": "116699a020d524da2a6e57fb5dda13fa4afef1274c0983abd06dfe0787fedc75",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/control_report.png": "f0ca9ed089e7428d13d3d1bee73ad763e58e0f2f3a9c6d07f052c3a80ecfd23c",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/frames.csv": "69d7bd242195863dcadc39095f178894c54a744eb336aa69f5406be34a67b8d3",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/l4_checkpoint_handoff.json": "13ccec9dcb6a45e6036f5b5ae1c2b643a8d20fbc6cd8c2ba1027e92d5a4afb9d",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/Player.log": "df6db79e01634dcdad671607ba97059c1d9ae24d9d8acfe95a835d728603bcb2",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/recovery_request.json": "db27f0ec2887f2ce6d75ae2cf204633564efb9c74d94cb0cf7401cdc1e57c64a",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/signal25_diagnostics/geometry.json": "80fcd836bf4b377f99a41d50eb7daedf3b8ef2b8565f4c7d9969378931d2b229",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/signal25_diagnostics/observations.jsonl": "a42f253e82e3ad89bcf53f61dc6e5cf555417c700c2585724d4407370a9f51cf",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/signal25_diagnostics/phase_capture/frames.jsonl": "3de26dfc8ce147fc0ad739960a1a897c320fc1eb561045390e30849846dfdb8f",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/signal25_diagnostics/phase_capture/transitions.jsonl": "4398a828870f884b1f0736cfb8ed3122272edf5ed66df52945ab7aa540602e52",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/stream_end.json": "76de8f5ebb6f058e2f706f2cc916a9c22271c427f820de4b681678218401481a",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/133329_lianxu4_r1/summary.json": "91836da0811bcb5a81d1cda8cafb605cc9d0f7a271e05a135cee52ab4f44274f",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/runs/last_lianxu4.json": "0ab714ea26a6e6907b4bbbbd3ae51b7afc3c3a839439f9587c7e6e996178c5fe",
+    "logs/zero-score-real-5b04162/l4-wide-signal-view-20261206-133328/stop.json": "00d518fd0a0411f1e2d1e718c82bb39c3a9a35e0e028580dbb76ff07da76a2a1",
+    "logs/zero-score-real-5b04162/scene23-terminal-guard-check.json": "ff23dece49e6b388432db69e04645ec687d70a021f789c063e9396ffdc519e5c"
+  }
+}

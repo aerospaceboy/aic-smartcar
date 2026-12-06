@@ -1,0 +1,38 @@
+{
+  "official_scope": "Rule 2.23 requires entering an available slot and holding the stopped pose. No fixed centering tolerance is stated there.",
+  "official_reference": "https://www.aicomp.cn/tracks/6181.html",
+  "physical_bound_with_no_center_requirement": {
+    "slot_xy_yaw": [
+      -8.48,
+      -2.04,
+      -0.3722787294503905
+    ],
+    "slot_inset_m": 0.025,
+    "marking_inflation_m": 0.0,
+    "width_limits_abs_slot_relative_heading_deg": 3.257183564864187,
+    "westernmost_published_border_x_m": -10.96,
+    "global_upper_clearance_m": 0.1867238583066504,
+    "optimizing_relative_heading_deg": -0.0,
+    "no_terminal_under_unchanged_guard": false,
+    "method": "For each permitted yaw, maximize inward center over the slot support rectangle and subtract the inflated full-body west support. Use the westernmost continuous SIDE_LINE as the optimistic hard boundary. Check closed-form extrema on both yaw intervals. Neighbors are omitted only to make the impossibility bound optimistic."
+  },
+  "unchanged_axis_inflation_bound": {
+    "slot_xy_yaw": [
+      -8.48,
+      -2.04,
+      -0.3722787294503905
+    ],
+    "slot_inset_m": 0.025,
+    "marking_inflation_m": 0.15,
+    "width_limits_abs_slot_relative_heading_deg": 3.257183564864187,
+    "westernmost_published_border_x_m": -10.96,
+    "global_upper_clearance_m": -0.007562128946875468,
+    "optimizing_relative_heading_deg": -0.0,
+    "no_terminal_under_unchanged_guard": true,
+    "method": "For each permitted yaw, maximize inward center over the slot support rectangle and subtract the inflated full-body west support. Use the westernmost continuous SIDE_LINE as the optimistic hard boundary. Check closed-form extrema on both yaw intervals. Neighbors are omitted only to make the impossibility bound optimistic."
+  },
+  "strong_optimistic_tracking_budget_mm": 16.00000856828698,
+  "meaning": "Even with no center requirement, the optimistic exact Euclidean upper bound omits vehicles and line width. An isotropic tracking reserve must shrink the slot in both local axes and preserve the 0.15 m Euclidean clearance after tracking error.",
+  "source": "F:\\aic-parking23-geometry\\logs\\parking_slot_probe\\20261205_171030_888459_yixingchedaoboche",
+  "disposition": "No run under the unchanged guard. Exact distance is a feasibility comparison only; no controller threshold or path was changed."
+}

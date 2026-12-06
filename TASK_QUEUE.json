@@ -2227,6 +2227,17 @@
     "new_confirmed_training_points": 0,
     "freeze_08": true,
     "l4_wide_stand_revision": "0cd7969",
-    "next": "L4 恢复后用已通过针对性测试的远位取景实验，检查侧灯头完整可见性与重复相位；保持障碍物、整车停止包络和未知灯态停车保护。推进后续元素仍依赖参赛队独立的自主切换或通行实现。"
+    "next": "见后续恢复轮 zero_score_real_5b04162。"
+  },
+  "zero_score_real_5b04162": {
+    "status": "paused_by_physical_escape",
+    "training_and_desktop_resume_requires_operator_authorization": true,
+    "result": "logs/zero-score-real-5b04162/run-index.json",
+    "historical_confirmed_training_points": 4720,
+    "new_confirmed_training_points": 0,
+    "freeze_08": true,
+    "l4_wide_stand_revision": "0cd7969",
+    "vla_closer_view_revision": "a1dac2a",
+    "next": "明确恢复后验证尚未到达的 L4 远位取景站，随后串行验证 VLA 的新观察位。后续元素接管与超车仍须参赛队独立提供可验收候选。"
   }
 }
