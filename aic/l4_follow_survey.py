@@ -9,7 +9,7 @@ from metacar import GearMode, VehicleControl
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .l5_junction_survey import L5GuardedJunctionSurvey
-from .overtake_task import OvertakeTask
+from .overtake_task import OvertakeTask, TERMINAL_BUFFER_M
 from .parking_maneuver import NON_SOLID, obstacle_shapes
 from .parking_marking import ParkingMarkingAudit, _Lane
 from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
@@ -218,6 +218,14 @@ class _FollowEpoch(RouteEpochRecovery):
         if self.mode in {L4_FOLLOW_REUSE_03, L4_FOLLOW_REUSE_JUNCTION}:
             self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)
         self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
+        self.stop_boundary_s = self.checkpoint_s
+        if self.mode == L4_FOLLOW_REUSE_JUNCTION:
+            half_body = self.body.length / 2
+            safe_hold = min(self.checkpoint_s + half_body + TERMINAL_BUFFER_M,
+                            self.follower.path.length - half_body - self.marking.plan_margin)
+            if safe_hold > self.checkpoint_s + half_body:
+                self.stop_boundary_s = safe_hold
+            self.evidence["verified_checkpoint_stop_boundary_m"] = self.stop_boundary_s - self.checkpoint_s
         self.handoff_at = now
         self.evidence["state"] = "awaiting_verified_lead"
         return TaskOutput(control, note="跟车路线世代已核验，保持驻车等待可信本车道前车")
@@ -344,6 +352,8 @@ class _FollowEpoch(RouteEpochRecovery):
         stop_distance = abs(st.v) * .16 + st.v**2 / 4.0
         distance = math.dist((st.x, st.y), (target.end_point.x, target.end_point.y))
         goal_ahead = (target.end_point.x - st.x) * math.cos(yaw) + (target.end_point.y - st.y) * math.sin(yaw)
+        if self.stop_boundary_s > self.checkpoint_s:
+            goal_ahead = self.stop_boundary_s - s
         local = replace(st, s=s, e=e, d_goal=distance)
         self.evidence["nearest_live_checkpoint_m"] = min(distance, self.evidence.get("nearest_live_checkpoint_m", math.inf))
         posted = read_speed_limit(msg)
@@ -352,7 +362,7 @@ class _FollowEpoch(RouteEpochRecovery):
         observed_speed_max = min(_ACTUAL_SPEED_MAX, self.posted_cap + .20)
         self.follower.ctrl.lon.v_cruise = min(self.cap, self.posted_cap)
         if (not -.06 <= st.v <= observed_speed_max or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)
-                or (s > self.checkpoint_s - 4.0 and goal_ahead < stop_distance + .10)
+                or (s > self.stop_boundary_s - 4.0 and goal_ahead < stop_distance + .10)
                 or not self._can_stop(msg, st, stop_distance)):
             return self._stop(msg, st, now, "跟车速度、朝向或整车制动包络保护触发")
         live_prefix = self._prefix(msg)
