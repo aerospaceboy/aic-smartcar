@@ -2143,14 +2143,16 @@
     "phase": "real_training_in_progress",
     "running": true,
     "active_trial": {
-      "run": "103613_lianxu5_r1",
-      "worktree": "F:/aic-l45-recovery-codex",
-      "revision": "010db65",
-      "candidate": "guarded-route-epoch-retry"
+      "run": "104744_lianxu4_r1",
+      "worktree": "F:/aic-l4-follow-survey",
+      "revision": "803dfd1",
+      "candidate": "guarded-l4-follow-survey"
     },
     "staged_evidence": [
       "logs/zero-low-c99a335/stage1-real.json",
-      "logs/zero-low-c99a335/scene15-real.json"
+      "logs/zero-low-c99a335/scene15-real.json",
+      "logs/zero-low-c99a335/sceneL5-real.json",
+      "logs/zero-low-c99a335/route-epoch-ab-real.json"
     ],
     "worktrees": {
       "L4_L5": {
@@ -2161,15 +2163,25 @@
       "23": {
         "branch": "codex/parking23-geometry",
         "path": "F:/aic-parking23-geometry",
-        "revision": "cee59f8"
+        "revision": "8a2fe5a"
       },
       "14_15": {
         "branch": "codex/overtake-window-c99a335",
-        "revision": "953383a"
+        "revision": "3003be9"
       },
       "25_VLA": {
         "branch": "codex/signal-vla-c99a335",
         "revision": "76df474"
+      },
+      "L4_suffix": {
+        "branch": "codex/l4-follow-survey",
+        "path": "F:/aic-l4-follow-survey",
+        "revision": "803dfd1"
+      },
+      "VLA_geometry": {
+        "branch": "codex/vla-staging-geometry",
+        "path": "F:/aic-vla-staging-geometry",
+        "revision": "c3f2b01"
       }
     },
     "freeze_08": true

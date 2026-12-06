@@ -1,0 +1,40 @@
+{
+  "archive": "logs/zero-low-c99a335/sceneL5-real.zip",
+  "archive_sha256": "e3f119ec627df1b6ffc6b7d1fc537a0b7de786b134c62f6ca0bca8878847f31a",
+  "runs": [
+    {
+      "run": "103613_lianxu5_r1",
+      "scene": "lianxu5",
+      "worktree_run_path": "F:\\aic-l45-recovery-codex\\logs\\runs\\103613_lianxu5_r1",
+      "source_revision": "010db654d14107b9de518072680cae71412f3119",
+      "training_score_in_log": null,
+      "sdk_end": {},
+      "launcher_command": "AIC_SIGNAL25_PHASE_CAPTURE=1; python -B -u run_scene.py --scene lianxu5 --continuous-recovery-probe guarded-route-epoch-retry --v-cruise 4.8 --a-lat 1.5 --launch-mode plain --launch-throttle 0.0165 --timeout 735 --settlement-wait 18 --rounds 1 --no-record --tag l5-guarded-route-epoch-retry",
+      "files_sha256": {
+        "01_start_00pct.jpg": "3abd63c49936ded1c64c4c85e4ea77852519d02fee3a0c9a08ba866d9c94987f",
+        "02_q1_25pct.jpg": "6ee87cc290f222d55c9a6e9ad3677ced90220dc9d661f5fa3a6dbacdc46a267f",
+        "continuous_geometry.json": "a7b7e23ccb6375804300f355d398ef8fcf647d21311aa04ceeec0b80b1c2d865",
+        "control_report.png": "6d0993350964918b4eb92f29274d15b0e65a83fc99512e10976ba328186559d2",
+        "frames.csv": "67c283d16f2bd800dc2a272e51f1e41a89f24425689fa580c028184a203529aa",
+        "Player.log": "940f559a1165493304d2ca1a97c297d113b2c85273c797ff2bf2eda018734d8d",
+        "recovery_request.json": "3d9967b1f8d6c46e80f0a68d544cdfdf7a9930273b65939159a719555ca0d884",
+        "signal25_diagnostics/geometry.json": "6a5b947b677e76242721c241636366cb6732745c36eedfd63386c126f8a25814",
+        "signal25_diagnostics/observations.jsonl": "7cd25c80d19ed425764d605e9339e3044ca7bcf39629cdd8958b06fd5c75636c",
+        "signal25_diagnostics/phase_capture/frame_002826_0.png": "d44d52a84b79b10bba131f3900d997cd2a0ce584f06d8c5134d0c4425428b8b0",
+        "signal25_diagnostics/phase_capture/frame_002827_0.png": "d44d52a84b79b10bba131f3900d997cd2a0ce584f06d8c5134d0c4425428b8b0",
+        "signal25_diagnostics/phase_capture/frame_002835_0.png": "fa71eb123ef9802eaa5df1350f80c88ca0d86ffcc24208bcf063986b3afba8e5",
+        "signal25_diagnostics/phase_capture/frame_002842_0.png": "f71da6388e86f77756d13b687f3b77be9265f9be8c819cdfa27db4ac45556576",
+        "signal25_diagnostics/phase_capture/frame_002843_0.png": "f71da6388e86f77756d13b687f3b77be9265f9be8c819cdfa27db4ac45556576",
+        "signal25_diagnostics/phase_capture/frame_002850_0.png": "b66cc503fe1601de871faf95be007957e3950e46ac552e523716378802ada400",
+        "signal25_diagnostics/phase_capture/frame_002856_0.png": "551fffa4bdec9e3583ab0a964afa0a3711a1f792a53d17df88ae3de9960b50da",
+        "signal25_diagnostics/phase_capture/frames.jsonl": "78bf21997622054a6d5d6517bf2b012fa7191cae698b99f31e6ab47cb4358801",
+        "signal25_diagnostics/phase_capture/images.jsonl": "4f7581fcec10cf26d88a5600b6abfb4b8c560517fb7e0816c8ef72c64945740e",
+        "signal25_diagnostics/phase_capture/transitions.jsonl": "7d5d8e05b2680554258f4a930879b7a99748ad341fab36bee0f11901d2a534fa",
+        "signal25_diagnostics/stop_0054_0.jpg": "b25cfb61899f1916d71c40cc2ffb755ca0d3769bbd346f2d6311fc3a5e49a0ec",
+        "stream_end.json": "72f46172980798678f66b45c5db4e833a042cbba827a886f4457bae81913cc32",
+        "summary.json": "710c6f231f5df8867ed9377d8dd82ab70d5b47d2a0509d9d5f7fc018dfe55cb3",
+        "launcher.log": "243815c98a47e8e6e976b8e290028346b1d9ddb9364d13d4e9b941e0c74d32d5"
+      }
+    }
+  ]
+}

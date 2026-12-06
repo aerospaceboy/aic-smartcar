@@ -517,3 +517,5 @@ python tools/review_parking_lines.py logs/runs/141536_yixingchedaoboche_r1 --pla
 - L5 恢复B的运行 103613 已启动。若会话中断，检查既有运行及物理Esc状态，避免重复占端口。该轮未见结束前不登记成绩。
 
 08 的5ec458a及原始证据继续冻结。赛前仍须由参赛队独立完成核心并披露实验来源。
+
+L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主动跳过一次。路线和停稳双窗口核验后进入第6元素停车线取证，未触发追加retry。首个重定位车速8.325m/s，SDK停车样本后仍等新路线核验。最终车头停车线前1.612m稳停25.084s，观测出口占用452帧，近线787帧无本车进向信号。正常保持停车，未越线、未结算。原始归档sceneL5-real.json，对照复算route-epoch-ab-real.json。

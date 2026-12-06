@@ -1,0 +1,595 @@
+{
+  "dispatch_replay": [
+    {
+      "run": "102906_lianxu4_r1",
+      "scene": "lianxu4",
+      "progress": [
+        {
+          "element": {
+            "name": "车辆直行",
+            "checkpoint_xy": [
+              -4106.0,
+              -889.0
+            ]
+          },
+          "trusted_samples": 858,
+          "trusted_total_clock_s": [
+            0.0,
+            28.679
+          ],
+          "element_clock_s": 28.679,
+          "time_remaining_s": 71.321,
+          "route_progress_m": 58.079,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 0.922,
+          "eta_s_at_observed_mean_before_curves_or_yield": 0.455,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": null
+        },
+        {
+          "element": {
+            "name": "连续转弯",
+            "checkpoint_xy": [
+              -3395.0,
+              -889.0
+            ]
+          },
+          "trusted_samples": 5973,
+          "trusted_total_clock_s": [
+            28.712,
+            228.703
+          ],
+          "element_clock_s": 199.99,
+          "time_remaining_s": 0.01,
+          "route_progress_m": 908.105,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 98.696,
+          "eta_s_at_observed_mean_before_curves_or_yield": 21.736,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": {
+            "observed_near_deadline": true,
+            "source_t_s": 228.703,
+            "new_t_s": 228.736,
+            "clock_before_after_s": [
+              199.99,
+              0.0
+            ],
+            "pose_jump_m": 644.536
+          }
+        },
+        {
+          "element": {
+            "name": "环岛驶入、驶出",
+            "checkpoint_xy": [
+              -3019.0,
+              -889.0
+            ]
+          },
+          "trusted_samples": 38,
+          "trusted_total_clock_s": [
+            230.886,
+            232.121
+          ],
+          "element_clock_s": 1.235,
+          "time_remaining_s": 198.765,
+          "route_progress_m": null,
+          "progress_source": "route_projection_unverified",
+          "remaining_straight_lower_bound_m": 372.857,
+          "eta_s_at_observed_mean_before_curves_or_yield": null,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": null
+        }
+      ],
+      "route_samples": [
+        {
+          "t_s": 230.886,
+          "element": {
+            "name": "环岛驶入、驶出",
+            "checkpoint_xy": [
+              -3019.0,
+              -889.0
+            ]
+          },
+          "trajectory_sha256": "9a26558cc509e52c760a4598316d4797a0c13977d0f2277ea4fc5fc2d2ab961b",
+          "new_public_trajectory_verified": false
+        },
+        {
+          "t_s": 232.121,
+          "element": {
+            "name": "环岛驶入、驶出",
+            "checkpoint_xy": [
+              -3019.0,
+              -889.0
+            ]
+          },
+          "trajectory_sha256": "d8de0e11e759078b13a15cf187e83e1635c2d821b9bc97d5ba36b079688f1e5b",
+          "new_public_trajectory_verified": true
+        }
+      ],
+      "transition_motion": {
+        "ack": {
+          "t_s": 230.886,
+          "element_t_s": 0.0,
+          "xy_m": [
+            -4098.706,
+            -888.845
+          ],
+          "yaw_sdk_deg": 358.71,
+          "speed_mps": 0.002,
+          "raw_logged_acceleration_mps2": 0.0,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          }
+        },
+        "element": {
+          "name": "环岛驶入、驶出",
+          "checkpoint_xy": [
+            -3019.0,
+            -889.0
+          ]
+        },
+        "target_start_xy": [
+          -3394.0,
+          -889.0
+        ],
+        "archive_sha256": {
+          "summary.json": "25682aa0bc40dad8bca990583e09c1368c5a5305208c4dd7b6fd8c1c9d48a647",
+          "frames.csv": "205b3002828fe555cff75b44f2475ecfb87602f69337df86be67a1b52b90feb5"
+        },
+        "ack_to_target_start_m": 704.706,
+        "first_relocated": {
+          "t_s": 230.92,
+          "element_t_s": 0.033,
+          "xy_m": [
+            -3393.738,
+            -889.0
+          ],
+          "yaw_sdk_deg": 0.0,
+          "speed_mps": 8.194,
+          "raw_logged_acceleration_mps2": 245.827,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.13,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          }
+        },
+        "first_relocated_park_sample": {
+          "t_s": 231.42,
+          "element_t_s": 0.534,
+          "xy_m": [
+            -3391.859,
+            -889.0
+          ],
+          "yaw_sdk_deg": 0.0,
+          "speed_mps": -0.007,
+          "raw_logged_acceleration_mps2": -7.74,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.13,
+            "steering": 0.0
+          }
+        },
+        "travel_after_relocation_to_first_park_m": 1.879,
+        "first_verified_route_after_ack_s": 232.121,
+        "post_ack_frames": 37,
+        "first_nonpark_or_power_command_s": null,
+        "sampled_commands_complete": true,
+        "scope": "1.5 s replay window, not a runtime delay. CSV records feedback before the command sent on the same row. Command logs do not establish that the simulator invalidated queued controls. The logged derivative is preserved across the relocation discontinuity and does not measure physical acceleration on that frame."
+      },
+      "observed_requests": [
+        {
+          "input": {
+            "t_s": 230.853,
+            "action": "skip",
+            "element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                -3395.0,
+                -889.0
+              ]
+            },
+            "target": {
+              "name": "环岛驶入、驶出",
+              "checkpoint_xy": [
+                -3019.0,
+                -889.0
+              ]
+            }
+          },
+          "recorded_sdk_request": true,
+          "checks": {
+            "active_public_element": true,
+            "park_feedback": true,
+            "expected_public_destination": true,
+            "distinct_from_deadline": true,
+            "observed_matching_ack": true
+          },
+          "traffic_observation": null,
+          "evidence_review_passed": true
+        }
+      ],
+      "reported_sdk_calls": 1,
+      "training_rule_effect": {
+        "observed_skipped_element_points": 0,
+        "whole_scenario_time_bonus_eligible": false
+      },
+      "participant_actions": [],
+      "scope": "Named public fields and archived evidence checks only. No participant code execution or selected driving policy."
+    },
+    {
+      "run": "103613_lianxu5_r1",
+      "scene": "lianxu5",
+      "progress": [
+        {
+          "element": {
+            "name": "连续转弯",
+            "checkpoint_xy": [
+              753.0,
+              -6.0
+            ]
+          },
+          "trusted_samples": 5515,
+          "trusted_total_clock_s": [
+            0.0,
+            185.086
+          ],
+          "element_clock_s": 185.086,
+          "time_remaining_s": 14.914,
+          "route_progress_m": 811.849,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 0.995,
+          "eta_s_at_observed_mean_before_curves_or_yield": 0.227,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": null
+        },
+        {
+          "element": {
+            "name": "车辆直行",
+            "checkpoint_xy": [
+              810.0,
+              -6.0
+            ]
+          },
+          "trusted_samples": 354,
+          "trusted_total_clock_s": [
+            185.12,
+            197.009
+          ],
+          "element_clock_s": 11.889,
+          "time_remaining_s": 88.111,
+          "route_progress_m": 56.94,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 0.885,
+          "eta_s_at_observed_mean_before_curves_or_yield": 0.185,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": null
+        },
+        {
+          "element": {
+            "name": "环岛驶入、驶出",
+            "checkpoint_xy": [
+              1133.0,
+              -2.0
+            ]
+          },
+          "trusted_samples": 3448,
+          "trusted_total_clock_s": [
+            197.042,
+            312.759
+          ],
+          "element_clock_s": 115.717,
+          "time_remaining_s": 84.283,
+          "route_progress_m": 449.73,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 1.091,
+          "eta_s_at_observed_mean_before_curves_or_yield": 0.281,
+          "hard_line_overlap_frames": 333,
+          "automatic_timeout_reset": null
+        },
+        {
+          "element": {
+            "name": "车辆变道",
+            "checkpoint_xy": [
+              1150.0,
+              -6.0
+            ]
+          },
+          "trusted_samples": 138,
+          "trusted_total_clock_s": [
+            312.792,
+            317.382
+          ],
+          "element_clock_s": 4.589,
+          "time_remaining_s": 195.411,
+          "route_progress_m": 17.633,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 0.952,
+          "eta_s_at_observed_mean_before_curves_or_yield": 0.248,
+          "hard_line_overlap_frames": 1,
+          "automatic_timeout_reset": null
+        },
+        {
+          "element": {
+            "name": "环形转弯",
+            "checkpoint_xy": [
+              1740.0,
+              -6.0
+            ]
+          },
+          "trusted_samples": 5941,
+          "trusted_total_clock_s": [
+            317.415,
+            517.39
+          ],
+          "element_clock_s": 199.975,
+          "time_remaining_s": 0.025,
+          "route_progress_m": 719.859,
+          "progress_source": "continuous_route_s",
+          "remaining_straight_lower_bound_m": 135.321,
+          "eta_s_at_observed_mean_before_curves_or_yield": 37.592,
+          "hard_line_overlap_frames": 798,
+          "automatic_timeout_reset": {
+            "observed_near_deadline": true,
+            "source_t_s": 517.39,
+            "new_t_s": 517.423,
+            "clock_before_after_s": [
+              199.975,
+              0.0
+            ],
+            "pose_jump_m": 463.438
+          }
+        },
+        {
+          "element": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          },
+          "trusted_samples": 3309,
+          "trusted_total_clock_s": [
+            519.606,
+            632.063
+          ],
+          "element_clock_s": 112.457,
+          "time_remaining_s": 87.543,
+          "route_progress_m": 232.841,
+          "progress_source": "junction_public_route_projection_after_verified_handoff",
+          "remaining_straight_lower_bound_m": 137.019,
+          "eta_s_at_observed_mean_before_curves_or_yield": 65.407,
+          "hard_line_overlap_frames": 0,
+          "automatic_timeout_reset": null
+        }
+      ],
+      "route_samples": [
+        {
+          "t_s": 519.606,
+          "element": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          },
+          "trajectory_sha256": "7bada88b8357accb39d665e64222e2a36ff358d7d52d7416ae601ca857162bf2",
+          "new_public_trajectory_verified": false
+        },
+        {
+          "t_s": 520.881,
+          "element": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          },
+          "trajectory_sha256": "ec5cee1ec26484dac68e9bacde82d8172fe71eb9916231b28463d8562c492e4b",
+          "new_public_trajectory_verified": true
+        },
+        {
+          "t_s": 520.881,
+          "element": {
+            "name": "绿灯禁行",
+            "checkpoint_xy": [
+              2113.0,
+              -6.0
+            ]
+          },
+          "trajectory_sha256": "ec5cee1ec26484dac68e9bacde82d8172fe71eb9916231b28463d8562c492e4b",
+          "new_public_trajectory_verified": true
+        }
+      ],
+      "transition_motion": {
+        "ack": {
+          "t_s": 519.606,
+          "element_t_s": 0.0,
+          "xy_m": [
+            1157.412,
+            -6.0
+          ],
+          "yaw_sdk_deg": 0.0,
+          "speed_mps": 0.001,
+          "raw_logged_acceleration_mps2": 0.0,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          }
+        },
+        "element": {
+          "name": "绿灯禁行",
+          "checkpoint_xy": [
+            2113.0,
+            -6.0
+          ]
+        },
+        "target_start_xy": [
+          1741.0,
+          -6.0
+        ],
+        "archive_sha256": {
+          "summary.json": "710c6f231f5df8867ed9377d8dd82ab70d5b47d2a0509d9d5f7fc018dfe55cb3",
+          "frames.csv": "67c283d16f2bd800dc2a272e51f1e41a89f24425689fa580c028184a203529aa"
+        },
+        "ack_to_target_start_m": 583.588,
+        "first_relocated": {
+          "t_s": 519.639,
+          "element_t_s": 0.034,
+          "xy_m": [
+            1741.228,
+            -6.0
+          ],
+          "yaw_sdk_deg": 0.0,
+          "speed_mps": 8.325,
+          "raw_logged_acceleration_mps2": 246.449,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.13,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          }
+        },
+        "first_relocated_park_sample": {
+          "t_s": 520.146,
+          "element_t_s": 0.54,
+          "xy_m": [
+            1743.14,
+            -6.0
+          ],
+          "yaw_sdk_deg": 0.0,
+          "speed_mps": -0.007,
+          "raw_logged_acceleration_mps2": -2.82,
+          "gear_feedback": "PARKING",
+          "throttle_feedback": 0.0,
+          "brake_feedback": 1.0,
+          "current_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.0,
+            "steering": 0.0
+          },
+          "previous_frame_sent_control": {
+            "gear": "PARKING",
+            "throttle": 0.0,
+            "brake": 0.13,
+            "steering": 0.0
+          }
+        },
+        "travel_after_relocation_to_first_park_m": 1.912,
+        "first_verified_route_after_ack_s": 520.881,
+        "post_ack_frames": 44,
+        "first_nonpark_or_power_command_s": 520.914,
+        "sampled_commands_complete": true,
+        "scope": "1.5 s replay window, not a runtime delay. CSV records feedback before the command sent on the same row. Command logs do not establish that the simulator invalidated queued controls. The logged derivative is preserved across the relocation discontinuity and does not measure physical acceleration on that frame."
+      },
+      "observed_requests": [
+        {
+          "input": {
+            "t_s": 519.539,
+            "action": "skip",
+            "element": {
+              "name": "环形转弯",
+              "checkpoint_xy": [
+                1740.0,
+                -6.0
+              ]
+            },
+            "target": {
+              "name": "绿灯禁行",
+              "checkpoint_xy": [
+                2113.0,
+                -6.0
+              ]
+            }
+          },
+          "recorded_sdk_request": true,
+          "checks": {
+            "active_public_element": true,
+            "park_feedback": true,
+            "expected_public_destination": true,
+            "distinct_from_deadline": true,
+            "observed_matching_ack": true
+          },
+          "traffic_observation": null,
+          "evidence_review_passed": true
+        }
+      ],
+      "reported_sdk_calls": 1,
+      "training_rule_effect": {
+        "observed_skipped_element_points": 0,
+        "whole_scenario_time_bonus_eligible": false
+      },
+      "participant_actions": [],
+      "scope": "Named public fields and archived evidence checks only. No participant code execution or selected driving policy."
+    }
+  ],
+  "near_line_signal_replay": [
+    {
+      "run": "103613_lianxu5_r1",
+      "approach": "96",
+      "receiving": "97",
+      "opposite_receiving_candidates": [
+        "100"
+      ],
+      "near_line_observations": {
+        "near_line_frames": 787,
+        "unique_approach_road_state_present": 0,
+        "same_axis_states_available": 787,
+        "same_axis_disagree": 354
+      },
+      "direct_facing_or_control_assignment_in_sdk": false
+    }
+  ]
+}
