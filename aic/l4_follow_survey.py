@@ -1,0 +1,284 @@
+"""AI-assisted L4 training dispatch with a guarded existing FollowTask handoff."""
+
+from dataclasses import replace
+import math
+
+from metacar import GearMode, VehicleControl
+
+from .continuous import _angle_difference, _slice
+from .geometry import RoutePath
+from .parking_maneuver import NON_SOLID, obstacle_shapes
+from .parking_marking import ParkingMarkingAudit, _Lane
+from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
+from .route_epoch_recovery import ParkedWindow, ROUTE_EPOCH_MODES, RouteEpochRecovery
+from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
+
+
+L4_FOLLOW_SURVEY = "guarded-l4-follow-survey"
+_FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
+_FOLLOW_CAP = 2.0
+_CLEARANCE = .26
+
+
+def _samples(path, lo, hi, maximum_step):
+    if hi <= lo:
+        return
+    count = math.ceil((hi - lo) / maximum_step)
+    for i in range(count + 1):
+        s = lo + (hi - lo) * i / count
+        a, b = path.point_at(s - .15), path.point_at(s + .15)
+        yield s, (*path.point_at(s), math.atan2(b[1] - a[1], b[0] - a[0]))
+
+
+class L4FollowSurvey:
+    def __init__(self):
+        self.ring = RouteEpochRecovery("lianxu4", ROUTE_EPOCH_MODES[0])
+        self.follow = None
+        self.evidence = {"mode": L4_FOLLOW_SURVEY, "state": "awaiting_initial_recovery", "sdk_calls": 0,
+                         "roundabout_reentry": self.ring.evidence, "driving_resumed": False}
+
+    @property
+    def owns_control(self):
+        return self.follow is not None or self.ring.owns_control
+
+    def record_control_sent(self):
+        if self.follow is None:
+            self.ring.record_control_sent()
+            if self.ring.evidence.get("request_frame_send_completed"):
+                self.evidence["request_frame_send_completed"] = True
+        else:
+            self.follow.record_control_sent()
+
+    def record_stream_end(self, event):
+        (self.follow or self.ring).record_stream_end(event)
+        self.evidence["sdk_stream_event"] = event
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if self.follow is not None:
+            refused = TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="当前公开环岛缺少整车通道")
+            out = self.follow.step(api, task, msg, st, refused, now=now, sdk_running=sdk_running)
+            self.evidence.update(state=self.follow.evidence["state"],
+                                 sdk_calls=1 + self.follow.evidence["sdk_calls"],
+                                 driving_resumed=self.follow.evidence["driving_resumed"])
+            return out
+
+        out = self.ring.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        self.evidence.update(state=self.ring.evidence["state"], sdk_calls=self.ring.evidence["sdk_calls"])
+        if self.ring.confirmed_at is not None:
+            self.evidence["continuous_time_bonus_eligible"] = False
+        if self.ring.evidence["state"] != "roundabout_parked_epoch_verified" or not sdk_running:
+            return out
+        index = self.ring.target_index
+        current_and_next = task.elements[index:index + 2]
+        if tuple(item.name for item in current_and_next) != _FOLLOW_NAMES or task.observed_index != index:
+            return out
+
+        body = VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width)
+        _, path, lo, hi = self.ring.target_route
+        misses = []
+        for s, pose in _samples(path, lo + 2 * body.length, hi - 2 * body.length, 1.0):
+            if self.ring.entry._covered_lane(task, pose, body) is not None:
+                misses.clear()
+            else:
+                misses.append(round(s, 3))
+                if len(misses) >= 5:
+                    break
+        if len(misses) < 5:
+            return out
+        self.evidence["ring_refusal"] = {"pose": self.ring._pose(st, msg), "uncovered_reference_s_m": misses,
+                                        "basis": "Five consecutive public reference poses lack unique full-body twin bounds"}
+
+        follow = current_and_next[1]
+        section = self.ring._locate_route(task.sections, follow)
+        corridor = self._follow_corridor(task, body, section)
+        if corridor is None:
+            self.evidence["state"] = "successor_corridor_unverified"
+            return out
+        self.follow = _FollowEpoch(body, corridor, section)
+        self.evidence["follow_handoff"] = self.follow.evidence
+        return TaskOutput(out.vc, note="环岛通道拒绝已留证，重新等待当前元素的真实驻车反馈")
+
+    def _follow_corridor(self, task, body, section):
+        if section is None:
+            return None
+        _, path, lo, hi = section
+        matches = [self.ring.entry._covered_lane(task, pose, body) for _, pose in _samples(path, lo, hi, .5)]
+        if any(row is None for row in matches):
+            return None
+        identities = {(row["road"], row["lane"]) for row in matches}
+        if len(identities) != 1:
+            return None
+        road_id, lane_id = identities.pop()
+        road = next(item for item in task.static.roads if item.id == road_id)
+        lane = next(item for item in road.lanes if item.id == lane_id)
+        center = RoutePath.from_route(lane.path_points)
+        marking = ParkingMarkingAudit(center, (_Lane(road, lane, center),))
+        return marking, (road_id, lane_id), min(row["min_border_clearance_m"] for row in matches)
+
+
+class _FollowEpoch(RouteEpochRecovery):
+    def __init__(self, body, corridor, section):
+        super().__init__("lianxu4", ROUTE_EPOCH_MODES[0])
+        self.body, self.expected_section = body, section
+        self.marking, self.lane, margin = corridor
+        self.evidence.update(mode=L4_FOLLOW_SURVEY, full_path_lane=self.lane, sampled_margin_m=margin,
+                             maximum_commanded_speed_mps=_FOLLOW_CAP, next_element_authorized=False)
+        self.follower = None
+        self.leader_stop = ParkedWindow()
+        self.final_stop = ParkedWindow()
+        self.leader_id = None
+        self.cap = _FOLLOW_CAP
+        self.sweep = GeometricPlanner(min_clearance=_CLEARANCE)
+        self.handoff_at = self.drive_at = self.last_sim = self.last_raw = None
+        self.last_position = None
+        self.stop_reason = None
+        self.gap_observations = 0
+
+    def _prepare(self, task, msg, st):
+        i = self.current_index
+        if i is None or tuple(e.name for e in task.elements[i:i + 2]) != _FOLLOW_NAMES:
+            return "当前真实环岛或后继公开身份不足"
+        if self._locate_route(task.sections, task.elements[i + 1]) != self.expected_section:
+            return "后继已验跟车路线不再一致"
+        return self._prepare_public_transition(task, msg, st, task.elements[i + 1])
+
+    def _handoff_verified_entry(self, task, msg, st, control, readiness, now):
+        entry_lane = readiness[1]
+        car = msg.main_vehicle
+        if (entry_lane["road"], entry_lane["lane"]) != self.lane or (car.length, car.width) != (self.body.length, self.body.width):
+            return self._finish(control, "follower_entry_lane_changed", "实时跟车车道或车身与通道核验不一致")
+        _, path, lo, hi = self.target_route
+        # Keep a verified preview for a leader already beyond our checkpoint.
+        # The ego still has a separate stop limit at the active checkpoint.
+        preview_end = hi
+        for s, pose in _samples(path, hi, min(path.length, hi + 24.0), .5):
+            if not self.marking.pose_safe(self.body.corners(*pose), self.body, pose, on_approach=True, margin=.15):
+                break
+            preview_end = s
+        self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
+                                   replace(task.sp, v_cruise=_FOLLOW_CAP))
+        goal = self.follower.goal
+        self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
+        self.handoff_at = now
+        self.evidence["state"] = "awaiting_verified_lead"
+        return TaskOutput(control, note="跟车路线世代已核验，保持驻车等待可信本车道前车")
+
+    def _guarded_leader(self, msg, state, stop_distance):
+        lead = find_leader(msg, self.follower.path, state.s)
+        if lead is None:
+            return None
+        gap, _, obj = lead
+        fields = (obj.pos_x, obj.pos_y, obj.ori_z, obj.length, obj.width, obj.vel_x, obj.vel_y)
+        if not all(math.isfinite(v) for v in fields) or min(obj.length, obj.width) <= 0:
+            return None
+        heading = -math.radians(obj.ori_z)
+        lane_yaw = self.marking.path.project(obj.pos_x, obj.pos_y)[2]
+        direction = (math.hypot(obj.vel_x, obj.vel_y) < .1 or
+                     abs(_angle_difference(math.atan2(obj.vel_y, obj.vel_x), lane_yaw)) <= math.radians(12))
+        if (not direction or abs(_angle_difference(heading, lane_yaw)) > math.radians(12)
+                or sum(other.id == obj.id for other in msg.obstacles) != 1):
+            return None
+        body = VehicleFootprint(obj.length, obj.width)
+        pose = obj.pos_x, obj.pos_y, heading
+        if (gap < max(self.follower.sp.gap_min, (self.body.length + body.length) / 2 + _CLEARANCE + stop_distance)
+                or not self.marking.pose_safe(body.corners(*pose), body, pose, on_approach=True)):
+            return None
+        return lead
+
+    def _can_stop(self, msg, st, stop_distance):
+        pose = st.x, st.y, st.yaw
+        ahead = st.x + stop_distance * math.cos(st.yaw), st.y + stop_distance * math.sin(st.yaw), st.yaw
+        if not self.marking.stopping_envelope_safe(self.body, pose, st.v, 1.0, on_approach=True):
+            return False
+        for obj in msg.obstacles:
+            if obj.type not in NON_SOLID and (not all(math.isfinite(v) for v in (obj.pos_x, obj.pos_y, obj.ori_z, obj.length, obj.width))
+                                             or min(obj.length, obj.width) <= 0):
+                return False
+        shapes = obstacle_shapes(msg, pose)
+        prefix = self.sweep._straight_path(pose, ahead)
+        if prefix:
+            return self.sweep.path_collision_free(prefix, shapes, self.body, step=.06)[0]
+        return all(self.body.aabb_overlap(to_local(pose, o)) >= _CLEARANCE for o in shapes)
+
+    def _stop(self, msg, st, now, reason):
+        if self.stop_reason is None:
+            self.stop_reason = reason
+            self.evidence["stop_at"] = self._pose(st, msg)
+        control = self._safe_control(msg, st)
+        self.final_stop.add(now, st, self._park_feedback(msg, st), float(msg.scene_status.used_time))
+        if self.final_stop.ready(.25, 5):
+            return self._finish(control, "follower_parked", self.stop_reason)
+        return TaskOutput(control, note=self.stop_reason)
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if self.follower is None:
+            return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        target = task.elements[self.target_index]
+        status = msg.scene_status
+        if self.stop_reason or not sdk_running or not self._matches(target, status):
+            next_index = self.target_index + 1
+            if (self.stop_reason is None and next_index < len(task.elements) and self._matches(task.elements[next_index], status)
+                    and self.gap_observations and self.evidence.get("nearest_live_checkpoint_m", math.inf) <= 2.5):
+                self.evidence["sdk_advanced_after_live_following"] = self._pose(st, msg)
+            return self._stop(msg, st, now, self.stop_reason or "跟车元素结束或SDK状态中断，停车拒绝接管下一元素")
+
+        raw = float(status.used_time)
+        if (not all(math.isfinite(v) for v in (raw, st.x, st.y, st.yaw, st.v, st.sim_t))
+                or raw < 0 or (self.last_raw is not None and raw + .05 < self.last_raw)
+                or not float(status.time_limit) > raw + 3.0):
+            return self._stop(msg, st, now, "跟车元素时钟失效或临近回退")
+        self.last_raw = raw
+        s, e, yaw = self.follower.path.project(st.x, st.y)
+        stop_distance = abs(st.v) * .16 + st.v**2 / 4.0
+        distance = math.dist((st.x, st.y), (target.end_point.x, target.end_point.y))
+        goal_ahead = (target.end_point.x - st.x) * math.cos(yaw) + (target.end_point.y - st.y) * math.sin(yaw)
+        local = replace(st, s=s, e=e, d_goal=distance)
+        self.evidence["nearest_live_checkpoint_m"] = min(distance, self.evidence.get("nearest_live_checkpoint_m", math.inf))
+        posted = read_speed_limit(msg)
+        if posted is not None:
+            self.cap = min(self.cap, posted * self.follower.sp.speed_ratio)
+        self.follower.ctrl.lon.v_cruise = self.cap
+        if (not -.06 <= st.v <= self.cap + .20 or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)
+                or (s > self.checkpoint_s - 4.0 and goal_ahead < stop_distance + .10)
+                or not self._can_stop(msg, st, stop_distance)):
+            return self._stop(msg, st, now, "跟车速度、朝向或整车制动包络保护触发")
+        live_prefix = self._prefix(msg)
+        if (not live_prefix or math.dist((st.x, st.y), live_prefix[0][:2]) > 3.0 or
+                any(abs(self.follower.path.project(*point[:2])[1]) > .60 for point in live_prefix[:3])):
+            return self._stop(msg, st, now, "当前SDK跟车轨迹不再覆盖现场位姿")
+
+        lead = self._guarded_leader(msg, local, stop_distance)
+        if self.drive_at is None:
+            new_id = lead[2].id if lead else None
+            if new_id != self.leader_id:
+                self.leader_stop = ParkedWindow()
+                self.leader_id = new_id
+            self.leader_stop.add(now, st, lead is not None and self._park_feedback(msg, st), raw)
+            if now - self.handoff_at > 3.0:
+                return self._stop(msg, st, now, "驻车窗内未证实同向前车身份和制动余量")
+            if not self.leader_stop.ready(.20, 4):
+                return TaskOutput(self._safe_control(msg, st), note="驻车等待稳定同向前车")
+            self.drive_at = now
+            self.evidence.update(leader_id=self.leader_id, leader_start_gap_m=round(lead[0], 3))
+            return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="等待D挡反馈，零油门")
+
+        if lead is None or lead[2].id != self.leader_id:
+            return self._stop(msg, st, now, "已绑定前车消失、身份变化或制动距离不足")
+        car = msg.main_vehicle
+        if car.gear != GearMode.DRIVE or (not self.gap_observations and
+                                         (abs(st.v) >= .06 or car.throttle > .002 or car.brake < .02)):
+            if now - self.drive_at >= 2.0 or self.gap_observations:
+                return self._stop(msg, st, now, "实际D挡反馈未确认")
+            return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="等待D挡反馈，零油门")
+
+        dt = 1.0 / 30 if self.last_sim is None else st.sim_t - self.last_sim
+        position = st.x, st.y
+        if (not 0 < dt <= .20 or (self.last_position is not None and
+                                 math.dist(position, self.last_position) > .25 + (self.cap + .20) * dt)):
+            return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
+        self.last_sim, self.last_position = st.sim_t, position
+        out = self.follower.step(msg, local, dt)
+        self.gap_observations += 1
+        self.evidence.update(state="following_under_guard", driving_resumed=True,
+                             observed_lead_frames=self.gap_observations)
+        return out

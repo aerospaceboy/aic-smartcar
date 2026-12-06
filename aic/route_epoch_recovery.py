@@ -95,6 +95,9 @@ class RouteEpochRecovery(L5GuardedJunctionSurvey):
                 or not set(range(index)).issubset(task.elements_completed)
                 or index in task.elements_completed):
             return "公开元素身份、真实超时及已完成前驱尚未同时成立"
+        return self._prepare_public_transition(task, msg, st, next_element)
+
+    def _prepare_public_transition(self, task, msg, st, next_element):
         if not self.pre_request.ready(.20, 4) or not self._park_feedback(msg, st):
             return "公开P挡与连续制动确认不足"
         deadline, clock = float(msg.scene_status.time_limit), float(msg.scene_status.used_time)
@@ -202,6 +205,9 @@ class RouteEpochRecovery(L5GuardedJunctionSurvey):
         self.evidence.update(parked_route_epoch_verified=True, verified_entry_lane=readiness[1],
                              published_obstacles_by_type=dict(Counter(o.type.name for o in msg.obstacles)),
                              obstacle_coverage_verified=False)
+        return self._handoff_verified_entry(task, msg, st, control, readiness, now)
+
+    def _handoff_verified_entry(self, task, msg, st, control, readiness, now):
         if self.scene == "lianxu5":
             return self._start_stop_line_survey(task, msg, st, control, readiness)
         return self._finish(control, "roundabout_parked_epoch_verified", "环岛真实起点已核验，完整走廊与动态冲突未核验")
