@@ -51,6 +51,35 @@ class FrameBacklogRecovery:
         return False
 
 
+class RollingFreshness:
+    """Confirm fresh forward motion before releasing a communications-only stop."""
+
+    def __init__(self):
+        self.first = self.last = None
+        self.count = 0
+
+    def ready(self, st, car, age, now):
+        if (age > FRESH_FRAME_BACKLOG_S or car.gear != GearMode.DRIVE or st.v < .65
+                or not 0 <= car.throttle <= .002 or car.brake < .02):
+            self.first = self.last = None
+            self.count = 0
+            return False
+        sample = now, st.sim_t, st.s, (st.x, st.y), st.v
+        if self.last is not None:
+            wall, sim, station, xy, speed = self.last
+            dt = st.sim_t - sim
+            continuous = (0 < now - wall <= .12 and 0 < dt <= .12 and st.s >= station - .025
+                          and math.dist(sample[3], xy) <= max(st.v, speed) * dt + .10)
+        else:
+            continuous = False
+        if not continuous:
+            self.first = sample
+            self.count = 0
+        self.last = sample
+        self.count += 1
+        return self.count >= 5 and now - self.first[0] >= .20 and st.sim_t - self.first[1] >= .20
+
+
 class FrameBacklog:
     """Estimate queued SDK time relative to the freshest frame in this run."""
 
@@ -130,13 +159,18 @@ def _curve_approach_brake(st, target, upcoming, previous, dt):
 class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
-    def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False):
+    def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
+                 rolling_backlog_recovery=False):
         super().__init__(path, goal, sp, static=static)
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
+        self.rolling_backlog_recovery = rolling_backlog_recovery
+        self.rolling_fresh = None
+        self.rolling_brake = None
         self.clearance_cap = math.inf
         self.route_trial = {"state": "profile_unavailable", "experimental": True,
-                            "track_speed_cap": track_speed_cap, "track_clearance_cap": track_clearance_cap}
+                            "track_speed_cap": track_speed_cap, "track_clearance_cap": track_clearance_cap,
+                            "rolling_backlog_recovery": rolling_backlog_recovery}
         self.profile = None
         self.local = None
         self.trim = 0.
@@ -257,6 +291,17 @@ class L4CleanTurnTrial(ContinuousTask):
         self.frame_age_s = age
         if age > MAX_FRAME_BACKLOG_S:
             return self._brake_stale_frame(msg, st, age)
+        if self.rolling_fresh is not None:
+            if conflict is not None or self.guard_pause is None or self.guard_pause.park_requested:
+                self.rolling_fresh = None
+            elif self.rolling_fresh.ready(st, car, age, now):
+                self.rolling_fresh = None
+                self.backlog_recovery.since = None
+                self.guard_pause = None
+                self.rolling_brake = car.brake
+                self.ctrl.lon.sync_to(st.v)
+                self.route_trial.setdefault("rolling_backlog_rearms", []).append(
+                    {"sim_t": round(st.sim_t, 3), "speed_mps": round(st.v, 3), "age_s": round(age, 3)})
         if self.backlog_recovery.waiting(st, age, now):
             # An actual footprint failure still takes precedence over telemetry jitter.
             conflict = conflict or {"kind": "awaiting_fresh_sdk_frames"}
@@ -280,6 +325,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                                             st.v, st.yaw, dt, st.x, st.y)
         if self.track_speed_cap:
             self._track_falling_speed_cap(out, st, car, dt)
+        if self.rolling_brake is not None:
+            self._release_rolling_brake(out, car, dt)
         self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt,
                                          curvature=self.profile.geometry.max_curvature_ahead(local.s, 7.0))
         if self.trim > 0.:
@@ -311,6 +358,18 @@ class L4CleanTurnTrial(ContinuousTask):
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.backlog_brake_feedback.record_command(
             control, car, sim_t, sent_at, backlog_braking=self.backlog_recovery.since is not None)
+
+    def _release_rolling_brake(self, out, car, dt):
+        if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.v_target <= 0.:
+            self.rolling_brake = None
+            return
+        self.rolling_brake = max(0., self.rolling_brake - .50 * dt)
+        if self.rolling_brake == 0. and car.brake < .02:
+            self.rolling_brake = None
+            return
+        self.ctrl.lon.thr = out.vc.throttle = 0.
+        self.ctrl.lon.brk = out.vc.brake = max(out.vc.brake, self.rolling_brake)
+        out.note += " 遥测恢复后缓释制动"
 
     def _control_restart(self, out, msg, st, local, dt):
         self.trim = 0.
@@ -347,6 +406,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.route_trial["stale_brake_frames"] = self.route_trial.get("stale_brake_frames", 0) + 1
         self.trim = 0.
         self.approach_brake = 0.
+        self.rolling_brake = None
+        self.rolling_fresh = RollingFreshness() if self.rolling_backlog_recovery and not terminal else None
         self.park_since = None
         self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
         # Old speed samples are not a basis for shifting gears or resuming.
@@ -356,6 +417,7 @@ class L4CleanTurnTrial(ContinuousTask):
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.
         self.approach_brake = 0.
+        self.rolling_brake = None
         if conflict is not None:
             self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1
             record = dict(conflict, sim_t=round(st.sim_t, 3), s_m=round(st.s, 3),

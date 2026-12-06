@@ -68,11 +68,15 @@ def main():
                         help="Evaluate earlier normal braking for a falling L4 turn speed cap")
     parser.add_argument("--track-clearance-cap", action="store_true",
                         help="Add a normal braking cap from the measured vehicle pose")
+    parser.add_argument("--rolling-backlog-recovery", action="store_true",
+                        help="Allow safe rolling recovery after a verified transient SDK backlog")
     args = parser.parse_args()
     if args.track_speed_cap and not args.clean_turn:
         parser.error("--track-speed-cap requires --clean-turn")
     if args.track_clearance_cap and not args.track_speed_cap:
         parser.error("--track-clearance-cap requires --track-speed-cap")
+    if args.rolling_backlog_recovery and not args.clean_turn:
+        parser.error("--rolling-backlog-recovery requires --clean-turn")
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(main / "tools"))
     from unified_regression_queue import (
@@ -113,6 +117,8 @@ def main():
             env["AIC_L4_TRACK_SPEED_CAP"] = "1"
         if args.track_clearance_cap:
             env["AIC_L4_TRACK_CLEARANCE_CAP"] = "1"
+        if args.rolling_backlog_recovery:
+            env["AIC_L4_ROLLING_BACKLOG"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

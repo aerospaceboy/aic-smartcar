@@ -263,7 +263,8 @@ class SceneSession:
 
             task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static,
                                              track_speed_cap=os.getenv("AIC_L4_TRACK_SPEED_CAP") == "1",
-                                             track_clearance_cap=os.getenv("AIC_L4_TRACK_CLEARANCE_CAP") == "1")
+                                             track_clearance_cap=os.getenv("AIC_L4_TRACK_CLEARANCE_CAP") == "1",
+                                             rolling_backlog_recovery=os.getenv("AIC_L4_ROLLING_BACKLOG") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:

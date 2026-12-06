@@ -225,6 +225,28 @@ def test_persistent_or_severe_queue_backlog_remains_terminal():
     assert FrameBacklogRecovery().reject(.51, 10.)
 
 
+def test_moving_recovery_requires_sustained_clear_fresh_drive_frames():
+    from dataclasses import replace
+
+    from aic.l4_clean_turn_trial import RollingFreshness
+
+    st = VehicleState(0., 0., 0., 0., 3.5, 0., 0., 0., 30., 0.)
+    feedback = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+    window = RollingFreshness()
+
+    def sample(i, age=.04, *, shift=0.):
+        now = i * .04
+        distance = 3.5 * now
+        return window.ready(replace(st, sim_t=now, x=distance + shift, s=distance), feedback, age, now)
+
+    assert not any(sample(i) for i in range(5))
+    assert sample(6)
+    assert not sample(7, .10)
+    assert not any(sample(i) for i in range(8, 12))
+    assert not sample(12, shift=2.)
+    assert not sample(13)
+
+
 def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     from aic.l4_clean_turn_trial import BacklogBrakeFeedback, FrameBacklog, MAX_FRAME_BACKLOG_S
 
