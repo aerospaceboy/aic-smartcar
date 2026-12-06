@@ -1,0 +1,74 @@
+{
+  "phase_burst": 2837,
+  "alignment_count": [
+    3,
+    4
+  ],
+  "regions": {
+    "lane_ahead_lamp_head_group": {
+      "roi_xyxy": [
+        309,
+        205,
+        339,
+        227
+      ],
+      "chroma_min_max_pixels_at_least_6": {
+        "red": [
+          -7.0,
+          4.5,
+          2
+        ],
+        "green": [
+          -5.5,
+          3.5,
+          0
+        ]
+      }
+    },
+    "visible_side_lamp_heads": {
+      "roi_xyxy": [
+        620,
+        158,
+        640,
+        197
+      ],
+      "chroma_min_max_pixels_at_least_6": {
+        "red": [
+          -25.5,
+          18.5,
+          28
+        ],
+        "green": [
+          -13.5,
+          18.5,
+          12
+        ]
+      }
+    },
+    "cross_traffic_patch": {
+      "roi_xyxy": [
+        470,
+        247,
+        605,
+        272
+      ],
+      "chroma_min_max_pixels_at_least_6": {
+        "red": [
+          -92.0,
+          117.5,
+          2221
+        ],
+        "green": [
+          -65.0,
+          65.0,
+          1849
+        ]
+      }
+    }
+  },
+  "archived_run": "103613_lianxu5_r1",
+  "source": "F:\\aic-l45-recovery-codex\\logs\\runs\\103613_lianxu5_r1\\signal25_diagnostics\\phase_capture",
+  "phase_pairs": 1,
+  "verified_host_binding": false,
+  "scope": "A single archived burst. Image areas are human-identified fixture groups, not associated SDK signal heads."
+}

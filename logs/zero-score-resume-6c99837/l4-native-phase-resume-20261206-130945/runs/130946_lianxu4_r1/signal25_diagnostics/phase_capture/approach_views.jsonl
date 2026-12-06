@@ -1,0 +1,3 @@
+{"frame_id":2857,"sim_t":385.36355271666,"front_to_line_m":9.80500107135659,"band_m":[8.0,10.0],"camera_ids":["0"]}
+{"frame_id":2887,"sim_t":386.37796691666,"front_to_line_m":6.9750212686855875,"band_m":[5.0,7.0],"camera_ids":["0"]}
+{"frame_id":2938,"sim_t":388.09601691665955,"front_to_line_m":2.7320000195679857,"band_m":[2.2,3.0],"camera_ids":["0"]}

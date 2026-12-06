@@ -1,0 +1,230 @@
+{
+  "scene": "vla_IllegalParkingDetection",
+  "capture_only": true,
+  "parked_probe": true,
+  "transport_sent": 0,
+  "outputs": [],
+  "images": [
+    {
+      "file": "000_000.00s.png",
+      "camera": "0",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.978,
+          0.0
+        ]
+      },
+      "approach_phase": null
+    },
+    {
+      "file": "001_000.00s.png",
+      "camera": "1",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.978,
+          0.0
+        ]
+      },
+      "approach_phase": null
+    },
+    {
+      "file": "002_000.00s.png",
+      "camera": "2",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.978,
+          0.0
+        ]
+      },
+      "approach_phase": null
+    },
+    {
+      "file": "003_000.00s.png",
+      "camera": "3",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.978,
+          0.0
+        ]
+      },
+      "approach_phase": null
+    }
+  ],
+  "reason": "采样时段结束",
+  "official_score": 0.0,
+  "text_output_format": "legacy",
+  "sdk_clock": {
+    "max_s": 3.4376564,
+    "regressions": 0,
+    "first_regression": null
+  },
+  "code": {
+    "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+    "file_sha256": {
+      "tools/run_vla.py": "449063c4480a25e64bff3dd622a7dd2d0eeb5c97daad3aa762936435d358d7b5",
+      "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+      "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+      "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+      "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+      "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+      "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+      "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+      "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+      "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+      "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+      "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+      "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+      "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+      "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+      "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+      "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+      "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+      "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+      "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+      "aic/signal25_phase_capture.py": "ad0d35f4ac7369473a5828d006a3d6a5708ba044206c871c0d1eb567f466128a",
+      "aic/signal_diagnostics_25.py": "1e813670b33e4cd1badf5b2eb792a0cf5c65f44d3d359ef5621b418f4c3facec",
+      "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+      "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+      "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+      "aic/vla_observe.py": "21c602f573387660b2a396624dc4e6cb28e995f628faf6f38a664e0cdce46aaf",
+      "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+    }
+  },
+  "static": {
+    "sub_scenes": [
+      "停车区违规检测任务"
+    ],
+    "building_count": 0,
+    "region_count": 2,
+    "route_point_count": 0,
+    "road_count": 0
+  },
+  "published_time_limit_s": 120.0,
+  "last_public_name": "停车区违规检测任务",
+  "capture_wall_s": 3.563,
+  "last_sim_t": 3.4376564,
+  "sdk_end": null,
+  "process": {
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close"
+  },
+  "scene_exited": true,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "ocr_queued_remaining": 0,
+  "text_report_scope": {
+    "transitions": [
+      {
+        "epoch": 1,
+        "previous_public_name": null,
+        "public_name": "停车区违规检测任务",
+        "verified_name": "停车区违规检测任务",
+        "clock_regressed": false,
+        "sim_t": 0.0,
+        "previous_write_lock_retained": false
+      }
+    ],
+    "verified_names": [
+      "停车区违规检测任务"
+    ],
+    "closed": true
+  },
+  "sub_scene_submissions": [
+    {
+      "public_sub_scene": "停车区违规检测任务",
+      "policy": "two_qualified_consistent_frames_once",
+      "matching_frames": [],
+      "candidate_ready": false,
+      "attempted": false,
+      "written_to_sdk_socket": false,
+      "transport_state": "no_qualified_candidate",
+      "write_error_type": null,
+      "attempt_at": null,
+      "platform_ack_observed": false,
+      "quality_rejected_candidates": 0
+    }
+  ],
+  "submission": {
+    "policy": "two_qualified_consistent_frames_once",
+    "matching_frames": [],
+    "candidate_ready": false,
+    "attempted": false,
+    "written_to_sdk_socket": false,
+    "transport_state": "no_qualified_candidate",
+    "write_error_type": null,
+    "attempt_at": null,
+    "platform_ack_observed": false,
+    "quality_rejected_candidates": 0
+  },
+  "finish_request_http_statuses": [],
+  "settlement": {
+    "player_log_score": 0.0,
+    "http_error_observed": false,
+    "platform_end_event_observed": false,
+    "save_confirmed": null
+  },
+  "navigation_inputs": "navigation_inputs.json"
+}

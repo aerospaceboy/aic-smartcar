@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--secs",
+    "3.5",
+    "--max-images",
+    "4"
+  ],
+  "scene": "vla_IllegalParkingDetection",
+  "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "sdk": "0.4.0",
+  "scene_version": 2,
+  "brake_command": 0.0,
+  "question": "While holding P with zero throttle, distinguish the initial wheel-speed kick from GNSS motion and compare explicit brake hold with implicit P braking"
+}

@@ -1,0 +1,318 @@
+[
+  {
+    "run": "20261206_131733_913835_vla_IllegalParkingDetection",
+    "summary": "logs/zero-score-resume-6c99837/vla-park-gnss-brake-0-20261206-131732/logs/vla/20261206_131733_913835_vla_IllegalParkingDetection/summary.json",
+    "config": {
+      "argv": [
+        "--scene",
+        "vla_IllegalParkingDetection",
+        "--capture-only",
+        "--secs",
+        "3.5",
+        "--max-images",
+        "4"
+      ],
+      "scene": "vla_IllegalParkingDetection",
+      "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+      "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+      "sdk": "0.4.0",
+      "scene_version": 2,
+      "brake_command": 0.0,
+      "question": "While holding P with zero throttle, distinguish the initial wheel-speed kick from GNSS motion and compare explicit brake hold with implicit P braking"
+    },
+    "raw_log": "logs/zero-score-resume-6c99837/vla-park-gnss-brake-0-20261206-131732/park-raw.jsonl",
+    "sha256": "11b245ea0320922887c1033ef3b1487ce0e2a8dbc41b8ac1889eab31469bea8f",
+    "frames": 53,
+    "first_park_feedback_sdk_s": 0.372622728,
+    "sent_propulsion_or_result": false,
+    "finish_score_in_player_log": 0.0,
+    "worst_start_interval": {
+      "dt_s": 0.06930719399999999,
+      "sdk_speed_derivative_mps2": -2.6259900234887597,
+      "gnss_long_derivative_mps2": -2.6259900234887597,
+      "pose_increment_m": [
+        0.0,
+        0.0,
+        -0.0040000000000000036
+      ],
+      "before": {
+        "sdk_t": 0.167488515,
+        "wall_s": 9.71899999998277,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.046,
+          "vel_x": 0.019,
+          "vel_y": 0.0,
+          "vel_z": -0.164,
+          "ori_x": 0.0,
+          "ori_y": -359.579,
+          "ori_z": 0.0
+        },
+        "speed": 0.019,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          0.0
+        ]
+      },
+      "after": {
+        "sdk_t": 0.236795709,
+        "wall_s": 9.73499999998603,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.05,
+          "vel_x": -0.163,
+          "vel_y": 0.0,
+          "vel_z": 0.02,
+          "ori_x": 0.0,
+          "ori_y": -359.575,
+          "ori_z": 0.0
+        },
+        "speed": -0.163,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "worst_positive_start_interval": {
+      "dt_s": 0.03354791500000001,
+      "sdk_speed_derivative_mps2": 2.0269516004198764,
+      "gnss_long_derivative_mps2": 2.0269516004198764,
+      "pose_increment_m": [
+        0.0,
+        0.0,
+        -0.005999999999999998
+      ],
+      "before": {
+        "sdk_t": 0.1339406,
+        "wall_s": 9.625,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.04,
+          "vel_x": -0.049,
+          "vel_y": 0.0,
+          "vel_z": -0.188,
+          "ori_x": 0.0,
+          "ori_y": -359.618,
+          "ori_z": 0.0
+        },
+        "speed": -0.049,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          0.0
+        ]
+      },
+      "after": {
+        "sdk_t": 0.167488515,
+        "wall_s": 9.71899999998277,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.046,
+          "vel_x": 0.019,
+          "vel_y": 0.0,
+          "vel_z": -0.164,
+          "ori_x": 0.0,
+          "ori_y": -359.579,
+          "ori_z": 0.0
+        },
+        "speed": 0.019,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "max_signed_speed_vs_heading_projected_gnss_mps": 0.0,
+    "first_second_pose_range_m": {
+      "x": 0.0040000000000000036,
+      "y": 0.0,
+      "z": 0.04
+    }
+  },
+  {
+    "run": "20261206_131821_685723_vla_IllegalParkingDetection",
+    "summary": "logs/zero-score-resume-6c99837/vla-park-gnss-brake-1-20261206-131820/logs/vla/20261206_131821_685723_vla_IllegalParkingDetection/summary.json",
+    "config": {
+      "argv": [
+        "--scene",
+        "vla_IllegalParkingDetection",
+        "--capture-only",
+        "--secs",
+        "3.5",
+        "--max-images",
+        "4"
+      ],
+      "scene": "vla_IllegalParkingDetection",
+      "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+      "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+      "sdk": "0.4.0",
+      "scene_version": 2,
+      "brake_command": 1.0,
+      "question": "While holding P with zero throttle, distinguish the initial wheel-speed kick from GNSS motion and compare explicit brake hold with implicit P braking"
+    },
+    "raw_log": "logs/zero-score-resume-6c99837/vla-park-gnss-brake-1-20261206-131820/park-raw.jsonl",
+    "sha256": "8b92138bcc80cfeee2995e63af7d1c1707c21ddb7aea3fa2948e61ed61f4f1b9",
+    "frames": 56,
+    "first_park_feedback_sdk_s": 0.333933324,
+    "sent_propulsion_or_result": false,
+    "finish_score_in_player_log": 0.0,
+    "worst_start_interval": {
+      "dt_s": 0.066913484,
+      "sdk_speed_derivative_mps2": -2.2715899832685444,
+      "gnss_long_derivative_mps2": -2.2715899832685444,
+      "pose_increment_m": [
+        0.0020000000000000018,
+        0.0,
+        0.0010000000000000009
+      ],
+      "before": {
+        "sdk_t": 0.200348616,
+        "wall_s": 9.219000000011874,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.049,
+          "vel_x": 0.039,
+          "vel_y": 0.0,
+          "vel_z": -0.075,
+          "ori_x": 0.0,
+          "ori_y": -359.567,
+          "ori_z": 0.0
+        },
+        "speed": 0.039,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          1.0
+        ]
+      },
+      "after": {
+        "sdk_t": 0.2672621,
+        "wall_s": 9.26600000000326,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.148,
+          "pos_y": 0.0,
+          "pos_z": -0.048,
+          "vel_x": -0.113,
+          "vel_y": 0.0,
+          "vel_z": 0.055,
+          "ori_x": 0.0,
+          "ori_y": -359.585,
+          "ori_z": 0.0
+        },
+        "speed": -0.113,
+        "gear": "DRIVE",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    "worst_positive_start_interval": {
+      "dt_s": 0.06688579900000002,
+      "sdk_speed_derivative_mps2": 1.4502331055356006,
+      "gnss_long_derivative_mps2": 1.4502331055356006,
+      "pose_increment_m": [
+        -0.0010000000000000009,
+        0.0,
+        0.001999999999999995
+      ],
+      "before": {
+        "sdk_t": 0.333933324,
+        "wall_s": 9.328999999997905,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.15,
+          "pos_y": 0.0,
+          "pos_z": -0.044,
+          "vel_x": -0.09,
+          "vel_y": 0.0,
+          "vel_z": 0.057,
+          "ori_x": 0.0,
+          "ori_y": -359.646,
+          "ori_z": 0.0
+        },
+        "speed": -0.09,
+        "gear": "PARKING",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          1.0
+        ]
+      },
+      "after": {
+        "sdk_t": 0.400819123,
+        "wall_s": 9.40700000000652,
+        "sub_scene": "停车区违规检测任务",
+        "pose_gnss": {
+          "pos_x": -0.151,
+          "pos_y": 0.0,
+          "pos_z": -0.042,
+          "vel_x": 0.007,
+          "vel_y": 0.0,
+          "vel_z": 0.02,
+          "ori_x": 0.0,
+          "ori_y": -359.714,
+          "ori_z": 0.0
+        },
+        "speed": 0.007,
+        "gear": "PARKING",
+        "pedal_feedback": [
+          0.0,
+          1.0
+        ],
+        "sent_pedals": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    "max_signed_speed_vs_heading_projected_gnss_mps": 0.0,
+    "first_second_pose_range_m": {
+      "x": 0.0030000000000000027,
+      "y": 0.0,
+      "z": 0.039
+    }
+  }
+]

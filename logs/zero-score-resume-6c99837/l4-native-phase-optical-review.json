@@ -1,0 +1,503 @@
+{
+  "run": "130946_lianxu4_r1",
+  "native_pngs": 21,
+  "stationary_image_bursts": 3,
+  "aligned_bursts": [
+    {
+      "event_frame": 3122,
+      "paired_frames": [
+        3,
+        4
+      ],
+      "raw_roads_before": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "RED",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "raw_roads_after": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "GREEN",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "per_region": {
+        "forward_heads": [
+          [
+            42,
+            98
+          ],
+          [
+            40,
+            8
+          ]
+        ],
+        "left_edge": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "right_edge": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "event_frame": 3421,
+      "paired_frames": [
+        3,
+        4
+      ],
+      "raw_roads_before": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "GREEN",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "raw_roads_after": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "RED",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "per_region": {
+        "forward_heads": [
+          [
+            98,
+            42
+          ],
+          [
+            8,
+            40
+          ]
+        ],
+        "left_edge": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "right_edge": [
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "event_frame": 3719,
+      "paired_frames": [
+        3,
+        1
+      ],
+      "raw_roads_before": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "RED",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "raw_roads_after": [
+        [
+          "0",
+          [
+            [
+              "0",
+              "9",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "1",
+              "12",
+              "RED",
+              "RED",
+              "RED"
+            ],
+            [
+              "2",
+              "11",
+              "RED",
+              "GREEN",
+              "RED"
+            ],
+            [
+              "3",
+              "14",
+              "RED",
+              "GREEN",
+              "RED"
+            ]
+          ]
+        ]
+      ],
+      "per_region": {
+        "forward_heads": [
+          [
+            42,
+            98
+          ],
+          [
+            40,
+            8
+          ]
+        ],
+        "left_edge": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "right_edge": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "region_xyxy": {
+    "forward_heads": [
+      310,
+      203,
+      345,
+      227
+    ],
+    "left_edge": [
+      0,
+      190,
+      10,
+      224
+    ],
+    "right_edge": [
+      629,
+      154,
+      640,
+      199
+    ]
+  },
+  "front_approach_observation": {
+    "frame": {
+      "frame_id": 2857,
+      "sim_t": 385.36355271666,
+      "front_to_line_m": 9.80500107135659,
+      "band_m": [
+        8.0,
+        10.0
+      ],
+      "camera_ids": [
+        "0"
+      ]
+    },
+    "camera_file": "frame_002857_0.png",
+    "sha256": "560be696d58f356466648d109580ad233451cc3c2cd677c84b3ae216b097b6b3",
+    "visible_pole_bases_u_px_estimate": [
+      84,
+      350,
+      577
+    ],
+    "projected_pole_bases_u_px": {
+      "9": 579.13685236735,
+      "12": 83.00426072026636,
+      "11": -226.4992705618298,
+      "14": 349.81027775825015
+    },
+    "visible_side_fixtures_within_image": true,
+    "side_fixtures_clipped_at_normal_stop": true
+  },
+  "repeat_support_by_region": {
+    "forward_heads": [
+      [
+        42,
+        98
+      ],
+      [
+        40,
+        8
+      ]
+    ],
+    "left_edge": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "right_edge": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "verified_host_signal": null,
+  "scope": "Photometric differences establish observations only. No observed signal phase is bound to the host approach.",
+  "roadwise_repeat_review": {
+    "9": {
+      "aligned_transitions": 3,
+      "red": {
+        "peak_xy_px": [
+          609,
+          288
+        ],
+        "repeat_support": 2,
+        "median_chroma_change": 7.0,
+        "pixels_with_repeat_support": 0
+      },
+      "green": {
+        "peak_xy_px": [
+          481,
+          252
+        ],
+        "repeat_support": 3,
+        "median_chroma_change": 8.0,
+        "pixels_with_repeat_support": 16
+      }
+    },
+    "11": {
+      "aligned_transitions": 3,
+      "red": {
+        "peak_xy_px": [
+          619,
+          302
+        ],
+        "repeat_support": 2,
+        "median_chroma_change": 9.0,
+        "pixels_with_repeat_support": 0
+      },
+      "green": {
+        "peak_xy_px": [
+          483,
+          246
+        ],
+        "repeat_support": 0,
+        "median_chroma_change": 12.0,
+        "pixels_with_repeat_support": 0
+      }
+    },
+    "12": {
+      "aligned_transitions": 3,
+      "red": {
+        "peak_xy_px": [
+          609,
+          288
+        ],
+        "repeat_support": 2,
+        "median_chroma_change": 7.0,
+        "pixels_with_repeat_support": 0
+      },
+      "green": {
+        "peak_xy_px": [
+          481,
+          252
+        ],
+        "repeat_support": 3,
+        "median_chroma_change": 8.0,
+        "pixels_with_repeat_support": 16
+      }
+    },
+    "14": {
+      "aligned_transitions": 3,
+      "red": {
+        "peak_xy_px": [
+          619,
+          302
+        ],
+        "repeat_support": 2,
+        "median_chroma_change": 9.0,
+        "pixels_with_repeat_support": 0
+      },
+      "green": {
+        "peak_xy_px": [
+          483,
+          246
+        ],
+        "repeat_support": 0,
+        "median_chroma_change": 12.0,
+        "pixels_with_repeat_support": 0
+      }
+    }
+  }
+}

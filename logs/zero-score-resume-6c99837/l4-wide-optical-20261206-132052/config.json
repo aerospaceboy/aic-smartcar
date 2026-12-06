@@ -1,0 +1,36 @@
+{
+  "task": "lianxu4",
+  "argv": [
+    "--scene",
+    "lianxu4",
+    "--continuous-recovery-probe",
+    "guarded-l4-follow-reuse-junction",
+    "--v-cruise",
+    "5.3",
+    "--a-lat",
+    "1.5",
+    "--timeout",
+    "470",
+    "--settlement-wait",
+    "18",
+    "--launch-mode",
+    "pulse",
+    "--rounds",
+    "1",
+    "--no-record",
+    "--tag",
+    "l4-wide-optical-20261206-132052"
+  ],
+  "scene": "lianxu4",
+  "revision": "0cd7969f96a9b51ce892a3587150efaeb5c8789b",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-l4-successor-128b5ce",
+  "sdk": "0.4.0",
+  "scene_version": 12,
+  "environment": {
+    "AIC_RESULT_AUDIT": "1",
+    "AIC_SIGNAL25_PHASE_CAPTURE": "1",
+    "AIC_SIGNAL25_APPROACH_VIEWS": "1",
+    "AIC_L4_WIDE_SIGNAL_VIEW": "1"
+  },
+  "question": "Stop 9.4 m before the validated junction stop line, retain all braking and obstacle guards, and pair complete side fixtures with SDK phase transitions during a 42 s stationary hold"
+}

@@ -1,0 +1,8 @@
+{
+  "reason": null,
+  "exit_code": 0,
+  "handshake": true,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\vla-park-gnss-brake-1-20261206-131820\\logs\\vla\\20261206_131821_685723_vla_IllegalParkingDetection\\summary.json"
+  ]
+}

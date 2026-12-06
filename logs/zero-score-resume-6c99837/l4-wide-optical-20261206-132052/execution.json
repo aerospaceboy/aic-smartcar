@@ -1,0 +1,8 @@
+{
+  "reason": "physical_escape",
+  "exit_code": 0,
+  "handshake": true,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\l4-wide-optical-20261206-132052\\runs\\132053_lianxu4_r1\\summary.json"
+  ]
+}

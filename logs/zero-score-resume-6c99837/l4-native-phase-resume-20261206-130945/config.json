@@ -1,0 +1,35 @@
+{
+  "task": "lianxu4",
+  "argv": [
+    "--scene",
+    "lianxu4",
+    "--continuous-recovery-probe",
+    "guarded-l4-follow-reuse-junction",
+    "--v-cruise",
+    "5.3",
+    "--a-lat",
+    "1.5",
+    "--timeout",
+    "470",
+    "--settlement-wait",
+    "18",
+    "--launch-mode",
+    "pulse",
+    "--rounds",
+    "1",
+    "--no-record",
+    "--tag",
+    "l4-native-phase-resume-20261206-130945"
+  ],
+  "scene": "lianxu4",
+  "revision": "114627a6c17b0d530b6b6bced9855b5fcd52037e",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-l4-successor-128b5ce",
+  "sdk": "0.4.0",
+  "scene_version": 12,
+  "environment": {
+    "AIC_RESULT_AUDIT": "1",
+    "AIC_SIGNAL25_PHASE_CAPTURE": "1",
+    "AIC_SIGNAL25_APPROACH_VIEWS": "1"
+  },
+  "question": "Capture native image bursts across phase transitions and three lawful approach bands at the L4 successor; keep existing junction stopping protection"
+}

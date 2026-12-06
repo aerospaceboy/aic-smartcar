@@ -1,0 +1,651 @@
+{
+  "scene": "lianxu4",
+  "task": "连续道路",
+  "round": 1,
+  "tag": "l4-wide-optical-20261206-132052",
+  "launch": {
+    "mode": "pulse",
+    "plain_throttle": 0.013
+  },
+  "end_reason": "SDK 平台结束事件",
+  "official_score": null,
+  "score_source": "未找到结算记录",
+  "code_revision": "0cd7969f96a9b51ce892a3587150efaeb5c8789b",
+  "code_file_sha256": {
+    "run_scene.py": "5271e511dc583b2675a2d5adf9669ae3e45a6bc81d7932d31b19e9ebae6bd16d",
+    "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+    "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+    "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+    "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+    "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+    "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+    "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+    "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+    "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+    "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+    "aic/l4_follow_survey.py": "d723c6725d380c4b843946e570ad1c09d6999f69784ee79696a87f68b1e71ef4",
+    "aic/l5_junction_survey.py": "318a37b6afd4063e711e73ab0267735b1d57142a94fe1a23e2ce7a9463717725",
+    "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+    "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+    "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+    "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+    "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+    "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+    "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+    "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+    "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+    "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+    "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+    "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+    "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+    "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+    "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+    "aic/route_epoch_recovery.py": "14cf104f50e7201802b311b7f8ea6d107f996fed62f1e66f28fb47e1ef1312d0",
+    "aic/scene.py": "4c7a351ec9aa15b8a5313567eac95aa3fd97f64c45cbcfe33678d4e3031ccbdf",
+    "aic/signal25_phase_capture.py": "ad0d35f4ac7369473a5828d006a3d6a5708ba044206c871c0d1eb567f466128a",
+    "aic/signal_diagnostics_25.py": "e35a2595bd6e63473b234e7752b5d1194c2cab1410fbb9446a084f9745443b54",
+    "aic/signal_wait_25.py": "5469d7bdea9a08f6347d9f4ad151d02c3df186343a1b471f1ea2716123ef773b",
+    "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+    "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+    "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+    "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+  },
+  "run_settings": {
+    "task_key": "lianxu4",
+    "parameters": {
+      "v_cruise": 5.3,
+      "a_lim": 1.5,
+      "a_dec": 1.2,
+      "v_end": 1.2,
+      "gap_target": 5.15,
+      "gap_min": 5.0,
+      "a_lat_max": 1.5,
+      "k_k": 0.6,
+      "smooth_window": 2.0,
+      "k_steer": 9.0,
+      "turn_lookahead": 14.0,
+      "lane_half": 0.7849999999999999,
+      "stop_tol": 0.1,
+      "hold_sec": 5.0,
+      "speed_ratio": 0.95
+    },
+    "requested_timeout_s": 470.0,
+    "settlement_wait_s": 18.0,
+    "continuous_recovery": "guarded-l4-follow-reuse-junction",
+    "signal25_diagnostics": false,
+    "signal25_phase_capture": true,
+    "result_audit": true
+  },
+  "settlement": {
+    "sdk_event": "platform_end",
+    "local_break": null,
+    "stream_end_wall_s": 167.572,
+    "process_running_at_stream_end": true,
+    "score_visible_before_process_cleanup": null,
+    "natural_exit_wait_s": 18.0,
+    "process_returncode": 0,
+    "process_exit": "natural",
+    "process_cleanup_wall_s": 168.076,
+    "finish_request_http_statuses": []
+  },
+  "route_length_m": 4718.488,
+  "acceptance": {
+    "status": "incomplete",
+    "route_length_m": 4718.488,
+    "route_sections": 1,
+    "verified_lane_bridges": 0,
+    "unverified_gaps_m": [],
+    "elements_expected": 12,
+    "elements_completed": 1,
+    "elements_observed": [
+      "车辆直行",
+      "连续转弯"
+    ],
+    "time_resets": 1,
+    "first_anomaly": null,
+    "blocked": null,
+    "pose_discontinuity": null,
+    "traffic_rules_verified": false,
+    "parking_profile": "default",
+    "parking_elements": {},
+    "element_evidence": [
+      {
+        "index": 1,
+        "sdk_name": "车辆直行",
+        "sdk_start_xy": [
+          -4157.0,
+          -889.0
+        ],
+        "sdk_checkpoint_xy": [
+          -4106.0,
+          -889.0
+        ],
+        "entry": {
+          "elapsed_s": 0.0,
+          "sdk_element_time_s": 0.0,
+          "xy_m": [
+            -4165.0,
+            -889.0
+          ],
+          "yaw_deg": 0.0,
+          "route_s_m": 0.0,
+          "route_lateral_error_m": 0.0,
+          "speed_mps": 0.0,
+          "checkpoint_distance_m": 59.0
+        },
+        "last_pose": {
+          "elapsed_s": 28.288,
+          "sdk_element_time_s": 28.288,
+          "xy_m": [
+            -4106.923,
+            -889.038
+          ],
+          "yaw_deg": 359.957,
+          "route_s_m": 58.077,
+          "route_lateral_error_m": 0.002,
+          "speed_mps": 4.783,
+          "checkpoint_distance_m": 0.924
+        },
+        "closest_checkpoint_pose": {
+          "elapsed_s": 28.288,
+          "sdk_element_time_s": 28.288,
+          "xy_m": [
+            -4106.923,
+            -889.038
+          ],
+          "yaw_deg": 359.957,
+          "route_s_m": 58.077,
+          "route_lateral_error_m": 0.002,
+          "speed_mps": 4.783,
+          "checkpoint_distance_m": 0.924
+        },
+        "exit": {
+          "elapsed_s": 28.321,
+          "next_sdk_name": "连续转弯",
+          "next_clock_reset": true,
+          "outcome": "sdk_advanced_after_checkpoint_proximity"
+        },
+        "elapsed_s": 28.321,
+        "outcome": "sdk_advanced_after_checkpoint_proximity",
+        "sdk_time_limit_s": 100.0,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 845,
+        "hard_line_evidence": "observed",
+        "frames_with_nearby_lane_geometry": 845,
+        "hard_line_overlap_frames": {},
+        "speed_constraint_frames": {
+          "configured_cruise": 845
+        },
+        "first_speed_constraint": {
+          "configured_cruise": {
+            "elapsed_s": 0.0,
+            "route_s_m": 0.0,
+            "command_mps": 5.3,
+            "measured_mps": 0.0
+          }
+        },
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 2,
+        "sdk_name": "连续转弯",
+        "sdk_start_xy": [
+          -4105.0,
+          -889.0
+        ],
+        "sdk_checkpoint_xy": [
+          -3395.0,
+          -889.0
+        ],
+        "entry": {
+          "elapsed_s": 28.321,
+          "sdk_element_time_s": 0.0,
+          "xy_m": [
+            -4106.764,
+            -889.038
+          ],
+          "yaw_deg": 359.957,
+          "route_s_m": 58.236,
+          "route_lateral_error_m": 0.002,
+          "speed_mps": 4.775,
+          "checkpoint_distance_m": 711.764
+        },
+        "last_pose": {
+          "elapsed_s": 167.398,
+          "sdk_element_time_s": 139.077,
+          "xy_m": [
+            -3585.409,
+            -803.766
+          ],
+          "yaw_deg": 104.909,
+          "route_s_m": 691.984,
+          "route_lateral_error_m": -0.05,
+          "speed_mps": 4.783,
+          "checkpoint_distance_m": 208.615
+        },
+        "closest_checkpoint_pose": {
+          "elapsed_s": 158.204,
+          "sdk_element_time_s": 129.883,
+          "xy_m": [
+            -3580.206,
+            -843.036
+          ],
+          "yaw_deg": 71.131,
+          "route_s_m": 651.738,
+          "route_lateral_error_m": 0.04,
+          "speed_mps": 3.572,
+          "checkpoint_distance_m": 190.824
+        },
+        "exit": null,
+        "elapsed_s": 139.077,
+        "outcome": "incomplete",
+        "sdk_time_limit_s": 200.0,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 4151,
+        "hard_line_evidence": "observed",
+        "frames_with_nearby_lane_geometry": 3964,
+        "hard_line_overlap_frames": {},
+        "speed_constraint_frames": {
+          "configured_cruise": 2834,
+          "curve_braking_envelope": 1317
+        },
+        "first_speed_constraint": {
+          "configured_cruise": {
+            "elapsed_s": 28.321,
+            "route_s_m": 58.236,
+            "command_mps": 5.3,
+            "measured_mps": 4.775
+          },
+          "curve_braking_envelope": {
+            "elapsed_s": 68.059,
+            "route_s_m": 248.389,
+            "command_mps": 5.281,
+            "measured_mps": 4.784
+          }
+        },
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 3,
+        "sdk_name": "环岛驶入、驶出",
+        "sdk_start_xy": [
+          -3394.0,
+          -889.0
+        ],
+        "sdk_checkpoint_xy": [
+          -3019.0,
+          -889.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 4,
+        "sdk_name": "车辆跟随",
+        "sdk_start_xy": [
+          -3018.0,
+          -889.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2940.0,
+          -889.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 5,
+        "sdk_name": "十字路口通行",
+        "sdk_start_xy": [
+          -2939.0,
+          -889.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2617.0,
+          -889.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 6,
+        "sdk_name": "复杂路况超车",
+        "sdk_start_xy": [
+          -2616.0,
+          -888.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2290.0,
+          -888.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 7,
+        "sdk_name": "匝道行驶",
+        "sdk_start_xy": [
+          -2289.0,
+          -888.0
+        ],
+        "sdk_checkpoint_xy": [
+          -1662.0,
+          -993.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 8,
+        "sdk_name": "车辆紧急停止",
+        "sdk_start_xy": [
+          -1662.0,
+          -994.0
+        ],
+        "sdk_checkpoint_xy": [
+          -1662.0,
+          -1040.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 9,
+        "sdk_name": "辅路驶入、驶出",
+        "sdk_start_xy": [
+          -1662.0,
+          -1065.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2162.0,
+          -1691.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 10,
+        "sdk_name": "车辆变道",
+        "sdk_start_xy": [
+          -2162.0,
+          -1690.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2158.0,
+          -1674.0
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 11,
+        "sdk_name": "车辆切出",
+        "sdk_start_xy": [
+          -2158.0,
+          -1673.0
+        ],
+        "sdk_checkpoint_xy": [
+          -2154.27,
+          -1452.35
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      },
+      {
+        "index": 12,
+        "sdk_name": "平行车道泊车",
+        "sdk_start_xy": [
+          -2154.3,
+          -1450.6
+        ],
+        "sdk_checkpoint_xy": [
+          -2154.0,
+          -1380.69
+        ],
+        "entry": null,
+        "last_pose": null,
+        "closest_checkpoint_pose": null,
+        "exit": null,
+        "elapsed_s": null,
+        "outcome": "not_observed",
+        "sdk_time_limit_s": null,
+        "clock_resets_in_element": 0,
+        "first_clock_reset": null,
+        "timeout_observed": false,
+        "candidate_failure": null,
+        "pose_frames": 0,
+        "hard_line_evidence": "unavailable",
+        "frames_with_nearby_lane_geometry": 0,
+        "hard_line_overlap_frames": null,
+        "speed_constraint_frames": {},
+        "first_speed_constraint": {},
+        "speed_sign_observed_frames": 0,
+        "lead_observed_frames": 0,
+        "official_element_score": null
+      }
+    ],
+    "continuous_recovery_probe": {
+      "mode": "guarded-l4-follow-reuse-junction",
+      "state": "not_triggered",
+      "sdk_calls": 0,
+      "maximum_commanded_speed_mps": 1.6,
+      "maximum_observed_speed_guard_mps": 2.2,
+      "roundabout_reentry": {
+        "action": "skip",
+        "state": "not_triggered",
+        "sdk_calls": 0,
+        "driving_resumed": false,
+        "mode": "guarded-route-epoch",
+        "route_samples": [],
+        "junction_crossing_authorized": false,
+        "parked_route_epoch_verified": false,
+        "active_retry_count": 0,
+        "last_sdk_stream_event": "platform_end"
+      },
+      "driving_resumed": false,
+      "sdk_stream_event": "platform_end"
+    },
+    "full_footprint_lane_geometry_available": true,
+    "frames_with_nearby_lane_geometry": 4809,
+    "footprint_frames": 4996,
+    "full_footprint_line_overlap_frames": {},
+    "first_line_overlap": {},
+    "requires_scenario_evidence": true
+  },
+  "progress_end_m": 691.984,
+  "min_dist_to_goal_m": 0.92,
+  "arrived": false,
+  "task_time_s": 167.398,
+  "frames": 4996,
+  "max_speed_mps": 5.146,
+  "max_speed_kmh": 18.53,
+  "a_max": 4.83,
+  "a_min": -3.75,
+  "a_over_5": 0,
+  "lane_cross_frames": 0,
+  "max_abs_e_m": 0.393,
+  "min_gap_m": null,
+  "final_speed_mps": 4.783,
+  "scene_exited": true,
+  "scene_log_bytes": 16204,
+  "artifacts": {
+    "dir": "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\l4-wide-optical-20261206-132052\\runs\\132053_lianxu4_r1",
+    "frames_csv": "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\l4-wide-optical-20261206-132052\\runs\\132053_lianxu4_r1\\frames.csv",
+    "snapshots": {
+      "01_start": "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\l4-wide-optical-20261206-132052\\runs\\132053_lianxu4_r1\\01_start_00pct.jpg"
+    },
+    "sdk_geometry": "F:\\aic智能驾驶\\logs\\zero-score-resume-6c99837\\l4-wide-optical-20261206-132052\\runs\\132053_lianxu4_r1\\continuous_geometry.json"
+  }
+}
