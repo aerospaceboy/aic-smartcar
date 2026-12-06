@@ -92,6 +92,9 @@ class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
         if readiness is None:
             self.evidence["last_entry_refusal"] = reason
             return TaskOutput(control, note=reason)
+        return self._start_stop_line_survey(task, msg, st, control, readiness)
+
+    def _start_stop_line_survey(self, task, msg, st, control, readiness):
         refusal = self._bind(task, msg, st)
         if refusal:
             self.signal = None

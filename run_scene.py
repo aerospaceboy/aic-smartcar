@@ -19,6 +19,7 @@ import time
 from aic import params, report
 from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L2_PARK_AUDIT_KEY
 from aic.params import SceneParams
+from aic.route_epoch_recovery import RECOVERY_PAIRS, ROUTE_EPOCH_MODES
 from aic.scene import ROOT, RUNS, SceneSession
 
 
@@ -43,7 +44,7 @@ def main() -> int:
     ap.add_argument("--settlement-wait", type=float, default=8.0,
                     help="SDK 结束后等待自发退出的秒数")
     ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip", "skip-retry-route",
-                                                            "l3-guarded-recovery", "l5-junction-survey"),
+                                                            "l3-guarded-recovery", "l5-junction-survey", *ROUTE_EPOCH_MODES),
                     help="连续道路训练诊断，包括L2末项结算、L3安全续驶与L5路口驻车取证")
     ap.add_argument("--signal25-diagnostics", action="store_true", help="保存场景25的公开灯态、障碍和停稳后相机图像")
     ap.add_argument("--tag", default="", help="本次运行标签（写入 summary，便于批量分析）")
@@ -72,6 +73,9 @@ def main() -> int:
         elif a.continuous_recovery_probe == "l5-junction-survey":
             if a.scene != "lianxu5" or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("第6路口驻车取证仅用于L5原始连续道路任务且只运行一轮")
+        elif a.continuous_recovery_probe in ROUTE_EPOCH_MODES:
+            if a.scene not in RECOVERY_PAIRS or a.task not in ("", a.scene) or a.rounds != 1:
+                ap.error("驻车路线世代实验只用于 L4/L5 原任务并单独运行一轮")
         elif a.continuous_recovery_probe == "skip-retry-route":
             if a.scene not in {"lianxu3", "lianxu4", "lianxu5"} or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("跳关后路线核验仅用于 L3–L5 原始连续场景且只运行一轮")

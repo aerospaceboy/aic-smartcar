@@ -195,6 +195,14 @@ class SceneSession:
             from .l5_junction_survey import L5GuardedJunctionSurvey
 
             recovery = junction_survey = L5GuardedJunctionSurvey()
+        elif self.continuous_recovery in {"guarded-route-epoch", "guarded-route-epoch-retry"}:
+            if self.scene_key not in {"lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
+                raise ValueError("驻车路线世代实验只用于 L4/L5 原任务")
+            from .route_epoch_recovery import RouteEpochRecovery
+
+            recovery = RouteEpochRecovery(self.scene_key, self.continuous_recovery)
+            if self.scene_key == "lianxu5":
+                junction_survey = recovery
         elif self.continuous_recovery == "skip-retry-route":
             if self.scene_key not in {"lianxu3", "lianxu4", "lianxu5"} or self.task_key not in ("", self.scene_key):
                 raise ValueError("跳关后路线核验仅用于 L3–L5 原始连续道路任务")
