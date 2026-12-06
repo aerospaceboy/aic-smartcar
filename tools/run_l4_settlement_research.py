@@ -1,6 +1,8 @@
 """Run the isolated L4 experiment under the already verified Escape supervisor."""
 
 import argparse
+import ctypes
+from ctypes import wintypes
 from datetime import datetime
 from importlib.metadata import version
 import json
@@ -16,11 +18,52 @@ TIMEOUT_S = 1450
 STARTUP_WALL_S = 75
 
 
+def foreground_process_reader():
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.GetForegroundWindow.argtypes = ()
+    user.GetForegroundWindow.restype = wintypes.HWND
+    user.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    user.GetWindowThreadProcessId.restype = wintypes.DWORD
+
+    def read():
+        window = user.GetForegroundWindow()
+        pid = wintypes.DWORD()
+        if window and user.GetWindowThreadProcessId(window, ctypes.byref(pid)):
+            return pid.value
+        return None
+
+    return read
+
+
+def scene_escape_monitor(base, foreground_pid):
+    class SceneEscape(base):
+        client_pid = None
+
+        def __init__(self):
+            super().__init__()
+            self.ignored_other_window = None
+            self.ignored_count = 0
+
+        def _observe(self, message, event):
+            if message in (0x0100, 0x0104) and event.virtual_key == 0x1B and not event.flags & 0x12:
+                active_pid = foreground_pid()
+                if self.client_pid and active_pid is not None and active_pid != self.client_pid:
+                    self.ignored_count += 1
+                    if self.ignored_other_window is None:
+                        self.ignored_other_window = {"foreground_pid": active_pid, "event_time_ms": event.time_ms}
+                    return
+            super()._observe(message, event)
+
+    return SceneEscape()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main-repo", type=Path, required=True)
     parser.add_argument("--clean-turn", action="store_true", help="Evaluate the separate L4 no-skip turn trial")
     parser.add_argument("--authorized-training", action="store_true")
+    parser.add_argument("--scene-escape-only", action="store_true",
+                        help="Once SmartCar starts, accept Escape from its foreground window only")
     args = parser.parse_args()
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(main / "tools"))
@@ -61,10 +104,14 @@ def main():
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
+            "escape_scope": "smartcar_foreground" if args.scene_escape_only else "global",
             "environment": {k: v for k, v in env.items() if k.startswith("AIC_")},
         })
         stop_reason = None
-        with TrainingEscape() as escape, (attempt / "launcher.log").open("wb") as output:
+        monitor = (scene_escape_monitor(TrainingEscape, foreground_process_reader())
+                   if args.scene_escape_only else TrainingEscape())
+        client_marker = attempt / "client.json"
+        with monitor as escape, (attempt / "launcher.log").open("wb") as output:
             if escape.check() is not None:
                 save(attempt / "stop.json", {"reason": "operator_escape", "escape_event": escape.escape})
                 return
@@ -73,6 +120,11 @@ def main():
             started = time.monotonic()
             try:
                 while child.poll() is None:
+                    if args.scene_escape_only and not escape.client_pid and client_marker.is_file():
+                        client = json.loads(client_marker.read_text(encoding="utf-8"))
+                        if client["parent_pid"] != child.pid:
+                            raise RuntimeError("Unexpected SmartCar process owner")
+                        escape.client_pid = client["pid"]
                     if escape.check() is not None:
                         stop_reason = "operator_escape"
                         break
@@ -94,6 +146,9 @@ def main():
         result = {"stop_reason": stop_reason, "exit_code": child.returncode, "escape_event": escape.escape,
                   "injected_escape_event": escape.injected_escape,
                   "summaries": [str(path) for path in attempt.glob("runs/*/summary.json")]}
+        if args.scene_escape_only:
+            result["other_window_escape_events"] = escape.ignored_count
+            result["first_other_window_escape"] = escape.ignored_other_window
         save(attempt / "execution.json", result)
         print(json.dumps(result, ensure_ascii=False))
     finally:
