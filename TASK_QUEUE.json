@@ -2071,5 +2071,68 @@
       "L4需要队员环岛安全通行实现",
       "VLA需要队员导航与巡检实现"
     ]
+  },
+  "zero_score_sprint_round2": {
+    "start_commit": "ada1aa1",
+    "evidence_commit": "21195dd",
+    "phase": "checkpoint_waiting_for_new_inputs",
+    "running": false,
+    "training_authorized": true,
+    "physical_esc_stops_operation": true,
+    "new_real_runs": [],
+    "new_confirmed_training_points": 0,
+    "historical_basic_training_points": 3140,
+    "historical_continuous_training_points": 1580,
+    "historical_combined_training_points": 4720,
+    "full_regression_offline_passed": 183,
+    "frozen_08": {
+      "code": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "candidate_args": "--v-cruise 5.1 --a-lat 1.8 --smooth 4.0 --turn-lookahead 8 --k-steer 4.5",
+      "original_ui_sha256_verified": 5,
+      "confirmation_status": "participant_confirmation_pending",
+      "pending_evidence": "zero_score_sprint.pending_ui"
+    },
+    "next_when_new_evidence": [
+      {
+        "scenes": [
+          "L4",
+          "L5"
+        ],
+        "evidence": "logs/continuous-post-ack-motion-review.json",
+        "resume_with": "队员独立调度和安全恢复动作记录；首个 ACK、重定位和新路线应分别核验，先测回放，之后串行验证。L4交叉冲突与可通行走廊，L5本车信号与交叉口/出口均需证据。"
+      },
+      {
+        "scenes": [
+          "25",
+          "L5"
+        ],
+        "evidence": "logs/signal25-approach-pole-review-213132.json",
+        "resume_with": "进向灯合法几何与朝向关联，同帧确认本车直行相位、交叉冲突、可容车的出口。"
+      },
+      {
+        "scenes": [
+          "23"
+        ],
+        "evidence": "logs/parking23-archived-arc-sweep-141536.json",
+        "resume_with": "车位入口标线语义或沿合法区域的独立多段轨迹。用 --candidate-arcs 做整车扫掠，保留障碍物净空。"
+      },
+      {
+        "scenes": [
+          "14",
+          "15"
+        ],
+        "evidence": "logs/overtake_review/14_15_clearance_definition_review.json",
+        "resume_with": "队员提交符合净空与动态冲突约束的时空轨迹；14安全回道和正确检查点优先，15需复核冲突车轨迹。"
+      },
+      {
+        "scenes": [
+          "VLA文本导航",
+          "VLA停车区检测",
+          "VLA功能区审查"
+        ],
+        "evidence": "logs/vla/20261205_211558_286904_vla_TextNavParking/target_path_audit.json",
+        "resume_with": "队员提供绕障且有占用确认的导航/停车方案或主动巡检方案。现有 OCR 单次写入机制继续保留。"
+      }
+    ]
   }
 }
