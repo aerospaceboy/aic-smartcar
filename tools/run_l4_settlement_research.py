@@ -90,7 +90,7 @@ def main():
                         help="With the isolated probe, extend above the previously measured 0.104")
     parser.add_argument("--onset-ceiling", choices=("800", "814"))
     parser.add_argument("--matched-scene", choices=("straight", "lianxu4"))
-    parser.add_argument("--public-grade-scene", choices=("lianxu5", "lianxu4", "lianxu1", "shangxiapotingche"),
+    parser.add_argument("--public-grade-scene", choices=("lianxu5", "lianxu4", "lianxu", "shangxiapotingche"),
                         help="Stationary survey of public XYZ route and XY lane/stop geometry")
     parser.add_argument("--matched-pedal", type=float, choices=(.026, .044))
     parser.add_argument("--drive-history", choices=("settled", "recovered", "capture"),
@@ -98,12 +98,16 @@ def main():
     parser.add_argument("--official-feedback-kmh", choices=(25,30), type=int)
     parser.add_argument("--rolling-entry", action="store_true",
                         help="Apply moderate official feedback once a normal rolling recovery crosses the plateau")
+    parser.add_argument("--natural-cruise-entry", action="store_true",
+                        help="Assess bounded feedback on normal acceleration from a single deeper coast")
     parser.add_argument("--upper-coast-once", action="store_true",
                         help="Within rolling entry, withdraw once near its peak and verify the zero echo before re-engaging")
     args = parser.parse_args()
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
                                        if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
         parser.error("Stationary route survey accepts no driving or foreground-only options")
+    if args.natural_cruise_entry and (args.official_feedback_kmh != 25 or args.rolling_entry):
+        parser.error("--natural-cruise-entry requires its own guarded 25 km/h feedback configuration")
     if args.upper_coast_once and not args.rolling_entry:
         parser.error("--upper-coast-once requires --rolling-entry")
     if args.rolling_entry and args.official_feedback_kmh != 25:
@@ -221,6 +225,8 @@ def main():
             env["AIC_L4_DRIVE_TRANSITION"] = "history-" + args.drive_history
         if args.official_feedback_kmh:
             entry_mode = "-rolling" if args.rolling_entry else ""
+            if args.natural_cruise_entry:
+                entry_mode = "-natural"
             if args.upper_coast_once:
                 entry_mode = "-upper-coast"
             env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + entry_mode
