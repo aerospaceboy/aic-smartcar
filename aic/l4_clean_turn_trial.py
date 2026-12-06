@@ -205,11 +205,14 @@ class L4CleanTurnTrial(ContinuousTask):
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
                  probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
-                 probe_straight_coast=False, calibrate_high_drive=False):
+                 probe_straight_coast=False, calibrate_high_drive=False, probe_drive_transition=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
-        self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive)
-                                  if calibrate_straight_drive or calibrate_high_drive else None)
+        self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive,
+                                                            transition=probe_drive_transition)
+                                  if calibrate_straight_drive or calibrate_high_drive or probe_drive_transition
+                                  else None)
+        self.diagnostic_brake = 0.
         self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
         self.coast_probe = StraightCoastProbe() if probe_straight_coast else None
         self.command_trace = {}
@@ -419,6 +422,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                   pre_calibration_throttle=out.vc.throttle)
         if self.drive_calibration is not None:
             self._calibrate_straight_drive(msg, st, local, dt, out)
+            if self.drive_calibration.transition and self.drive_calibration.result is not None:
+                return self._finish_drive_diagnostic(msg, st, dt, out)
         if self.low_speed_pacing is not None:
             self._pace_low_speed_drive(st, car, out)
         if self.coast_probe is not None:
@@ -454,9 +459,26 @@ class L4CleanTurnTrial(ContinuousTask):
             self.command_trace.update(calibration_throttle=command, calibration_target=cal.target)
             out.vc.throttle = max(out.vc.throttle, command)
             out.note += " 直道动力标定"
+        if cal.discovery is not None:
+            self.route_trial.setdefault("straight_drive_speed_gain", cal.discovery)
+        if cal.rollback_started is not None:
+            self.route_trial.setdefault("straight_drive_rollback_start", cal.rollback_started)
         if cal.result is not None:
             self.route_trial.setdefault("straight_drive_calibration_exit", {"sim_t": round(st.sim_t, 3),
                                                                              "reason": cal.result})
+
+    def _finish_drive_diagnostic(self, msg, st, dt, out):
+        reason = "straight_drive_diagnostic_" + self.drive_calibration.result
+        if abs(st.v) < .06:
+            return self._hold(msg, st, reason)
+        # Do not alter the steering, or reduce braking requested by other guards.
+        if out.vc.gear == msg.main_vehicle.gear == GearMode.DRIVE:
+            self.diagnostic_brake = min(.035, self.diagnostic_brake + .08 * min(.05, dt))
+            out.vc.throttle = 0.
+            out.vc.brake = max(out.vc.brake, self.diagnostic_brake)
+            out.note += " 直道动力标定结束，减速停车"
+            self.route_trial["state"] = reason
+        return out
 
     def _probe_straight_coast(self, msg, st, local, dt, out):
         probe = self.coast_probe

@@ -53,18 +53,24 @@ class StraightDriveCalibration:
 
     LEVELS = (.034, .037, .040, .043, .046, .048)
     EXTENDED_LEVELS = (.048, .052, .056, .060, .064, .068)
+    TRANSITION_LEVELS = (.068, .075, .084, .094, .104)
     RISE_PER_SECOND = .0025
     HOLD_SECONDS = 1.7
 
-    def __init__(self, *, extended=False):
-        self.extended = extended
-        self.levels = self.EXTENDED_LEVELS if extended else self.LEVELS
+    def __init__(self, *, extended=False, transition=False):
+        self.extended = extended or transition
+        self.transition = transition
+        self.levels = self.TRANSITION_LEVELS if transition else (self.EXTENDED_LEVELS if extended else self.LEVELS)
         self.level = 0
         self.command = self.LEVELS[0]
         self.ready_since = None
         self.started = None
         self.echo_since = None
         self.result = None
+        self.entry_speed = None
+        self.gain_since = None
+        self.discovery = None
+        self.rollback_started = None
 
     @property
     def target(self):
@@ -92,13 +98,18 @@ class StraightDriveCalibration:
             if st.sim_t - self.ready_since < .65:
                 return None
             self.started = st.sim_t
-        if st.sim_t - self.started >= 24.:
+            self.entry_speed = st.v
+        if st.sim_t - self.started >= (26. if self.transition else 24.):
             self.stop("duration_limit")
             return None
+        if self.transition:
+            self._observe_gain(st, pedal)
+            if self.gain_since is not None:
+                return self._hold_or_roll_back(st, pedal, dt)
         if abs(pedal - self.target) < .0006 and self.command == self.target:
             if self.echo_since is None:
                 self.echo_since = st.sim_t
-            elif st.sim_t - self.echo_since >= (1.15 if self.extended else self.HOLD_SECONDS):
+            elif st.sim_t - self.echo_since >= self._dwell_seconds():
                 if self.level == len(self.levels) - 1:
                     self.stop("last_hold_complete")
                     return None
@@ -108,8 +119,42 @@ class StraightDriveCalibration:
         else:
             self.echo_since = None
         if abs(st.a) < .65:
-            rise = .006 if self.extended and self.level == 0 else self.RISE_PER_SECOND
-            self.command = min(self.target, self.command + rise * min(.05, dt))
+            self.command = min(self.target, self.command + self._rise_rate() * min(.05, dt))
+        return self.command
+
+    def _dwell_seconds(self):
+        if self.transition:
+            return .85
+        return 1.15 if self.extended else self.HOLD_SECONDS
+
+    def _rise_rate(self):
+        if self.transition:
+            return .010 if self.level == 0 else .0035
+        return .006 if self.extended and self.level == 0 else self.RISE_PER_SECOND
+
+    def _observe_gain(self, st, pedal):
+        if self.discovery is not None:
+            return
+        if st.v < self.entry_speed + .25:
+            self.gain_since = None
+        elif self.gain_since is None:
+            self.gain_since = st.sim_t
+        elif st.sim_t - self.gain_since >= .20:
+            self.discovery = {"sim_t": st.sim_t, "speed_mps": st.v, "command": self.command,
+                              "pedal_feedback": pedal, "acceleration_mps2": st.a}
+
+    def _hold_or_roll_back(self, st, pedal, dt):
+        # Freeze the ramp on the first candidate frame. Confirm its duration
+        # before calling it a gain. GNSS is checked separately from the raw log.
+        if self.discovery is None or st.sim_t - self.discovery["sim_t"] < 2.:
+            return self.command
+        if self.rollback_started is None:
+            self.rollback_started = st.sim_t
+        if st.sim_t - self.rollback_started >= 2.:
+            self.stop("gain_hold_and_rollback_complete")
+            return None
+        if pedal >= self.command - .0012:
+            self.command = max(self.LEVELS[0], self.command - .004 * min(.05, dt))
         return self.command
 
 

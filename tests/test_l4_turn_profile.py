@@ -182,6 +182,36 @@ def test_extended_calibration_transits_the_measured_range_without_a_pedal_step()
     assert cal.result == "safety_margin"
 
 
+def test_drive_transition_freezes_on_gain_and_rolls_back_under_same_safety_gate():
+    from dataclasses import replace
+    from aic.l4_longitudinal_trial import StraightDriveCalibration
+
+    cal = StraightDriveCalibration(transition=True)
+    st = VehicleState(0., 0., 0., 0., 4.784, 0., 0., 0., 80., 0.)
+
+    def update(at, pedal, v=4.784, clear=True):
+        return cal.update(replace(st, sim_t=at, v=v), pedal, .033, clear=clear, speed_target=8.33)
+
+    assert update(0., .034) is None
+    command = update(.65, .034)
+    assert .034 < command <= .03434
+    assert cal.target == .068
+    at = .65
+    while command < .071 and at < 7.:
+        at += .033
+        previous, command = command, update(at, command)
+        if previous >= .068:
+            assert command - previous <= .0035 * .033 + 1e-12
+    assert command >= .071 and cal.target == .075
+    frozen = command
+    for step in range(1, 50):
+        assert update(at + .033 * step, frozen, v=5.08) == frozen
+    assert cal.discovery["speed_mps"] == 5.08
+    assert frozen - .00014 < update(at + 2.28, frozen, v=5.08) < frozen
+    assert update(at + 2.31, frozen, v=5.08, clear=False) is None
+    assert cal.result == "safety_margin"
+
+
 def test_low_speed_drive_waits_through_the_observed_pedal_response_delay():
     from dataclasses import replace
     from aic.l4_longitudinal_trial import LowSpeedDrivePacing
