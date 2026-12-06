@@ -23,7 +23,7 @@ python tools/unified_regression_queue.py --check --candidate "$candidate"
 python tools/unified_regression_queue.py --run 01 --candidate "$candidate" --session unified-a --authorized-training
 ```
 
-SDK 正常结束后如仅能在界面取证，把本轮原图命名为 `result.jpg` 或 `result.png` 存在该轮 `summary.json` 旁。收到参赛者实际分数及回执后使用 `--confirm-ui <ID> --session <批次> --score <分数> --participant-reply <原话>` 核对并入本批记录。使用 `--status --session <批次>` 读取当批已确认成绩。启动记录中出现 HTTP 400 且未握手，列为启动失败。握手后缺结束的故障保留执行阶段；按日志中明确的结束请求归入结算阶段。来源模糊的 400 单独留档。18 对照档案为 [184429 启动故障](../logs/runs/184429_shizilukoutongxing_r1/launch_error.json)，17 对照为 [184617 正常结束但缺分](../logs/runs/184617_dingzilukoutongxing_r1/summary.json)。
+SDK 正常结束后如仅能在界面取证，把本轮原图命名为 `result.jpg` 或 `result.png` 存在该轮 `summary.json` 旁。收到参赛者实际分数及回执后使用 `--confirm-ui <ID> --session <批次> --score <分数> --participant-reply <原话>` 核对并入本批记录。使用 `--status --session <批次>` 读取当批已确认成绩。早退若无运行摘要，只备份本轮新写的客户端日志供诊断。出现 HTTP 400 且未握手时列为启动失败。握手后缺结束的故障保留执行阶段，日志若明确记录结束请求失败则归入结算阶段。来源模糊的 400 单独留档。18 对照档案为 [184429 启动故障](../logs/runs/184429_shizilukoutongxing_r1/launch_error.json)，17 对照为 [184617 正常结束但缺分](../logs/runs/184617_dingzilukoutongxing_r1/summary.json)。
 
 ## 参赛队三类接口
 

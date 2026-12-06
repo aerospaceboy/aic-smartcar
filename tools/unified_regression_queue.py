@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -49,7 +50,7 @@ if not cfg["live"]:
         sys.exit(0)
     run_scene.subprocess = SimpleNamespace(run=parsed)
 else:
-    import subprocess
+    import subprocess, time
     dest = pathlib.Path(cfg["attempt"])
     if scene.SCENES_ROOT.resolve() != pathlib.Path(cfg["scene_root"]).resolve():
         raise RuntimeError("Pinned launcher resolves to a different installed scene root")
@@ -59,6 +60,10 @@ else:
         temp.replace(dest / (name + ".json"))
     original_launch = scene.launch_scene
     def tracked_launch(key):
+        log = scene.PLAYER_LOG
+        prior = log.stat() if log.is_file() else None
+        mark("log_start", {"path": str(log), "previous_mtime_ns": prior.st_mtime_ns if prior else None,
+                           "started_ns": time.time_ns()})
         proc = original_launch(key)
         mark("client", {"pid": proc.pid, "parent_pid": os.getpid()})
         return proc
@@ -245,6 +250,18 @@ def stop_client(attempt, child, scene_dir):
             child.wait(10)
 
 
+def archive_incomplete_player_log(attempt):
+    marker = attempt / "log_start.json"
+    if not marker.is_file() or list((attempt / "runs").glob("*/summary.json")):
+        return
+    evidence = read(marker)
+    source = Path(evidence["path"])
+    if source.is_file():
+        updated = source.stat().st_mtime_ns
+        if updated >= evidence["started_ns"] and updated != evidence["previous_mtime_ns"]:
+            shutil.copy2(source, attempt / "Player-incomplete.log")
+
+
 def classify(attempt, row):
     base = attempt / "runs"
     runs = sorted(base.glob("*/summary.json"))
@@ -256,7 +273,18 @@ def classify(attempt, row):
             raise ValueError("Unexpected multiple training summaries")
         dirs = list(base.iterdir()) if base.exists() else []
         result["run_id"] = dirs[0].name if len(dirs) == 1 else None
-        result["stage"] = "execution_incomplete" if (attempt / "handshake.json").exists() else "before_sdk_handshake"
+        handshake = (attempt / "handshake.json").is_file()
+        archived_log = attempt / "Player-incomplete.log"
+        finish_400 = False
+        if archived_log.is_file():
+            lines = archived_log.read_text(encoding="utf-8", errors="replace").splitlines()
+            finish_400 = any("结束场景请求" in line and HTTP_400.search(line) for line in lines)
+            result["incomplete_player_log"] = {"path": str(archived_log), "sha256": digest(archived_log)}
+            result["http_400_in_incomplete_player_log"] = any(HTTP_400.search(line) for line in lines)
+            result["http_400_in_finish_request"] = finish_400
+        result["stage"] = "before_sdk_handshake"
+        if handshake:
+            result["stage"] = "settlement" if finish_400 else "execution_incomplete"
         result["http_400_in_launcher"] = launcher_400
         return result
     path, = runs
@@ -343,6 +371,7 @@ def run(queue, candidate, row, session):
                 stop_reason = "operator_stop"
             if stop_reason or child.returncode:
                 stop_client(attempt, child, scene_dir)
+        archive_incomplete_player_log(attempt)
         result = classify(attempt, row)
         result.update(stop_reason=stop_reason, exit_code=child.returncode)
         save(attempt / "result.json", result)
