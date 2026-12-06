@@ -8,6 +8,7 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .overtake_task import OvertakeTask
 from .parking_maneuver import NON_SOLID, obstacle_shapes
 from .parking_marking import ParkingMarkingAudit, _Lane
 from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
@@ -17,7 +18,8 @@ from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
 
 L4_FOLLOW_SURVEY = "guarded-l4-follow-survey"
 L4_FOLLOW_SURVEY_LOW_CAP = "guarded-l4-follow-survey-low-cap"
-L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6}
+L4_FOLLOW_REUSE_03 = "guarded-l4-follow-reuse-03"
+L4_FOLLOW_SURVEY_CAPS = {L4_FOLLOW_SURVEY: 2.0, L4_FOLLOW_SURVEY_LOW_CAP: 1.6, L4_FOLLOW_REUSE_03: 1.6}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
 _ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
@@ -127,12 +129,14 @@ class _FollowEpoch(RouteEpochRecovery):
         super().__init__("lianxu4", ROUTE_EPOCH_MODES[0])
         self.body, self.expected_section = body, section
         self.marking, self.lane, margin = corridor
+        self.mode = mode
         self.cap = L4_FOLLOW_SURVEY_CAPS[mode]
         self.posted_cap = math.inf
         self.evidence.update(mode=mode, full_path_lane=self.lane, sampled_margin_m=margin,
                              maximum_commanded_speed_mps=self.cap, maximum_observed_speed_guard_mps=_ACTUAL_SPEED_MAX,
                              next_element_authorized=False)
         self.follower = None
+        self.conflict_probe = None
         self.leader_stop = ParkedWindow()
         self.final_stop = ParkedWindow()
         self.leader_id = None
@@ -189,6 +193,8 @@ class _FollowEpoch(RouteEpochRecovery):
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
                                    replace(task.sp, v_cruise=self.cap))
         goal = self.follower.goal
+        if self.mode == L4_FOLLOW_REUSE_03:
+            self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)
         self.checkpoint_s = self.follower.path.project(goal.x, goal.y)[0]
         self.handoff_at = now
         self.evidence["state"] = "awaiting_verified_lead"
@@ -294,8 +300,9 @@ class _FollowEpoch(RouteEpochRecovery):
             self.evidence.update(leader_id=self.leader_id, leader_start_gap_m=round(lead[0], 3))
             return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="等待D挡反馈，零油门")
 
-        if lead is None or lead[2].id != self.leader_id:
+        if (lead is None or lead[2].id != self.leader_id) and "leader_loss_observation" not in self.evidence:
             self._record_lead_loss(task, msg, local, lead, stop_distance)
+        if (lead is None and self.conflict_probe is None) or (lead is not None and lead[2].id != self.leader_id):
             return self._stop(msg, st, now, "已绑定前车消失、身份变化或制动距离不足")
         car = msg.main_vehicle
         if car.gear != GearMode.DRIVE or (not self.gap_observations and
@@ -310,10 +317,27 @@ class _FollowEpoch(RouteEpochRecovery):
                                  math.dist(position, self.last_position) > .25 + observed_speed_max * dt)):
             return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
         self.last_sim, self.last_position = st.sim_t, position
-        out = self.follower.step(msg, local, dt)
-        self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
-                                            "x": lead[2].pos_x, "y": lead[2].pos_y})
-        self.gap_observations += 1
-        self.evidence.update(state="following_under_guard", driving_resumed=True,
+        follower_msg = msg
+        if self.conflict_probe is not None:
+            # Restrict only the ACC target list. The collision checks retain the full SDK observation.
+            traffic = self.conflict_probe._traffic(msg, local.s, st.sim_t)
+            horizon = .16 + observed_speed_max / 2.0
+            clear, _, conflicts = self.conflict_probe._lane_conflicts(
+                traffic, local.e, observed_speed_max, self.body.length / 2, self.body.width / 2, horizon)
+            if not clear:
+                self.evidence["dynamic_conflict"] = {"pose": self._pose(st, msg), "tracks": conflicts}
+                return self._stop(msg, st, now, "前向动态制动窗口存在车辆或障碍物冲突")
+            follower_msg = msg.model_copy(update={"obstacles": [lead[2]] if lead is not None else []})
+        out = self.follower.step(follower_msg, local, dt)
+        if lead is not None:
+            self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
+                                                "x": lead[2].pos_x, "y": lead[2].pos_y})
+            self.gap_observations += 1
+        else:
+            self.evidence["frames_under_guard_without_associated_lead"] = (
+                self.evidence.get("frames_under_guard_without_associated_lead", 0) + 1)
+            self.evidence["leader_tracker_mode"] = self.follower.tracker.mode
+        self.evidence.update(state="following_under_guard" if lead is not None else "acquiring_lead_under_guard",
+                             driving_resumed=True,
                              observed_lead_frames=self.gap_observations)
         return out

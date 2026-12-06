@@ -5,7 +5,7 @@ from metacar import GearMode, ObstacleType, VehicleControl
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
-from aic.l4_follow_survey import L4_FOLLOW_SURVEY, L4_FOLLOW_SURVEY_LOW_CAP, L4FollowSurvey
+from aic.l4_follow_survey import L4_FOLLOW_REUSE_03, L4_FOLLOW_SURVEY, L4_FOLLOW_SURVEY_LOW_CAP, L4FollowSurvey
 from aic.params import SceneParams
 from aic.tasks import TaskOutput
 
@@ -19,6 +19,7 @@ def _road(rid, left, right):
         return Data(type=Data(name=kind), path_points=[_point(left, y), _point(right, y)])
 
     lane = Data(id=rid + "-1", width=4.0, path_points=[_point(left), _point(right)],
+                left_lane_id="", right_lane_id="",
                 left_border=border(2, "MIDDLE_LINE"), right_border=border(-2, "SIDE_LINE"))
     return Data(id=rid, lanes=[lane], driving_type=Data(name="MOTOR_VEHICLE_ALLOWED"),
                 predecessor_ids=[], successor_ids=[], stop_line=[])
@@ -50,6 +51,7 @@ def _setup(*, ring_gap=True, mode=L4_FOLLOW_SURVEY):
         msg = Data(main_vehicle=car, scene_status=Data(sub_scene_name=element.name, end_point=element.end_point,
                    used_time=clock, time_limit=200.0), trajectory=[_point((x if trajectory_x is None else trajectory_x) + i)
                    for i in range(18)], obstacles=obs, traffic_light_groups=[], pose_gnss=Data(pos_x=x, pos_y=0))
+        msg.model_copy = lambda *, update: Data(**{**vars(msg), **update})
         st = VehicleState(x, 0, 0, 0, speed, 0, x, 0, abs(element.end_point.x - x), 600 + now)
         result = probe.step(api, task, msg, st, TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="initial timeout"),
                             now=now, sdk_running=True)
@@ -76,6 +78,22 @@ def _arrive_follow(frame):
     for t in (1.15, 1.22, 1.29, 1.36, 1.43, 1.50):
         out = frame(t, 3, t - 1.08, 130)
     return out
+
+
+def test_reused_follow_controller_tracks_then_continues_after_current_target_exits():
+    probe, _, frame = _setup(mode=L4_FOLLOW_REUSE_03)
+    _arrive_follow(frame)
+    for t in (1.57, 1.64, 1.71, 1.78):
+        frame(t, 3, t - 1.08, 130, leader=5)
+    frame(1.85, 3, .77, 130, leader=5, gear=GearMode.DRIVE)
+    out = frame(1.95, 3, .87, 130.1, gear=GearMode.DRIVE, speed=1.)
+    follow = probe.evidence["follow_handoff"]
+    assert not out.failure and 0 < out.v_target <= 1.6
+    assert follow["frames_under_guard_without_associated_lead"] == 1
+    assert follow["leader_tracker_mode"].startswith("外推")
+    # A sudden return of an unfamiliar target must still brake.
+    out = frame(2.05, 3, .97, 130.2, gear=GearMode.DRIVE, speed=1., leader=6)
+    assert out.vc.throttle == 0 and out.vc.brake > 0
 
 
 def test_real_ring_refusal_then_two_bound_skips_only_and_no_leader_means_park():
