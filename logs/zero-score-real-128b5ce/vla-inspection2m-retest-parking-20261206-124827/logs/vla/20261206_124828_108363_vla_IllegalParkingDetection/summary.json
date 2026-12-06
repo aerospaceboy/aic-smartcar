@@ -1,0 +1,3579 @@
+{
+  "scene": "vla_IllegalParkingDetection",
+  "capture_only": true,
+  "parked_probe": false,
+  "transport_sent": 0,
+  "outputs": [],
+  "images": [
+    {
+      "file": "000_000.00s.png",
+      "camera": "0",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          0.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "001_000.00s.png",
+      "camera": "1",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          0.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "002_000.00s.png",
+      "camera": "2",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          0.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "003_000.00s.png",
+      "camera": "3",
+      "sim_t": 0.0,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.15,
+          0.0,
+          -0.01
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.977,
+          0.0
+        ]
+      },
+      "approach_phase": "wait_visual"
+    },
+    {
+      "file": "004_000.87s.png",
+      "camera": "0",
+      "sim_t": 0.8678322,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.762,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "005_001.61s.png",
+      "camera": "1",
+      "sim_t": 1.61060536,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "006_001.61s.png",
+      "camera": "2",
+      "sim_t": 1.61060536,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "007_001.73s.png",
+      "camera": "0",
+      "sim_t": 1.72519529,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.779,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "008_002.58s.png",
+      "camera": "0",
+      "sim_t": 2.58036375,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "009_003.26s.png",
+      "camera": "1",
+      "sim_t": 3.25620556,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "010_003.26s.png",
+      "camera": "2",
+      "sim_t": 3.25620556,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.151,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.778,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "011_003.42s.png",
+      "camera": "0",
+      "sim_t": 3.4233098,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          -0.14,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.73,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "012_004.23s.png",
+      "camera": "0",
+      "sim_t": 4.22805166,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          0.278,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.773,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "013_004.87s.png",
+      "camera": "1",
+      "sim_t": 4.86600971,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          0.426,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "014_004.87s.png",
+      "camera": "2",
+      "sim_t": 4.86600971,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          0.426,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.777,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "015_005.03s.png",
+      "camera": "0",
+      "sim_t": 5.033198,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          0.493,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.635,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "016_005.84s.png",
+      "camera": "0",
+      "sim_t": 5.83723068,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          0.902,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "017_006.48s.png",
+      "camera": "1",
+      "sim_t": 6.475573,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.074,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.599,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "018_006.48s.png",
+      "camera": "2",
+      "sim_t": 6.475573,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.074,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.599,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "019_006.64s.png",
+      "camera": "0",
+      "sim_t": 6.64304733,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.21,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.755,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "020_007.46s.png",
+      "camera": "0",
+      "sim_t": 7.455445,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.498,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.795,
+          0.0
+        ]
+      },
+      "approach_phase": "approach"
+    },
+    {
+      "file": "021_007.92s.png",
+      "camera": "1",
+      "sim_t": 7.92478561,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.634,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.585,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "022_007.92s.png",
+      "camera": "2",
+      "sim_t": 7.92478561,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.634,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.585,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "023_007.92s.png",
+      "camera": "3",
+      "sim_t": 7.92478561,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.634,
+          0.0,
+          -0.043
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.585,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "024_008.29s.png",
+      "camera": "0",
+      "sim_t": 8.292851,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.041
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.966,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "025_008.73s.png",
+      "camera": "1",
+      "sim_t": 8.72968,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "026_008.73s.png",
+      "camera": "2",
+      "sim_t": 8.72968,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "027_008.73s.png",
+      "camera": "3",
+      "sim_t": 8.72968,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.782,
+          0.0
+        ]
+      },
+      "approach_phase": "stopping"
+    },
+    {
+      "file": "028_009.13s.png",
+      "camera": "0",
+      "sim_t": 9.13177,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.771,
+          0.0
+        ]
+      },
+      "approach_phase": "parked"
+    },
+    {
+      "file": "029_009.53s.png",
+      "camera": "1",
+      "sim_t": 9.533075,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          0.0
+        ]
+      },
+      "approach_phase": "parked"
+    },
+    {
+      "file": "030_009.53s.png",
+      "camera": "2",
+      "sim_t": 9.533075,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          0.0
+        ]
+      },
+      "approach_phase": "parked"
+    },
+    {
+      "file": "031_009.53s.png",
+      "camera": "3",
+      "sim_t": 9.533075,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          0.0
+        ]
+      },
+      "approach_phase": "parked"
+    },
+    {
+      "file": "032_009.97s.png",
+      "camera": "0",
+      "sim_t": 9.966537,
+      "public_sub_scene": "停车区违规检测任务",
+      "report_epoch": 1,
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "ego_pose": {
+        "position": [
+          1.843,
+          0.0,
+          -0.042
+        ],
+        "orientation_deg": [
+          0.0,
+          -359.78,
+          0.0
+        ]
+      },
+      "approach_phase": "parked"
+    }
+  ],
+  "reason": "SDK 已回报驻车停稳，本地取景结束",
+  "official_score": 0.0,
+  "text_output_format": "legacy",
+  "sdk_clock": {
+    "max_s": 9.966537,
+    "regressions": 0,
+    "first_regression": null
+  },
+  "code": {
+    "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+    "file_sha256": {
+      "tools/run_vla.py": "449063c4480a25e64bff3dd622a7dd2d0eeb5c97daad3aa762936435d358d7b5",
+      "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+      "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+      "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+      "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+      "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+      "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+      "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+      "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+      "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+      "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+      "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+      "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+      "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+      "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+      "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+      "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+      "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+      "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+      "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+      "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+      "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+      "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+      "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+      "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+      "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+      "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+      "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+      "aic/signal25_phase_capture.py": "ad0d35f4ac7369473a5828d006a3d6a5708ba044206c871c0d1eb567f466128a",
+      "aic/signal_diagnostics_25.py": "1e813670b33e4cd1badf5b2eb792a0cf5c65f44d3d359ef5621b418f4c3facec",
+      "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+      "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+      "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+      "aic/vla_observe.py": "21c602f573387660b2a396624dc4e6cb28e995f628faf6f38a664e0cdce46aaf",
+      "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+    }
+  },
+  "static": {
+    "sub_scenes": [
+      "停车区违规检测任务"
+    ],
+    "building_count": 0,
+    "region_count": 2,
+    "route_point_count": 0,
+    "road_count": 0
+  },
+  "published_time_limit_s": 120.0,
+  "last_public_name": "停车区违规检测任务",
+  "capture_wall_s": 10.062,
+  "last_sim_t": 9.966537,
+  "viewpoint_control_frames": [
+    {
+      "sim_t": 0.0,
+      "wall_s": 0.1090000000258442,
+      "phase": "wait_visual",
+      "xy": [
+        -0.15,
+        0.0
+      ],
+      "speed_mps": -0.006,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.0669013,
+      "wall_s": 0.1720000000204891,
+      "phase": "wait_visual",
+      "xy": [
+        -0.15,
+        0.0
+      ],
+      "speed_mps": -0.017,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.1338624,
+      "wall_s": 0.25,
+      "phase": "wait_visual",
+      "xy": [
+        -0.15,
+        0.0
+      ],
+      "speed_mps": -0.029,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.2005289,
+      "wall_s": 0.3120000000053551,
+      "phase": "wait_visual",
+      "xy": [
+        -0.15,
+        0.0
+      ],
+      "speed_mps": 0.039,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.2672827,
+      "wall_s": 0.3590000000258442,
+      "phase": "wait_visual",
+      "xy": [
+        -0.148,
+        0.0
+      ],
+      "speed_mps": -0.113,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.3339538,
+      "wall_s": 0.4220000000204891,
+      "phase": "wait_visual",
+      "xy": [
+        -0.15,
+        0.0
+      ],
+      "speed_mps": -0.09,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.4006207,
+      "wall_s": 0.5,
+      "phase": "wait_visual",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.007,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.467471778,
+      "wall_s": 0.5780000000086147,
+      "phase": "wait_visual",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.007,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.53414017,
+      "wall_s": 0.6400000000139698,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.600911558,
+      "wall_s": 0.7030000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "NEUTRAL",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.6678325,
+      "wall_s": 0.7650000000139698,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "NEUTRAL",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.7344996,
+      "wall_s": 0.8440000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.76783216,
+      "wall_s": 0.8900000000139698,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.8678322,
+      "wall_s": 0.9690000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 0.9348096,
+      "wall_s": 1.047000000020489,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.00189531,
+      "wall_s": 1.1090000000258442,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.06856036,
+      "wall_s": 1.172000000020489,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.13523054,
+      "wall_s": 1.2340000000258442,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.20203042,
+      "wall_s": 1.312000000005355,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.235634,
+      "wall_s": 1.3440000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.30407047,
+      "wall_s": 1.4060000000172295,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.37096393,
+      "wall_s": 1.4690000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.43790042,
+      "wall_s": 1.5310000000172295,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.47122884,
+      "wall_s": 1.5940000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.54364419,
+      "wall_s": 1.6560000000172295,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.61060536,
+      "wall_s": 1.7190000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.64407957,
+      "wall_s": 1.797000000020489,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.72519529,
+      "wall_s": 1.8280000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.79186511,
+      "wall_s": 1.8900000000139698,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.82542622,
+      "wall_s": 1.9530000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.002,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.89955032,
+      "wall_s": 2.0,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.004,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 1.96633244,
+      "wall_s": 2.0780000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.004,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.006,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.033464,
+      "wall_s": 2.14000000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.006,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.10012364,
+      "wall_s": 2.2030000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.16704488,
+      "wall_s": 2.26500000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.20037866,
+      "wall_s": 2.3280000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.2739923,
+      "wall_s": 2.359000000025844,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.34066176,
+      "wall_s": 2.437000000005355,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.40732932,
+      "wall_s": 2.51500000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.44066119,
+      "wall_s": 2.562000000005355,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.51361918,
+      "wall_s": 2.609000000025844,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.58036375,
+      "wall_s": 2.687000000005355,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.64730978,
+      "wall_s": 2.76500000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.718093,
+      "wall_s": 2.8280000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.78765655,
+      "wall_s": 2.89000000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.85440469,
+      "wall_s": 2.9690000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.92238021,
+      "wall_s": 3.01500000001397,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": -0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 2.989057,
+      "wall_s": 3.0780000000086147,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.055716,
+      "wall_s": 3.172000000020489,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.12238145,
+      "wall_s": 3.234000000025844,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.003,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.18935871,
+      "wall_s": 3.297000000020489,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.25620556,
+      "wall_s": 3.359000000025844,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.005,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.28953886,
+      "wall_s": 3.4060000000172295,
+      "phase": "approach",
+      "xy": [
+        -0.151,
+        0.0
+      ],
+      "speed_mps": 0.007,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.35664,
+      "wall_s": 3.4690000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.149,
+        0.0
+      ],
+      "speed_mps": 0.043,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.4233098,
+      "wall_s": 3.5310000000172295,
+      "phase": "approach",
+      "xy": [
+        -0.14,
+        0.0
+      ],
+      "speed_mps": 0.175,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.490281,
+      "wall_s": 3.5940000000118744,
+      "phase": "approach",
+      "xy": [
+        -0.118,
+        0.0
+      ],
+      "speed_mps": 0.398,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.523765,
+      "wall_s": 3.64000000001397,
+      "phase": "approach",
+      "xy": [
+        -0.102,
+        0.0
+      ],
+      "speed_mps": 0.5,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 3.59077764,
+      "wall_s": 3.687000000005355,
+      "phase": "approach",
+      "xy": [
+        -0.059,
+        0.0
+      ],
+      "speed_mps": 0.693,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02
+    },
+    {
+      "sim_t": 3.65744686,
+      "wall_s": 3.75,
+      "phase": "approach",
+      "xy": [
+        -0.011,
+        0.0
+      ],
+      "speed_mps": 0.752,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.02,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02805691457932924
+    },
+    {
+      "sim_t": 3.72411513,
+      "wall_s": 3.812000000005355,
+      "phase": "approach",
+      "xy": [
+        0.038,
+        0.0
+      ],
+      "speed_mps": 0.737,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.028,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.027216571803981
+    },
+    {
+      "sim_t": 3.757447,
+      "wall_s": 3.859000000025844,
+      "phase": "approach",
+      "xy": [
+        0.062,
+        0.0
+      ],
+      "speed_mps": 0.71,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.027,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02523751410102957
+    },
+    {
+      "sim_t": 3.82530284,
+      "wall_s": 3.922000000020489,
+      "phase": "approach",
+      "xy": [
+        0.107,
+        0.0
+      ],
+      "speed_mps": 0.649,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.025,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0216121365019494
+    },
+    {
+      "sim_t": 3.892246,
+      "wall_s": 3.984000000025844,
+      "phase": "approach",
+      "xy": [
+        0.146,
+        0.0
+      ],
+      "speed_mps": 0.56,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.022,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.015308138420964288
+    },
+    {
+      "sim_t": 3.95929217,
+      "wall_s": 4.062000000005355,
+      "phase": "approach",
+      "xy": [
+        0.18,
+        0.0
+      ],
+      "speed_mps": 0.467,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.015,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.02595949,
+      "wall_s": 4.125,
+      "phase": "approach",
+      "xy": [
+        0.209,
+        0.0
+      ],
+      "speed_mps": 0.38,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.0947175,
+      "wall_s": 4.187000000005355,
+      "phase": "approach",
+      "xy": [
+        0.233,
+        0.0
+      ],
+      "speed_mps": 0.356,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.161386,
+      "wall_s": 4.26500000001397,
+      "phase": "approach",
+      "xy": [
+        0.256,
+        0.0
+      ],
+      "speed_mps": 0.337,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.003,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.22805166,
+      "wall_s": 4.359000000025844,
+      "phase": "approach",
+      "xy": [
+        0.278,
+        0.0
+      ],
+      "speed_mps": 0.318,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.003,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.006,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.32829428,
+      "wall_s": 4.422000000020489,
+      "phase": "approach",
+      "xy": [
+        0.308,
+        0.0
+      ],
+      "speed_mps": 0.29,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.006,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.39523029,
+      "wall_s": 4.5,
+      "phase": "approach",
+      "xy": [
+        0.327,
+        0.0
+      ],
+      "speed_mps": 0.274,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.428563,
+      "wall_s": 4.547000000020489,
+      "phase": "approach",
+      "xy": [
+        0.335,
+        0.0
+      ],
+      "speed_mps": 0.263,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.49522924,
+      "wall_s": 4.609000000025844,
+      "phase": "approach",
+      "xy": [
+        0.352,
+        0.0
+      ],
+      "speed_mps": 0.246,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.562419,
+      "wall_s": 4.672000000020489,
+      "phase": "approach",
+      "xy": [
+        0.368,
+        0.0
+      ],
+      "speed_mps": 0.227,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.629122,
+      "wall_s": 4.734000000025844,
+      "phase": "approach",
+      "xy": [
+        0.382,
+        0.0
+      ],
+      "speed_mps": 0.208,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.66252851,
+      "wall_s": 4.7810000000172295,
+      "phase": "approach",
+      "xy": [
+        0.389,
+        0.0
+      ],
+      "speed_mps": 0.199,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.73111629,
+      "wall_s": 4.828000000008615,
+      "phase": "approach",
+      "xy": [
+        0.402,
+        0.0
+      ],
+      "speed_mps": 0.181,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.79933167,
+      "wall_s": 4.89000000001397,
+      "phase": "approach",
+      "xy": [
+        0.414,
+        0.0
+      ],
+      "speed_mps": 0.174,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.86600971,
+      "wall_s": 4.969000000011874,
+      "phase": "approach",
+      "xy": [
+        0.426,
+        0.0
+      ],
+      "speed_mps": 0.195,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.89933634,
+      "wall_s": 5.047000000020489,
+      "phase": "approach",
+      "xy": [
+        0.434,
+        0.0
+      ],
+      "speed_mps": 0.241,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 4.96601439,
+      "wall_s": 5.062000000005355,
+      "phase": "approach",
+      "xy": [
+        0.456,
+        0.0
+      ],
+      "speed_mps": 0.378,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.033198,
+      "wall_s": 5.14000000001397,
+      "phase": "approach",
+      "xy": [
+        0.493,
+        0.0
+      ],
+      "speed_mps": 0.616,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.01926446829595338
+    },
+    {
+      "sim_t": 5.06653357,
+      "wall_s": 5.172000000020489,
+      "phase": "approach",
+      "xy": [
+        0.516,
+        0.0
+      ],
+      "speed_mps": 0.701,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.024716186894724188
+    },
+    {
+      "sim_t": 5.134423,
+      "wall_s": 5.234000000025844,
+      "phase": "approach",
+      "xy": [
+        0.57,
+        0.0
+      ],
+      "speed_mps": 0.815,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.025,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0333486767808703
+    },
+    {
+      "sim_t": 5.20113754,
+      "wall_s": 5.297000000020489,
+      "phase": "approach",
+      "xy": [
+        0.624,
+        0.0
+      ],
+      "speed_mps": 0.806,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.033,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.03233839396442252
+    },
+    {
+      "sim_t": 5.26857948,
+      "wall_s": 5.359000000025844,
+      "phase": "approach",
+      "xy": [
+        0.674,
+        0.0
+      ],
+      "speed_mps": 0.731,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.032,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02725512746367181
+    },
+    {
+      "sim_t": 5.30189562,
+      "wall_s": 5.422000000020489,
+      "phase": "approach",
+      "xy": [
+        0.697,
+        0.0
+      ],
+      "speed_mps": 0.689,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.027,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02456275558642085
+    },
+    {
+      "sim_t": 5.36856127,
+      "wall_s": 5.469000000011874,
+      "phase": "approach",
+      "xy": [
+        0.739,
+        0.0
+      ],
+      "speed_mps": 0.587,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.025,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.01753490326796697
+    },
+    {
+      "sim_t": 5.435688,
+      "wall_s": 5.5310000000172295,
+      "phase": "approach",
+      "xy": [
+        0.774,
+        0.0
+      ],
+      "speed_mps": 0.5,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.018,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.011741943788205231
+    },
+    {
+      "sim_t": 5.50235033,
+      "wall_s": 5.594000000011874,
+      "phase": "approach",
+      "xy": [
+        0.804,
+        0.0
+      ],
+      "speed_mps": 0.405,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.012,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.536044,
+      "wall_s": 5.64000000001397,
+      "phase": "approach",
+      "xy": [
+        0.816,
+        0.0
+      ],
+      "speed_mps": 0.368,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.012,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.60270262,
+      "wall_s": 5.719000000011874,
+      "phase": "approach",
+      "xy": [
+        0.838,
+        0.0
+      ],
+      "speed_mps": 0.31,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.003,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.67043924,
+      "wall_s": 5.7810000000172295,
+      "phase": "approach",
+      "xy": [
+        0.858,
+        0.0
+      ],
+      "speed_mps": 0.29,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.003,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.006,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.7371397,
+      "wall_s": 5.844000000011874,
+      "phase": "approach",
+      "xy": [
+        0.877,
+        0.0
+      ],
+      "speed_mps": 0.271,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.006,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.8039,
+      "wall_s": 5.9060000000172295,
+      "phase": "approach",
+      "xy": [
+        0.894,
+        0.0
+      ],
+      "speed_mps": 0.255,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.83723068,
+      "wall_s": 5.953000000008615,
+      "phase": "approach",
+      "xy": [
+        0.902,
+        0.0
+      ],
+      "speed_mps": 0.244,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.906388,
+      "wall_s": 6.01500000001397,
+      "phase": "approach",
+      "xy": [
+        0.919,
+        0.0
+      ],
+      "speed_mps": 0.224,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 5.97479153,
+      "wall_s": 6.078000000008615,
+      "phase": "approach",
+      "xy": [
+        0.933,
+        0.0
+      ],
+      "speed_mps": 0.208,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.041451,
+      "wall_s": 6.1560000000172295,
+      "phase": "approach",
+      "xy": [
+        0.946,
+        0.0
+      ],
+      "speed_mps": 0.189,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.10811758,
+      "wall_s": 6.219000000011874,
+      "phase": "approach",
+      "xy": [
+        0.958,
+        0.0
+      ],
+      "speed_mps": 0.17,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.17509556,
+      "wall_s": 6.2810000000172295,
+      "phase": "approach",
+      "xy": [
+        0.969,
+        0.0
+      ],
+      "speed_mps": 0.158,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.24181271,
+      "wall_s": 6.344000000011874,
+      "phase": "approach",
+      "xy": [
+        0.979,
+        0.0
+      ],
+      "speed_mps": 0.163,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.30883932,
+      "wall_s": 6.4060000000172295,
+      "phase": "approach",
+      "xy": [
+        0.993,
+        0.0
+      ],
+      "speed_mps": 0.23,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.34217262,
+      "wall_s": 6.453000000008615,
+      "phase": "approach",
+      "xy": [
+        1.002,
+        0.0
+      ],
+      "speed_mps": 0.29,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.40890551,
+      "wall_s": 6.51500000001397,
+      "phase": "approach",
+      "xy": [
+        1.03,
+        0.0
+      ],
+      "speed_mps": 0.504,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.010693554714192697
+    },
+    {
+      "sim_t": 6.475573,
+      "wall_s": 6.578000000008615,
+      "phase": "approach",
+      "xy": [
+        1.074,
+        0.0
+      ],
+      "speed_mps": 0.713,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.011,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02632768902190325
+    },
+    {
+      "sim_t": 6.5428195,
+      "wall_s": 6.64000000001397,
+      "phase": "approach",
+      "xy": [
+        1.128,
+        0.0
+      ],
+      "speed_mps": 0.837,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.026,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.03523549455171008
+    },
+    {
+      "sim_t": 6.609716,
+      "wall_s": 6.703000000008615,
+      "phase": "approach",
+      "xy": [
+        1.184,
+        0.0
+      ],
+      "speed_mps": 0.829,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.035,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.03421993900722787
+    },
+    {
+      "sim_t": 6.64304733,
+      "wall_s": 6.75,
+      "phase": "approach",
+      "xy": [
+        1.21,
+        0.0
+      ],
+      "speed_mps": 0.799,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.034,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.03194619423348774
+    },
+    {
+      "sim_t": 6.71440029,
+      "wall_s": 6.812000000005355,
+      "phase": "approach",
+      "xy": [
+        1.262,
+        0.0
+      ],
+      "speed_mps": 0.707,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.032,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.02605098551461509
+    },
+    {
+      "sim_t": 6.78107071,
+      "wall_s": 6.875,
+      "phase": "approach",
+      "xy": [
+        1.304,
+        0.0
+      ],
+      "speed_mps": 0.596,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.026,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.018329220453180264
+    },
+    {
+      "sim_t": 6.847942,
+      "wall_s": 6.953000000008615,
+      "phase": "approach",
+      "xy": [
+        1.34,
+        0.0
+      ],
+      "speed_mps": 0.483,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.018,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.010418824717266788
+    },
+    {
+      "sim_t": 6.8812685,
+      "wall_s": 7.0,
+      "phase": "approach",
+      "xy": [
+        1.355,
+        0.0
+      ],
+      "speed_mps": 0.437,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.018,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 6.95377874,
+      "wall_s": 7.062000000005355,
+      "phase": "approach",
+      "xy": [
+        1.382,
+        0.0
+      ],
+      "speed_mps": 0.342,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.01,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.02082634,
+      "wall_s": 7.125,
+      "phase": "approach",
+      "xy": [
+        1.402,
+        0.0
+      ],
+      "speed_mps": 0.282,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.003,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.087602,
+      "wall_s": 7.187000000005355,
+      "phase": "approach",
+      "xy": [
+        1.42,
+        0.0
+      ],
+      "speed_mps": 0.262,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.003,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.006,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.154272,
+      "wall_s": 7.26500000001397,
+      "phase": "approach",
+      "xy": [
+        1.437,
+        0.0
+      ],
+      "speed_mps": 0.246,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.006,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.221677,
+      "wall_s": 7.328000000008615,
+      "phase": "approach",
+      "xy": [
+        1.453,
+        0.0
+      ],
+      "speed_mps": 0.227,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.28834248,
+      "wall_s": 7.39000000001397,
+      "phase": "approach",
+      "xy": [
+        1.467,
+        0.0
+      ],
+      "speed_mps": 0.208,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.3216753,
+      "wall_s": 7.437000000005355,
+      "phase": "approach",
+      "xy": [
+        1.474,
+        0.0
+      ],
+      "speed_mps": 0.199,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.388479,
+      "wall_s": 7.484000000025844,
+      "phase": "approach",
+      "xy": [
+        1.486,
+        0.0
+      ],
+      "speed_mps": 0.18,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.455445,
+      "wall_s": 7.547000000020489,
+      "phase": "approach",
+      "xy": [
+        1.498,
+        0.0
+      ],
+      "speed_mps": 0.164,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.52251673,
+      "wall_s": 7.625,
+      "phase": "approach",
+      "xy": [
+        1.508,
+        0.0
+      ],
+      "speed_mps": 0.144,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.555852,
+      "wall_s": 7.687000000005355,
+      "phase": "approach",
+      "xy": [
+        1.512,
+        0.0
+      ],
+      "speed_mps": 0.137,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.655924,
+      "wall_s": 7.75,
+      "phase": "approach",
+      "xy": [
+        1.525,
+        0.0
+      ],
+      "speed_mps": 0.13,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.722592,
+      "wall_s": 7.828000000008615,
+      "phase": "approach",
+      "xy": [
+        1.536,
+        0.0
+      ],
+      "speed_mps": 0.18,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.789561,
+      "wall_s": 7.9060000000172295,
+      "phase": "approach",
+      "xy": [
+        1.554,
+        0.0
+      ],
+      "speed_mps": 0.331,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.007,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 7.85792875,
+      "wall_s": 7.953000000008615,
+      "phase": "approach",
+      "xy": [
+        1.587,
+        0.0
+      ],
+      "speed_mps": 0.567,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.007,
+      "brake_feedback": 0.0,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.014678618507305433
+    },
+    {
+      "sim_t": 7.92478561,
+      "wall_s": 8.01500000001397,
+      "phase": "stopping",
+      "xy": [
+        1.634,
+        0.0
+      ],
+      "speed_mps": 0.761,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.015,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 7.958411,
+      "wall_s": 8.109000000025844,
+      "phase": "stopping",
+      "xy": [
+        1.661,
+        0.0
+      ],
+      "speed_mps": 0.831,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.015,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 8.025075,
+      "wall_s": 8.125,
+      "phase": "stopping",
+      "xy": [
+        1.717,
+        0.0
+      ],
+      "speed_mps": 0.847,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.08,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 8.091745,
+      "wall_s": 8.187000000005355,
+      "phase": "stopping",
+      "xy": [
+        1.768,
+        0.0
+      ],
+      "speed_mps": 0.73,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.08,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 8.158412,
+      "wall_s": 8.26500000001397,
+      "phase": "stopping",
+      "xy": [
+        1.808,
+        0.0
+      ],
+      "speed_mps": 0.526,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.08,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 8.225078,
+      "wall_s": 8.344000000011874,
+      "phase": "stopping",
+      "xy": [
+        1.833,
+        0.0
+      ],
+      "speed_mps": 0.319,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.08,
+      "sent_gear": "DRIVE",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.08
+    },
+    {
+      "sim_t": 8.292851,
+      "wall_s": 8.39000000001397,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.063,
+      "gear_feedback": "DRIVE",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 0.08,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.359564,
+      "wall_s": 8.547000000020489,
+      "phase": "stopping",
+      "xy": [
+        1.844,
+        0.0
+      ],
+      "speed_mps": 0.016,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.39323,
+      "wall_s": 8.547000000020489,
+      "phase": "stopping",
+      "xy": [
+        1.844,
+        0.0
+      ],
+      "speed_mps": -0.011,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.460019,
+      "wall_s": 8.562000000005355,
+      "phase": "stopping",
+      "xy": [
+        1.844,
+        0.0
+      ],
+      "speed_mps": -0.009,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.52678,
+      "wall_s": 8.64000000001397,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": -0.004,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.596068,
+      "wall_s": 8.703000000008615,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.663013,
+      "wall_s": 8.78100000001723,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.72968,
+      "wall_s": 8.844000000011874,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.004,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.796348,
+      "wall_s": 8.89000000001397,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.002,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.864405,
+      "wall_s": 8.953000000008615,
+      "phase": "stopping",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.931074,
+      "wall_s": 9.047000000020489,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 8.997844,
+      "wall_s": 9.094000000011874,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.064716,
+      "wall_s": 9.172000000020489,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": -0.001,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.13177,
+      "wall_s": 9.234000000025844,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.165104,
+      "wall_s": 9.312000000005355,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.232632,
+      "wall_s": 9.328000000008615,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.001,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.2993,
+      "wall_s": 9.40600000001723,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.332634,
+      "wall_s": 9.437000000005355,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.399299,
+      "wall_s": 9.51500000001397,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.466202,
+      "wall_s": 9.578000000008615,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.533075,
+      "wall_s": 9.64000000001397,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.599735,
+      "wall_s": 9.719000000011874,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.699872,
+      "wall_s": 9.797000000020489,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.766539,
+      "wall_s": 9.875,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.833206,
+      "wall_s": 9.937000000005355,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.899872,
+      "wall_s": 10.01500000001397,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    },
+    {
+      "sim_t": 9.966537,
+      "wall_s": 10.062000000005355,
+      "phase": "parked",
+      "xy": [
+        1.843,
+        0.0
+      ],
+      "speed_mps": 0.0,
+      "gear_feedback": "PARKING",
+      "throttle_feedback": 0.0,
+      "brake_feedback": 1.0,
+      "sent_gear": "PARKING",
+      "sent_throttle": 0.0,
+      "sent_brake": 0.0
+    }
+  ],
+  "survey_capture_finish": {
+    "close_mode": "local_stop_after_park_ack",
+    "scene_success": null,
+    "start_sim_s": 8.931074,
+    "end_sim_s": 9.966537,
+    "start_wall_s": 9.047,
+    "end_wall_s": 10.062,
+    "observation_result": "达到接近采样距离"
+  },
+  "sdk_end": null,
+  "process": {
+    "process_returncode": 0,
+    "process_exit": "gentle_window_close"
+  },
+  "scene_exited": true,
+  "score_source": "Player.log 解析（第 1 条结算记录）",
+  "ocr_queued_remaining": 0,
+  "text_report_scope": {
+    "transitions": [
+      {
+        "epoch": 1,
+        "previous_public_name": null,
+        "public_name": "停车区违规检测任务",
+        "verified_name": "停车区违规检测任务",
+        "clock_regressed": false,
+        "sim_t": 0.0,
+        "previous_write_lock_retained": false
+      }
+    ],
+    "verified_names": [
+      "停车区违规检测任务"
+    ],
+    "closed": true
+  },
+  "sub_scene_submissions": [
+    {
+      "public_sub_scene": "停车区违规检测任务",
+      "policy": "two_qualified_consistent_frames_once",
+      "matching_frames": [],
+      "candidate_ready": false,
+      "attempted": false,
+      "written_to_sdk_socket": false,
+      "transport_state": "no_qualified_candidate",
+      "write_error_type": null,
+      "attempt_at": null,
+      "platform_ack_observed": false,
+      "quality_rejected_candidates": 0
+    }
+  ],
+  "submission": {
+    "policy": "two_qualified_consistent_frames_once",
+    "matching_frames": [],
+    "candidate_ready": false,
+    "attempted": false,
+    "written_to_sdk_socket": false,
+    "transport_state": "no_qualified_candidate",
+    "write_error_type": null,
+    "attempt_at": null,
+    "platform_ack_observed": false,
+    "quality_rejected_candidates": 0
+  },
+  "parking_approach": {
+    "phase": "parked",
+    "reason": "达到接近采样距离",
+    "requested_m": 2.0,
+    "travel_limit_m": 2.0,
+    "distance_m": 1.994,
+    "start_region_clearance_m": 11.350999999999999,
+    "max_speed_mps": 0.847,
+    "max_frame_speed_derivative_mps2": 3.777,
+    "last_visual": {
+      "pavement_fraction": 0.9974,
+      "other_max_area_fraction": 0.0024,
+      "board_px": null,
+      "clear": true
+    },
+    "first_stop": {
+      "sim_t": 7.92478561,
+      "distance_m": 1.785,
+      "signed_speed_mps": 0.761,
+      "max_frame_speed_derivative_mps2": 3.543
+    },
+    "parking_region_edges": [
+      {
+        "id": "16606",
+        "type": "NORMAL_PARKING",
+        "forward_clearance_m": 11.350999999999999,
+        "footprint_guarded_clearance_m": 6.708700054876431
+      },
+      {
+        "id": "16846",
+        "type": "RESTRICTED_PARKING",
+        "forward_clearance_m": null,
+        "footprint_guarded_clearance_m": null
+      }
+    ],
+    "plain_launch_observation": {
+      "throttle_cap": 0.007,
+      "speed_cut_mps": 0.4,
+      "launch_budget_s": 8.0,
+      "drive_since_sim_t": 0.7344996,
+      "first_command": {
+        "sim_t": 1.82542622,
+        "throttle": 0.002
+      },
+      "first_feedback": {
+        "sim_t": 1.96633244,
+        "throttle": 0.004,
+        "speed_mps": -0.003
+      },
+      "peak_command": 0.007,
+      "reason": null
+    }
+  },
+  "finish_request_http_statuses": [],
+  "settlement": {
+    "player_log_score": 0.0,
+    "http_error_observed": false,
+    "platform_end_event_observed": false,
+    "save_confirmed": null
+  },
+  "navigation_inputs": "navigation_inputs.json"
+}

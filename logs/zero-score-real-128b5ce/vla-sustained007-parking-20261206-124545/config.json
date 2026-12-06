@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--approach-parking",
+    "1.5",
+    "--plain-approach",
+    "--plain-launch-throttle",
+    "0.007",
+    "--plain-follow-through",
+    "--settle-after-survey",
+    "--secs",
+    "12",
+    "--max-images",
+    "20"
+  ],
+  "scene": "vla_IllegalParkingDetection",
+  "revision": "15464bc6813cb2a7abf932d7bc1ed86c0269463b",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "sdk": "0.4.0",
+  "scene_version": 2,
+  "question": "Reuse longitudinal speed control after the first launch at the accepted 0.007 cap, require guarded 1.5 m view acquisition and safe parking"
+}

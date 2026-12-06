@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--approach-parking",
+    "2.0",
+    "--plain-approach",
+    "--plain-launch-throttle",
+    "0.007",
+    "--plain-follow-through",
+    "--settle-after-survey",
+    "--secs",
+    "16",
+    "--max-images",
+    "36"
+  ],
+  "scene": "vla_IllegalParkingDetection",
+  "revision": "606e042725be281518d4a37a42b9ecbda2a006e7",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "sdk": "0.4.0",
+  "scene_version": 2,
+  "question": "Single retry of the bounded 2 m protected view after the first attempt stopped with no propulsion command."
+}
