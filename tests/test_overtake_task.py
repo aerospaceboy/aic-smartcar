@@ -13,9 +13,10 @@ from aic.tasks import build_task
 
 
 def _task(border: LineType = LineType.DASH_LINE, home_offset: float = 0.0,
-          retry_after_yield: bool = False, checkpoint_m: float = 120.0, review_footprints: bool = False) -> OvertakeTask:
+          retry_after_yield: bool = False, checkpoint_m: float = 120.0, review_footprints: bool = False,
+          lane_end_m: float = 120.0) -> OvertakeTask:
     def lane(lane_id, y, left_id, right_id):
-        return NS(id=lane_id, width=3.75, path_points=[NS(x=0, y=y), NS(x=120, y=y)],
+        return NS(id=lane_id, width=3.75, path_points=[NS(x=0, y=y), NS(x=lane_end_m, y=y)],
                   left_lane_id=left_id, right_lane_id=right_id,
                   left_border=NS(type=border), right_border=NS(type=border))
 
@@ -75,6 +76,20 @@ def test_adapter_preserves_given_route_before_lane_change() -> None:
     output = task.step(msg, state, 1.0 / 30.0)
     assert task.maneuver_evidence()["topology"] == "confirmed"
     assert abs(output.vc.steering) < 0.001
+
+
+def test_checkpoint_past_lane_end_does_not_count_as_return_to_home_lane() -> None:
+    task = _task(lane_end_m=100.0)
+    msg = NS(main_vehicle=NS(length=4.814, width=2.18), obstacles=[])
+    first = VehicleState(12.0, 0.0, 0.0, 0.0, 4.0, 0.0, 12.0, 0.0, 108.0, 0.0)
+    task.step(msg, first, 0.1)
+
+    # Test the checkpoint independently of the previously verified maneuver.
+    task._left_seen = task._pass_seen = task._returned = True
+    end = VehicleState(120.0, 0.0, 0.0, 0.0, 0.0, 0.0, 120.0, 0.0, 0.0, 25.0)
+    task.step(msg, end, 0.1)
+    assert not task.maneuver_evidence()["observed_home_lane_checkpoint"]
+    assert not task.maneuver_complete
 
 
 def test_observed_target_motion_overrides_inconsistent_velocity_components() -> None:
