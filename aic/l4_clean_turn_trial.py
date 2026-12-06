@@ -198,12 +198,17 @@ class L4CleanTurnTrial(ContinuousTask):
     """Evaluate a no-skip solution through the first continuous turn."""
 
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
-                 rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False):
+                 rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
+                 probe_straight_pedal=False):
         super().__init__(path, goal, sp, static=static)
         self.track_speed_cap = track_speed_cap
         self.track_clearance_cap = track_clearance_cap
         self.rolling_backlog_recovery = rolling_backlog_recovery
         self.straight_speed_trial = straight_speed_trial
+        self.probe_straight_pedal = probe_straight_pedal
+        self.steady_pedal_since = None
+        self.pedal_probe_started = None
+        self.pedal_probe_cancelled = False
         self.preturn_freshness = PreturnThrottleFeedback() if verify_preturn_freshness else None
         self.rolling_fresh = None
         self.rolling_brake = None
@@ -388,17 +393,42 @@ class L4CleanTurnTrial(ContinuousTask):
             self._track_falling_speed_cap(out, st, car, dt)
         if self.rolling_brake is not None:
             self._release_rolling_brake(out, car, dt)
-        actuator_limit = P.THR_MAX
-        if (self.straight_speed_trial and out.v_target > PLANNED_VELOCITY_MPS + .1
-                and out.v_target <= self.clearance_cap and st.v >= 4.4 and abs(st.a) < .8
-                and self.profile.geometry.max_curvature_ahead(local.s, 15.) <= .005):
-            actuator_limit = .034
+        actuator_limit = self._straight_pedal_limit(out, st, local, car)
         self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt, actuator_limit=actuator_limit,
                                          curvature=self.profile.geometry.max_curvature_ahead(local.s, 7.0))
         if self.trim > 0.:
             self.route_trial["trim_frames"] += 1
             out.vc.throttle = min(actuator_limit, out.vc.throttle + self.trim)
         return out
+
+    def _straight_pedal_limit(self, out, st, local, car):
+        if (not self.straight_speed_trial or out.v_target <= PLANNED_VELOCITY_MPS + .1
+                or out.v_target > self.clearance_cap or st.v < 4.4 or abs(st.a) >= .8
+                or abs(local.e) > .20 or out.vc.throttle < P.THR_DEAD
+                or self.profile.geometry.max_curvature_ahead(local.s, 15.) > .005):
+            self.steady_pedal_since = None
+            self.pedal_probe_cancelled |= self.pedal_probe_started is not None
+            return P.THR_MAX
+        if not self.probe_straight_pedal or self.pedal_probe_cancelled:
+            return .034
+        if self.pedal_probe_started is None:
+            if (car.throttle < .033 or car.brake >= .01 or out.gap is not None
+                    or out.vc.brake > 0. or st.v > 4.95 or abs(st.a) > .25):
+                self.steady_pedal_since = None
+                return .034
+            if self.steady_pedal_since is None:
+                self.steady_pedal_since = st.sim_t
+            if st.sim_t - self.steady_pedal_since < .75:
+                return .034
+            self.pedal_probe_started = st.sim_t
+            self.route_trial["straight_pedal_probe_start"] = {
+                "sim_t": round(st.sim_t, 3), "speed_mps": round(st.v, 3), "throttle_feedback": car.throttle}
+        if (st.sim_t - self.pedal_probe_started >= 4. or car.brake >= .01 or out.vc.brake > 0.
+                or out.gap is not None or out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE):
+            self.pedal_probe_cancelled = True
+            return .034
+        self.route_trial["straight_pedal_probe_frames"] = self.route_trial.get("straight_pedal_probe_frames", 0) + 1
+        return .036
 
     def _track_falling_speed_cap(self, out, st, car, dt):
         previous = self.approach_brake
@@ -474,6 +504,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.route_trial["stale_brake_frames"] = self.route_trial.get("stale_brake_frames", 0) + 1
         self.trim = 0.
         self.approach_brake = 0.
+        self.pedal_probe_cancelled |= self.pedal_probe_started is not None
         self.rolling_brake = None
         self.rolling_fresh = RollingFreshness() if self.rolling_backlog_recovery and not terminal else None
         self.park_since = None
@@ -485,6 +516,7 @@ class L4CleanTurnTrial(ContinuousTask):
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.
         self.approach_brake = 0.
+        self.pedal_probe_cancelled |= self.pedal_probe_started is not None
         self.rolling_brake = None
         if conflict is not None:
             self.route_trial["guarded_rollout_refusals"] = self.route_trial.get("guarded_rollout_refusals", 0) + 1

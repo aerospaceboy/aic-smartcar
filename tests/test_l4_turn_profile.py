@@ -116,6 +116,28 @@ def test_straight_speed_trial_still_decels_before_a_certified_bend():
     assert np.all(trial[~plan.guarded] <= 5.3)
 
 
+def test_pedal_probe_ends_after_unexpected_acceleration_and_cannot_repeat():
+    from dataclasses import replace
+
+    from aic.l4_clean_turn_trial import L4CleanTurnTrial
+
+    task = L4CleanTurnTrial.__new__(L4CleanTurnTrial)
+    task.straight_speed_trial = task.probe_straight_pedal = True
+    task.steady_pedal_since = task.pedal_probe_started = None
+    task.pedal_probe_cancelled = False
+    task.route_trial = {}
+    task.clearance_cap = 8.333
+    task.profile = SimpleNamespace(geometry=SimpleNamespace(max_curvature_ahead=lambda *_: 0.))
+    st = VehicleState(0., 0., 0., 0., 4.78, 0., 0., 0., 80., 10.)
+    car = VehicleControl(gear=GearMode.DRIVE, throttle=.034)
+    out = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.026), v_target=8.333)
+
+    assert task._straight_pedal_limit(out, st, st, car) == .034
+    assert task._straight_pedal_limit(out, replace(st, sim_t=10.8), st, car) == .036
+    assert task._straight_pedal_limit(out, replace(st, a=.9, sim_t=10.9), st, car) == THR_MAX
+    assert task._straight_pedal_limit(out, replace(st, sim_t=11.1), st, car) == .034
+
+
 def test_reference_moves_away_from_a_tight_side_without_changing_unverified_route():
     raw = _Path([(float(i), 0.) for i in range(81)])
     plan = L4TurnProfile.__new__(L4TurnProfile)

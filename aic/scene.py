@@ -266,7 +266,8 @@ class SceneSession:
                                              track_clearance_cap=os.getenv("AIC_L4_TRACK_CLEARANCE_CAP") == "1",
                                              rolling_backlog_recovery=os.getenv("AIC_L4_ROLLING_BACKLOG") == "1",
                                              verify_preturn_freshness=os.getenv("AIC_L4_PRETURN_FRESHNESS") == "1",
-                                             straight_speed_trial=os.getenv("AIC_L4_STRAIGHT_30") == "1")
+                                             straight_speed_trial=os.getenv("AIC_L4_STRAIGHT_30") == "1",
+                                             probe_straight_pedal=os.getenv("AIC_L4_STRAIGHT_PEDAL_PROBE") == "1")
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:
