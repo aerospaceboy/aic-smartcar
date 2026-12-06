@@ -22,6 +22,21 @@ from .tasks import TaskOutput
 TURN_NAME = "连续转弯"
 
 
+def _original_steering_on_straight(path, s):
+    start, end = max(0., s - 1.5), min(path.length, s + 9.0)
+    ax, ay = path.point_at(start)
+    bx, by = path.point_at(end)
+    dx, dy = bx - ax, by - ay
+    length = math.hypot(dx, dy)
+    if length < 3.:
+        return True
+    for i in range(1, 11):
+        x, y = path.point_at(start + (end - start) * i / 11)
+        if abs(dx * (y - ay) - dy * (x - ax)) > .09 * length:
+            return False
+    return True
+
+
 def _bounded_cruise_trim(out, st, feedback, *, curvature, previous_trim, dt):
     cruise_eligible = (out.vc.gear == GearMode.DRIVE and feedback.gear == GearMode.DRIVE
                        and out.gap is None and out.vc.brake == 0. and feedback.brake < .01
@@ -66,7 +81,8 @@ class L4CleanTurnTrial(ContinuousTask):
         except ValueError as exc:
             self.route_trial["refusal"] = str(exc)
         else:
-            self.route_trial.update(self.profile.evidence, state="profile_ready", trim_frames=0)
+            self.route_trial.update(self.profile.evidence, state="profile_ready", trim_frames=0,
+                                    baseline_steering_frames=0)
 
     @property
     def acceptance(self):
@@ -124,13 +140,18 @@ class L4CleanTurnTrial(ContinuousTask):
             self.trim = 0.
             return super().step(msg, st, dt)
         self.local = self.profile.state_on_profile(st) if guarded else None
-        conflict = ({"kind": "unverified_local_projection"} if self.local is None else
-                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, max(.35, st.v)))
+        original_steering = _original_steering_on_straight(self.path, st.s)
+        if self.local is None:
+            conflict = {"kind": "unverified_local_projection"}
+        else:
+            # Check the actual reference that will be used for steering. On a
+            # published straight, smoothing should not create a lateral manoeuvre.
+            reference, roll_state = (self.path, st) if original_steering else (self.profile.path, self.local)
+            conflict = self.profile.guard.first_stop_conflict(msg, roll_state, reference, max(.35, st.v))
         if conflict is not None or self.guard_pause is not None:
             paused = self._step_guard_pause(msg, st, conflict)
             if paused is not None:
                 return paused
-
 
         out = super().step(msg, st, dt)
         if self.blocked is not None:
@@ -140,8 +161,13 @@ class L4CleanTurnTrial(ContinuousTask):
         self.route_trial["live_profile_frames"] += 1
         self.route_trial["state"] = "running_profile"
         if out.vc.gear == GearMode.DRIVE:
-            out.vc.steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
-                                                            st.v, st.yaw, dt, st.x, st.y)
+            if original_steering:
+                self.experimental_pp.prev_steer = out.vc.steering
+                self.route_trial["baseline_steering_frames"] += 1
+                out.note += " steering_source=original_straight"
+            else:
+                out.vc.steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
+                                                                st.v, st.yaw, dt, st.x, st.y)
         self.trim = _bounded_cruise_trim(out, local, car, previous_trim=self.trim, dt=dt,
                                          curvature=self.profile.geometry.max_curvature_ahead(local.s, 7.0))
         if self.trim > 0.:

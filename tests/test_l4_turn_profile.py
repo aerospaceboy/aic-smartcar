@@ -110,3 +110,12 @@ def test_transient_conflict_rearms_only_with_clear_corridor_and_drive_feedback()
     assert no_feedback.vc.throttle == 0
     feedback = SimpleNamespace(gear=GearMode.DRIVE, throttle=0., brake=.06)
     assert pause.step(replace(st, sim_t=1.56), feedback, None, now=1.56) is None
+
+
+def test_clean_turn_reuses_original_steering_on_public_straight_but_keeps_curve_profile():
+    from aic.l4_clean_turn_trial import _original_steering_on_straight
+
+    straight = _Path([(0., 0.), (10., -.006), (20., 0.), (30., -.005)])
+    turn = _Path([(0., 0.), (10., 0.), (14., -1.), (17., -4.), (18., -8.), (18., -16.)])
+    assert _original_steering_on_straight(straight, 12.)
+    assert not _original_steering_on_straight(turn, 12.)
