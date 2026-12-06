@@ -89,3 +89,14 @@ def test_early_window_end_uses_service_stop_only_inside_a_verified_reserve():
         assert trial.step(state, pedals, 1/30, reason=condition, limit=8.33, approaching_end=True) is None
         assert trial.emergency == bool(condition)
         assert trial.result == (condition or "approaching_end_of_verified_straight")
+
+
+def test_precautionary_freshness_stop_always_withdraws_and_cannot_rearm():
+    reason = "freshness_over_90ms_with_verified_reserve"
+    for pedal, dt, emergency in [(.411, .034, False), (.80, .034, True), (.411, .161, True)]:
+        g = active()
+        g.command = pedal
+        assert step(g,.633,throttle=pedal,reason=reason,dt=dt) is None
+        assert g.emergency == emergency
+        assert g.command == 0.
+        assert step(g,.667) is None

@@ -129,10 +129,19 @@ class OfficialFeedbackTrial:
             self.started=t
             self.command=car.throttle
             self.phase="feedback"
-        if (reason or not all(map(math.isfinite,(dt,t,v,a,car.brake,car.throttle,limit))) or not 0.<dt<=.16
+        if (not all(map(math.isfinite,(dt,t,v,a,car.brake,car.throttle,limit))) or not 0.<dt<=.16
                 or v>STAGE_SPEED_CEILING or v+IMPULSE_RESERVE_MPS>limit or v<4.25
                 or a>13.0 or a< -3.0):
-            self.stop(reason or "outside_measured_motion_envelope", True)
+            self.stop("outside_measured_motion_envelope", True)
+            return None
+        if reason:
+            # 205547 verified this low-output plateau for 30 s; its service-stop
+            # envelope explicitly includes a 160 ms telemetry delay. End the trial
+            # immediately at 90 ms. Keep hard braking for unverified motion or space.
+            measured_plateau = (self.phase == "feedback" and 4.70 <= v <= 4.83 and abs(a) <= .65
+                                and max(self.command, car.throttle) <= .634 and car.brake <= .002)
+            service = reason == "freshness_over_90ms_with_verified_reserve" and measured_plateau
+            self.stop(reason, emergency=not service)
             return None
         if t-self.started>32.:
             self.stop("straight_observation_budget")

@@ -470,22 +470,25 @@ class L4CleanTurnTrial(ContinuousTask):
         reason = ""
         permitted = min(60./3.6 if self.speed_limit is None else self.speed_limit, out.v_target, self.clearance_cap)
         if trial.result is None:
-            if (out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.gap is not None
-                    or self.frame_age_s > FRESH_FRAME_BACKLOG_S or permitted < 7.50 or abs(local.e)>.16):
-                reason = "route_speed_gear_or_clearance"
+            if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE:
+                reason = "drive_gear_unconfirmed"
+            elif out.gap is not None:
+                reason = "normal_control_requires_headway"
+            elif permitted < 7.50:
+                reason = "available_speed_limit"
+            elif abs(local.e) > .16:
+                reason = "outside_straight_tracking_corridor"
             else:
-                reason,reserve = straight_reserve(msg,local,self.profile.path,self.profile.guard)
-                if not reason and trial.started is not None:
-                    # Start the service stop while the entire mandatory stopping corridor
-                    # still passes. A failure inside that corridor remains an emergency.
+                reason, reserve = straight_reserve(msg, local, self.profile.path, self.profile.guard)
+                if not reason and trial.started is not None and self.frame_age_s <= FRESH_FRAME_BACKLOG_S:
                     preview, _ = straight_reserve(msg, local, self.profile.path,
                                                   self.profile.guard, preview_seconds=1.)
                     approaching_end = bool(preview)
-                self.frame_age_s = self.frame_backlog.observe(st.sim_t,time.monotonic())
-                if self.frame_age_s>FRESH_FRAME_BACKLOG_S:
-                    reason="reserve_telemetry_freshness"
-                if self.frame_age_s>MAX_FRAME_BACKLOG_S:
-                    return self._brake_stale_frame(msg,st,self.frame_age_s)
+                self.frame_age_s = self.frame_backlog.observe(st.sim_t, time.monotonic())
+                if self.frame_age_s > MAX_FRAME_BACKLOG_S:
+                    return self._brake_stale_frame(msg, st, self.frame_age_s)
+                if not reason and self.frame_age_s > FRESH_FRAME_BACKLOG_S:
+                    reason = "freshness_over_90ms_with_verified_reserve"
         demand = trial.step(raw,car,raw_dt,reason=reason,limit=permitted,approaching_end=approaching_end)
         self.command_trace.update(official_phase=trial.phase, official_goal_kmh=3.6*trial.target,
                                   official_raw_throttle=trial.raw_effort, official_condition=reason,
