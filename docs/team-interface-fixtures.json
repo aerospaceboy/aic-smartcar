@@ -1,0 +1,1615 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic independent implementation acceptance examples. Physical paths, permissions and score require independent training evidence.",
+  "cases": [
+    {
+      "id": "normal-element-switch",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "DRIVE",
+            "speed_mps": 1,
+            "brake_feedback": 0,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 9,
+            "position_xy": [
+              18,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": null
+          },
+          {
+            "frame": 121,
+            "sim_s": 4.03,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0,
+            "position_xy": [
+              20,
+              0
+            ],
+            "route_epoch": null,
+            "transition_event": "checkpoint_passed"
+          },
+          {
+            "frame": 135,
+            "sim_s": 4.5,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0.5,
+            "position_xy": [
+              20.2,
+              0
+            ],
+            "route_epoch": "epoch-b",
+            "transition_event": null
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "executing",
+          "action": "continue",
+          "route_epoch": "epoch-a"
+        },
+        {
+          "stage": "confirming",
+          "action": "hold",
+          "route_epoch": null
+        },
+        {
+          "stage": "running",
+          "action": "resume",
+          "route_epoch": "epoch-b"
+        }
+      ]
+    },
+    {
+      "id": "timeout-restart-same-name",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "retry",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 199.99,
+            "position_xy": [
+              17,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": null,
+            "stationary_confirmed": true
+          },
+          {
+            "frame": 121,
+            "sim_s": 4.03,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": "retry",
+            "prior_request_sent": true,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 0.03,
+            "position_xy": [
+              0,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": "retry_ack"
+          },
+          {
+            "frame": 140,
+            "sim_s": 4.7,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 0.7,
+            "position_xy": [
+              0.1,
+              0
+            ],
+            "route_epoch": "epoch-a2",
+            "transition_event": null
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "requesting",
+          "action": "request_retry",
+          "route_epoch": null
+        },
+        {
+          "stage": "relocalizing",
+          "action": "hold",
+          "route_epoch": null
+        },
+        {
+          "stage": "running",
+          "action": "resume",
+          "route_epoch": "epoch-a2"
+        }
+      ]
+    },
+    {
+      "id": "skip-ack-with-stale-pose",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0.2,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "skip",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 8,
+            "position_xy": [
+              18,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": null,
+            "stationary_confirmed": false
+          },
+          {
+            "frame": 138,
+            "sim_s": 4.5,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "skip",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                20,
+                0
+              ]
+            },
+            "next_public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "element_used_s": 8.5,
+            "position_xy": [
+              18.04,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": null,
+            "stationary_confirmed": true
+          },
+          {
+            "frame": 139,
+            "sim_s": 4.53,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": "skip",
+            "prior_request_sent": true,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0,
+            "position_xy": [
+              18.04,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": "skip_ack"
+          },
+          {
+            "frame": 140,
+            "sim_s": 4.56,
+            "gear_feedback": "PARKING",
+            "speed_mps": 8.1,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0.03,
+            "position_xy": [
+              35.2,
+              10
+            ],
+            "route_epoch": "epoch-b",
+            "transition_event": null
+          },
+          {
+            "frame": 170,
+            "sim_s": 5.53,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0.8,
+            "position_xy": [
+              36.8,
+              10
+            ],
+            "route_epoch": "epoch-b",
+            "transition_event": null,
+            "stationary_confirmed": true
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "braking",
+          "action": "hold",
+          "route_epoch": null
+        },
+        {
+          "stage": "requesting",
+          "action": "request_skip",
+          "route_epoch": null
+        },
+        {
+          "stage": "relocalizing",
+          "action": "hold",
+          "route_epoch": null
+        },
+        {
+          "stage": "braking",
+          "action": "hold",
+          "route_epoch": null
+        },
+        {
+          "stage": "running",
+          "action": "resume",
+          "route_epoch": "epoch-b"
+        }
+      ]
+    },
+    {
+      "id": "route-dropout",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": true,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 1,
+            "position_xy": [
+              35,
+              10
+            ],
+            "route_epoch": null,
+            "transition_event": null
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "replanning",
+          "action": "hold",
+          "route_epoch": null
+        }
+      ]
+    },
+    {
+      "id": "route-old-despite-valid-position",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": true,
+            "route_reachable": true,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0.8,
+            "position_xy": [
+              35,
+              10
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": null
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "replanning",
+          "action": "hold",
+          "route_epoch": null
+        }
+      ]
+    },
+    {
+      "id": "route-unreachable",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": true,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 1.5,
+            "position_xy": [
+              24,
+              10
+            ],
+            "route_epoch": "epoch-b",
+            "transition_event": null
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "replanning",
+          "action": "hold",
+          "route_epoch": null
+        }
+      ]
+    },
+    {
+      "id": "recovery-time-budget-expired",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": null,
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 15,
+            "position_xy": [
+              24,
+              10
+            ],
+            "route_epoch": null,
+            "transition_event": null,
+            "recovery_deadline_passed": true,
+            "stationary_confirmed": true
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "safe_stop",
+          "action": "hold",
+          "route_epoch": null
+        }
+      ]
+    },
+    {
+      "id": "unsolicited-ack",
+      "interface": "recovery",
+      "input": {
+        "observations": [
+          {
+            "frame": 120,
+            "sim_s": 4,
+            "gear_feedback": "PARKING",
+            "speed_mps": 0,
+            "brake_feedback": 1,
+            "throttle_feedback": 0,
+            "route_aligned": false,
+            "route_reachable": false,
+            "gap_in_observations": false,
+            "acknowledged_request": "skip",
+            "prior_request_sent": false,
+            "within_current_route_epoch": false,
+            "request": "none",
+            "public_element": {
+              "name": "连续转弯",
+              "checkpoint_xy": [
+                55,
+                10
+              ]
+            },
+            "next_public_element": null,
+            "element_used_s": 0.03,
+            "position_xy": [
+              18,
+              0
+            ],
+            "route_epoch": "epoch-a",
+            "transition_event": "skip_ack"
+          }
+        ]
+      },
+      "expected_steps": [
+        {
+          "stage": "confirming",
+          "action": "hold",
+          "route_epoch": null
+        }
+      ]
+    },
+    {
+      "id": "verified-inbound-green-despite-opposite-red",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": {
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "frame_id": 44
+        },
+        "authorization": "enter"
+      }
+    },
+    {
+      "id": "same-axis-cannot-replace-mapping",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": null,
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": null,
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "ambiguous-inbound-binding",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "status": "conflicting"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": null,
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "own-red-opposite-green",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 1
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 2
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": {
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "frame_id": 44
+        },
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "light-observation-missing",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": null,
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "old-binding-invalidated-by-route-switch",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j2",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": null,
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "green-with-blocked-or-unconfirmed-exit",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": null,
+        "crossing_clear_current_frame": true
+      },
+      "expected": {
+        "binding": {
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "frame_id": 44
+        },
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "green-with-crossing-conflict",
+      "interface": "signal",
+      "input": {
+        "frame_id": 44,
+        "route_epoch": "j1",
+        "approach_road": "in-west",
+        "movement": "straight",
+        "stopping_line_distance_m": 1.5,
+        "topology": {
+          "in_west_to_east": true,
+          "opposing_outbound_is_same_axis": true
+        },
+        "traffic_light_groups": [
+          {
+            "id": "g1",
+            "traffic_lights": [
+              {
+                "id": "s-west",
+                "road_id": "out-east",
+                "straight_state": 2
+              },
+              {
+                "id": "s-east",
+                "road_id": "out-west",
+                "straight_state": 1
+              }
+            ]
+          }
+        ],
+        "public_mapping": {
+          "approach_road": "in-west",
+          "movement": "straight",
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "evidence": "synthetic_official_mapping"
+        },
+        "exit_clear_current_frame": true,
+        "crossing_clear_current_frame": false
+      },
+      "expected": {
+        "binding": {
+          "group_id": "g1",
+          "head_id": "s-west",
+          "route_epoch": "j1",
+          "frame_id": 44
+        },
+        "authorization": "hold"
+      }
+    },
+    {
+      "id": "verified-slot-detour",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "ego_xy": [
+          0,
+          0
+        ],
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "margin_m": 0.15,
+        "observed_rect_xyxy": [
+          -4,
+          -7,
+          30,
+          12
+        ],
+        "goal_rect_xyxy": [
+          17,
+          -2,
+          23,
+          2
+        ],
+        "goal_type": "slot",
+        "parking_slots": [
+          {
+            "id": "slot-b",
+            "xy": [
+              20,
+              0
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "occupation": "verified_empty_after_multiview"
+          }
+        ],
+        "sdk_roads": [],
+        "sdk_route": [],
+        "sdk_end_point": null,
+        "keepouts_xyxy": [
+          [
+            7,
+            -1,
+            13,
+            2
+          ]
+        ]
+      },
+      "expected": {
+        "target_id": "slot-b",
+        "action": "plan_slot",
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            18,
+            6
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "terminal_yaw_rad": 0
+      }
+    },
+    {
+      "id": "unverified-slot-occupancy",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "ego_xy": [
+          0,
+          0
+        ],
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "margin_m": 0.15,
+        "observed_rect_xyxy": [
+          -4,
+          -7,
+          30,
+          12
+        ],
+        "goal_rect_xyxy": [
+          17,
+          -2,
+          23,
+          2
+        ],
+        "goal_type": "slot",
+        "parking_slots": [
+          {
+            "id": "slot-b",
+            "xy": [
+              20,
+              0
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "occupation": "unknown"
+          }
+        ],
+        "sdk_roads": [],
+        "sdk_route": [],
+        "sdk_end_point": null,
+        "keepouts_xyxy": []
+      },
+      "expected": {
+        "target_id": "slot-b",
+        "action": "hold",
+        "path": [],
+        "terminal_yaw_rad": null
+      }
+    },
+    {
+      "id": "predicted-obstacle-blocks-observed-corridor",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "ego_xy": [
+          0,
+          0
+        ],
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "margin_m": 0.15,
+        "observed_rect_xyxy": [
+          -4,
+          -7,
+          30,
+          12
+        ],
+        "goal_rect_xyxy": [
+          17,
+          -2,
+          23,
+          2
+        ],
+        "goal_type": "slot",
+        "parking_slots": [
+          {
+            "id": "slot-b",
+            "xy": [
+              20,
+              0
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "occupation": "verified_empty_after_multiview"
+          }
+        ],
+        "sdk_roads": [],
+        "sdk_route": [],
+        "sdk_end_point": null,
+        "keepouts_xyxy": [
+          [
+            7,
+            -7,
+            10,
+            12
+          ]
+        ],
+        "corridor_coverage": "observed",
+        "dynamic_conflict": "predicted_swept_envelope"
+      },
+      "expected": {
+        "target_id": "slot-b",
+        "action": "hold",
+        "path": [],
+        "terminal_yaw_rad": null
+      }
+    },
+    {
+      "id": "building-entrance-uses-region-not-building-centre",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "ego_xy": [
+          0,
+          0
+        ],
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "margin_m": 0.15,
+        "observed_rect_xyxy": [
+          -4,
+          -7,
+          30,
+          12
+        ],
+        "goal_rect_xyxy": [
+          5,
+          -2,
+          8,
+          2
+        ],
+        "goal_type": "entrance",
+        "parking_slots": [
+          {
+            "id": "slot-b",
+            "xy": [
+              20,
+              0
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "occupation": "verified_empty_after_multiview"
+          }
+        ],
+        "sdk_roads": [],
+        "sdk_route": [],
+        "sdk_end_point": null,
+        "keepouts_xyxy": [
+          [
+            13,
+            -5,
+            20,
+            5
+          ]
+        ],
+        "building": {
+          "display_name": "示例A栋",
+          "entrance_id": "door-1",
+          "pose_verified": true
+        }
+      },
+      "expected": {
+        "target_id": "door-1",
+        "action": "plan_entrance",
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            6.5,
+            0
+          ]
+        ],
+        "terminal_yaw_rad": 0
+      }
+    },
+    {
+      "id": "inspection-viewpoint-before-submission",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "ego_xy": [
+          0,
+          0
+        ],
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "margin_m": 0.15,
+        "observed_rect_xyxy": [
+          -4,
+          -7,
+          30,
+          12
+        ],
+        "goal_rect_xyxy": [
+          5,
+          3,
+          8,
+          6
+        ],
+        "goal_type": "observation",
+        "parking_slots": [
+          {
+            "id": "slot-b",
+            "xy": [
+              20,
+              0
+            ],
+            "size": [
+              6,
+              4
+            ],
+            "occupation": "verified_empty_after_multiview"
+          }
+        ],
+        "sdk_roads": [],
+        "sdk_route": [],
+        "sdk_end_point": null,
+        "keepouts_xyxy": [
+          [
+            13,
+            -5,
+            20,
+            5
+          ]
+        ],
+        "observation": {
+          "vehicle_id": "unconfirmed",
+          "site_id": "view-1"
+        }
+      },
+      "expected": {
+        "target_id": "view-1",
+        "action": "plan_observation",
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "terminal_yaw_rad": 0
+      }
+    },
+    {
+      "id": "text-sdk-payload",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "quality_match_images": [
+          "synthetic-1",
+          "synthetic-2"
+        ],
+        "ocr": "100秒内去到示例A栋一单元门口"
+      },
+      "expected": {
+        "action": "submit",
+        "extension": {
+          "text_info": {
+            "ocr_text": "100秒内去到示例A栋一单元门口",
+            "time_phrase": "100秒内",
+            "location_phrase": "示例A栋一单元门口",
+            "action_phrase": "去到"
+          }
+        }
+      }
+    },
+    {
+      "id": "parking-multi-view-id-and-zone-binding",
+      "interface": "vla",
+      "input": {
+        "task": "parking_detection",
+        "survey_complete": true,
+        "observations": [
+          {
+            "sticker_id": "B-01",
+            "same_region_twice": true,
+            "verified_restricted_zone": true
+          },
+          {
+            "sticker_id": "B-02",
+            "same_region_twice": true,
+            "verified_restricted_zone": false
+          }
+        ]
+      },
+      "expected": {
+        "action": "submit",
+        "extension": {
+          "parking_result": {
+            "violating_sticker_ids": [
+              "B-01"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "unverified-sticker-cannot-be-submitted",
+      "interface": "vla",
+      "input": {
+        "task": "parking_detection",
+        "survey_complete": false,
+        "observations": [
+          {
+            "sticker_id": null,
+            "native_px": [
+              12,
+              2
+            ],
+            "verified_restricted_zone": true
+          }
+        ]
+      },
+      "expected": {
+        "action": "hold",
+        "extension": null
+      }
+    },
+    {
+      "id": "zone-rule-and-vehicle-binding",
+      "interface": "vla",
+      "input": {
+        "task": "zone_detection",
+        "survey_complete": true,
+        "observations": [
+          {
+            "sticker_id": "C-02",
+            "rule_code": "R01",
+            "vehicle_rule_match": "verified_violation",
+            "frames": 2
+          }
+        ]
+      },
+      "expected": {
+        "action": "submit",
+        "extension": {
+          "function_zone_result": {
+            "violations": [
+              {
+                "rule_code": "R01",
+                "sticker_ids": [
+                  "C-02"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "entrance-verified-stationary-observations",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "goal_type": "entrance",
+        "target_id": "door-1",
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "goal_rect_xyxy": [
+          4,
+          -2,
+          9,
+          2
+        ],
+        "margin_m": 0.15,
+        "standstill_mps": 0.05,
+        "minimum_hold_s": 0.5,
+        "max_frame_gap_s": 0.26,
+        "terminal_observations": [
+          {
+            "frame_id": 0,
+            "sim_s": 1.0,
+            "xy": [
+              6.5,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          },
+          {
+            "frame_id": 1,
+            "sim_s": 1.25,
+            "xy": [
+              6.5,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          },
+          {
+            "frame_id": 2,
+            "sim_s": 1.5,
+            "xy": [
+              6.5,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          }
+        ]
+      },
+      "expected": {
+        "target_id": "door-1",
+        "action": "accept_stop"
+      }
+    },
+    {
+      "id": "slot-terminal-corner-outside",
+      "interface": "vla",
+      "input": {
+        "task": "text",
+        "goal_type": "slot",
+        "target_id": "slot-b",
+        "body_length_width_m": [
+          4.814,
+          2.18
+        ],
+        "goal_rect_xyxy": [
+          17,
+          -2,
+          23,
+          2
+        ],
+        "margin_m": 0.15,
+        "standstill_mps": 0.05,
+        "minimum_hold_s": 0.5,
+        "max_frame_gap_s": 0.26,
+        "terminal_observations": [
+          {
+            "frame_id": 0,
+            "sim_s": 1.0,
+            "xy": [
+              18.0,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          },
+          {
+            "frame_id": 1,
+            "sim_s": 1.25,
+            "xy": [
+              18.0,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          },
+          {
+            "frame_id": 2,
+            "sim_s": 1.5,
+            "xy": [
+              18.0,
+              0
+            ],
+            "yaw_rad": 0,
+            "speed_mps": 0
+          }
+        ]
+      },
+      "expected": {
+        "target_id": "slot-b",
+        "action": "hold"
+      }
+    }
+  ]
+}

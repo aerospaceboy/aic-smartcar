@@ -1,0 +1,1717 @@
+{
+  "historical_checkpoint": "4e1056e",
+  "candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "source_hashes": {
+    "run_scene.py": "3460f69064da4a9a2af7502152ce47f9cede0273d11ad4ee074bed68e53c3986",
+    "aic/__init__.py": "0d98c19d317e1f2983f7b93a2873b177b3483574bb0abda1d0217f772710e1ee",
+    "aic/acceptance.py": "ed2aa2e8ce0c569663c82c98c7cb0392f4d0fcb974277be1358fafb659e76656",
+    "aic/continuous.py": "ea808aac1ae1086348e0cbae6ac2e244046e338afbfe643434147853455ae11b",
+    "aic/continuous_parking.py": "37b48a64321303db175465f37c3eb6c785ba0b00e688ce8e211a16df68989852",
+    "aic/continuous_recovery.py": "9bef389643a25d2495e99af6fc3d110af937dd4f51f805eb0a4a733bb4486eee",
+    "aic/controller.py": "cf60b77c59cc5e3627ee467c9202fe9f62321d21187fbb012be394f8ef8f2139",
+    "aic/fleet.py": "daeb31d299fb8816b01103861eb6df9f5b2b815d6840443a8bd7b812a549aaa4",
+    "aic/geometry.py": "e224975efae925e01f370ee4beab9eb5bbc69d7a7a5cb3fcb91621a4fa3ffbd5",
+    "aic/l2_parking_audit.py": "a8166ce8d3b69415b8837370ce679f4ec06be38569d923a404950ec89354738d",
+    "aic/l3_recovery.py": "bc21eec465ed610393f0174ab364a58e6faca4e6278673843849950e69fe04c2",
+    "aic/l5_junction_survey.py": "bbd40fac2fe16aaf8269155289abb1a9a1796c8f4ad640755e82faea3af36467",
+    "aic/lateral.py": "b53a7a977aa63261ce0fab7672a58c6eb46a32118bb583bd81c4863b51615007",
+    "aic/launch_stop.py": "c284df005461670467b95b26269f8d8e43249de968f6b6ce6d636d5352f8ef52",
+    "aic/longitudinal.py": "c423bd90947089f488f666a0c6a0a64923841acb187669b3ca1fc30c227f7487",
+    "aic/overtake.py": "546cc5e322cee2afa0759343e8223e87af3eafd752ac10fd28c036d8866017b2",
+    "aic/overtake_review.py": "1ac3c76943411df9850fa3a0b0e950beb8cfe91fbe6ac09bda7e54321bb56301",
+    "aic/overtake_task.py": "48fb126b516cd12a48395d33a5d8fd6a69e83e54f156b9348d1f4ff08a95d06a",
+    "aic/params.py": "3172cb8117f7ee4e52d5db104704e7f44efdcde4645f8c363317ff3d674e6868",
+    "aic/parking.py": "6ae78320ced79fb35a233a11a588493e1748b6e752062e4fc38db6dce20da810",
+    "aic/parking_maneuver.py": "5f6eca0dcd32085a28232f63cd8e8bde400a1261292a1953ef2573cbb1d49a53",
+    "aic/parking_marking.py": "6a6c2aca75109f745c6c9e420dcd57b4dffe1771356587ce71a98c9353e23908",
+    "aic/parking_parallel.py": "d6f6fd8308a5869ef7034e584e0f4b265e1597105ada7b584411b8362cf1e17e",
+    "aic/parking_plan.py": "67800dcb2ef06811daef785bf88bdbaf53e0d1faf00f3e5ac9e17842bbb81ea2",
+    "aic/path_tools.py": "c71aa2932ac2ba7545558370d68eb4598a08fa8b75ba1cbd7fa4f2650dffb2b2",
+    "aic/pid.py": "a9a443c54d1a3d962d3c1ad3d50a8fd51e6b53a28b6326828b5a5cd0e4fae841",
+    "aic/report.py": "73febecf32266899a9ce1836fe43cc2b597a18ad1a1f185174a1cedc63c564ae",
+    "aic/scene.py": "a17328b0e70fe88f1b7ed72747cf180fbf016bdbc16f23efb16cebe393902165",
+    "aic/signal25_phase_capture.py": "eb2d1eff6b60e8a6c0649b015ff28786cc3fee406970b5e93fda8652952e5277",
+    "aic/signal_diagnostics_25.py": "441528a9fe788777db94bc55b9127a050835b6009e5aaa0ec9ff090cca0136be",
+    "aic/signal_wait_25.py": "fadb3ffd241b9ba96f2fb3eab83ba6db72341d1e517e73c0dd67001cea9a7de2",
+    "aic/tasks.py": "898bed0b0ad77e7fa5ac4dc9d6cae8fa1038b27cff35c5a27d3a2e84b46945c8",
+    "aic/vla.py": "dd693b64f718d31b133e2ab290eb18d247870dcd042b99beebc946b541e7b346",
+    "aic/vla_observe.py": "db9a2510d099ca2fef99eebfab88a9e5821c71be0977c819216844b1cd30c1b8",
+    "aic/vla_submit.py": "33f456bc2ab4d10abe073b0c8451c8512f414206a05d0ddbf2edf924061982b8"
+  },
+  "source_manifest_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+  "historical_training_sum": 4680,
+  "prior_same_source_verified_subtotal": 1020,
+  "sdk_version": "0.4.0",
+  "python_version": "3.11.18",
+  "rows": [
+    {
+      "id": "01",
+      "scene": "straight",
+      "task": "straight",
+      "argv": [
+        "--scene",
+        "straight",
+        "--task",
+        "straight",
+        "--timeout",
+        "65.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-01"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "181530_straight_r1",
+        "training_score": 110.0,
+        "source": "Player.log＋summary.json",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181530_straight_r1/Player.log",
+            "sha256": "3c5f44fcf5c722d73d8ca75a7261eb56f8c7fd83e7d9e923f5e634aad4ec1502"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "181530_straight_r1",
+          "training_score": 110.0,
+          "source": "Player.log＋summary.json",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181530_straight_r1/Player.log",
+              "sha256": "3c5f44fcf5c722d73d8ca75a7261eb56f8c7fd83e7d9e923f5e634aad4ec1502"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 6,
+        "registry_size": 388599459,
+        "tree_sha256": "59e5d4b22ba13f88b8e4736819b88e2990babb57a51bddca8b5efa7384d64c24",
+        "files": 230,
+        "installed_bytes": 388627646
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "18",
+      "scene": "shizilukoutongxing",
+      "task": "shizilukoutongxing",
+      "argv": [
+        "--scene",
+        "shizilukoutongxing",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "65",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-18",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 210.0,
+      "historical_score_evidence": {
+        "run": "144729_shizilukoutongxing_r1",
+        "training_score": 210.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/144729_shizilukoutongxing_r1/ui_confirmation.json",
+            "sha256": "19eb175f56ecb4d84acae481c063a8e1238f18ff33532aee2409990864f539cb"
+          },
+          {
+            "file": "logs/runs/144729_shizilukoutongxing_r1/result.jpg",
+            "sha256": "3f0df19dc404845adbed127794d543f1ae7feed1278a126d21bf2c757cb4a8fe"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "candidate_launch_failed_without_runtime_hashes",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 2
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 430262619,
+        "tree_sha256": "aba0fb75856b06c0909d1effd96c2d762dc404f938843afecd44ef5654185e61",
+        "files": 230,
+        "installed_bytes": 430317012
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "17",
+      "scene": "dingzilukoutongxing",
+      "task": "dingzilukoutongxing",
+      "argv": [
+        "--scene",
+        "dingzilukoutongxing",
+        "--task",
+        "dingzilukoutongxing",
+        "--timeout",
+        "0.0",
+        "--settlement-wait",
+        "12.0",
+        "--v-cruise",
+        "3.2",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "4.5",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-17",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "exact_driving_settings_of_184617_same_source_score_missing",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "161137_dingzilukoutongxing_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/161137_dingzilukoutongxing_r1/ui_confirmation.json",
+            "sha256": "0d4318d75cc5206846572ceba5b95794677793fc4505fa0cfc24b9894c519e7c"
+          },
+          {
+            "file": "logs/runs/161137_dingzilukoutongxing_r1/result.jpg",
+            "sha256": "0705085e06c44c198fae360fcba1131ed608d85736a8ca704c1e97f8beee9005"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "live_run_without_verified_score",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 414080963,
+        "tree_sha256": "477e2b2f3e7a44595cfd310ece77c1aa6345fd8234d05ea3a96104d371b12edb",
+        "files": 230,
+        "installed_bytes": 414142908
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "02",
+      "scene": "stop",
+      "task": "stop",
+      "argv": [
+        "--scene",
+        "stop",
+        "--task",
+        "stop",
+        "--timeout",
+        "65.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-02"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "181626_stop_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181626_stop_r1/ui_confirmation.json",
+            "sha256": "e4dd27bb6ec2740ad126f4edbf53b8d3cad3f52a47e3dd4bd1aa6ed8cd0bca60"
+          },
+          {
+            "file": "logs/runs/181626_stop_r1/result.jpg",
+            "sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "181626_stop_r1",
+          "training_score": 110.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181626_stop_r1/ui_confirmation.json",
+              "sha256": "e4dd27bb6ec2740ad126f4edbf53b8d3cad3f52a47e3dd4bd1aa6ed8cd0bca60"
+            },
+            {
+              "file": "logs/runs/181626_stop_r1/result.jpg",
+              "sha256": "f0f859c0a51d89268e62f5842a9f35b07c3bd599a442d8b5e639c9fa5d3f17da"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 7,
+        "registry_size": 391898467,
+        "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+        "files": 230,
+        "installed_bytes": 391926654
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "03",
+      "scene": "follow",
+      "task": "follow",
+      "argv": [
+        "--scene",
+        "follow",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-03",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "145240_follow_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145240_follow_r1/ui_confirmation.json",
+            "sha256": "c834310b4ec5148fd97433847b5f4e1b6304eed6ca3d5487e5f2e14545fb9004"
+          },
+          {
+            "file": "logs/runs/145240_follow_r1/result.jpg",
+            "sha256": "5ba541d65499518220adebfec374cc709ef6fdbf6e2c5d913f701b619ab8d7d9"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 407025171,
+        "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+        "files": 230,
+        "installed_bytes": 407054289
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "04",
+      "scene": "emergencystop",
+      "task": "emergencystop",
+      "argv": [
+        "--scene",
+        "emergencystop",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-04",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "145326_emergencystop_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145326_emergencystop_r1/ui_confirmation.json",
+            "sha256": "214a6b448a83035a1b86b60daace5128fa924ba9671cdfeed4de4a2f222053c3"
+          },
+          {
+            "file": "logs/runs/145326_emergencystop_r1/result.jpg",
+            "sha256": "99459cc1cb27814eb5c45246448e0c104f53432c944beeaca860e9701a87cb0c"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 391899147,
+        "tree_sha256": "e8e33d04cc2d6a953c1f53f7f17d3fb6273604f975128603c9619e1011cd65db",
+        "files": 230,
+        "installed_bytes": 391927946
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "05",
+      "scene": "rightangleturn",
+      "task": "rightangleturn",
+      "argv": [
+        "--scene",
+        "rightangleturn",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-05",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "144921_rightangleturn_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/144921_rightangleturn_r1/ui_confirmation.json",
+            "sha256": "b6d0cdd24d195c0f24b0adc63c5a0437ba55960536471fecd843caccea342bae"
+          },
+          {
+            "file": "logs/runs/144921_rightangleturn_r1/result.jpg",
+            "sha256": "44b590f39dc4436147d7805e0de672714184e4a40db0974e30044e3756f25bbb"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 410339211,
+        "tree_sha256": "d37bb458f12b7d434a04b312a010f2e9e3e32af96eead9fd7c673e3a148dbcf6",
+        "files": 230,
+        "installed_bytes": 410492445
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "06",
+      "scene": "uxingwan",
+      "task": "uxingwan",
+      "argv": [
+        "--scene",
+        "uxingwan",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-06",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 100.0,
+      "historical_score_evidence": {
+        "run": "145655_uxingwan_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145655_uxingwan_r1/ui_confirmation.json",
+            "sha256": "c8a7fed2b1e742499f5ffbc89a5c60c441d1dcbb8540e78071a789d1f1c1f312"
+          },
+          {
+            "file": "logs/runs/145655_uxingwan_r1/result.jpg",
+            "sha256": "c6500322dc653f89f7902833e35f9c2711eca00bbf531811b6e8252485558978"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 410339539,
+        "tree_sha256": "5724aa87f6366e023f3edb8dd504fc712f26ba238d8d33607b30117282d3ffba",
+        "files": 230,
+        "installed_bytes": 410496846
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "07",
+      "scene": "lianxuzhuanwan",
+      "task": "lianxuzhuanwan",
+      "argv": [
+        "--scene",
+        "lianxuzhuanwan",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-07",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 100.0,
+      "historical_score_evidence": {
+        "run": "145805_lianxuzhuanwan_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145805_lianxuzhuanwan_r1/ui_confirmation.json",
+            "sha256": "b631e182b2e501e644ace8b1ea834312ffaf17532c173b5793982f66719050ef"
+          },
+          {
+            "file": "logs/runs/145805_lianxuzhuanwan_r1/result.jpg",
+            "sha256": "cec92f824930498f7a7bfce3391c6929dcabe302f4bec106396adbbd737a2fb0"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 410340331,
+        "tree_sha256": "4b5f928c7939aae9d365ebf526aef775ecb800ef911bd322e1811f1569a88ceb",
+        "files": 230,
+        "installed_bytes": 410495441
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "09",
+      "scene": "xiansuxingshi",
+      "task": "xiansuxingshi",
+      "argv": [
+        "--scene",
+        "xiansuxingshi",
+        "--timeout",
+        "65",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-09",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": true,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "144505_xiansuxingshi_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/144505_xiansuxingshi_r1/ui_confirmation.json",
+            "sha256": "53821e3e3f62c4982e895d3b9f35aa0ebfafa230b95fd830cabc066ce3accb83"
+          },
+          {
+            "file": "logs/runs/144505_xiansuxingshi_r1/result.jpg",
+            "sha256": "02e495680d83dd2df2382b5ce1a05646d1a9ba71ba7cd19465c65e210bb88124"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 573.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 432335551,
+        "tree_sha256": "aeae27825b62a4fbb9c154e6e2dd195e2594a4d900580b2ceb36cf9fc8b02df1",
+        "files": 230,
+        "installed_bytes": 432364591
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "10",
+      "scene": "zadaoxingshi",
+      "task": "zadaoxingshi",
+      "argv": [
+        "--scene",
+        "zadaoxingshi",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-10",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "150129_zadaoxingshi_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/150129_zadaoxingshi_r1/ui_confirmation.json",
+            "sha256": "7b00eb6e74a50f90d2de2bb05fbfca112369018a5fa5b82b9e3c5a38db0e9934"
+          },
+          {
+            "file": "logs/runs/150129_zadaoxingshi_r1/result.jpg",
+            "sha256": "61368d4e81c41ce5ad787bd5b560d4fa990ba45c95d8417163dd13da0000daf4"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 403899951,
+        "tree_sha256": "1489dec47f309ca65905662ef90ef37c6ba4f4e6e8a9cda84d2fb762dff80f65",
+        "files": 230,
+        "installed_bytes": 403946126
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "11",
+      "scene": "cheliangbiandao",
+      "task": "cheliangbiandao",
+      "argv": [
+        "--scene",
+        "cheliangbiandao",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-11",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 100.0,
+      "historical_score_evidence": {
+        "run": "145012_cheliangbiandao_r1",
+        "training_score": 100.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145012_cheliangbiandao_r1/ui_confirmation.json",
+            "sha256": "b4b7e5049efc17118bed47a031f3e2724f13a1fd4e10ddbc0dd70981d116012b"
+          },
+          {
+            "file": "logs/runs/145012_cheliangbiandao_r1/result.jpg",
+            "sha256": "087ae0b721f67c03d57626d5bfddab500726e340de18a5882ef1510822745a2a"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 7,
+        "registry_size": 403726887,
+        "tree_sha256": "7f33e1aaa400a7a58444dc8ca584b6da4c512d15336734f978d93cd73ffeb65a",
+        "files": 230,
+        "installed_bytes": 403755097
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "12",
+      "scene": "fulushirushichu",
+      "task": "fulushirushichu",
+      "argv": [
+        "--scene",
+        "fulushirushichu",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-12",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "150315_fulushirushichu_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/150315_fulushirushichu_r1/ui_confirmation.json",
+            "sha256": "67d6872b4279fcbc968a8fe2a007258708a7ae4ddcac4b029c0c272b8304eded"
+          },
+          {
+            "file": "logs/runs/150315_fulushirushichu_r1/result.jpg",
+            "sha256": "8750bddd9262af14c89b7b17d0611fb5aaeccfd8ae6b20e67936e0d2bd005871"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 6,
+        "registry_size": 405720699,
+        "tree_sha256": "45301e8542ebd936dbe5d42cca6002c096edafdb5a2fd342eecdf8688b2185d8",
+        "files": 230,
+        "installed_bytes": 405874359
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "13",
+      "scene": "huandaoshirushichu",
+      "task": "huandaoshirushichu",
+      "argv": [
+        "--scene",
+        "huandaoshirushichu",
+        "--settlement-wait",
+        "10",
+        "--a-lat",
+        "1.5",
+        "--timeout",
+        "198",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-13",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 80.0,
+      "historical_score_evidence": {
+        "run": "151417_huandaoshirushichu_r1",
+        "training_score": 80.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/151417_huandaoshirushichu_r1/ui_confirmation.json",
+            "sha256": "0a7bce5310796af4538d14134944c341ed5b303fca6c5249c002f83acef8186e"
+          },
+          {
+            "file": "logs/runs/151417_huandaoshirushichu_r1/result.jpg",
+            "sha256": "d8f18cfeab6d2bb82f466b18f541c7b9c3d77ffba1a5e3f21b99c5e1c3caa3c9"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 3,
+        "registry_size": 393568307,
+        "tree_sha256": "0529e1ad62a5e4f6c82c9daa4731fe1876022a1ed6450deded59e8270a9c24dc",
+        "files": 230,
+        "installed_bytes": 393643139
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "16",
+      "scene": "shangxiapotingche",
+      "task": "shangxiapotingche",
+      "argv": [
+        "--scene",
+        "shangxiapotingche",
+        "--task",
+        "shangxiapotingche",
+        "--timeout",
+        "95.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-16"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "181719_shangxiapotingche_r1",
+        "training_score": 200.0,
+        "source": "Player.log＋summary.json",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181719_shangxiapotingche_r1/Player.log",
+            "sha256": "bdb78c7881ba1f0d5f0275054472954595d551bb3d99ac76ea6e7410981ddaab"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "181719_shangxiapotingche_r1",
+          "training_score": 200.0,
+          "source": "Player.log＋summary.json",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181719_shangxiapotingche_r1/Player.log",
+              "sha256": "bdb78c7881ba1f0d5f0275054472954595d551bb3d99ac76ea6e7410981ddaab"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 6,
+        "registry_size": 406747947,
+        "tree_sha256": "54838970170eb02bdc6466c793cf78b45ef4aa10721e673edfe93499a5c5cee5",
+        "files": 230,
+        "installed_bytes": 406810088
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "19",
+      "scene": "wubaohuzuozhuan",
+      "task": "wubaohuzuozhuan",
+      "argv": [
+        "--scene",
+        "wubaohuzuozhuan",
+        "--settlement-wait",
+        "10",
+        "--v-cruise",
+        "3",
+        "--timeout",
+        "85",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-19",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "150917_wubaohuzuozhuan_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/150917_wubaohuzuozhuan_r1/ui_confirmation.json",
+            "sha256": "972eccf019d96f9955bd59d429ca1982c2f57e1ac6a0585a421d2a4e744981d5"
+          },
+          {
+            "file": "logs/runs/150917_wubaohuzuozhuan_r1/result.jpg",
+            "sha256": "c108b928ea45ea3bff64bc5ffc7fcb8746b1871ada31ea6269a6681a0369f2f8"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 6,
+        "registry_size": 430340771,
+        "tree_sha256": "b57a7c52704207ce50188f824bd8bb23761e949c7413dee25aa09ab4ebff076b",
+        "files": 230,
+        "installed_bytes": 430395482
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "20",
+      "scene": "youxingrenyouzhuan",
+      "task": "youxingrenyouzhuan",
+      "argv": [
+        "--scene",
+        "youxingrenyouzhuan",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-20",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 210.0,
+      "historical_score_evidence": {
+        "run": "145052_youxingrenyouzhuan_r1",
+        "training_score": 210.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145052_youxingrenyouzhuan_r1/ui_confirmation.json",
+            "sha256": "7dd0edbf25ccb954ab24454b760ebbef430bfa8a838a9354a3ed54fe512fa931"
+          },
+          {
+            "file": "logs/runs/145052_youxingrenyouzhuan_r1/result.jpg",
+            "sha256": "24ef18ef7fd6f5d441926e8873488601b0c8660c91c0df2a0343d85ea153572d"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 525363499,
+        "tree_sha256": "d94899755598d93ca32bd7c13b3c6bce334747594de8de12aa7215c4ce6406f8",
+        "files": 230,
+        "installed_bytes": 525417555
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "21",
+      "scene": "chunzhichedaoboche",
+      "task": "park-marking-lead",
+      "argv": [
+        "--scene",
+        "chunzhichedaoboche",
+        "--task",
+        "park-marking-lead",
+        "--timeout",
+        "110.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--v-cruise",
+        "1.1",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--launch-throttle",
+        "0.0165",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-21"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "181836_chunzhichedaoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/181836_chunzhichedaoboche_r1/ui_confirmation.json",
+            "sha256": "2fab55d41d36c693710404a6ddfb7fffaface2baee9745aff60459502cda73fd"
+          },
+          {
+            "file": "logs/runs/181836_chunzhichedaoboche_r1/result.jpg",
+            "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "181836_chunzhichedaoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/181836_chunzhichedaoboche_r1/ui_confirmation.json",
+              "sha256": "2fab55d41d36c693710404a6ddfb7fffaface2baee9745aff60459502cda73fd"
+            },
+            {
+              "file": "logs/runs/181836_chunzhichedaoboche_r1/result.jpg",
+              "sha256": "0a186c0c3d47e21afc51568df8e9438320a01fbcd95357e41a27cc4d2a0ae82b"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 407492019,
+        "tree_sha256": "9cd5d2588edfc8c8276a9f1505c2268e7bd53f7a9997235e79d6372e7dc8af0f",
+        "files": 230,
+        "installed_bytes": 407541848
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "22",
+      "scene": "pingxingchedaoboche",
+      "task": "park-parallel-adjust",
+      "argv": [
+        "--scene",
+        "pingxingchedaoboche",
+        "--task",
+        "park-parallel-adjust",
+        "--timeout",
+        "100.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--v-cruise",
+        "0.8",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--launch-throttle",
+        "0.0165",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-22"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "182008_pingxingchedaoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/182008_pingxingchedaoboche_r1/ui_confirmation.json",
+            "sha256": "7cec091b2544ebb03c30fcdc894f5bcc68267db54e629d46a99c3a8f13cd0ad5"
+          },
+          {
+            "file": "logs/runs/182008_pingxingchedaoboche_r1/result.jpg",
+            "sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "182008_pingxingchedaoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/182008_pingxingchedaoboche_r1/ui_confirmation.json",
+              "sha256": "7cec091b2544ebb03c30fcdc894f5bcc68267db54e629d46a99c3a8f13cd0ad5"
+            },
+            {
+              "file": "logs/runs/182008_pingxingchedaoboche_r1/result.jpg",
+              "sha256": "b1229cfd6e01625e8808343000c74da527f9df49744d8c9c3a4fcfbcd64c8786"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 5,
+        "registry_size": 407481419,
+        "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+        "files": 230,
+        "installed_bytes": 407531220
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "24",
+      "scene": "xiepoboche",
+      "task": "park-slope-parallel-adjust",
+      "argv": [
+        "--scene",
+        "xiepoboche",
+        "--task",
+        "park-slope-parallel-adjust",
+        "--timeout",
+        "135.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--v-cruise",
+        "0.8",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--launch-throttle",
+        "0.0165",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-24"
+      ],
+      "configuration_source": "exact_config_of_verified_5ec458a_run",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 200.0,
+      "historical_score_evidence": {
+        "run": "182156_xiepoboche_r1",
+        "training_score": 200.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/182156_xiepoboche_r1/ui_confirmation.json",
+            "sha256": "1c06d8e65d51744d9401b30122cce72f58f49dd5c32804bd12434086e3f65aa9"
+          },
+          {
+            "file": "logs/runs/182156_xiepoboche_r1/result.jpg",
+            "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 210.0,
+      "previous_same_source_training_scores": [
+        {
+          "run": "182156_xiepoboche_r1",
+          "training_score": 200.0,
+          "source": "ui_confirmation.json＋result.jpg",
+          "original_evidence": [
+            {
+              "file": "logs/runs/182156_xiepoboche_r1/ui_confirmation.json",
+              "sha256": "1c06d8e65d51744d9401b30122cce72f58f49dd5c32804bd12434086e3f65aa9"
+            },
+            {
+              "file": "logs/runs/182156_xiepoboche_r1/result.jpg",
+              "sha256": "f796841dd8a74f9e06aa653bcffb48edbc19a69391cb21a211ac6de06f491f71"
+            }
+          ]
+        }
+      ],
+      "previous_same_source_outcome": "training_score_verified",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 577.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 3,
+        "registry_size": 400114727,
+        "tree_sha256": "734a47ab3d258a29b79686fe758274ddf96d1814840e8e87734942f37fc7ff33",
+        "files": 230,
+        "installed_bytes": 400175984
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "26",
+      "scene": "chelianghuiru",
+      "task": "chelianghuiru",
+      "argv": [
+        "--scene",
+        "chelianghuiru",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-26",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "145932_chelianghuiru_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/145932_chelianghuiru_r1/ui_confirmation.json",
+            "sha256": "4490017df3cdd0d3643876e3cd8107483c86a8c6979f027ea87a8bad392f1919"
+          },
+          {
+            "file": "logs/runs/145932_chelianghuiru_r1/result.jpg",
+            "sha256": "989ce88df8399f3ed866cd32d5ca7385321838bfceba2e3e92db0c1d0b84f273"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 4,
+        "registry_size": 395697479,
+        "tree_sha256": "11fb0853b30a9b0f281d4cab14e097a35ba537359946fd98eccabae536c1265f",
+        "files": 230,
+        "installed_bytes": 395747102
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "27",
+      "scene": "cheliangqiechu",
+      "task": "cheliangqiechu",
+      "argv": [
+        "--scene",
+        "cheliangqiechu",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-27",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 110.0,
+      "historical_score_evidence": {
+        "run": "150021_cheliangqiechu_r1",
+        "training_score": 110.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/150021_cheliangqiechu_r1/ui_confirmation.json",
+            "sha256": "20d5d765e0ede2c8129389cf45acbd11bdcfeabdb53ca9262c9105d09caa76ca"
+          },
+          {
+            "file": "logs/runs/150021_cheliangqiechu_r1/result.jpg",
+            "sha256": "830c6fff860dd49b13ab079a7e674f31e4752a9c48bd37070094faa096a5ac86"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": 110.0,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 575.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 3,
+        "registry_size": 403897319,
+        "tree_sha256": "cfc42a2ac83283ee48a8566fb85f3fc218638aa25b09ac681e82f74a0a34e9ef",
+        "files": 230,
+        "installed_bytes": 403937471
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "L1",
+      "scene": "lianxu",
+      "task": "lianxu",
+      "argv": [
+        "--scene",
+        "lianxu",
+        "--settlement-wait",
+        "10",
+        "--v-cruise",
+        "4.8",
+        "--a-lat",
+        "1.5",
+        "--timeout",
+        "400",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-L1",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 620.0,
+      "historical_score_evidence": {
+        "run": "153130_lianxu_r1",
+        "training_score": 620.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/153130_lianxu_r1/ui_confirmation.json",
+            "sha256": "5a0c99538924fbaebe8cdbf7df5cd32d3d4165ec5c24c8a3f94b9958296dd925"
+          },
+          {
+            "file": "logs/runs/153130_lianxu_r1/result.jpg",
+            "sha256": "239d2a92641b9405781ba86baf98929da3ac1b8d02072c7d4288c4d2ced79165"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": null,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 975.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 9,
+        "registry_size": 439907923,
+        "tree_sha256": "a50af0a5c4aa8691bc94355be459b5e375c9ce4e64de1faacb8245078707abc1",
+        "files": 231,
+        "installed_bytes": 440186862
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "L2",
+      "scene": "lianxu2",
+      "task": "continuous-l2-park-audit",
+      "argv": [
+        "--scene",
+        "lianxu2",
+        "--task",
+        "continuous-l2-park-audit",
+        "--continuous-recovery-probe",
+        "terminal-skip",
+        "--v-cruise",
+        "4.5",
+        "--a-lat",
+        "1.5",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.0165",
+        "--timeout",
+        "465",
+        "--settlement-wait",
+        "25",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-L2"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 520.0,
+      "historical_score_evidence": {
+        "run": "165245_lianxu2_r1",
+        "training_score": 520.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/165245_lianxu2_r1/ui_confirmation.json",
+            "sha256": "f81a923f21d30c44abdefe85587174aa779bba352c2c924599e5e88cf149ae25"
+          },
+          {
+            "file": "logs/runs/165245_lianxu2_r1/result.jpg",
+            "sha256": "1bb5e87796845892ae95cf9163274a8d39c1b5d14f1cc62cf9b239c99df4f700"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": null,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 1120.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 8,
+        "registry_size": 444926075,
+        "tree_sha256": "146fc57da5cf195fa50b69b6e4ba2aed66cefd79699338ffd0932a9b376597b3",
+        "files": 231,
+        "installed_bytes": 445242437
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    },
+    {
+      "id": "L3",
+      "scene": "lianxu3",
+      "task": "lianxu3",
+      "argv": [
+        "--scene",
+        "lianxu3",
+        "--continuous-recovery-probe",
+        "l3-guarded-recovery",
+        "--v-cruise",
+        "4.5",
+        "--a-lat",
+        "1.5",
+        "--timeout",
+        "850",
+        "--settlement-wait",
+        "25",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-L3",
+        "--launch-mode",
+        "pulse"
+      ],
+      "configuration_source": "historical_flags_on_pinned_runtime",
+      "changed_launch_mode": false,
+      "historical_reference_training_score": 440.0,
+      "historical_score_evidence": {
+        "run": "174404_lianxu3_r1",
+        "training_score": 440.0,
+        "source": "ui_confirmation.json＋result.jpg",
+        "original_evidence": [
+          {
+            "file": "logs/runs/174404_lianxu3_r1/ui_confirmation.json",
+            "sha256": "1dfa48481c9a590afbee73f51b6c1eec59da0e7c61416aa2738e241058d49cb8"
+          },
+          {
+            "file": "logs/runs/174404_lianxu3_r1/result.jpg",
+            "sha256": "a9cfce64519f4da670e70e21717bc916d6f13c1629eeedb9c43b0b7f553c341f"
+          }
+        ]
+      },
+      "theoretical_training_ceiling": null,
+      "previous_same_source_training_scores": [],
+      "previous_same_source_outcome": "no_exact_source_run_found",
+      "session_stop": {
+        "startup_wall_s": 110,
+        "hard_wall_s": 1890.0,
+        "startup_failure_attempt_limit": 1
+      },
+      "installed_snapshot_reference": {
+        "version": 11,
+        "registry_size": 447578923,
+        "tree_sha256": "d1283e1e20f98424e0a2ef619e23ca97468bc8bdefbd115a37cae009441ec53a",
+        "files": 231,
+        "installed_bytes": 448030955
+      },
+      "result": {
+        "run_id": null,
+        "training_score": null,
+        "stability_accepted": false,
+        "formal_score": null
+      }
+    }
+  ]
+}

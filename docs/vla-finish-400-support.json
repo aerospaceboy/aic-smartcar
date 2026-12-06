@@ -1,0 +1,171 @@
+{
+  "title": "MetaCar training VLA finish request HTTP 400 — archived evidence",
+  "sdk": "0.4.0",
+  "phase": "finish request",
+  "cases": [
+    {
+      "run": "20261205_162748_081432_vla_TextNavParking",
+      "capture_only": false,
+      "sdk_result_writes": 1,
+      "sdk_end_event": null,
+      "sdk_score_rows": [
+        {
+          "line": 161,
+          "score": 0.0
+        }
+      ],
+      "finish_http_rows": [
+        {
+          "line": 162,
+          "status": 400
+        },
+        {
+          "line": 164,
+          "status": 400
+        },
+        {
+          "line": 166,
+          "status": 400
+        },
+        {
+          "line": 168,
+          "status": 400
+        }
+      ],
+      "last_sdk_time_s": 5.90098333,
+      "source": {
+        "summary.json": {
+          "path": "logs/vla/20261205_162748_081432_vla_TextNavParking/summary.json",
+          "sha256": "ced5ff604ad280beb52a15ec81ce0f47acd3a030eafbe343ada4f7d5d7e6f9b8"
+        },
+        "Player.log": {
+          "path": "logs/vla/20261205_162748_081432_vla_TextNavParking/Player.log",
+          "sha256": "65e386a978568c02a7d13917c3cc48e08e06042e53dc1d18144c8aae51650b7d"
+        }
+      }
+    },
+    {
+      "run": "20261205_130641_649568_vla_IllegalParkingDetection",
+      "capture_only": true,
+      "sdk_result_writes": 0,
+      "sdk_end_event": null,
+      "sdk_score_rows": [
+        {
+          "line": 77,
+          "score": 0.0
+        }
+      ],
+      "finish_http_rows": [
+        {
+          "line": 78,
+          "status": 400
+        },
+        {
+          "line": 80,
+          "status": 400
+        },
+        {
+          "line": 82,
+          "status": 400
+        },
+        {
+          "line": 84,
+          "status": 400
+        }
+      ],
+      "last_sdk_time_s": null,
+      "source": {
+        "summary.json": {
+          "path": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/summary.json",
+          "sha256": "256fc59db386587c541d75eaa2d850b6869eb6370299868f4c29629d417873c0"
+        },
+        "Player.log": {
+          "path": "logs/vla/20261205_130641_649568_vla_IllegalParkingDetection/Player.log",
+          "sha256": "36f117dff06c3a437ce864f4ca0bca5123de8450c2ef1a869c93088fa1316ee1"
+        }
+      }
+    },
+    {
+      "run": "20261205_145553_860084_vla_ZoneComplianceCheck",
+      "capture_only": true,
+      "sdk_result_writes": 0,
+      "sdk_end_event": null,
+      "sdk_score_rows": [
+        {
+          "line": 66,
+          "score": 0.0
+        }
+      ],
+      "finish_http_rows": [
+        {
+          "line": 67,
+          "status": 400
+        },
+        {
+          "line": 69,
+          "status": 400
+        },
+        {
+          "line": 71,
+          "status": 400
+        },
+        {
+          "line": 73,
+          "status": 400
+        }
+      ],
+      "last_sdk_time_s": 27.9114437,
+      "source": {
+        "summary.json": {
+          "path": "logs/vla/20261205_145553_860084_vla_ZoneComplianceCheck/summary.json",
+          "sha256": "9fabc2e7a6196f3f6121bc38a9f55bf04ddd329d44efdf4a012890b77906a4a3"
+        },
+        "Player.log": {
+          "path": "logs/vla/20261205_145553_860084_vla_ZoneComplianceCheck/Player.log",
+          "sha256": "8575fbb8e821e56e4f0593f3670a9333fbae66b7a14dc770939c60710a02d14b"
+        }
+      }
+    },
+    {
+      "run": "20261205_170143_477304_vla_IllegalParkingDetection",
+      "capture_only": true,
+      "sdk_result_writes": 0,
+      "sdk_end_event": null,
+      "sdk_score_rows": [
+        {
+          "line": 77,
+          "score": 0.0
+        }
+      ],
+      "finish_http_rows": [],
+      "last_sdk_time_s": 5.20870447,
+      "source": {
+        "summary.json": {
+          "path": "logs/vla/20261205_170143_477304_vla_IllegalParkingDetection/summary.json",
+          "sha256": "4250c37b45f67f54cce197277666c71d413149c0e4e7eb82f9a82a863115bc7f"
+        },
+        "Player.log": {
+          "path": "logs/vla/20261205_170143_477304_vla_IllegalParkingDetection/Player.log",
+          "sha256": "c53439757944135761eef9f0adcc7ed8b8a7d87ef85436984caa42e3f98dd9e0"
+        }
+      }
+    }
+  ],
+  "text_case_public_clock_transition": {
+    "previous_s": 99.93425,
+    "new_s": 0.0,
+    "previous_scene_name": "文本导航与规范停车",
+    "new_scene_name": "文本导航与规范停车"
+  },
+  "non_identifying_evidence_only": true,
+  "known": "The first finish 400 was observed with one text write and in two capture-only scenarios with no result write. An existing capture-only control had no recorded finish HTTP status. SDK send return and Player.log zero do not establish server persistence.",
+  "support_questions": [
+    "Which server-side attempt and case state were associated with each run at the first failed finish request?",
+    "What is the validation reason for that first HTTP 400? Does it require a completed scene, a result payload or a different lifecycle state?",
+    "Does a same-name SDK clock rollback start a distinct server attempt? Was the preceding text result stored, and where is the training receipt surfaced?"
+  ],
+  "source": {
+    "path": "logs/vla-task-causality-and-interface-audit.json",
+    "sha256": "f142de448452e92419d8c31bf36a309c89bcde388db0b8a60268cd095b64275c"
+  }
+}
