@@ -2238,6 +2238,15 @@
     "freeze_08": true,
     "l4_wide_stand_revision": "0cd7969",
     "vla_closer_view_revision": "a1dac2a",
-    "next": "明确恢复后验证尚未到达的 L4 远位取景站，随后串行验证 VLA 的新观察位。后续元素接管与超车仍须参赛队独立提供可验收候选。"
+    "next": "见后续监控修复及实测 zero_score_stop_fix_ce5ae15。"
+  },
+  "zero_score_stop_fix_ce5ae15": {
+    "status": "idle_after_live_validation",
+    "result": "logs/zero-score-stop-fix-ce5ae15/run-index.json",
+    "stop_monitor_revision": "ce5ae15",
+    "historical_confirmed_training_points": 4720,
+    "new_confirmed_training_points": 0,
+    "freeze_08": true,
+    "next": "L4 已完成远位取景。进向仍无法确认，后续用参赛队独立的放行或跳关及安全接管候选。VLA 两轮在首次给油前被真实加速度保护拦住，保留保护，等待独立巡检和起步改进。"
   }
 }

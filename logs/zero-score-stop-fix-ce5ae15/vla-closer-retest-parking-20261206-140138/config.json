@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "--scene",
+    "vla_IllegalParkingDetection",
+    "--capture-only",
+    "--approach-parking",
+    "4.0",
+    "--plain-approach",
+    "--plain-launch-throttle",
+    "0.007",
+    "--plain-follow-through",
+    "--settle-after-survey",
+    "--secs",
+    "18",
+    "--max-images",
+    "56"
+  ],
+  "scene": "vla_IllegalParkingDetection",
+  "revision": "a1dac2a65d6606754f69e7c89415f12dbaa873fc",
+  "source": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\aic-vla-zero-torque-e24f1b3",
+  "sdk": "0.4.0",
+  "scene_version": 2,
+  "stop_monitor": {
+    "method": "win32_escape_keydown",
+    "revision": "ce5ae15"
+  },
+  "question": "One bounded new launch after the first attempt was cut off before throttle by reported startup acceleration; keep all guards and seek a closer visible sticker"
+}

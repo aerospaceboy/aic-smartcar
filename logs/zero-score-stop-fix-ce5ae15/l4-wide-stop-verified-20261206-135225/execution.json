@@ -1,0 +1,10 @@
+{
+  "reason": null,
+  "exit_code": 0,
+  "handshake": true,
+  "escape_event": null,
+  "injected_escape_event": null,
+  "summary_paths": [
+    "F:\\aic智能驾驶\\logs\\zero-score-stop-fix-ce5ae15\\l4-wide-stop-verified-20261206-135225\\runs\\135226_lianxu4_r1\\summary.json"
+  ]
+}

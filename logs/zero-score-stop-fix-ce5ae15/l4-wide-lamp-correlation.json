@@ -1,0 +1,81 @@
+{
+  "run": "135226_lianxu4_r1",
+  "stationary_front_m": 9.457000000000033,
+  "native_images": 31,
+  "paired_transition_bursts": 4,
+  "stationary_reference": "logs\\zero-score-stop-fix-ce5ae15\\l4-wide-stop-verified-20261206-135225\\runs\\135226_lianxu4_r1\\signal25_diagnostics\\phase_capture\\frame_003135_0.png",
+  "stationary_reference_sha256": "ff376f0445cf34dc042049e1f347921045d0d4f4810e4b6562fa30f2d29f83c6",
+  "visible_housing_roi_xyxy": {
+    "left_complete_housing": [
+      46,
+      196,
+      76,
+      224
+    ],
+    "ahead_housing": [
+      311,
+      207,
+      337,
+      230
+    ],
+    "right_complete_housing": [
+      528,
+      175,
+      563,
+      210
+    ]
+  },
+  "projected_light_base_u_px": {
+    "9": 583.3913946111883,
+    "12": 80.76407733794869,
+    "11": -245.90049839422215,
+    "14": 349.89799952403564
+  },
+  "sensor_signal_phase_groups": "9 and 12 synchronized, 11 and 14 synchronized and opposite in captured transitions",
+  "strict_optical_repeat": {
+    "9": {
+      "phase_pair_counts": {
+        "(2, 1)": 2,
+        "(1, 2)": 2
+      },
+      "required_repeated_transitions": 3,
+      "roi_pixels_repeated_red_green": {
+        "left_complete_housing": [
+          0,
+          0
+        ],
+        "ahead_housing": [
+          0,
+          0
+        ],
+        "right_complete_housing": [
+          0,
+          0
+        ]
+      }
+    },
+    "14": {
+      "phase_pair_counts": {
+        "(1, 2)": 2,
+        "(2, 1)": 2
+      },
+      "required_repeated_transitions": 3,
+      "roi_pixels_repeated_red_green": {
+        "left_complete_housing": [
+          0,
+          0
+        ],
+        "ahead_housing": [
+          0,
+          0
+        ],
+        "right_complete_housing": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "verified_host_approach_phase": null,
+  "scope": "Paired SDK-native images and publicly reported phases. Housing visibility and horizontal base bearing alone do not establish a readable lamp face, signal direction, or clearance."
+}
