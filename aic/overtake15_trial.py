@@ -75,6 +75,7 @@ class DynamicPass15(TwoRegimePass14):
         self.rollout = {}
         self.passing_lane = None
         self.last_validation = -math.inf
+        self.last_window_comparison = -math.inf
         self.track_samples = []
         self.wait_started = None
         self.speed_goal = 0.
@@ -303,17 +304,46 @@ class DynamicPass15(TwoRegimePass14):
             if not self.static_clear(route,st,s,e):
                 self.last_veto="future_hard_line"
                 continue
-            self.route=self.plan=route
-            self.search_index=0
-            self.passing_lane=lane
-            self.last_validation=st.sim_t
-            self.window_events.append({"time_s":round(st.sim_t,3),"s_m":round(s,2),"lane":self.lane_ids[lane],
-                "return_start_m":round(route.leave,2),"return_end_m":round(route.end,2),"cap_mps":velocity,
-                "tracks":[o.track for o in traffic],**self.rollout})
+            self.accept_window(route,st,s,traffic,self.rollout,"feasible")
             if self.phase=="home":
                 self._event("out",st,s,e,leader)
             return True
         return False
+
+    def accept_window(self, route, st, s, traffic, forecast, cause):
+        self.route=self.plan=route
+        self.search_index=0
+        self.passing_lane=route.lane
+        self.last_validation=st.sim_t
+        self.last_veto=None
+        self.window_events.append({"time_s":round(st.sim_t,3),"s_m":round(s,2),"lane":self.lane_ids[route.lane],
+            "return_start_m":round(route.leave,2),"return_end_m":round(route.end,2),"cap_mps":route.cap,
+            "tracks":[o.track for o in traffic],"cause":cause,**forecast})
+
+    def compare_return_windows(self, st, s, e, traffic, leader, cap):
+        """Use measured closing speeds in the established passing lane to improve the full return."""
+        original=self.route
+        if (self.phase!="pass" or s<original.outward_end or s+max(2.,st.v*.65)>=original.leave
+                or st.sim_t-self.last_window_comparison<.65):
+            return
+        self.last_window_comparison=st.sim_t
+        length=self.guard.body.length
+        paces=tuple(dict.fromkeys(min(cap,v) for v in (8.0,8.6,7.4,original.cap)))
+        best=None
+        for pace in paces:
+            # With two leftward lane changes the first step back can begin while
+            # the original leader is still ahead. Certify both crossings together.
+            for k in (-3.,-2.25,-1.5,-.75,0.,.75):
+                trial=self.make_route(st,s,e,original.lane,leader,pace,k*length)
+                if trial is None or original.end-trial.end<.6*length:
+                    continue
+                if self.assess(trial,st,s,e,traffic,leader):
+                    continue
+                merit=self.rollout["latest_s"]+.12*abs(pace-st.v)
+                if (best is None or merit<best[0]) and self.static_clear(trial,st,s,e):
+                    best=(merit,trial,self.rollout)
+        if best:
+            self.accept_window(best[1],st,s,traffic,best[2],"earlier_certified_return")
 
     def pedals(self, st, car, dt, target, steer, yaw_error):
         allow=(car.gear==GearMode.DRIVE and car.brake<.01 and self.clock_age<.12 and target>5.55
@@ -429,6 +459,8 @@ class DynamicPass15(TwoRegimePass14):
         if not self.route and not self._returned and leader and st.sim_t>.30 and st.sim_t-self.last_search>.045:
             self.last_search=st.sim_t
             self.search(st,s,e,traffic,leader,cap)
+        if self.route and leader and full and lane==self.passing_lane and not self._returned:
+            self.compare_return_windows(st,s,e,traffic,leader,cap)
         if self.route:
             target=min(target,self.route.cap)
         else:
