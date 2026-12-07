@@ -36,6 +36,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.traction_trim = 0.0
         self.raw_incline_a = 0.0
         self.torque_relief = 0.0
+        self.trim_brake_armed = True
         self.rollback = None
         self.last_chassis = None
         self.longitudinal_m = 0.0
@@ -126,6 +127,16 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.torque_relief = max(self.torque_relief, min(relief_cap, 0.0024 * (surge - 1.35)))
         elif st.a < 0.30:
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
+
+        if st.a < 0.18:
+            self.trim_brake_armed = True
+        if (self.trim_brake_armed and not building_motion and st.v >= -0.065
+                and st.a > 1.10 and surge > 4.55 and car.throttle >= 0.009):
+            # A single low-pressure correction covers the actuator delay while
+            # the coast request reaches the wheels. Do not change gear or rearm
+            # until the measured torque transient has subsided.
+            self.trim_brake_armed = False
+            return 0.0, clip(0.016 + 0.003 * (surge - 4.55), 0.016, 0.026)
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
