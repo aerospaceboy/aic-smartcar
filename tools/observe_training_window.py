@@ -137,7 +137,7 @@ def scene_escape_monitor(base, foreground_pid):
     return SceneEscape()
 
 
-def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None):
+def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None, desktop=None, survey=False):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -145,6 +145,57 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
     child_code = CHILD.replace("from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES",
                                "from aic import continuous\nCONTINUOUS_KEYS = continuous.CONTINUOUS_KEYS\n"
                                "CONTINUOUS_PARK_AUDIT_SCENES = getattr(continuous, 'CONTINUOUS_PARK_AUDIT_SCENES', {})")
+
+    if desktop is not None:
+        if "--no-launch" not in argv:
+            raise ValueError("Official desktop supervision requires the SDK listener-only entry")
+        desktop_settlement_wait = float(argv[argv.index("--settlement-wait") + 1]) if "--settlement-wait" in argv else 8.0
+        if not 7.0 <= desktop_settlement_wait <= 15.0:
+            raise ValueError("Desktop training needs a settlement window between 7 and 15 seconds")
+        child_code = child_code.replace(
+            "            connection = super().connect()",
+            """            mark("listening", {"route": "official_desktop"})
+            connection = super().connect()
+            for _ in range(60):
+                if (dest / "client.json").exists():
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("SDK peer was not attributed to the desktop-launched scene")""",
+            1,
+        )
+        child_code = child_code.replace(
+            "    scene.SceneAPI = ObservedAPI",
+            """    log = scene.PLAYER_LOG
+    prior = log.stat() if log.is_file() else None
+    mark("log_start", {"path": str(log), "previous_mtime_ns": prior.st_mtime_ns if prior else None,
+                       "started_ns": time.time_ns()})
+    def desktop_close(proc, wait_natural=8, evidence=None):
+        marker = dest / "desktop_closed.json"
+        deadline = time.monotonic() + 35
+        while not marker.exists() and time.monotonic() < deadline:
+            time.sleep(0.1)
+        result = json.loads(marker.read_bytes()) if marker.exists() else {"process_exit": "desktop_close_timeout"}
+        if evidence is not None:
+            evidence.update(result)
+        return result["process_exit"] in {"natural_or_already_closed", "gentle_desktop_close"}
+    scene._graceful_close = desktop_close
+    scene.SceneAPI = ObservedAPI""",
+            1,
+        )
+
+    if survey:
+        if desktop is None:
+            raise ValueError("The stationary survey is scoped to official desktop launches")
+        tools_path = str(Path(__file__).resolve().parent)
+        child_code = child_code.replace(
+            "raise SystemExit(run_scene.main())",
+            f"sys.path.insert(0, {tools_path!r})\n"
+            "from desktop_training import install_stationary_survey\n"
+            "install_stationary_survey(scene, dest)\n"
+            "raise SystemExit(run_scene.main())",
+            1,
+        )
 
     def child_argv(row, **config):
         payload = {"argv":row["argv"],"task":row["task"],**config}
@@ -169,7 +220,13 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
         attempt.mkdir(parents=True)
         save(attempt/"config.json",{"runtime":str(runtime),"candidate":subprocess.check_output(["git","rev-parse","HEAD"],cwd=runtime,
              text=True).strip(),"scene":scene_key,"scene_version":resource,"scene_manifest":scene_manifest(scene),
-             "sdk_version":version("metacar"),"argv":argv,"env":{k:v for k,v in env.items() if k.startswith("AIC_")}})
+             "sdk_version":version("metacar"),"argv":argv,
+             "launch_route":"official_desktop" if desktop is not None else "sdk_client",
+             "stationary_survey":survey,"env":{k:v for k,v in env.items() if k.startswith("AIC_")}})
+        attached = None
+        if desktop is not None:
+            from desktop_training import DesktopTrainingClient
+            attached = DesktopTrainingClient(*desktop, scene, attempt, save)
         print(attempt,flush=True)
         monitor = scene_escape_monitor(TrainingEscape,foreground_process_reader())
         stop = None
@@ -186,6 +243,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
             try:
                 while child.poll() is None:
                     marker = attempt/"client.json"
+                    if attached is not None and attached.client is None and (attempt/"listening.json").is_file():
+                        attached.discover()
                     if not esc.client_pid:
                         try:
                             esc.client_pid = json.loads(marker.read_text(encoding="utf-8"))["pid"]
@@ -231,9 +290,28 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                             shots.append(dest.name if ok else None)
                             settlement_views.append({"file":dest.name if ok else None,"client_pid":esc.client_pid,
                                                      "after_stream_end_s":time.monotonic()-ended,"utc_epoch_s":time.time()})
+                        if (attached is not None and len(shots) == 3 and time.monotonic() - ended >= desktop_settlement_wait
+                                and not (attempt/"desktop_closed.json").exists()):
+                            result = attached.close(request=True)
+                            save(attempt/"desktop_closed.json", {"process_exit": result})
+                            if result == "desktop_client_still_running":
+                                stop = "desktop_close_failed"
+                                break
                     time.sleep(.12)
             finally:
-                if child.poll() is None:
+                if attached is not None:
+                    if attached.client is None and (attempt/"listening.json").is_file():
+                        attached.next_process_check = 0.0
+                        attached.discover()
+                    if attached.client is not None and not (attempt/"desktop_closed.json").exists():
+                        save(attempt/"desktop_closed.json", {"process_exit": attached.close(request=True)})
+                    if child.poll() is None:
+                        try:
+                            child.wait(6)
+                        except subprocess.TimeoutExpired:
+                            child.terminate()
+                            child.wait(8)
+                elif child.poll() is None:
                     stop_client(attempt,child,scene)
         archive_incomplete_player_log(attempt)
         result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots,"settlement_windows":settlement_views,"startup_window":startup_window}

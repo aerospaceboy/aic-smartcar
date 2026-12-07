@@ -1,0 +1,106 @@
+"""Attach a supervised SDK run to the official desktop training launcher."""
+import json
+from pathlib import Path
+import subprocess
+import time
+
+
+def _processes(selector):
+    command = (
+        "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
+        f"Get-CimInstance Win32_Process -Filter \"{selector}\" | "
+        "Select-Object ProcessId,ParentProcessId,ExecutablePath,CreationDate | "
+        "ConvertTo-Json -Compress"
+    )
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=6, check=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    data = json.loads(result.stdout) if result.stdout.strip() else []
+    return data if isinstance(data, list) else [data]
+
+
+def _same_path(value, expected):
+    return value and Path(value).resolve() == expected
+
+
+class DesktopTrainingClient:
+    def __init__(self, launcher_pid, launcher_path, scene, attempt, save):
+        launcher = _processes(f"ProcessId={int(launcher_pid)}")
+        if len(launcher) != 1 or not _same_path(launcher[0]["ExecutablePath"], launcher_path.resolve(strict=True)):
+            raise RuntimeError("The nominated process is not the official desktop launcher")
+        self.launcher = launcher[0]
+        self.scene_exe = (scene / "SmartCar.exe").resolve(strict=True)
+        self.attempt = attempt
+        self.save = save
+        self.client = None
+        self.next_process_check = 0.0
+
+    def discover(self):
+        if time.monotonic() < self.next_process_check:
+            return
+        self.next_process_check = time.monotonic() + 0.8
+        running = _processes("Name='SmartCar.exe'")
+        if not running:
+            return
+        current, = _processes(f"ProcessId={int(self.launcher['ProcessId'])}")
+        if current != self.launcher:
+            raise RuntimeError("The official launcher changed during the scoped training start")
+        if (len(running) != 1 or running[0]["ParentProcessId"] != self.launcher["ProcessId"]
+                or not _same_path(running[0]["ExecutablePath"], self.scene_exe)):
+            raise RuntimeError("Unexpected SmartCar process while waiting for desktop training")
+        self.client, = running
+        self.save(self.attempt / "client.json", {
+            "pid": self.client["ProcessId"], "parent_pid": self.launcher["ProcessId"],
+            "launch_route": "official_desktop", "creation": self.client["CreationDate"],
+        })
+
+    def close(self, *, request, timeout=15):
+        if self.client is None:
+            return None
+        pid = int(self.client["ProcessId"])
+        current = _processes(f"ProcessId={pid}")
+        if current != [self.client]:
+            return "natural_or_already_closed"
+        if not request:
+            return None
+        subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True, timeout=8)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if _processes(f"ProcessId={pid}") != [self.client]:
+                return "gentle_desktop_close"
+            time.sleep(0.25)
+        return "desktop_client_still_running"
+
+
+
+def install_stationary_survey(scene, archive):
+    """Record public SDK inputs while maintaining a stationary vehicle."""
+    from aic.tasks import TaskOutput
+    from metacar import GearMode, VehicleControl
+
+    class StationarySurvey:
+        title = "官方场景驻车取证"
+        manages_completion = True
+
+        def __init__(self, static):
+            self.started = None
+            self.log = (archive / "public-dynamic.jsonl").open("w", encoding="utf-8", buffering=1)
+            (archive / "public-static.json").write_text(static.model_dump_json() + "\n", encoding="utf-8")
+
+        def step(self, msg, st, dt):
+            if self.started is None:
+                self.started = st.sim_t
+            if not self.log.closed:
+                self.log.write(msg.model_dump_json() + "\n")
+            stationary = abs(st.v) <= 0.045
+            parked = msg.main_vehicle.gear == GearMode.PARKING
+            control = VehicleControl(gear=GearMode.PARKING if stationary else msg.main_vehicle.gear, brake=1.0)
+            complete = st.sim_t - self.started >= 7.0 and stationary and parked
+            if complete:
+                self.log.close()
+            return TaskOutput(control, note="公开 SDK 定点取证", failure="驻车取证结束" if complete else "")
+
+    def build_task(task_key, path, goal, sp, *, static):
+        return StationarySurvey(static)
+
+    scene.build_task = build_task
