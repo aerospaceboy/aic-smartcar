@@ -1,0 +1,50 @@
+"""Ensure scoreboard attribution rejects conflicting or non-settled screenshots."""
+import json
+
+import numpy as np
+
+from tools import verify_training_score as scoring
+
+
+def run(tmp_path):
+    folder = tmp_path/"attempt"/"runs"/"000001_straight_r1"
+    folder.mkdir(parents=True)
+    data = {"scene":"straight","code_revision":"runtime","code_file_sha256":{"run_scene.py":"checksum"},
+            "settlement":{"sdk_event":"platform_end","local_break":None}}
+    (folder/"summary.json").write_text(json.dumps(data),encoding="utf8")
+    for number in (1,2,3):
+        (folder/f"original-window-{number}.png").write_bytes(str(number).encode())
+    return folder
+
+
+def fake_reader(image):
+    return [([], "测试结束", .99), ([], "总分：110.00", .99)], None
+
+
+def test_verified_score_requires_two_independent_frames_and_normalizes_punctuation(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring,"version",lambda name:"test")
+    monkeypatch.setattr(scoring,"score_window",lambda p:np.zeros((40,90,3),dtype=np.uint8))
+    monkeypatch.setattr(scoring,"windows_read",lambda files:{p.name:"测 试 结 束 总 分 ： 110 ． 00" for p in files})
+    evidence=scoring.verify(folder,110,fake_reader)
+    assert evidence["score"]==110
+    assert evidence["joint_frames"]==3
+    assert evidence["source"]=="machine_verified_original_ui"
+
+
+def test_disagreement_in_third_png_keeps_score_pending(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring,"version",lambda name:"test")
+    monkeypatch.setattr(scoring,"score_window",lambda p:np.zeros((40,90,3),dtype=np.uint8))
+    monkeypatch.setattr(scoring,"windows_read",lambda files:{
+        p.name:"测试结束 总分:100.00" if "3.png" in p.name else "测试结束 总分:110.00" for p in files})
+    assert scoring.verify(folder,110,fake_reader)["status"]=="ui_recognition_pending"
+
+
+def test_ignored_scores_after_local_break(tmp_path):
+    folder = run(tmp_path)
+    path=folder/"summary.json"
+    data=json.loads(path.read_bytes())
+    data["settlement"]["local_break"]="session_timeout"
+    path.write_text(json.dumps(data),encoding="utf8")
+    assert scoring.verify(folder,110,fake_reader)["status"]=="not_naturally_settled"
