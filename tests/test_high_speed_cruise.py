@@ -137,16 +137,22 @@ def test_two_regime_controller_upshifts_settles_and_tracks_gear2_cleanly():
     thr, brk = ctrl.step(4.80, target, 0.65, dt)
     assert ctrl.regime == "settle" and thr == 0.0 and brk == 0.0
 
-    # Cross into Gear 2 (v >= 5.05) -> low fine pedal modulation (< 0.12)
+    # Cross into Gear 2 (v >= 5.05) -> smooth linear modulation (K_THR_G2 ~= 18)
     thr_g2, brk_g2 = ctrl.step(5.40, target, 1.2, dt)
     assert ctrl.regime == "gear2"
-    assert 0.014 < thr_g2 <= 0.120 and brk_g2 == 0.0
+    assert 0.022 < thr_g2 <= 0.165 and brk_g2 == 0.0
 
     # Slight overshoot uses pure coast (0 brake) inside deadband
     thr_coast, brk_coast = ctrl.step(target + 0.10, target, 0.0, dt)
-    assert thr_coast < 0.014 and brk_coast == 0.0
+    assert thr_coast < 0.022 and brk_coast == 0.0
 
-    # Downshift below 4.66 m/s returns to gear1 cleanly
+    # Slowing down in a tight hairpin (2.0 m/s -> target 3.2 m/s) STAYS latched in Gear 2
+    # and commands proper Gear-2 torque (>0.08) instead of starving at THR_MID_CAP=0.017!
+    thr_hairpin, brk_hairpin = ctrl.step(2.00, 3.20, -0.1, dt, steer_abs=0.15)
+    assert ctrl.regime == "gear2" and thr_hairpin > 0.08 and brk_hairpin == 0.0
+
+    # Explicit reset (e.g. after PARKING) returns to gear1 cleanly
+    ctrl.reset()
     thr_low, brk_low = ctrl.step(4.20, 4.50, -0.5, dt)
     assert ctrl.regime == "gear1" and 0.012 <= thr_low <= 0.034 and brk_low == 0.0
     dist, _ = high_speed_stopping_reserve(30.0 / 3.6)

@@ -317,10 +317,6 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.profile is None or self.observed_index != self.turn_index or self.local is None:
             return super()._route_speed_command(section, s)
         planned = self.profile.limit_at(s)
-        if self.route_driver is not None:
-            # Baseline passed this class of bend at >= ~12 km/h. Below V_MID the validated throttle cap
-            # (THR_MID_CAP) cannot restart the car, so never plan a profile target under that floor.
-            planned = max(planned, ROUTE_MIN_TARGET_MPS)
         if self.clearance_cap < planned:
             return self.clearance_cap, "l4_measured_pose_braking_room"
         return planned, "l4_verified_turn_profile"
@@ -418,9 +414,13 @@ class L4CleanTurnTrial(ContinuousTask):
         if (not guarded and self.guard_pause is None and self.backlog_recovery.since is None
                 and self.restart_progress is None):
             self.trim = 0.
+            out = super().step(msg, st, dt)
             if self.route_driver is not None:
-                self.route_driver.sync_low(st.v)
-            return super().step(msg, st, dt)
+                thr, brk = self.route_driver.step_unguarded(msg, st, car, out, dt)
+                out.vc.throttle = thr
+                out.vc.brake = brk
+                self.route_trial["route_driver"] = self.route_driver.summary_dict()
+            return out
         self.local = self.profile.state_on_profile(st) if guarded else None
         # Check a longer swept stopping corridor during a Park-to-Drive restart.
         rearming = self.restart_progress is not None or self.guard_pause is not None
@@ -488,19 +488,9 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.high_speed_trial is not None:
             return self._step_high_speed_trial(msg, st, local, dt, out)
         if self.route_driver is not None:
-            upcoming = max(self.profile.braking_preview_at(st.s, st.v), ROUTE_MIN_TARGET_MPS)
+            upcoming = self.profile.braking_preview_at(st.s, st.v)
             if self.clearance_cap < upcoming:
                 upcoming = self.clearance_cap
-            # A stalled car under the low-speed throttle cap restarts through the validated launch routine.
-            if st.v < .3 and out.v_target > 2.5 and car.brake < .01:
-                if self.stall_since is None:
-                    self.stall_since = st.sim_t
-                elif st.sim_t - self.stall_since >= STALL_RELAUNCH_AFTER_S:
-                    self.ctrl.lon.reset()
-                    self.stall_since = None
-                    self.route_trial["stall_relaunches"] = self.route_trial.get("stall_relaunches", 0) + 1
-            else:
-                self.stall_since = None
             thr, brk = self.route_driver.step(
                 msg, st, local, car, out,
                 upcoming_target=upcoming,
@@ -510,7 +500,6 @@ class L4CleanTurnTrial(ContinuousTask):
             out.vc.throttle = thr
             out.vc.brake = brk
             if self.low_speed_pacing is not None and self.route_driver.controller.regime == "gear1":
-                # Keep the validated low-speed torque pacing the baseline relies on below ~2.65 m/s.
                 self._pace_low_speed_drive(st, car, out)
             self.command_trace.update(
                 route_driver_regime=self.route_driver.controller.regime,

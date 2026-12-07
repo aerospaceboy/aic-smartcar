@@ -79,10 +79,10 @@ class NonlinearHighSpeedController:
         upshift_start_pedal: float = 0.795,
         upshift_ceiling_pedal: float = 0.855,
         upshift_slew_per_s: float = 0.045,
-        eq_pedal_g2: float = 0.014,
-        inv_gain_g2: float = 65.0,
-        max_pedal_g2: float = 0.120,
-        brake_deadband_mps: float = 0.32,
+        eq_pedal_g2: float = 0.022,
+        inv_gain_g2: float = 18.0,
+        max_pedal_g2: float = 0.165,
+        brake_deadband_mps: float = 0.28,
         kp_brake: float = 0.075,
         pulse_smoothing: bool = True,
     ):
@@ -101,6 +101,7 @@ class NonlinearHighSpeedController:
         self.settle_elapsed_s = 0.0
         self.upshift_attempts = 0
         self.i_trim = 0.0
+        self.last_thr = 0.0
 
     def reset(self) -> None:
         self.regime = "gear1"
@@ -108,58 +109,66 @@ class NonlinearHighSpeedController:
         self.settle_elapsed_s = 0.0
         self.upshift_attempts = 0
         self.i_trim = 0.0
+        self.last_thr = 0.0
 
-    def step(self, v_mps: float, v_target_mps: float, raw_a_mps2: float = 0.0, dt: float = 1 / 30) -> tuple[float, float]:
+    def step(
+        self,
+        v_mps: float,
+        v_target_mps: float,
+        raw_a_mps2: float = 0.0,
+        dt: float = 1 / 30,
+        *,
+        steer_abs: float = 0.0,
+        allow_upshift: bool = True,
+    ) -> tuple[float, float]:
         dt_c = min(0.05, max(1e-3, float(dt)))
         err = v_target_mps - v_mps
 
-        # Automatic downshift detection when speed falls below Gear-2 hysteresis floor
-        if v_mps < 4.66 and self.regime in ("gear2", "settle"):
-            if self.regime == "gear2":
-                self.regime = "gear1"
-                self.i_trim = 0.0
-                self.upshift_attempts = 0
+        # Detect if transmission ever returned to Gear 1 (K_THR ~= 186 vs Gear 2's ~18)
+        if self.regime == "gear2" and v_mps < 4.40 and 0.015 < self.last_thr < 0.055 and raw_a_mps2 > 3.8:
+            self.reset()
 
-        # Low-speed target (<= 17.8 km/h): stay in / smoothly decelerate to Gear 1
-        if v_target_mps <= 4.92:
-            if v_mps < 4.82:
-                self.regime = "gear1"
-                self.upshift_cmd = 0.034
-                self.i_trim = 0.0
-            if err < -0.22:
-                brk = min(SERVICE_BRAKE_MAX, (-err - 0.18) * self.kp_brake)
-                return 0.0, brk
-            if v_mps >= 4.82:
-                # Coast smoothly down without touching throttle
-                return 0.0, 0.0
-            a_des = max(-1.5, min(1.6, 1.5 * err))
-            thr = 0.012 + max(0.0, a_des + 0.15 * max(0.0, v_mps)) / 186.0 if a_des > -0.05 else 0.0
-            return min(0.034, max(0.0, thr)), 0.0
-
-        # High-speed target (> 17.8 km/h): confirm if already in Gear 2
+        # Once above Gear-1 ceiling (4.784 m/s), transmission is physically in Gear 2 and latches there in DRIVE
         if v_mps >= 5.05:
             self.regime = "gear2"
 
+        # Before upshifting: stay in Gear 1 if target is low or upshift is gated off
+        if self.regime == "gear1" and (v_target_mps <= 4.92 or not allow_upshift):
+            if err < -0.22:
+                brk = min(SERVICE_BRAKE_MAX, (-err - 0.18) * self.kp_brake)
+                self.last_thr = 0.0
+                return 0.0, brk
+            a_des = max(-1.5, min(1.6, 1.5 * err))
+            thr = 0.012 + max(0.0, a_des + 0.15 * max(0.0, v_mps)) / 186.0 if a_des > -0.05 else 0.0
+            self.last_thr = min(0.034, max(0.0, thr))
+            return self.last_thr, 0.0
+
         if self.regime == "gear1":
             if v_mps < 4.65:
-                # Accelerate normally to the 17.22 km/h Gear-1 top end first
+                self.last_thr = 0.034
                 return 0.034, 0.0
             self.regime = "upshift"
             self.upshift_cmd = max(0.034, self.upshift_cmd)
 
         if self.regime == "upshift":
-            # Detect onset of Gear-2 torque rise and immediately drop to settle
+            if not allow_upshift or v_target_mps <= 4.92:
+                self.regime = "gear1"
+                self.upshift_cmd = 0.034
+                self.last_thr = 0.034
+                return 0.034, 0.0
             onset = v_mps >= 4.84 or (self.upshift_cmd >= 0.802 and raw_a_mps2 >= 0.58)
             if onset:
                 self.regime = "settle" if self.pulse_smoothing else "gear2"
                 self.settle_elapsed_s = 0.0
                 self.upshift_attempts += 1
                 self.i_trim = 0.0
-                return (0.0, 0.0) if self.pulse_smoothing else (self.eq_pedal_g2, 0.0)
+                self.last_thr = 0.0 if self.pulse_smoothing else self.eq_pedal_g2
+                return self.last_thr, 0.0
             if self.upshift_cmd < self.upshift_start_pedal:
                 self.upshift_cmd = min(self.upshift_start_pedal, self.upshift_cmd + 0.65 * dt_c)
             else:
                 self.upshift_cmd = min(self.upshift_ceiling_pedal, self.upshift_cmd + self.upshift_slew_per_s * dt_c)
+            self.last_thr = self.upshift_cmd
             return self.upshift_cmd, 0.0
 
         if self.regime == "settle":
@@ -167,36 +176,39 @@ class NonlinearHighSpeedController:
             if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.10 and raw_a_mps2 <= 3.5 and v_mps >= 4.88):
                 self.regime = "gear2"
             elif self.settle_elapsed_s >= 0.36 and v_mps < 4.86:
-                # False onset before upshift latched: retry from just below threshold
-                if self.upshift_attempts < 3:
+                if self.upshift_attempts < 3 and allow_upshift and v_target_mps > 4.92:
                     self.regime = "upshift"
                     self.upshift_cmd = 0.806
+                    self.last_thr = self.upshift_cmd
                     return self.upshift_cmd, 0.0
                 self.regime = "gear2"
             else:
-                # Brief zero-throttle window lets the 0.82 echo decay without stacking extra torque
-                return (0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2), 0.0
+                self.last_thr = 0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2
+                return self.last_thr, 0.0
 
-        # Regime == "gear2": smooth linear + integral cruise tracking
+        # Regime == "gear2": latched across all speeds [0, 33.6 km/h] while DRIVE is held (K_THR_G2 ~= 18.0)
         if self.pulse_smoothing and raw_a_mps2 > 2.2:
-            # Let residual shift-engagement acceleration tail settle before adding pedal torque
+            self.last_thr = 0.0
             return 0.0, 0.0
         if err < -self.brake_deadband_mps:
-            self.i_trim = max(-0.008, self.i_trim - 0.04 * dt_c)
+            self.i_trim = max(-0.010, self.i_trim - 0.05 * dt_c)
             brk = min(SERVICE_BRAKE_MAX, (-err - self.brake_deadband_mps) * self.kp_brake)
+            self.last_thr = 0.0
             return 0.0, brk
 
-        a_des = max(-2.2, min(1.85, 1.55 * err))
-        if abs(err) < 1.8 and raw_a_mps2 < 3.5:
-            self.i_trim = max(-0.010, min(0.085, self.i_trim + 0.018 * err * dt_c))
+        a_des = max(-2.2, min(1.90, 1.55 * err))
+        if abs(err) < 2.5 and raw_a_mps2 < 3.2:
+            self.i_trim = max(-0.012, min(0.085, self.i_trim + 0.032 * err * dt_c))
 
+        ff = self.eq_pedal_g2 + 0.055 * min(1.0, abs(steer_abs))
         if err < -0.03 and a_des < -0.05:
-            # Pure zero-brake coast inside [v_target + 0.03, v_target + deadband]
-            thr = max(0.0, self.eq_pedal_g2 + self.i_trim + a_des / 45.0)
+            thr = max(0.0, ff + self.i_trim + a_des / 25.0)
+            self.last_thr = thr
             return thr, 0.0
 
-        thr = self.eq_pedal_g2 + self.i_trim + max(0.0, a_des) / self.inv_gain_g2
-        return min(self.max_pedal_g2, max(0.0, thr)), 0.0
+        thr = ff + self.i_trim + max(0.0, a_des) / self.inv_gain_g2
+        self.last_thr = min(self.max_pedal_g2, max(0.0, thr))
+        return self.last_thr, 0.0
 
     def compute(self, v_mps: float, v_target_mps: float, a_mps2: float = 0.0) -> tuple[float, float]:
         return self.step(v_mps, v_target_mps, a_mps2, 1 / 30)
@@ -613,9 +625,11 @@ class RouteTwoRegimeDriver:
         self.exceedances = []
         self._prev_clock_v = None
 
+    def reset_on_non_drive(self) -> None:
+        self.controller.reset()
+        self.brk_cmd = 0.0
+
     def sync_low(self, v_mps: float) -> None:
-        if v_mps < 4.82:
-            self.controller.reset()
         self.brk_cmd = 0.0
 
     def summary_dict(self) -> dict:
@@ -628,15 +642,12 @@ class RouteTwoRegimeDriver:
             "exceedances": self.exceedances,
         }
 
-    def step(self, msg, st, local, car, out, *, upcoming_target: float, geometry, dt: float) -> tuple[float, float]:
-        from metacar import GearMode
-
+    def _observe_raw_a(self, msg, st, dt: float) -> tuple[float, float]:
         clock = float(msg.scene_status.used_time)
         old = self._prev_clock_v
         self._prev_clock_v = (clock, st.v)
         raw_dt = clock - old[0] if old is not None and clock > old[0] else dt
         raw_a = (st.v - old[1]) / raw_dt if old is not None and raw_dt > 0.0 else st.a
-
         self.raw_a_min = min(self.raw_a_min, raw_a)
         self.raw_a_max = max(self.raw_a_max, raw_a)
         if abs(raw_a) > COMFORT_ACCEL_LIMIT_MPS2:
@@ -649,19 +660,58 @@ class RouteTwoRegimeDriver:
                     "raw_a_mps2": round(raw_a, 3),
                     "regime": self.controller.regime,
                 })
+        return raw_dt, raw_a
 
-        if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.gap is not None:
-            self.sync_low(st.v)
+    def step_unguarded(self, msg, st, car, out, dt: float) -> tuple[float, float]:
+        """Maintain smooth Gear-2 drive across baseline-speed unguarded intervals without upshifting."""
+        from metacar import GearMode
+
+        raw_dt, raw_a = self._observe_raw_a(msg, st, dt)
+        if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
+            self.reset_on_non_drive()
+            return out.vc.throttle, out.vc.brake
+        if out.gap is not None or self.controller.regime != "gear2":
+            self.brk_cmd = 0.0
+            return out.vc.throttle, out.vc.brake
+
+        eff_target = min(float(out.v_target), 5.30)
+        dt_c = min(0.05, max(1e-3, float(raw_dt)))
+        if st.v > eff_target + 0.24 or out.vc.brake > 0.01:
+            a_req = min(3.2, 0.35 + 1.40 * max(0.0, st.v - eff_target))
+            brk_des = min(0.068, a_req / 50.0)
+            self.brk_cmd = min(brk_des, max(0.012, self.brk_cmd + 0.22 * dt_c))
+            return 0.0, max(out.vc.brake, self.brk_cmd)
+
+        self.brk_cmd = 0.0
+        thr, brk = self.controller.step(
+            st.v,
+            eff_target,
+            raw_a,
+            dt_c,
+            steer_abs=abs(float(getattr(out.vc, "steering", 0.0))),
+            allow_upshift=False,
+        )
+        self.gear2_frames += 1
+        if brk > 0.0:
+            return 0.0, brk
+        return thr, 0.0
+
+    def step(self, msg, st, local, car, out, *, upcoming_target: float, geometry, dt: float) -> tuple[float, float]:
+        from metacar import GearMode
+
+        raw_dt, raw_a = self._observe_raw_a(msg, st, dt)
+        if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
+            self.reset_on_non_drive()
+            return out.vc.throttle, out.vc.brake
+        if out.gap is not None:
+            self.brk_cmd = 0.0
             return out.vc.throttle, out.vc.brake
 
         eff_target = min(float(out.v_target), float(upcoming_target))
         dt_c = min(0.05, max(1e-3, float(raw_dt)))
 
-        # Curve approach / speed reduction when current speed exceeds previewed target
-        if st.v > eff_target + 0.24:
-            if st.v < 4.66:
-                self.controller.regime = "gear1"
-                self.controller.i_trim = 0.0
+        # Curve approach / speed reduction: strictly zero throttle whenever braking
+        if st.v > eff_target + 0.22:
             a_req = min(3.3, 0.38 + 1.45 * (st.v - eff_target))
             brk_des = min(0.068, a_req / 50.0)
             self.brk_cmd = min(brk_des, max(0.012, self.brk_cmd + 0.22 * dt_c))
@@ -670,25 +720,30 @@ class RouteTwoRegimeDriver:
         self.brk_cmd = max(0.0, self.brk_cmd - 0.35 * dt_c)
         upshift_safe = (
             car.brake < 0.01
-            and out.vc.brake == 0.0
             and eff_target >= 5.55
             and upcoming_target >= 5.45
-            and abs(local.e) <= 0.18
+            and abs(local.e) <= 0.21
             and geometry.max_curvature_ahead(local.s, 13.0) <= 0.013
         )
 
         prev_regime = self.controller.regime
         if prev_regime == "gear1" and not upshift_safe:
-            # Stay safely in normal Gear-1 controller on bends or narrow margins
-            return min(0.034, out.vc.throttle), out.vc.brake
-        if prev_regime == "upshift" and not upshift_safe and st.v < 4.90:
-            self.controller.regime = "gear1"
-            self.controller.upshift_cmd = 0.034
-            return min(0.034, out.vc.throttle), out.vc.brake
+            if out.vc.brake > 0.0:
+                return 0.0, out.vc.brake
+            return min(0.034, out.vc.throttle), 0.0
 
-        thr, brk = self.controller.step(st.v, eff_target, raw_a, dt_c)
+        thr, brk = self.controller.step(
+            st.v,
+            eff_target,
+            raw_a,
+            dt_c,
+            steer_abs=abs(float(getattr(out.vc, "steering", 0.0))),
+            allow_upshift=upshift_safe,
+        )
         if prev_regime != "upshift" and self.controller.regime == "upshift":
             self.upshift_entries += 1
         if self.controller.regime == "gear2":
             self.gear2_frames += 1
-        return thr, max(out.vc.brake, brk)
+        if brk > 0.0:
+            return 0.0, brk
+        return thr, 0.0
