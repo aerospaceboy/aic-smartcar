@@ -2859,7 +2859,7 @@
   "autonomous_training": {
     "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "1bc9777",
+    "supervisor_checkpoint": "f3aea02",
     "ordered_ids": [
       "01",
       "02",
@@ -2922,14 +2922,22 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "27",
+    "active_scene": "16",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "16",
+    "next_ready_scene": "11",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
-    "replay27_first_full": "204246"
+    "replay27_first_full": "204246",
+    "replay27_stable_tag": "train-27-machine-stable-110-204802",
+    "replay27_repeat_runs": [
+      "204541",
+      "204650",
+      "204802"
+    ],
+    "replay27_evidence": "docs/EXIT27_VALIDATION.md",
+    "slope16_candidate": "d1af663"
   }
 }

@@ -1,0 +1,354 @@
+[
+  {
+    "run": "204246_cheliangqiechu_r1",
+    "source_set_sha256": "ed421c7bcc9064b4b4faf34eb0e35f7d1807a74d287806301d7d3220aa4f2027",
+    "argv": [
+      "--scene",
+      "cheliangqiechu",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10"
+    ],
+    "scene_version": 3,
+    "sdk_version": "0.4.0",
+    "revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
+    "time_s": 37.203,
+    "min_a": -1.05,
+    "max_a": 3.54,
+    "receipts": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "43c4fdf266967f2510d510c48214a768af549237e96986959b8f3466573f09d0",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9922948777675629
+          ],
+          [
+            "总分:110.00",
+            0.9992926915486654
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9992926915486654,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "0f9dea147ae4c4f68cb0ba1f338fcd72ec63595fc30e7a0f6b37c7e907ddc39d",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9919337630271912
+          ],
+          [
+            "总分:110.00",
+            0.9987293349372016
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9987293349372016,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "2df562842e0e2fa2bcf5d97068dd02955c5560131cbff63962f9239eeceadf09",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9919242411851883
+          ],
+          [
+            "总分:110.00",
+            0.9988245301776462
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9988245301776462,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      }
+    ],
+    "archive": "logs/autonomous-basic/replay27/20261207-204245-630543/runs/204246_cheliangqiechu_r1",
+    "score": 110,
+    "score_source": "machine_verified_original_ui",
+    "frames_sha256": "9697f8c05e643f6a4d7bf010ab988f2ee218e8fd5dedd58b1a9593316aa03723"
+  },
+  {
+    "run": "204541_cheliangqiechu_r1",
+    "source_set_sha256": "ed421c7bcc9064b4b4faf34eb0e35f7d1807a74d287806301d7d3220aa4f2027",
+    "argv": [
+      "--scene",
+      "cheliangqiechu",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10"
+    ],
+    "scene_version": 3,
+    "sdk_version": "0.4.0",
+    "revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
+    "time_s": 36.739,
+    "min_a": -1.05,
+    "max_a": 3.27,
+    "receipts": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "076bbf97f5dc364111321c416e66a4f49d09a85ee1f690c3829e259c9d813ae8",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9922441393136978
+          ],
+          [
+            "总分:110.00",
+            0.9983958734406365
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9983958734406365,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "72a21f69ba3eb4e9fad8f6bb76eb508ffb221f273500727073c6184180b727ef",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.991599053144455
+          ],
+          [
+            "总分:110.00",
+            0.9758642713228861
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9758642713228861,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "3322a2bd649e05dfa4a7fb091ac0c1b7e512260c32aa61a6d38b40b9cc6d23e9",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9919097423553467
+          ],
+          [
+            "总分:110.00",
+            0.9872068961461385
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9872068961461385,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      }
+    ],
+    "archive": "logs/autonomous-basic/replay27/20261207-204540-456669/runs/204541_cheliangqiechu_r1",
+    "score": 110,
+    "score_source": "machine_verified_original_ui",
+    "frames_sha256": "01974ae71d9dc603c414ac1a5766c61f35de4dd9ddd84f8bed1c3136a4f8a6c1"
+  },
+  {
+    "run": "204650_cheliangqiechu_r1",
+    "source_set_sha256": "ed421c7bcc9064b4b4faf34eb0e35f7d1807a74d287806301d7d3220aa4f2027",
+    "argv": [
+      "--scene",
+      "cheliangqiechu",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10"
+    ],
+    "scene_version": 3,
+    "sdk_version": "0.4.0",
+    "revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
+    "time_s": 40.943,
+    "min_a": -1.05,
+    "max_a": 2.39,
+    "receipts": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "850e8a59bb58241a6b5efb58bccd90534f157c6dfe01af5671d8573e7ba5d44a",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9925339370965958
+          ],
+          [
+            "总分:110.00",
+            0.9992099205652872
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9992099205652872,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "6676e594132c91a6d8e8cb5c89ef97ed3a2a4eb7ddde62077e6414fd7858d75e",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9920716434717178
+          ],
+          [
+            "总分:110.00",
+            0.9990017149183485
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9990017149183485,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "f7f6b1a6fde63e4d423c4e0d6d59ab4873ffe13d800561d3e6ad3d5d63e6f32d",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9923115819692612
+          ],
+          [
+            "总分:110.00",
+            0.9989907410409715
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9989907410409715,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      }
+    ],
+    "archive": "logs/autonomous-basic/replay27/20261207-204648-682129/runs/204650_cheliangqiechu_r1",
+    "score": 110,
+    "score_source": "machine_verified_original_ui",
+    "frames_sha256": "ab5b155f60fa633feba15850288d358ae177bb05622fc4938fdde6bfe6b4ea9a"
+  },
+  {
+    "run": "204802_cheliangqiechu_r1",
+    "source_set_sha256": "ed421c7bcc9064b4b4faf34eb0e35f7d1807a74d287806301d7d3220aa4f2027",
+    "argv": [
+      "--scene",
+      "cheliangqiechu",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10"
+    ],
+    "scene_version": 3,
+    "sdk_version": "0.4.0",
+    "revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
+    "time_s": 37.842,
+    "min_a": -1.08,
+    "max_a": 2.55,
+    "receipts": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "21c16c9b6dbb4ca5388c9eb13fd28da6c0a21f8e57d6305cdc37e50c53977ed5",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9923949390649796
+          ],
+          [
+            "总分:110.00",
+            0.9994158811039395
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9994158811039395,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "cbdfb7a8e5501c92d008bb27f1be82c6b78dc713463f40a4aef0745b264c4c06",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9920707792043686
+          ],
+          [
+            "总分:110.00",
+            0.9994224045011733
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9994224045011733,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "587d9cc63030ae25d035d36677ab1007e15abe2661293b618eeaa2d373f61011",
+        "rapidocr_lines": [
+          [
+            "测试结束",
+            0.9919816255569458
+          ],
+          [
+            "总分:110.00",
+            0.9994525776969062
+          ]
+        ],
+        "end_heading": true,
+        "rapidocr_score": "110.00",
+        "rapidocr_confidence": 0.9994525776969062,
+        "windows_ocr_text": "测 试 结 束 总 分 ： 110 ． 00",
+        "windows_ocr_numeric_text": null,
+        "windows_ocr_score": "110.00",
+        "windows_ocr_match": "label"
+      }
+    ],
+    "archive": "logs/autonomous-basic/replay27/20261207-204800-980440/runs/204802_cheliangqiechu_r1",
+    "score": 110,
+    "score_source": "machine_verified_original_ui",
+    "frames_sha256": "3dd3863a5b385694e33d7b2a6e617ae3e3580fde4822f91b350fe1724e031106"
+  }
+]
