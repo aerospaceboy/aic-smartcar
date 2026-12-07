@@ -104,6 +104,8 @@ def main():
                         help="Assess bounded feedback on normal acceleration from a single deeper coast")
     parser.add_argument("--upper-coast-once", action="store_true",
                         help="Within rolling entry, withdraw once near its peak and verify the zero echo before re-engaging")
+    parser.add_argument("--high-speed-trial", default="",
+                        help="Run independent sustained high-speed cruise trial, e.g. official-30 or nonlinear-25")
     args = parser.parse_args()
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
                                        if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
@@ -116,6 +118,9 @@ def main():
         parser.error("--upper-coast-once requires --rolling-entry")
     if args.rolling_entry and args.official_feedback_kmh != 25:
         parser.error("--rolling-entry requires --official-feedback-kmh 25")
+    if args.high_speed_trial and (not args.straight_30 or args.official_feedback_kmh or args.drive_history
+                                  or args.onset_ceiling or args.probe_drive_transition or args.matched_scene):
+        parser.error("--high-speed-trial requires --straight-30 without conflicting pedal trials")
     if args.official_feedback_kmh and (not args.straight_30 or args.onset_ceiling or args.probe_drive_transition
                                        or args.drive_history or args.calibrate_high_drive or args.probe_straight_coast
                                        or args.calibrate_straight_drive or args.probe_straight_pedal or args.matched_scene):
@@ -234,6 +239,8 @@ def main():
             if args.upper_coast_once:
                 entry_mode = "-upper-coast"
             env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + entry_mode
+        if args.high_speed_trial:
+            env["AIC_L4_HIGH_SPEED_TRIAL"] = args.high_speed_trial
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

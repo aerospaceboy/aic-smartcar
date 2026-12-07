@@ -272,7 +272,8 @@ class SceneSession:
                                              pace_low_speed_drive=os.getenv("AIC_L4_PACE_LOW_SPEED") == "1",
                                              probe_straight_coast=os.getenv("AIC_L4_STRAIGHT_COAST") == "1",
                                              calibrate_high_drive=os.getenv("AIC_L4_CALIBRATE_HIGH") == "1",
-                                             probe_drive_transition=os.getenv("AIC_L4_DRIVE_TRANSITION", ""))
+                                             probe_drive_transition=os.getenv("AIC_L4_DRIVE_TRANSITION", ""),
+                                             high_speed_trial=os.getenv("AIC_L4_HIGH_SPEED_TRIAL", ""))
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:

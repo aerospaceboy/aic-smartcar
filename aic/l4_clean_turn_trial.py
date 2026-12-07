@@ -12,6 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
+from .high_speed_cruise import HighSpeedCruiseTrial, high_speed_straight_reserve
 from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
@@ -208,12 +209,16 @@ class L4CleanTurnTrial(ContinuousTask):
     def __init__(self, path, goal, sp, *, static, track_speed_cap=False, track_clearance_cap=False,
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
                  probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
-                 probe_straight_coast=False, calibrate_high_drive=False, probe_drive_transition=False):
+                 probe_straight_coast=False, calibrate_high_drive=False, probe_drive_transition=False,
+                 high_speed_trial=""):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
+        self.high_speed_trial = HighSpeedCruiseTrial.from_spec(high_speed_trial) if high_speed_trial else None
+        self.high_speed_raw_prev = None
         self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive,
                                                             transition=probe_drive_transition)
-                                  if calibrate_straight_drive or calibrate_high_drive or probe_drive_transition
+                                  if (calibrate_straight_drive or calibrate_high_drive or probe_drive_transition)
+                                  and self.high_speed_trial is None
                                   else None)
         if probe_drive_transition in ("onset-800", "onset-814"):
             self.drive_calibration = PedalOnsetTrial(.800 if probe_drive_transition == "onset-800" else .814)
@@ -283,7 +288,10 @@ class L4CleanTurnTrial(ContinuousTask):
         guard = ForwardEnvelope(static, VehicleFootprint(P.VEH_LEN, P.VEH_W))
         baseline_speed = super()._route_speed_command
         try:
-            ceiling = STRAIGHT_TRIAL_VELOCITY_MPS if straight_speed_trial else PLANNED_VELOCITY_MPS
+            if self.high_speed_trial is not None:
+                ceiling = self.high_speed_trial.ceiling_mps
+            else:
+                ceiling = STRAIGHT_TRIAL_VELOCITY_MPS if straight_speed_trial else PLANNED_VELOCITY_MPS
             self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0],
                                          straight_ceiling=ceiling)
         except ValueError as exc:
@@ -441,6 +449,8 @@ class L4CleanTurnTrial(ContinuousTask):
             out.vc.throttle = min(actuator_limit, out.vc.throttle + self.trim)
         self.command_trace.update(local_throttle_cap=actuator_limit, cruise_trim=self.trim,
                                   pre_calibration_throttle=out.vc.throttle)
+        if self.high_speed_trial is not None:
+            return self._step_high_speed_trial(msg, st, local, dt, out)
         if self.drive_calibration is not None:
             self._calibrate_straight_drive(msg, st, local, dt, out)
             if self.drive_calibration.transition and self.drive_calibration.result is not None:
@@ -461,7 +471,64 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.low_speed_pacing is not None:
             self._pace_low_speed_drive(st, car, out)
         if self.coast_probe is not None:
-            self._probe_straight_coast(msg, st, local, dt, out)
+            self.coast_probe_step = self._probe_straight_coast(msg, st, local, dt, out)
+        return out
+
+    def _step_high_speed_trial(self, msg, st, local, dt, out):
+        trial, car = self.high_speed_trial, msg.main_vehicle
+        clock = float(msg.scene_status.used_time)
+        old = self.high_speed_raw_prev
+        self.high_speed_raw_prev = clock, st.v
+        raw_dt = clock - old[0] if old is not None else dt
+        raw_a = (st.v - old[1]) / raw_dt if old is not None and raw_dt > 0. else st.a
+        raw_st = replace(st, sim_t=clock, a=raw_a)
+        permitted = min(60. / 3.6 if self.speed_limit is None else self.speed_limit,
+                        out.v_target, self.clearance_cap)
+        reason = ""
+        reserve = None
+        approaching_end = False
+        if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE:
+            reason = "drive_gear_unconfirmed"
+        elif out.gap is not None:
+            reason = "headway_conflict"
+        elif abs(local.e) > .28:
+            reason = "outside_straight_tracking_corridor"
+        else:
+            reason, reserve = high_speed_straight_reserve(msg, local, self.profile.path, self.profile.guard)
+            if not reason and trial.cruise_started_t is not None:
+                preview_reason, _ = high_speed_straight_reserve(msg, local, self.profile.path,
+                                                                self.profile.guard, preview_seconds=1.15)
+                approaching_end = bool(preview_reason) or permitted < 7.2 or self.approach_brake > 0.
+        self.frame_age_s = self.frame_backlog.observe(st.sim_t, time.monotonic())
+        if self.frame_age_s > MAX_FRAME_BACKLOG_S:
+            return self._brake_stale_frame(msg, st, self.frame_age_s)
+        demand = trial.step(raw_st, car, raw_dt, raw_a=raw_a, reason=reason,
+                            permitted_mps=permitted, approaching_end=approaching_end,
+                            frame_age_s=self.frame_age_s)
+        self.command_trace.update(
+            hs_mode=trial.mode,
+            hs_phase=trial.phase,
+            hs_target_kmh=trial.target_kmh,
+            hs_raw_thr=round(trial.raw_desired_thr, 4),
+            hs_raw_brk=round(trial.raw_desired_brk, 4),
+            hs_cmd=demand,
+            hs_reason=reason,
+            hs_reserve_m=round(reserve, 3) if reserve is not None else None,
+            hs_approaching_end=approaching_end,
+            hs_raw_a=round(raw_a, 4),
+            hs_comfort_over_5=trial.comfort_over_5_frames,
+        )
+        self.route_trial["high_speed_cruise"] = trial.summary_dict()
+        if trial.emergency:
+            return self._hold(msg, st, "high_speed_guard_" + (trial.result or "fault"))
+        if trial.phase == "stopped" or (trial.result is not None and demand is None):
+            return self._hold(msg, st, "high_speed_trial_" + (trial.result or "complete"))
+        if demand is not None:
+            thr, brk = demand
+            out.vc.throttle = thr
+            out.vc.brake = max(out.vc.brake, brk) if brk > 0. else 0.
+            out.note += f" 高速巡航实验({trial.mode}-{trial.target_kmh:.0f}km/h:{trial.phase})"
+            self.route_trial["state"] = f"high_speed_{trial.phase}"
         return out
 
     def _official_feedback(self, msg, st, local, dt, out):
@@ -711,6 +778,9 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
+        if self.high_speed_trial is not None:
+            self.high_speed_trial.stop("stale_telemetry", True)
+            self.route_trial["high_speed_cruise"] = self.high_speed_trial.summary_dict()
         if self.drive_calibration is not None:
             self.drive_calibration.stop("stale_telemetry")
         if self.history_trial is not None:
@@ -731,6 +801,9 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
+        if self.high_speed_trial is not None:
+            self.high_speed_trial.stop("safety_guard", True)
+            self.route_trial["high_speed_cruise"] = self.high_speed_trial.summary_dict()
         if self.drive_calibration is not None:
             self.drive_calibration.stop("safety_guard")
         if self.history_trial is not None:
