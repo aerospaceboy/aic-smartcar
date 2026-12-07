@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from metacar import GearMode, VehicleControl
 
 from .high_speed_cruise import ContinuousEchoFreshness, NonlinearHighSpeedController
-from .l4_clean_turn_trial import FrameBacklog
+from .l4_clean_turn_trial import FrameBacklog, RollingFreshness
 from .l4_forward_envelope import ForwardEnvelope
 from .overtake_task import LANE_GAP_BUFFER_M, PHYSICAL_TYPES, OvertakeTask, _project, _within_lane_extent
 from .parking_plan import VehicleFootprint
@@ -67,6 +67,9 @@ class TwoRegimePass14(OvertakeTask):
         self.driver = NonlinearHighSpeedController(pulse_smoothing=True)
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
+        self.fresh_frames = None
+        self.late_since = None
+        self.frame_pauses = []
         self.phase = "home"
         self.plan = None
         self.prev_steer = 0.
@@ -212,6 +215,21 @@ class TwoRegimePass14(OvertakeTask):
         parked = self.stop_since is not None and st.sim_t-self.stop_since > .35
         return TaskOutput(vc,note=self.halt_reason,failure=self.halt_reason if parked else "")
 
+    def _wait_for_fresh_frames(self, msg, st, now, age):
+        if self.fresh_frames is None:
+            self.fresh_frames = RollingFreshness()
+            self.late_since = now
+            self.frame_pauses.append({"t_s":round(st.sim_t,3),"age_ms":round(age*1000,1)})
+        if now-self.late_since>1.15:
+            return self._hold(msg,st,"unrecovered_sdk_backlog")
+        if self.fresh_frames.ready(st,msg.main_vehicle,age,now):
+            self.frame_pauses[-1]["fresh_at_s"] = round(st.sim_t,3)
+            self.fresh_frames = None
+            return None
+        self.trace.update(age_ms=round(age*1000,2),freshness_braking=True)
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE,brake=.055,steering=self.prev_steer),
+                          note="holding_for_fresh_forward_frames")
+
     def maneuver_evidence(self):
         base = super().maneuver_evidence()
         clean = lambda v: round(v,3) if math.isfinite(v) else None
@@ -221,6 +239,7 @@ class TwoRegimePass14(OvertakeTask):
             "min_rear_body_gap_m_when_laterally_overlapping":clean(self.min_rear),
             "min_rear_gap_during_merge_m":self.min_gap_at_merge,"maximum_center_lead_m":clean(self.max_lead),
             "last_veto":self.last_veto,"local_stop":self.halt_reason,"last_observation":self.trace,
+            "freshness_braking":self.frame_pauses,
             "public_road_end_m":getattr(self,"road_end",None),"sdk_deadline_s":self.deadline}
         return base
 
@@ -237,8 +256,10 @@ class TwoRegimePass14(OvertakeTask):
         self.clock_age = self.clock.observe(st.sim_t,now)
         if not all(map(math.isfinite,(st.x,st.y,st.yaw,st.v,st.a,dt,self.clock_age))) or dt <= 0:
             return self._hold(msg,st,"invalid_motion")
-        if self.clock_age > .16:
-            return self._hold(msg,st,"stale_sdk_frame")
+        if self.clock_age > .16 or self.fresh_frames is not None:
+            wait = self._wait_for_fresh_frames(msg,st,now,self.clock_age)
+            if wait is not None:
+                return wait
         if (abs(car.length-self.guard.body.length)>.005 or abs(car.width-self.guard.body.width)>.005
                 or not self.guard.legal_footprint(st)):
             return self._hold(msg,st,"current_footprint_unverified")
@@ -358,8 +379,10 @@ class TwoRegimePass14(OvertakeTask):
         if st.v > target+.22:
             thr = 0.
             brk = max(brk,min(.068,.012+.034*(st.v-target)))
-        if self.clock.observe(st.sim_t,time.monotonic()) > .16:
-            return self._hold(msg,st,"late_after_planning")
+        sent = time.monotonic()
+        send_age = self.clock.observe(st.sim_t,sent)
+        if send_age > .16:
+            return self._wait_for_fresh_frames(msg,st,sent,send_age)
         vc = VehicleControl(gear=GearMode.DRIVE,throttle=thr,brake=brk,steering=steer,
                             left_blinker_on=self.phase=="out",right_blinker_on=self.phase=="return")
         self.trace = {"phase":self.phase,"regime":self.driver.regime,"s_m":round(s,3),"e_m":round(e,3),

@@ -35,11 +35,13 @@ def capture_client(pid, dest):
         if owner.value == pid and user.IsWindowVisible(hwnd) and user.GetClientRect(hwnd,ctypes.byref(rect)):
             area = rect.right*rect.bottom
             if area > 640*320:
-                choices.append((area,hwnd))
+                title = ctypes.create_unicode_buffer(256)
+                user.GetWindowTextW(hwnd,title,255)
+                choices.append((title.value=="SmartCar",hwnd==user.GetForegroundWindow(),area,hwnd))
         return True
     user.EnumWindows(visit,0)
     if choices:
-        hwnd = max(choices)[1]
+        hwnd = max(choices)[-1]
         if user.GetForegroundWindow()==hwnd:
             rect,origin = wintypes.RECT(),wintypes.POINT(0,0)
             if not user.GetClientRect(hwnd,ctypes.byref(rect)) or not user.ClientToScreen(hwnd,ctypes.byref(origin)):
