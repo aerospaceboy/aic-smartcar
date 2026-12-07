@@ -1,0 +1,402 @@
+[
+  {
+    "id": "223743",
+    "archive": "logs/park22-research/20261207-223742-505780/runs/223743_pingxingchedaoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "5c77a62dd43cf1932a4a0b831bc9139bab56e4c1",
+    "source_set_sha256": "59748a4c406dce108d8e3abd1bec9cc269dfe55f05b37ddc1cc070423eac3fe4",
+    "source_file_count": 37,
+    "invocation": [
+      "--scene",
+      "pingxingchedaoboche",
+      "--task",
+      "park-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park22-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK22": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+      "files": 230,
+      "installed_bytes": 407531220
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 119.886,
+    "approach_seconds": 23.25,
+    "approach_direct_pedal_switches": 0,
+    "acceleration_min": -3.9293,
+    "acceleration_max": 4.31372,
+    "accel_excess_frames": 0,
+    "final_parking_feedback_s": 4.223,
+    "strict_zero_speed_accel_parking_feedback_s": 3.381,
+    "original_window_sha256": "4d9bd08e481be498d733a077d9965acde5e94deb3f1b8283abc93faa2fb4f3c6",
+    "raw_motion_sha256": "e1fa39c2d7579d20b1237b4393935d1c2fc4f974dbcb44e4b05b00642ed6dd63",
+    "summary_sha256": "cc7504e68e6b3c619488e358d3bbb35a0bf0dbd82752099f2619f020982db616",
+    "acceptance": {
+      "position_error_m": 0.161,
+      "heading_error_deg": 0.02,
+      "footprint_margin_m": 0.009,
+      "min_obstacle_clearance_m": 0.224,
+      "hold_s": 4.156,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "joined_forward_lead": {
+        "t_s": 40.28095,
+        "speed_mps": 0.42,
+        "joint_error_m": 0.17598904690513084
+      },
+      "slope_cusp_transitions": [
+        {
+          "segment": 2,
+          "requested_t_s": 44.699,
+          "position_error_m": 0.019,
+          "heading_error_deg": 0.0,
+          "parking_feedback_t_s": 44.733,
+          "released_t_s": 44.9
+        },
+        {
+          "segment": 4,
+          "requested_t_s": 110.709,
+          "position_error_m": 0.078,
+          "heading_error_deg": -0.917,
+          "parking_feedback_t_s": 110.742,
+          "released_t_s": 110.91
+        }
+      ],
+      "seat_alignment": {
+        "station_m": 7.567007610263733,
+        "lateral_m": 0.00434310444108485,
+        "curvature_bias_m_inv": 0.007349713638360627,
+        "heading_error_deg": 0.29372513360683644
+      }
+    }
+  },
+  {
+    "id": "224053",
+    "archive": "logs/park22-research/20261207-224052-701377/runs/224053_pingxingchedaoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "5c77a62dd43cf1932a4a0b831bc9139bab56e4c1",
+    "source_set_sha256": "59748a4c406dce108d8e3abd1bec9cc269dfe55f05b37ddc1cc070423eac3fe4",
+    "source_file_count": 37,
+    "invocation": [
+      "--scene",
+      "pingxingchedaoboche",
+      "--task",
+      "park-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park22-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK22": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+      "files": 230,
+      "installed_bytes": 407531220
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 117.827,
+    "approach_seconds": 23.251,
+    "approach_direct_pedal_switches": 0,
+    "acceleration_min": -3.81242,
+    "acceleration_max": 5.04009,
+    "accel_excess_frames": 1,
+    "final_parking_feedback_s": 4.414,
+    "strict_zero_speed_accel_parking_feedback_s": 3.578,
+    "original_window_sha256": "7d5558c3e6a9e63c021f127a000177141c517960441d5dbf840be781c5df3db4",
+    "raw_motion_sha256": "afb2ec1092c93cab2fcca67facaf56e9d743c8f65965fbf6fd848c2e525ca098",
+    "summary_sha256": "b3077d76b0e0c166885de81237b533a87190514bce2ed30d471a76843130a9a0",
+    "acceptance": {
+      "position_error_m": 0.162,
+      "heading_error_deg": 0.02,
+      "footprint_margin_m": 0.007,
+      "min_obstacle_clearance_m": 0.22,
+      "hold_s": 4.381,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "joined_forward_lead": {
+        "t_s": 40.40253,
+        "speed_mps": 0.441,
+        "joint_error_m": 0.1679887410839164
+      },
+      "slope_cusp_transitions": [
+        {
+          "segment": 2,
+          "requested_t_s": 44.814,
+          "position_error_m": 0.012,
+          "heading_error_deg": 0.0,
+          "parking_feedback_t_s": 44.847,
+          "released_t_s": 45.015
+        },
+        {
+          "segment": 4,
+          "requested_t_s": 108.494,
+          "position_error_m": 0.089,
+          "heading_error_deg": -0.995,
+          "parking_feedback_t_s": 108.527,
+          "released_t_s": 108.695
+        }
+      ],
+      "seat_alignment": {
+        "station_m": 7.566991640131296,
+        "lateral_m": 0.004266485630948687,
+        "curvature_bias_m_inv": 0.008691291097046453,
+        "heading_error_deg": 0.29777604616821074
+      }
+    }
+  },
+  {
+    "id": "224324",
+    "archive": "logs/park22-research/20261207-224323-321065/runs/224324_pingxingchedaoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "5c77a62dd43cf1932a4a0b831bc9139bab56e4c1",
+    "source_set_sha256": "59748a4c406dce108d8e3abd1bec9cc269dfe55f05b37ddc1cc070423eac3fe4",
+    "source_file_count": 37,
+    "invocation": [
+      "--scene",
+      "pingxingchedaoboche",
+      "--task",
+      "park-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park22-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK22": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+      "files": 230,
+      "installed_bytes": 407531220
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 118.894,
+    "approach_seconds": 23.231,
+    "approach_direct_pedal_switches": 0,
+    "acceleration_min": -3.81093,
+    "acceleration_max": 5.06541,
+    "accel_excess_frames": 1,
+    "final_parking_feedback_s": 4.481,
+    "strict_zero_speed_accel_parking_feedback_s": 3.645,
+    "original_window_sha256": "0b9f79f3ec62126a118e404a1676c4ed17eca584b5e0b3ba9784510243e8740f",
+    "raw_motion_sha256": "44d6c42486e762f7b1f87e79cc4128dc301da9e4ed324039395923ab374b3e1b",
+    "summary_sha256": "5b91fe2f2c51aa4101ec7c329342b3506fa4b8f397914fc5ce7c8a39cd8f430b",
+    "acceptance": {
+      "position_error_m": 0.162,
+      "heading_error_deg": 0.08,
+      "footprint_margin_m": 0.001,
+      "min_obstacle_clearance_m": 0.229,
+      "hold_s": 4.414,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "joined_forward_lead": {
+        "t_s": 40.3037033,
+        "speed_mps": 0.503,
+        "joint_error_m": 0.17098915176730908
+      },
+      "slope_cusp_transitions": [
+        {
+          "segment": 2,
+          "requested_t_s": 44.756,
+          "position_error_m": 0.004,
+          "heading_error_deg": 0.0,
+          "parking_feedback_t_s": 44.789,
+          "released_t_s": 44.958
+        },
+        {
+          "segment": 4,
+          "requested_t_s": 109.494,
+          "position_error_m": 0.077,
+          "heading_error_deg": -0.915,
+          "parking_feedback_t_s": 109.528,
+          "released_t_s": 109.696
+        }
+      ],
+      "seat_alignment": {
+        "station_m": 7.56700532492712,
+        "lateral_m": 0.002811733447952636,
+        "curvature_bias_m_inv": 0.007969547487886534,
+        "heading_error_deg": 0.3147232857849035
+      }
+    }
+  },
+  {
+    "id": "224556",
+    "archive": "logs/park22-research/20261207-224555-708951/runs/224556_pingxingchedaoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "5c77a62dd43cf1932a4a0b831bc9139bab56e4c1",
+    "source_set_sha256": "59748a4c406dce108d8e3abd1bec9cc269dfe55f05b37ddc1cc070423eac3fe4",
+    "source_file_count": 37,
+    "invocation": [
+      "--scene",
+      "pingxingchedaoboche",
+      "--task",
+      "park-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park22-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK22": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+      "files": 230,
+      "installed_bytes": 407531220
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 118.884,
+    "approach_seconds": 23.283,
+    "approach_direct_pedal_switches": 0,
+    "acceleration_min": -3.81136,
+    "acceleration_max": 4.88983,
+    "accel_excess_frames": 0,
+    "final_parking_feedback_s": 4.35,
+    "strict_zero_speed_accel_parking_feedback_s": 3.515,
+    "original_window_sha256": "1ef302e531e6bc08a578a436244576abe221de4e534ddfe5adde1839dda69d01",
+    "raw_motion_sha256": "3b345a6669656c59bbedd896f2e5eae61d562d8dcb4dd02eb4449e4a9e4d8148",
+    "summary_sha256": "47fc4c0da80621468f3151e7073505ce79ec889b53d6d2be3c9668822eaa2a79",
+    "acceptance": {
+      "position_error_m": 0.158,
+      "heading_error_deg": 0.01,
+      "footprint_margin_m": 0.008,
+      "min_obstacle_clearance_m": 0.224,
+      "hold_s": 4.283,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "joined_forward_lead": {
+        "t_s": 40.278595,
+        "speed_mps": 0.469,
+        "joint_error_m": 0.17698898650721154
+      },
+      "slope_cusp_transitions": [
+        {
+          "segment": 2,
+          "requested_t_s": 44.599,
+          "position_error_m": 0.024,
+          "heading_error_deg": 0.0,
+          "parking_feedback_t_s": 44.633,
+          "released_t_s": 44.8
+        },
+        {
+          "segment": 4,
+          "requested_t_s": 109.545,
+          "position_error_m": 0.055,
+          "heading_error_deg": -0.788,
+          "parking_feedback_t_s": 109.578,
+          "released_t_s": 109.745
+        }
+      ],
+      "seat_alignment": {
+        "station_m": 7.566984325931428,
+        "lateral_m": 0.004129756345209417,
+        "curvature_bias_m_inv": 0.007372348841640593,
+        "heading_error_deg": 0.3798339447268011
+      }
+    }
+  }
+]
