@@ -178,6 +178,9 @@ class NonlinearHighSpeedController:
                 return (0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2), 0.0
 
         # Regime == "gear2": smooth linear + integral cruise tracking
+        if self.pulse_smoothing and raw_a_mps2 > 2.2:
+            # Let residual shift-engagement acceleration tail settle before adding pedal torque
+            return 0.0, 0.0
         if err < -self.brake_deadband_mps:
             self.i_trim = max(-0.008, self.i_trim - 0.04 * dt_c)
             brk = min(SERVICE_BRAKE_MAX, (-err - self.brake_deadband_mps) * self.kp_brake)
