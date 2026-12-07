@@ -494,13 +494,16 @@ class HighSpeedCruiseTrial:
 
         if self.phase == "waiting_baseline":
             if st.sim_t - self.first_seen_t > 40.0:
+                self.phase = "service_stop"
+                self.service_stop_started_t = st.sim_t
                 self.stop("no_qualified_baseline_entry", emergency=False)
-                return None
+                self.command_thr = 0.0
+                return 0.0, 0.02
             qualifies = (
                 not reason
                 and not approaching_end
-                and 0.0 < raw_dt <= MAX_TELEMETRY_DT_S
-                and frame_age_s <= 0.10
+                and 0.0 < raw_dt <= 0.065
+                and frame_age_s <= MAX_TELEMETRY_DT_S
                 and permitted_mps >= 7.5
                 and 4.66 <= st.v <= 4.90
                 and abs(raw_a) <= 0.45
