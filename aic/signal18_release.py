@@ -17,6 +17,53 @@ class SignalRelease18Task(SignalRelease25Task):
     title = "18 十字路口通行 · 灯态确认与出口净空"
     witness_type = Junction18Witness
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.plateau_above_since = None
+        self.rear_clearance = None
+        self.first_non_green_after_entry = None
+
+    def _drive(self, st, dt, v_target):
+        # A measured speed slightly above the lower-ratio plateau used to
+        # prevent the calibrated controller from even inspecting the shift.
+        # Confirm the response over multiple frames, then use the existing
+        # low-torque probe and upper-ratio confirmation.
+        near_ceiling = (self.starting and self.launch.ready and self.power.regime == "gear1"
+                        and self.frame_age <= .075 and v_target > 5.2
+                        and 4.88 <= st.v <= 5.12 and -.9 <= st.a <= .50
+                        and self.body.brake < .010)
+        if near_ceiling:
+            if self.plateau_above_since is None:
+                self.plateau_above_since = st.sim_t
+            elif st.sim_t - self.plateau_above_since >= .12:
+                self.power.regime = "gear2"
+                self.upper_confirmed = False
+        else:
+            self.plateau_above_since = None
+        return super()._drive(st, dt, v_target)
+
+    def step_with_camera(self, msg, st, dt, frames):
+        output = super().step_with_camera(msg, st, dt, frames)
+        if self.cross is not None and self.pending is not None:
+            phase = self.pending[0]["phase"]
+            rear = st.s - msg.main_vehicle.length / 2
+            if self.first_non_green_after_entry is None and phase != "GREEN":
+                self.first_non_green_after_entry = {"t": st.sim_t, "phase": phase,
+                                                    "rear_m": rear, "last_cross_lane_edge_m": self.conflict_end}
+            if self.rear_clearance is None and rear >= self.conflict_end:
+                self.rear_clearance = {"t": st.sim_t, "phase": phase, "rear_m": rear,
+                                       "last_cross_lane_edge_m": self.conflict_end}
+        return output
+
+    @property
+    def acceptance(self):
+        result = super().acceptance
+        result["signal18_release"].update(
+            rear_clearance=self.rear_clearance,
+            first_non_green_after_entry=self.first_non_green_after_entry,
+        )
+        return result
+
     def _receiving_speed(self, speed):
         return min(speed, 3.6)
 
