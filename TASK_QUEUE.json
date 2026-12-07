@@ -2877,7 +2877,7 @@
   "autonomous_training": {
     "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "d0dccc7",
+    "supervisor_checkpoint": "06c0ce5",
     "ordered_ids": [
       "01",
       "02",
@@ -2940,13 +2940,13 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "21",
+    "active_scene": "24",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "22",
+    "next_ready_scene": "07",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",
@@ -2970,7 +2970,15 @@
     "roundabout13_stable_tag": "train-13-continuous-stable-110-213020",
     "roundabout13_evidence": "docs/ROUNDABOUT13_VALIDATION.md",
     "park21_candidate": "e87cb89",
-    "latest_machine_basic_subtotal": 3410,
+    "park24_candidate": "c876ed6",
+    "park24_best_machine_score": 210,
+    "park24_best_revision": "0312f23abb411a46a4c233f25a2a5186050c1e75",
+    "park24_best_runs": ["011239", "011756"],
+    "park24_provisional_tag": "train-24-candidate-210-011756",
+    "park24_stability_pending": true,
+    "park24_hold_evidence_pending": true,
+    "park24_evidence": "docs/park24-provisional-evidence.json",
+    "latest_machine_basic_subtotal": 3440,
     "latest_machine_basic_verified": 24
   }
 }

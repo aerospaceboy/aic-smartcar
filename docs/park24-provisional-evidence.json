@@ -1,0 +1,350 @@
+[
+  {
+    "id": "011239",
+    "archive": "logs/park24-research/20261208-011237-985192/runs/011239_xiepoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "0312f23abb411a46a4c233f25a2a5186050c1e75",
+    "source_set_sha256": "3899f44b6df23cd2ac3beb6eed17665803edae1b429c4a2a737f5ae06a42a4f2",
+    "source_file_count": 38,
+    "invocation": [
+      "--scene",
+      "xiepoboche",
+      "--task",
+      "park-slope-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park24-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK24": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "734a47ab3d258a29b79686fe758274ddf96d1814840e8e87734942f37fc7ff33",
+      "files": 230,
+      "installed_bytes": 400175984
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 171.714,
+    "approach_seconds": 32.383,
+    "approach_direct_pedal_switches": 1,
+    "acceleration_min": -4.25862,
+    "acceleration_max": 4.83295,
+    "accel_excess_frames": 0,
+    "final_parking_feedback_s": 3.345,
+    "strict_zero_to_stream_end_s": 0.0,
+    "longest_strict_zero_in_parking_s": 0.0,
+    "original_window_sha256": "cb615908d3d55eacbc1531a4773b6f14a27714dbd9d2324fbe43ea8258ee6bb9",
+    "raw_motion_sha256": "129ae2e02b39c4331eee9e83b6adf6e11ef9663852efe3e7f6a8f93be805802d",
+    "summary_sha256": "4059a3b8eb61276dc1b11c48ffde84b3b58db8aa31d1a6d5bebc6e1162f027b4",
+    "acceptance": {
+      "position_error_m": 0.2,
+      "heading_error_deg": 0.33,
+      "footprint_margin_m": 0.128,
+      "min_obstacle_clearance_m": 0.753,
+      "hold_s": 3.78,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "slope_cusp_transitions": [
+        {
+          "segment": 1,
+          "requested_t_s": 146.331,
+          "position_error_m": 0.019,
+          "heading_error_deg": 0.001,
+          "neutral_feedback_t_s": 146.365,
+          "released_t_s": 146.769
+        },
+        {
+          "segment": 3,
+          "requested_t_s": 161.132,
+          "position_error_m": 0.053,
+          "heading_error_deg": 0.307,
+          "neutral_feedback_t_s": 161.266,
+          "released_t_s": 161.566
+        }
+      ],
+      "terminal_neutral_quiet_s": 0.3006290000000149,
+      "checked_segments_before_join": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 16.672,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.27,
+            11.132,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -5.54,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 4.25,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.54,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -9.79,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 9.32,
+          "length_m": 7.172,
+          "curvature_per_m": -0.1072961373390558,
+          "start_pose": [
+            -6.269999999999999,
+            -9.79,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.895939953810622,
+            -3.305251732101615,
+            -0.8012792792143753
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 4.061,
+          "length_m": 3.125,
+          "curvature_per_m": 0.2462748479563109,
+          "start_pose": [
+            -8.895939953810622,
+            -3.305251732101615,
+            -0.8012792792143753
+          ],
+          "end_pose": [
+            -10.04,
+            -0.47999999999999987,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 0.91,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -10.04,
+            -0.47999999999999987,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -10.04,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ],
+      "observed_grade": 0.17821619139560538
+    }
+  },
+  {
+    "id": "011756",
+    "archive": "logs/park24-research/20261208-011754-884932/runs/011756_xiepoboche_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "0312f23abb411a46a4c233f25a2a5186050c1e75",
+    "source_set_sha256": "3899f44b6df23cd2ac3beb6eed17665803edae1b429c4a2a737f5ae06a42a4f2",
+    "source_file_count": 38,
+    "invocation": [
+      "--scene",
+      "xiepoboche",
+      "--task",
+      "park-slope-parallel-adjust",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "park24-service",
+      "--timeout",
+      "200.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.0165",
+      "--v-cruise",
+      "0.8",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_PARK24": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "scene_manifest": {
+      "tree_sha256": "734a47ab3d258a29b79686fe758274ddf96d1814840e8e87734942f37fc7ff33",
+      "files": 230,
+      "installed_bytes": 400175984
+    },
+    "sdk_event": "platform_end",
+    "task_time_s": 173.217,
+    "approach_seconds": 31.752,
+    "approach_direct_pedal_switches": 1,
+    "acceleration_min": -4.23005,
+    "acceleration_max": 4.85291,
+    "accel_excess_frames": 0,
+    "final_parking_feedback_s": 3.078,
+    "strict_zero_to_stream_end_s": 0.0,
+    "longest_strict_zero_in_parking_s": 0.0,
+    "original_window_sha256": "57e8bf2c3c1f7c7285f8afc033688228b08c1f1728e1a5c5dc8cadf4a67f2069",
+    "raw_motion_sha256": "5931ad2ec65af9e079de1b077ee182cb8e3d24503a731973839d6ca56123b4e0",
+    "summary_sha256": "37e7f2f1b7728fc08289b21c9d7bdf11ed79a95beae0066c7e8b2d5b50537511",
+    "acceptance": {
+      "position_error_m": 0.153,
+      "heading_error_deg": 0.36,
+      "footprint_margin_m": 0.127,
+      "min_obstacle_clearance_m": 0.752,
+      "hold_s": 3.516,
+      "complete": false,
+      "full_footprint_line_overlap_frames": {},
+      "slope_cusp_transitions": [
+        {
+          "segment": 1,
+          "requested_t_s": 147.556,
+          "position_error_m": 0.024,
+          "heading_error_deg": 0.001,
+          "neutral_feedback_t_s": 147.59,
+          "released_t_s": 147.992
+        },
+        {
+          "segment": 3,
+          "requested_t_s": 162.368,
+          "position_error_m": 0.055,
+          "heading_error_deg": 0.34,
+          "neutral_feedback_t_s": 162.502,
+          "released_t_s": 162.804
+        }
+      ],
+      "terminal_neutral_quiet_s": 0.3037869999999998,
+      "checked_segments_before_join": [
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 16.856,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.27,
+            11.315999999999999,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -5.540000000000002,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 4.25,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -6.269999999999999,
+            -5.540000000000002,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -6.269999999999999,
+            -9.790000000000003,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 9.32,
+          "length_m": 7.172,
+          "curvature_per_m": -0.1072961373390558,
+          "start_pose": [
+            -6.269999999999999,
+            -9.790000000000003,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -8.895939953810622,
+            -3.3052517321016204,
+            -0.8012792792143753
+          ]
+        },
+        {
+          "gear": "R",
+          "radius_m": 4.061,
+          "length_m": 3.125,
+          "curvature_per_m": 0.24627484795631033,
+          "start_pose": [
+            -8.895939953810622,
+            -3.3052517321016204,
+            -0.8012792792143753
+          ],
+          "end_pose": [
+            -10.04,
+            -0.47999999999999987,
+            -1.5707963267948966
+          ]
+        },
+        {
+          "gear": "D",
+          "radius_m": null,
+          "length_m": 0.91,
+          "curvature_per_m": 0.0,
+          "start_pose": [
+            -10.04,
+            -0.47999999999999987,
+            -1.5707963267948966
+          ],
+          "end_pose": [
+            -10.04,
+            -1.39,
+            -1.5707963267948966
+          ]
+        }
+      ],
+      "observed_grade": 0.17788509930040627
+    }
+  }
+]
