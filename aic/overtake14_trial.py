@@ -27,11 +27,35 @@ class LateralPath:
         slope = (self.last - self.first) * 30 * u**2 * (1-u)**2 / self.length
         return self.first + (self.last - self.first) * shape, math.atan(slope)
 
+    def curve_speed(self, s):
+        u = max(0., min(1., (s-self.start)/self.length))
+        _, angle = self.at(s)
+        curvature = abs(60*u*(1-u)*(1-2*u)*(self.last-self.first)/self.length**2)*math.cos(angle)**3
+        return math.sqrt(3.65/max(1.e-6,curvature))
+
+    def preview_speed(self, s, cap):
+        for i in range(18):
+            ds = i*.65
+            cap = min(cap,math.sqrt(self.curve_speed(s+ds)**2+2*2.6*ds))
+        return cap
+
 
 def safe_following_room(rear_speed, front_speed):
     rear, front = max(0., rear_speed), max(0., front_speed)
     # Reserve the reaction travel and the difference in stopping distances.
     return LANE_GAP_BUFFER_M + max(0., .55*rear + rear**2/4.6 - front**2/8.)
+
+
+def occupied_span(corners, low, high):
+    """Longitudinal extent of the actual body inside the other road user's lateral strip."""
+    points = [x for x,y in corners if low <= y <= high]
+    for (ax,ay),(bx,by) in zip(corners,corners[1:]+corners[:1]):
+        if ay == by:
+            continue
+        for edge in (low,high):
+            if min(ay,by) < edge < max(ay,by):
+                points.append(ax+(bx-ax)*(edge-ay)/(by-ay))
+    return (min(points),max(points)) if points else None
 
 
 class TwoRegimePass14(OvertakeTask):
@@ -130,26 +154,38 @@ class TwoRegimePass14(OvertakeTask):
             elif i:
                 old = velocity
                 ds_step = distance/steps
-                if old < speed:
-                    velocity = min(speed, math.sqrt(old*old + 2*1.8*ds_step))
+                step_speed = min(speed,plan.curve_speed(sample_s))
+                if old < step_speed:
+                    velocity = min(step_speed, math.sqrt(old*old + 2*1.8*ds_step))
                 else:
-                    velocity = max(speed, math.sqrt(max(0.,old*old-2*2.3*ds_step)))
+                    velocity = max(step_speed, math.sqrt(max(0.,old*old-2*2.3*ds_step)))
                 t += 2*ds_step/max(.3,velocity+old)
             for obj in traffic:
                 lateral_margin = .24 + min(.25,.045*t)
-                if abs(obj.offset+obj.lateral_speed*t-lateral) > obj.half_width+hy+lateral_margin:
+                other_e = obj.offset+obj.lateral_speed*t
+                if abs(other_e-lateral) > obj.half_width+hy+lateral_margin:
+                    continue
+                strip = occupied_span(body.corners(ds,lateral,angle),
+                                     other_e-obj.half_width-lateral_margin,other_e+obj.half_width+lateral_margin)
+                if strip is None:
                     continue
                 travel = obj.speed*t
                 if braking and obj.gap>0 and obj.speed>0:
                     tb = min(t,obj.speed/4.)
                     travel = obj.speed*tb-2.*tb**2
+                elif braking and obj.gap<=0 and obj.speed>0:
+                    reaction = min(.55,t)
+                    tb = min(t-reaction,obj.speed/2.3)
+                    travel = obj.speed*(reaction+tb)-1.15*tb**2
                 delta = obj.gap + travel - ds
-                if braking and delta>=0:
+                if braking:
                     room = LANE_GAP_BUFFER_M
                 else:
                     room = safe_following_room(velocity,obj.speed) if delta >= 0 else safe_following_room(obj.speed,velocity)
                 uncertainty = .18+min(.5,.055*t)
-                if abs(delta) < hx + obj.half_length + room + uncertainty:
+                other_s = obj.gap+travel
+                space = max(other_s-obj.half_length-strip[1],strip[0]-other_s-obj.half_length)
+                if space < room + uncertainty:
                     return "dynamic_following_distance"
         return None
 
@@ -263,7 +299,9 @@ class TwoRegimePass14(OvertakeTask):
             self.last_search = st.sim_t
             if (self.phase == "home" and st.v>=2.0 and leader.gap > hx+leader.half_length
                     and abs(leader.offset-self.home)+leader.half_width <= self.graph.lanes[self.home_lane]["width"]/2):
-                path = LateralPath(s+3., max(17.,2.4*st.v), e,self.left)
+                # Fully occupy the passing lane, with tracking room on the dashed side.
+                pass_e = (self.home+self.left)/2+car.width/2+.22
+                path = LateralPath(s+3., max(17.,2.4*st.v), e,pass_e)
                 reason = self._sweep(path,st,s,e,traffic,cap,path.length+5.,map_check=True)
                 if reason is None:
                     self.plan = path
@@ -271,8 +309,10 @@ class TwoRegimePass14(OvertakeTask):
                 else:
                     self.last_veto = reason
             if self.phase == "pass":
-                length = min(max(15.,2.7*max(st.v,1.)), remain-1.1)
-                if length >= 11.:
+                length = min(max(14.,2.7*max(st.v,1.)), remain-.7)
+                # A tight return is allowed only at a compatible speed and heading.
+                min_length = max(10.2,1.4*max(st.v,1.))
+                if length >= min_length:
                     path = LateralPath(s,length,e,self.finish_e)
                     reason = self._sweep(path,st,s,e,traffic,max(2.,st.v),length+1.,map_check=True)
                     # A faster ego must actually finish in front of the selected target.
@@ -288,9 +328,12 @@ class TwoRegimePass14(OvertakeTask):
         if self._returned and remain <= .15:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING) if abs(st.v)<.06 else
                               VehicleControl(gear=GearMode.DRIVE,brake=.055),note="completed_waiting_for_sdk")
-        end_room = max(0.,remain-(.1 if self._returned else 1.)-.28*max(0.,st.v))
-        target = min(cap, math.sqrt(2*2.25*end_room),
-                     math.sqrt(2*2.25*max(0.,self.road_end-s-hx-.3-.28*max(0.,st.v))))
+        road_room = max(0.,self.road_end-s-hx-.3-.28*max(0.,st.v))
+        # A verified return can cross the published original-lane checkpoint in motion.
+        # Service braking remains available on the finite public road beyond it.
+        end_room = road_room if self.phase in ("return","finish") else max(0.,remain-1.-.28*max(0.,st.v))
+        target = min(cap, math.sqrt(2*2.25*min(end_room,road_room)))
+        target = self.plan.preview_speed(s,target)
         if self.phase == "home" and leader is None:
             target = min(target,3.)
         if remain < 2. and not self._returned:

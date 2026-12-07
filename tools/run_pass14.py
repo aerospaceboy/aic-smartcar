@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from PIL import ImageGrab
+from PIL import ImageGrab, ImageStat
 from run_l4_settlement_research import foreground_process_reader, scene_escape_monitor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,9 +20,12 @@ SCENE = "zuocechedaochaoche"
 
 def capture_client(pid, dest):
     user = ctypes.WinDLL("user32",use_last_error=True)
+    user.SetProcessDPIAware()
+    user.GetForegroundWindow.restype = wintypes.HWND
     user.GetWindowThreadProcessId.argtypes = (wintypes.HWND,ctypes.POINTER(wintypes.DWORD))
     user.IsWindowVisible.argtypes = (wintypes.HWND,)
     user.GetClientRect.argtypes = (wintypes.HWND,ctypes.POINTER(wintypes.RECT))
+    user.ClientToScreen.argtypes = (wintypes.HWND,ctypes.POINTER(wintypes.POINT))
     choices = []
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL,wintypes.HWND,wintypes.LPARAM)
     @callback_type
@@ -36,8 +39,19 @@ def capture_client(pid, dest):
         return True
     user.EnumWindows(visit,0)
     if choices:
-        ImageGrab.grab(window=max(choices)[1]).save(dest)
-        return True
+        hwnd = max(choices)[1]
+        if user.GetForegroundWindow()==hwnd:
+            rect,origin = wintypes.RECT(),wintypes.POINT(0,0)
+            if not user.GetClientRect(hwnd,ctypes.byref(rect)) or not user.ClientToScreen(hwnd,ctypes.byref(origin)):
+                return False
+            im = ImageGrab.grab(bbox=(origin.x,origin.y,origin.x+rect.right,origin.y+rect.bottom),all_screens=True)
+            if user.GetForegroundWindow()!=hwnd:
+                return False
+        else:
+            im = ImageGrab.grab(window=hwnd)
+        if max(ImageStat.Stat(im.convert("RGB")).stddev)>3.:
+            im.save(dest)
+            return True
     return False
 
 
