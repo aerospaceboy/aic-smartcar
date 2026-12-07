@@ -9,6 +9,7 @@ from metacar import GearMode, VehicleControl
 from .high_speed_cruise import ContinuousEchoFreshness, NonlinearHighSpeedController
 from .l4_clean_turn_trial import FrameBacklog, RollingFreshness
 from .l4_forward_envelope import ForwardEnvelope
+from .longitudinal import LongitudinalController
 from .overtake_task import LANE_GAP_BUFFER_M, PHYSICAL_TYPES, OvertakeTask, _project, _within_lane_extent
 from .parking_plan import VehicleFootprint
 from .tasks import TaskOutput, read_speed_limit
@@ -70,11 +71,13 @@ class TwoRegimePass14(OvertakeTask):
 
     def __init__(self, path, goal, sp, *, static):
         super().__init__(path, goal, sp, static=static, review_footprints=True)
+        self.ctrl.lon = LongitudinalController(v_cruise=sp.v_cruise,a_lim=2.25)
         self.static = static
         self.driver = NonlinearHighSpeedController(pulse_smoothing=True,max_pedal_g2=.085)
         self.launch_complete = False
         self.launch_pedal = 0.
         self.launch_release = False
+        self.release_time = None
         self.shift_probe_start = None
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
@@ -118,7 +121,8 @@ class TwoRegimePass14(OvertakeTask):
                       self.left+self.graph.lanes[self.left_lane]["width"]/2)
         self.road_end = min(self._se(*self.graph.lane_path(i).pts[-1])[0] for i in (self.home_lane,self.left_lane))
         self.guard = ForwardEnvelope(self.static, VehicleFootprint(car.length,car.width))
-        self.plan = LateralPath(st.s, 1., self.home, self.home)
+        initial_e = self._se(st.x,st.y)[1]
+        self.plan = LateralPath(st.s, 1., initial_e, initial_e)
         return None
 
     def _se(self, x, y):
@@ -248,21 +252,26 @@ class TwoRegimePass14(OvertakeTask):
 
     def _launch(self, st, car, dt):
         """Meter breakaway, remove torque as soon as rolling, then build up to first gear."""
-        if st.sim_t < .10:
+        if st.sim_t < .065:
             return 0.,0.
         dt = min(.055,dt)
-        if st.v > .018 and not self.launch_release:
+        if st.v > .012 and st.a>.36 and not self.launch_release:
             self.launch_release = True
+            self.release_time = st.sim_t
+            self.launch_pedal = 0.
+        if self.release_time is not None and st.sim_t-self.release_time < .19:
+            # Measured release torque lasts about five frames even at zero throttle.
+            # A short mutually exclusive service-brake command absorbs that impulse.
+            return 0.,.026 if st.v>.025 and st.a>.3 else 0.
         if not self.launch_release:
-            ceiling = min(.012,.004+.0016*max(0.,st.sim_t-.40))
-            self.launch_pedal = min(ceiling,self.launch_pedal+.024*dt)
-        elif st.a>.85:
-            # Wheel torque persists for several echoed frames. Back off at onset;
-            # a full lift followed by a steep ramp re-engages the clutch each time.
-            self.launch_pedal = max(.002,self.launch_pedal-dt*(.004 if st.a < 2. else .022))
+            ceiling = min(.012,.006+.0016*max(0.,st.sim_t-.45))
+            self.launch_pedal = min(ceiling,self.launch_pedal+.048*dt)
+        elif st.a>2.2:
+            self.launch_pedal = max(.002,self.launch_pedal-dt*(.008 if st.a<3.1 else .029))
         else:
-            self.launch_pedal = min(.023,self.launch_pedal+dt*.0065)
-        if st.v>=3.4:
+            ceiling = min(.014,.0058+.0022*max(0.,st.v))
+            self.launch_pedal = min(ceiling,self.launch_pedal+dt*.012)
+        if st.v>=2.55:
             self.launch_complete = True
             self.ctrl.lon._launched = True
             self.ctrl.lon.thr = min(self.launch_pedal,car.throttle)
