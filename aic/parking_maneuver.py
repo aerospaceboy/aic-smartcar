@@ -531,6 +531,9 @@ class StationaryParkingManeuver(ParkingManeuver):
     def _pause_before_search(self, msg, st):
         return False
 
+    def _staging_needs_braking(self, car, st):
+        return abs(st.v) >= 0.06 or car.throttle > 0.002
+
     def _staging_hold_command(self):
         return VehicleControl(gear=GearMode.PARKING)
 
@@ -586,7 +589,7 @@ class StationaryParkingManeuver(ParkingManeuver):
         if self.slot is not None:
             self._measure(st, footprint, pose, clearance)
 
-        if speed >= 0.06 or car.throttle > 0.002:
+        if self._staging_needs_braking(car, st):
             self.parked_for = 0.0
             evidence["brake_frames_commanded"] += 1
             self.note = "停稳取证：连续发送制动，等待速度与执行器反馈"

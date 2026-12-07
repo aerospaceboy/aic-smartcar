@@ -35,6 +35,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.reverse_start = None
         self.hill_start = None
         self.hill_pressure = 0.0
+        self.hill_torque_since = None
 
     def step(self, st, car, dt, target):
         grade = self.grade.value
@@ -68,14 +69,19 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.filtered_incline_a = st.a
         if self.hill_start is None and car.brake >= 0.065 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
-            self.hill_pressure = min(0.115, car.brake)
+            self.hill_pressure = min(0.17, car.brake)
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Stationary hill hold only. Establish uphill torque before releasing
             # service pressure, then return to exclusive pedal commands.
             torque = clip(holding + 0.0008, 0.0, 0.021)
-            if car.throttle >= torque - 0.001 or st.v >= 0.035:
-                self.hill_pressure = max(0.0, self.hill_pressure - 0.30 * dt)
-            if st.sim_t - self.hill_start >= 0.85 and self.hill_pressure > 0.0:
+            if car.throttle >= torque - 0.001:
+                if self.hill_torque_since is None:
+                    self.hill_torque_since = st.sim_t
+                if st.sim_t - self.hill_torque_since >= 0.15:
+                    self.hill_pressure = max(0.0, self.hill_pressure - 0.46 * dt)
+            else:
+                self.hill_torque_since = None
+            if st.sim_t - self.hill_start >= 0.95 and self.hill_pressure > 0.0:
                 self.rollback = (st.sim_t, st.v, 0.0)
                 return 0.0, 0.12
             self.pedal = torque
@@ -98,13 +104,39 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
+        self.staging_hold_since = None
+        self.rest_pose = None
+
+    def _staging_needs_braking(self, car, st):
+        if self.staging_hold_since is None and abs(st.v) <= 0.14 and car.throttle <= 0.002:
+            self.staging_hold_since = st.sim_t
+        return self.staging_hold_since is None
 
     def _staging_hold_command(self):
-        return VehicleControl(gear=GearMode.DRIVE, brake=0.11)
+        return VehicleControl(gear=GearMode.DRIVE, brake=0.17)
 
     def _staging_hold_confirmed(self, car, st):
-        return (car.gear == GearMode.DRIVE and car.brake >= 0.10 and car.throttle <= 0.002
-                and abs(st.v) <= 0.025 and abs(st.a) <= 0.20)
+        # Wheel speed can oscillate at rest on the slope. Require displacement,
+        # wheel speed and the service-brake acknowledgement to agree.
+        if car.gear != GearMode.DRIVE or car.brake < 0.15 or car.throttle > 0.002 or abs(st.v) > 0.075:
+            self.rest_pose = None
+        elif self.rest_pose is None or math.dist(self.rest_pose[:2], (st.x, st.y)) > 0.006:
+            self.rest_pose = (st.x, st.y, st.sim_t)
+        return self.rest_pose is not None and st.sim_t - self.rest_pose[2] >= 0.35
+
+    def _pause_before_search(self, msg, st):
+        return False
+
+    def step(self, msg, st, dt, goal):
+        control, done = super().step(msg, st, dt, goal)
+        if control is not None and control.gear == GearMode.DRIVE and control.brake >= 0.16 and self.plan is None:
+            elapsed = st.sim_t - self.staging_hold_since
+            self.note = "坡道预对齐：持续保持服务制动并核验车身静止"
+            if elapsed > 4.0:
+                self.failure = "坡道服务驻停未获得稳定车身反馈"
+                if abs(st.v) <= 0.045:
+                    control.gear = GearMode.PARKING
+        return control, done
 
     def _gear_interlock(self, gear, observed, speed, dt):
         changing_direction = gear != self.travel_gear
