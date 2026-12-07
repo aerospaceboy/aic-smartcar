@@ -20,6 +20,9 @@ class RingDeparture:
         self.breakaway = None
         self.pedal = self.last_speed = self.filtered_accel = 0.0
         self.start_time = None
+        self.damping_until = -math.inf
+        self.previous_raw = 0.0
+        self.torque_armed = True
         self.mode = "engage"
 
     def step(self, st, car, dt):
@@ -30,6 +33,8 @@ class RingDeparture:
             self.start_time = st.sim_t
         previous_speed, self.last_speed = self.last_speed, st.v
         old_accel = self.filtered_accel
+        raw_growth = max(0.0, st.a - self.previous_raw)
+        self.previous_raw = st.a
         self.filtered_accel += (1 - math.exp(-dt / 0.09)) * (st.a - self.filtered_accel)
         if self.breakaway is None:
             if st.v > 0.008 and previous_speed > 0.003 and st.a > 0.12 and car.throttle >= 0.002:
@@ -42,19 +47,30 @@ class RingDeparture:
         elapsed = st.sim_t - self.breakaway
         if elapsed < 0.16:
             self.mode = "clutch"
-            return 0.0, 0.057 if st.a > 0.12 else 0.0
+            pressure = min(0.065, 0.035 + 0.009 * max(0.0, st.a + raw_growth))
+            return 0.0, pressure if st.a > 0.12 else 0.0
 
         self.mode = "build"
         anticipated = self.filtered_accel + 1.65 * max(0.0, self.filtered_accel - old_accel)
-        # Low-ratio torque builds after the pedal is applied. Ahead of a rising
-        # response taper the existing demand; brake only for an actual surge.
-        if st.a > 3.1 and anticipated > 2.55 and st.v < 2.2:
-            self.pedal = min(self.pedal, 0.004)
-            return 0.0, 0.036
-        desired = 1.45 if st.v < 2.0 else 1.65
-        ceiling = min(0.022, 0.007 + 0.0039 * max(st.v, 0.0))
-        self.pedal += max(-0.021, min(0.014, 0.012 * (desired - anticipated))) * dt
-        self.pedal = min(ceiling, max(0.0028, self.pedal))
+        # The SDK samples later than clutch torque onset. Brake on the rising edge
+        # once and release it as soon as the delayed torque has subsided.
+        if st.a < 0.22:
+            self.torque_armed = True
+        if (self.torque_armed and st.v < 1.65 and car.throttle >= 0.004
+                and st.a > 0.34 and st.a + 2.4 * raw_growth > 0.95):
+            self.torque_armed = False
+            self.damping_until = st.sim_t + 0.125
+        if st.sim_t < self.damping_until and st.a > 0.10:
+            self.pedal = min(self.pedal, 0.0048)
+            return 0.0, 0.058 if st.v < 0.90 else 0.042
+        if st.a > 3.0 and anticipated > 2.4 and st.v < 2.2:
+            self.pedal = min(self.pedal, 0.0043)
+            return 0.0, 0.040
+        desired = 1.35 if st.v < 1.5 else 1.65
+        ceiling = min(0.022, 0.0062 + 0.0036 * max(st.v, 0.0))
+        rise_rate = 0.008 if st.v < 1.3 else 0.014
+        self.pedal += max(-0.018, min(rise_rate, 0.012 * (desired - anticipated))) * dt
+        self.pedal = min(ceiling, max(0.0032, self.pedal))
         self.ready = st.v >= 4.65
         return self.pedal, 0.0
 

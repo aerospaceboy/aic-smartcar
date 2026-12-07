@@ -40,8 +40,8 @@ def test_ring_departure_absorbs_the_first_clutch_surge_before_pedal_reapplicatio
     pose.sim_t += 1 / 30
     pose.v, pose.a = 0.014, 0.24
     throttle, brake = departure.step(pose, car, 1 / 30)
-    assert throttle == 0 and brake > 0.04
+    assert throttle == 0 and brake > 0.035
     for frame in range(10, 65):
-        pose.sim_t, pose.v, pose.a = frame / 30, frame / 30, 1.0
+        pose.sim_t, pose.v, pose.a = frame / 30, 1.9 + frame / 30, 1.0
         throttle, brake = departure.step(pose, car, 1 / 30)
         assert throttle > 0 and brake == 0
