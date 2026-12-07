@@ -9,19 +9,70 @@ from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from .ring08 import MeasuredRingTurn
 
 
+def safe_corner_arcs(path, station, points, markings):
+    """Round non-drivable route vertices within an unsignalized junction's published markings."""
+    from .params import VEH_LEN, VEH_W
+
+    raw = np.asarray(path.pts)
+    edges = np.diff(raw, axis=0)
+    bearings = np.unwrap(np.arctan2(edges[:,1],edges[:,0]))
+    bends = np.flatnonzero(np.abs(np.diff(bearings)) > 0.85) + 1
+    selections = []
+    for vertex in bends:
+        center = path.cum[vertex]
+        best = None
+        for span in (5.5, 6.0, 6.5, 7.0):
+            if center-span < 0.5 or center+span > path.length-0.5:
+                continue
+            using = (station >= center-span) & (station <= center+span)
+            t = ((station[using]-(center-span))/(2*span))[:,None]
+            start = np.asarray(path.point_at(center-span))
+            end = np.asarray(path.point_at(center+span))
+            first = np.asarray(path.point_at(center-span+0.5))-start
+            last = end-np.asarray(path.point_at(center+span-0.5))
+            first /= np.linalg.norm(first)
+            last /= np.linalg.norm(last)
+            angle = math.acos(float(np.clip(first@last, -1.0, 1.0)))
+            if not 0.85 < angle < 2.1:
+                continue
+            handle = (4/3)*span*math.tan(angle/4)/math.tan(angle/2)
+            p1, p2 = start + first*handle, end - last*handle
+            arc = (1-t)**3*start + 3*(1-t)**2*t*p1 + 3*(1-t)*t*t*p2 + t**3*end
+            delta = np.gradient(arc, axis=0)
+            heading = np.unwrap(np.arctan2(delta[:,1],delta[:,0]))
+            step = np.linalg.norm(delta, axis=1)
+            curvature = np.max(np.abs(np.gradient(heading)/step))
+            if curvature > 0.19:
+                continue
+            margins = np.array([min(markings.at(*xy,yaw+bias,VEH_LEN,VEH_W) for bias in (-0.11,0.0,0.11))
+                                for xy, yaw in zip(arc,heading)])
+            # Cover translation and yaw between adjacent poses with the footprint-radius bound.
+            reserve = np.min(np.minimum(margins[1:],margins[:-1]) - 0.5*(
+                np.linalg.norm(np.diff(arc,axis=0),axis=1) + math.hypot(VEH_LEN,VEH_W)/2*np.abs(np.diff(heading))))
+            if reserve >= 0.18 and (best is None or reserve > best[0]):
+                best = reserve, span, using, arc, curvature
+        if best is not None:
+            reserve, span, using, arc, curvature = best
+            points[using] = arc
+            selections.append(dict(station_m=center,half_span_m=span,clearance_lower_m=reserve,curvature_max=curvature))
+    return selections
+
 class TurnGuide:
     """Index both steering and the braking-feasible speed envelope by route arc length."""
 
-    def __init__(self, path, tools, params):
+    def __init__(self, path, tools, params, junction_markings=None):
         self.station = np.linspace(0, path.length, max(3, math.ceil(path.length / 0.25) + 1))
         spacing = self.station[1]
         raw = np.array([path.point_at(s) for s in self.station])
+        self.arcs = safe_corner_arcs(path, self.station, raw, junction_markings) if junction_markings is not None else []
         # Extend with the endpoint tangents so the filter preserves both endpoints on straights.
         pads = np.arange(12, 0, -1)[:, None]
         ext = np.vstack([raw[0] - pads * (raw[1] - raw[0]), raw, raw[-1] + pads[::-1] * (raw[-1] - raw[-2])])
         move = gaussian_filter1d(ext, 0.68 / spacing, axis=0, mode="nearest")[12:-12] - raw
         move *= np.minimum(1.0, 0.08 / np.maximum(np.linalg.norm(move, axis=1), 1e-9))[:, None]
         move[[0, -1]] = 0.0
+        self.positions = raw + move
+        self.tracking_s = None
         self.line = CubicSpline(self.station, raw + move, axis=0, bc_type="natural")
         # Bearing change across a body-length chord rejects spikes at SDK polyline joins.
         station = self.station
@@ -37,22 +88,54 @@ class TurnGuide:
         stress = maximum_filter1d(np.abs(self.kappa), size=max(3, round(3.0 / spacing)), mode="nearest")
         # Compare both local and short-ahead geometry before smoothing speed recovery.
         short = np.array([abs(tools.curvature_at(s, 4.0)) for s in station])
+        for arc in self.arcs:
+            inside = np.abs(station - arc["station_m"]) <= arc["half_span_m"]
+            short[inside] = stress[inside]
         stress = np.maximum(stress, 0.72 * short)
-        self.cap = np.minimum(min(params.v_cruise, 6.8), np.sqrt(params.a_lat_max / np.maximum(stress, 1e-5)))
+        self.low_ratio = params.v_cruise < 5.0
+        lateral_budget = params.a_lat_max
+        if self.low_ratio:
+            # The lower ratio reacts more sharply to steering, especially after a reversal.
+            # Widen the horizon before a tight bend so the vehicle can settle on entry.
+            stress = maximum_filter1d(stress, size=max(3, round(6.0 / spacing)), mode="nearest")
+            severity = np.clip((stress - 0.075) / 0.075, 0.0, 1.0)
+            lateral_budget = params.a_lat_max * (1.0 - 0.44 * severity)
+        self.cap = np.minimum(min(params.v_cruise, 6.8), np.sqrt(lateral_budget / np.maximum(stress, 1e-5)))
         self.cap[-1] = min(self.cap[-1], params.v_end)
         for i in range(len(self.cap) - 2, -1, -1):
             self.cap[i] = min(self.cap[i], math.sqrt(self.cap[i + 1] ** 2 + 2 * 0.92 * spacing))
         for i in range(1, len(self.cap)):
             self.cap[i] = min(self.cap[i], math.sqrt(self.cap[i - 1] ** 2 + 2 * 0.74 * spacing))
-        self.gain = params.k_steer
+        # From lag-aligned yaw and distance, measured curvature per unit steering is
+        # 0.20–0.25 /m in the lower ratio. The previous gain of nine over-corrected.
+        self.gain = min(4.7, params.k_steer) if self.low_ratio else params.k_steer
         self.prev_steer = self.rate = 0.0
 
+    def project_pose(self, x, y, raw_s):
+        first = max(0, int(np.searchsorted(self.station, raw_s - 10))-1)
+        last = min(len(self.station)-1, int(np.searchsorted(self.station, raw_s + 10))+1)
+        points = self.positions[first:last+1]
+        edges = np.diff(points,axis=0)
+        xy = np.array([x,y])
+        frac = np.clip(np.einsum("ij,ij->i",xy-points[:-1],edges)/np.maximum(1e-9,np.sum(edges**2,axis=1)),0,1)
+        residual = xy - (points[:-1]+frac[:,None]*edges)
+        idx = np.argmin(np.sum(residual**2,axis=1))
+        tangent = math.atan2(edges[idx,1],edges[idx,0])
+        pos = self.station[first+idx] + frac[idx]*(self.station[first+idx+1]-self.station[first+idx])
+        return float(pos), float(residual[idx]@[-math.sin(tangent),math.cos(tangent)]), tangent
+
     def target(self, s, speed):
+        if self.tracking_s is not None:
+            s = self.tracking_s
         return float(np.interp(s + max(0.0, speed) * 0.26, self.station, self.cap))
 
     def steering(self, path, tools, s, v, yaw, dt, x, y):
+        if self.tracking_s is not None:
+            s = self.tracking_s
         near_k = abs(np.interp(s + 1.5, self.station, self.kappa))
         look = max(1.6, min(4.3, 1.65 + 0.26 * max(0, v), 0.55 / max(near_k, 0.01)))
+        if self.low_ratio:
+            look = max(2.1, min(3.75, 2.0 + 0.34 * max(0, v), 0.52 / max(near_k, 0.01)))
         tx, ty = self.line(min(self.station[-1], s + look))
         dx, dy = tx - x, ty - y
         chord_squared = dx * dx + dy * dy
@@ -60,6 +143,10 @@ class TurnGuide:
         wanted = float(np.clip(-self.gain * k, -1.0, 1.0))
         dt = min(0.065, max(0.001, dt))
         rate_target = float(np.clip((wanted - self.prev_steer) / 0.085, -1.8, 1.8))
+        if self.low_ratio:
+            # Decelerate the steering motor in time to reach the target without swinging past it.
+            stop_rate = math.sqrt(2 * 8.0 * abs(wanted - self.prev_steer))
+            rate_target = float(np.clip(rate_target, -stop_rate, stop_rate))
         self.rate += float(np.clip(rate_target - self.rate, -9.0 * dt, 9.0 * dt))
         self.prev_steer = float(np.clip(self.prev_steer + self.rate * dt, -1.0, 1.0))
         return self.prev_steer
@@ -69,10 +156,11 @@ class CurvePower:
     """Signed pedal with anti-windup, jerk-limited acceleration demand and a coasting interval."""
 
     def __init__(self):
+        self.coast_bias = 0.0
         self.accel = None
         self.integral = self.pedal = 0.0
 
-    def track(self, st, target, steer, dt, upper):
+    def track(self, st, car, target, steer, dt, upper):
         dt = min(0.060, dt)
         error = target - st.v
         if self.accel is None:
@@ -85,10 +173,13 @@ class CurvePower:
             pedal = (self.accel - coast) / (44.5 if self.accel >= coast else 46.9)
             accel_cap, brake_cap = 0.053, 0.058
         else:
-            # Low-ratio throttle has an offset and much higher incremental gain than the upper ratio.
-            coast = -0.26 - 0.3 * abs(steer)
-            pedal = (0.008 + (self.accel - coast) / 170.0 if self.accel >= coast
-                     else (self.accel - coast) / 36.0)
+            coast = -0.16 - 2.4 * abs(steer)
+            # Fit drag from public acceleration and applied actuator feedback. Slow bias
+            # adaptation absorbs per-vehicle differences without chasing frame derivatives.
+            residual = st.a - (coast + 171.0 * car.throttle - 36.0 * car.brake)
+            self.coast_bias += (1.0 - math.exp(-dt / 1.15)) * (float(np.clip(residual, -1.8, 1.2)) - self.coast_bias)
+            effective = self.accel - coast - self.coast_bias
+            pedal = effective / (171.0 if effective >= 0.0 else 36.0)
             accel_cap, brake_cap = 0.023, 0.058
         if -0.007 < pedal < 0.0015:
             pedal = 0.0
@@ -98,15 +189,27 @@ class CurvePower:
 
 
 class ContinuousTurn(MeasuredRingTurn):
-    def __init__(self, path, goal, sp, *, static, directory):
+    def __init__(self, path, goal, sp, *, static, directory, junction):
         super().__init__(path, goal, sp, static=static, directory=directory)
-        self.profile = self.pp2 = TurnGuide(path, self.tools, sp)
+        self.profile = self.pp2 = TurnGuide(path, self.tools, sp, self.markings if junction else None)
         self.curve_power = CurvePower()
         f = directory / "geometry.json"
         geometry = json.loads(f.read_bytes())
         geometry.update(station_m=self.profile.station.tolist(), speed_cap_mps=self.profile.cap.tolist(),
-                        signed_curvature_per_m=self.profile.kappa.tolist())
+                        signed_curvature_per_m=self.profile.kappa.tolist(), guide_xy=self.profile.positions.tolist(),
+                        checked_corner_arcs=self.profile.arcs)
         f.write_text(json.dumps(geometry), encoding="utf8")
+
+    def step(self, msg, st, dt):
+        if self.profile.arcs:
+            self.profile.tracking_s = self.profile.project_pose(st.x, st.y, st.s)[0]
+        return super().step(msg,st,dt)
+
+    def traffic_projections(self, x, y, own_progress):
+        raw, lateral, tangent = self.path.project(x,y)
+        yield raw, lateral, tangent, own_progress
+        if self.profile.arcs:
+            yield (*self.profile.project_pose(x,y,raw), self.profile.tracking_s)
 
     def longitudinal(self, st, car, dt, target, steer, frame_age):
         # All overriding stops, including insufficient clearance, remain authoritative.
@@ -120,7 +223,7 @@ class ContinuousTurn(MeasuredRingTurn):
             self.start.ready = True
             self.curve_power.pedal = car.throttle - car.brake
         if self.start.ready and (self.sp.v_cruise < 5.0 or self.upper_confirmed):
-            return self.curve_power.track(st, target, steer, dt, self.upper_confirmed)
+            return self.curve_power.track(st, car, target, steer, dt, self.upper_confirmed)
         return super().longitudinal(st, car, dt, target, steer, frame_age)
 
 
@@ -136,9 +239,13 @@ def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, 
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
         raise ValueError("Unsupported turning comparison")
     if policy == "continuous":
-        return ContinuousTurn(path, goal, sp, static=static, directory=directory)
+        selected = ContinuousTurn(path, goal, sp, static=static, directory=directory,
+                                  junction=scene == "dingzilukoutongxing")
+        selected.key, selected.title = scene, delegate.title
+        return selected
     if scene == "huanxingzhuanwan":
         return MeasuredRingTurn(path, goal, sp, static=static, directory=directory)
     observed = ObservedTurn(path, goal, sp, static=static, directory=directory)
+    observed.key, observed.title = scene, delegate.title
     observed.delegate = delegate
     return observed

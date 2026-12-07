@@ -159,7 +159,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name):
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (TrainingEscape,archive_incomplete_player_log,child_argv,
                                           idle_ports,save,scene_manifest,scene_registry,stop_client)
-    row = {"scene":scene_key,"task":scene_key,"argv":argv}
+    task = argv[argv.index("--task") + 1] if "--task" in argv else scene_key
+    row = {"scene":scene_key,"task":task,"argv":argv}
     env = {k:v for k,v in os.environ.items() if not k.startswith("AIC_")}
     env.update(experiment_env, AIC_RESULT_AUDIT="1", AIC_PROGRESS="1")
     if not args.authorized_training:
@@ -190,8 +191,11 @@ def supervise(args, scene_key, argv, experiment_env, archive_name):
             try:
                 while child.poll() is None:
                     marker = attempt/"client.json"
-                    if marker.exists() and not esc.client_pid:
-                        esc.client_pid = json.loads(marker.read_text(encoding="utf-8"))["pid"]
+                    if not esc.client_pid:
+                        try:
+                            esc.client_pid = json.loads(marker.read_text(encoding="utf-8"))["pid"]
+                        except (FileNotFoundError, PermissionError):
+                            pass  # The child publishes this marker with an atomic Windows rename.
                     if esc.check() is not None:
                         stop = "operator_escape"
                         break

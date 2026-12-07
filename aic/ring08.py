@@ -96,6 +96,9 @@ class MeasuredRingTurn(RingTurnTask):
         self.min_margin = math.inf
         self.contacts = 0
 
+    def traffic_projections(self, x, y, own_progress):
+        yield (*self.path.project(x,y),own_progress)
+
     def traffic(self, msg, st, body):
         target = self.speed_limit
         nearest = math.inf
@@ -120,16 +123,17 @@ class MeasuredRingTurn(RingTurnTask):
             gap = body.aabb_overlap(to_local((st.x, st.y, st.yaw), corners))
             nearest = min(nearest, gap)
             for lead in (0.0, 0.75, 1.5, 2.25):
-                progress, lateral, tangent = self.path.project(x + obstacle.vel_x * lead, y + obstacle.vel_y * lead)
-                heading = yaw - tangent
-                side = (width * abs(math.cos(heading)) + length * abs(math.sin(heading))) / 2
-                if abs(lateral) > side + body.width / 2 + 0.45:
-                    continue
-                along = (length * abs(math.cos(heading)) + width * abs(math.sin(heading))) / 2
-                if progress + along < st.s - body.length / 2:
-                    continue
-                room = progress - along - st.s - body.length / 2 - 2.0 - 0.35 * st.v
-                target = min(target, math.sqrt(2.4 * max(0.0, room)))
+                px, py = x + obstacle.vel_x * lead, y + obstacle.vel_y * lead
+                for progress, lateral, tangent, own_progress in self.traffic_projections(px, py, st.s):
+                    heading = yaw - tangent
+                    side = (width * abs(math.cos(heading)) + length * abs(math.sin(heading))) / 2
+                    if abs(lateral) > side + body.width / 2 + 0.45:
+                        continue
+                    along = (length * abs(math.cos(heading)) + width * abs(math.sin(heading))) / 2
+                    if progress + along < own_progress - body.length / 2:
+                        continue
+                    room = progress - along - own_progress - body.length / 2 - 2.0 - 0.35 * st.v
+                    target = min(target, math.sqrt(2.4 * max(0.0, room)))
         return target, nearest, participants
 
     def longitudinal(self, st, car, dt, target, steer, frame_age):
