@@ -237,6 +237,11 @@ class SceneSession:
         task_key = self.task_key or self.scene_key
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
+        signal_release = None
+        if (self.scene_key, task_key) == ("lvdengjinxing", "signal-wait-25") and os.getenv("AIC_SIGNAL25_RELEASE") == "1":
+            from .signal25_release import SignalRelease25Task
+
+            signal_release = task = SignalRelease25Task(path, goal, self.sp, static=static, out=out)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
@@ -292,8 +297,11 @@ class SceneSession:
                 prev = (st.v, st.sim_t)
                 # The recovery probe owns the parked vehicle after the first
                 # refusal. Do not propagate that old failure into a new element.
-                out_t: TaskOutput = (TaskOutput(VehicleControl(gear=GearMode.PARKING))
-                                     if recovery is not None and recovery.owns_control else task.step(msg, st, dt))
+                if signal_release is not None:
+                    out_t = signal_release.step_with_camera(msg, st, dt, frames)
+                else:
+                    out_t: TaskOutput = (TaskOutput(VehicleControl(gear=GearMode.PARKING))
+                                         if recovery is not None and recovery.owns_control else task.step(msg, st, dt))
                 if recovery is not None:
                     sdk_running = (end_evidence.reason is None and (proc is None or proc.poll() is None) and
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
