@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-07T14:30:19+08:00",
-  "official_total": 3240.0,
+  "updated": "2026-12-07T14:54:01+08:00",
+  "official_total": 3250.0,
   "counts": {
     "OFFICIAL_SCORED": 23,
     "REAL_COMPLETE": 1,
@@ -142,10 +142,10 @@
       "scene": "zuocechedaochaoche",
       "name": "左侧车道超车",
       "max": 110,
-      "official": 100.0,
+      "official": 110,
       "status": "OFFICIAL_SCORED",
-      "verification": "142802_zuocechedaochaoche_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
-      "evidence": "142802_zuocechedaochaoche_r1"
+      "verification": "144210 首次满分，144338/144423/144539 同一提交三轮人工核分均110。完整超越并回右道，复验零碰撞、零禁止线重叠，原始加速度超限0/1/0帧。冻结 21b6e54。",
+      "evidence": "144539_zuocechedaochaoche_r1"
     },
     {
       "id": "15",
@@ -1199,7 +1199,48 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "2c84c6a428391ce4f9f0711139a2a7c71ad380bf674759111ed4fa40e2ae9e8e",
       "participant_reply": "参赛者提供本轮原始界面，测试结束，总分 100.00，并指出加速度过大。",
-      "participant_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
+      "participant_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee",
+      "original_png_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
+    },
+    "144210_zuocechedaochaoche_r1": {
+      "run": "144210_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "revision": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+      "score": 110.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "89958d27fa9cff8f5b3fb5a9d161b4f622325dcb8a1de0d8469adc04d1b21448",
+      "participant_reply": "确认 144210 为 110 分",
+      "original_png_sha256": "a0209b2893d6225b4f8c4aa0b3d2d0d675fd72d9bc7207da178e9619911eb1dc"
+    },
+    "144338_zuocechedaochaoche_r1": {
+      "run": "144338_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "revision": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "831391a943191cb1091a0de74860ceb587f1a038c6c98d7b305025f6cf7d0703",
+      "participant_reply": "确认三轮均为 110 分（144338、144423、144539）",
+      "original_png_sha256": "9f65685abc045f246b72434483466dc339f46fc14383e8760ae38ea40821a31a"
+    },
+    "144423_zuocechedaochaoche_r1": {
+      "run": "144423_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "revision": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "18a9630bf5d515673d17b40da3eb204512b69c6b7b31ecbd9fc8d5513dc7a313",
+      "participant_reply": "确认三轮均为 110 分（144338、144423、144539）",
+      "original_png_sha256": "cfb83daf9978428ce1f44476462d8983a830200c67f28e446384d8d5e66c443e"
+    },
+    "144539_zuocechedaochaoche_r1": {
+      "run": "144539_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "revision": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "abe843293c2a67a0de781435d4777edcf405016fc3eaab66ea2a3bb17811aa1e",
+      "participant_reply": "确认三轮均为 110 分（144338、144423、144539）",
+      "original_png_sha256": "743ae794f93be56d992f9dfc987318db3bbcc82569ab1c1c6366f1471208eda4"
     }
   },
   "sprint_vla": [
@@ -2300,11 +2341,36 @@
   "pass14_specialist": {
     "branch": "codex/14-two-regime-pass",
     "scene": "zuocechedaochaoche",
-    "highest_confirmed_training_score": 100,
-    "historical_training_total": 4820,
-    "frozen_tag": "train-14-base-100-142802",
-    "run": "142802_zuocechedaochaoche_r1",
-    "current_work": "起步与二次接合加速度控制，取得 110 后同版本再实跑三轮",
-    "participant_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
+    "highest_confirmed_training_score": 110,
+    "historical_training_total": 4830,
+    "frozen_tag": "train-14-stable-110-144539",
+    "run": "144210_zuocechedaochaoche_r1",
+    "current_work": "第14题满分版本已冻结，通过三轮同版复验",
+    "revision": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+    "repeat_runs": [
+      "144338",
+      "144423",
+      "144539"
+    ],
+    "confirmed_repeat_scores": [
+      110,
+      110,
+      110
+    ],
+    "repeat_raw_abs_over_5": [
+      0,
+      1,
+      0
+    ],
+    "base_score_run": "142802",
+    "base_score_tag": "train-14-base-100-142802",
+    "next_scene": "fuzalukuangchaoche",
+    "evidence": "docs/PASS14_VALIDATION.md",
+    "supplemental_ui_only": [
+      "144900",
+      "145052"
+    ],
+    "rejected_candidate": "67a9ce0",
+    "base_score_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
   }
 }
