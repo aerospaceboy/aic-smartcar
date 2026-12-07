@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 TOTAL = re.compile(r"总分[:：]([0-9]{1,4}\.[0-9]{2})(?![0-9.])")
+WINDOWS_TOTAL = re.compile(r"测试结束[,、]?总[分、]:([0-9]{1,4}\.[0-9]{2})\Z")
 LOG_TOTAL = re.compile(r"总分:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
@@ -111,6 +112,13 @@ def verify(folder, ceiling, engine=None):
     for row in receipt["windows"]:
         row["windows_ocr_text"] = native.get(row["file"],"")
         results = TOTAL.findall(compact(row["windows_ocr_text"]))
+        if not results:
+            # WinRT occasionally segments the character after 总 as an enumeration mark.
+            # Require the complete ending title, label, colon and a single numeric field.
+            fallback = WINDOWS_TOTAL.fullmatch(compact(row["windows_ocr_text"]))
+            if fallback:
+                results = [fallback.group(1)]
+                row["windows_ocr_label_variant"] = True
         row["windows_ocr_score"] = results[0] if len(results)==1 else None
         coherent.update(score for score in (row["rapidocr_score"],row["windows_ocr_score"]) if score is not None)
         if row["end_heading"] and row["rapidocr_score"] == row["windows_ocr_score"] and row["rapidocr_score"] is not None:

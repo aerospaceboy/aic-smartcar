@@ -20,12 +20,20 @@ def report(root, series):
         receipt = result.get("score",{})
         evidence = raw.get("scenario_evidence",{})
         folder = root/result["run"] if result.get("run") else None
+        state = result.get("status","queued")
+        refreshed = folder/"auto_score.json" if folder else None
+        if state=="score_pending" and refreshed and refreshed.is_file():
+            replay = read(refreshed)
+            if (replay["summary_sha256"]==receipt["summary_sha256"] and replay.get("status")=="verified"
+                    and replay.get("revision")==raw.get("source_revision")):
+                receipt = replay
+                state = "verified_full" if replay["score"]==planned["max"] else "verified_below_ceiling"
         telemetry = frame_facts(folder/"frames.csv") if folder and (folder/"frames.csv").is_file() else {}
         score = receipt.get("score")
         row = dict(
             id=sid, scene=planned["scene"], name=planned["name"], history=planned["history"],
             ceiling=planned["max"], source_candidate=raw.get("source_revision",planned["revision"]),
-            source_set_sha256=receipt.get("source_set_sha256"), mode=planned["mode"], state=result.get("status","queued"),
+            source_set_sha256=receipt.get("source_set_sha256"), mode=planned["mode"], state=state,
             score=score, score_source=receipt.get("source"), sdk_event=raw.get("settlement",{}).get("sdk_event"),
             process_exit=raw.get("settlement",{}).get("process_exit"),
             local_break=raw.get("settlement",{}).get("local_break"), score_validation=receipt.get("status"),

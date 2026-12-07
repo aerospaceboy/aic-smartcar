@@ -25,7 +25,7 @@ def test_verified_score_requires_two_independent_frames_and_normalizes_punctuati
     folder = run(tmp_path)
     monkeypatch.setattr(scoring,"version",lambda name:"test")
     monkeypatch.setattr(scoring,"score_window",lambda p:np.zeros((40,90,3),dtype=np.uint8))
-    monkeypatch.setattr(scoring,"windows_read",lambda files:{p.name:"测 试 结 束 总 分 ： 110 ． 00" for p in files})
+    monkeypatch.setattr(scoring,"windows_read",lambda files:{p.name:"测 试 结 束 ， 总 、 ： 110 ． 00" for p in files})
     evidence=scoring.verify(folder,110,fake_reader)
     assert evidence["score"]==110
     assert evidence["joint_frames"]==3
