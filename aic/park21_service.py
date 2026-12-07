@@ -111,6 +111,7 @@ class ContinuousForwardDrive:
 
 class SmoothVerticalManeuver(CheckedLeadParking):
     confirm_cusp_park = True
+    shift_brake = 0.095
 
     def __init__(self):
         super().__init__()
@@ -119,7 +120,7 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         self.feedback = None
         self.frame_dt = 1.0/30
         self.gear_quiet_at = None
-        self.release_pressure = 0.036
+        self.release_pressure = self.shift_brake
 
     def step(self,msg,st,dt,goal):
         self.feedback = msg.main_vehicle
@@ -143,9 +144,9 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         control = super()._gear_interlock(gear, observed, speed, dt)
         if control is not None:
             self.gear_quiet_at = None
-            self.release_pressure = 0.036
+            self.release_pressure = self.shift_brake
             if speed < 0.09 and self.feedback.throttle <= 0.005:
-                control.brake = 0.045
+                control.brake = self.shift_brake
             return control
 
         now = time.monotonic()
@@ -157,9 +158,9 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         # brake in one physics tick. Start propulsion only after the release.
         if self.release_pressure > 0.0:
             if speed > 0.09:
-                self.release_pressure = max(self.release_pressure, 0.036)
+                self.release_pressure = self.shift_brake
                 return VehicleControl(gear=gear, brake=self.release_pressure)
-            self.release_pressure = max(0.0, self.release_pressure - 0.080 * dt)
+            self.release_pressure = max(0.0, self.release_pressure - 0.13 * dt)
             return VehicleControl(gear=gear, brake=self.release_pressure)
         return None
 
@@ -218,6 +219,7 @@ class SmoothVerticalTask(MarkingPastParkTask):
             vc.brake = max(vc.brake,0.032 if abs(st.v)>0.4 else 0.0)
         self.trace.write(json.dumps(dict(t=st.sim_t,x=st.x,y=st.y,z=msg.pose_gnss.pos_z,yaw=st.yaw,
                                          v=st.v,a=st.a,s=st.s,error=st.e,note=out.note,target=out.v_target,
+                                         vel_xyz=[msg.pose_gnss.vel_x,msg.pose_gnss.vel_y,msg.pose_gnss.vel_z],
                                          index=self.maneuver.index,gear=vc.gear.name,gear_feedback=car.gear.name,
                                          throttle=vc.throttle,brake=vc.brake,steer=vc.steering,
                                          throttle_feedback=car.throttle,brake_feedback=car.brake,
