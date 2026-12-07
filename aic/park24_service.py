@@ -1,7 +1,7 @@
 """Slope parking candidate using measured chassis grade and guarded low-speed actuation."""
 import math
 
-from metacar import GearMode
+from metacar import GearMode, VehicleControl
 
 from .park21_service import ContinuousForwardDrive, ParkingDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
@@ -39,6 +39,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.hill_start = None
         self.hill_pressure = 0.0
         self.hill_torque_since = None
+
+    def launch_limits(self):
+        return 0.0089, 0.0046
 
     def step(self, st, car, dt, target):
         grade = self.grade.value
@@ -94,7 +97,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
-        torque_ceiling = min(0.0175, 0.0105 + 0.027 * grade)
+        torque_ceiling = min(0.0148, 0.0100 + 0.027 * grade)
         demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
         self.pedal += clip(demand - self.pedal, -0.017 * dt, 0.009 * dt)
         if st.v > target + 0.46:
@@ -114,6 +117,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         self.stop_past_m = 4.15
         self.grade = grade
         self.shift_origin = None
+        self.neutral_started = None
+        self.neutral_quiet = None
         self.chassis = None
 
     def _choose_plan(self, center, obstacles, footprint):
@@ -149,18 +154,48 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
 
     def _track(self, st, segment, pose):
         control, at_end = super()._track(st, segment, pose)
-        if (at_end and segment.gear == "D" and self.grade.value > 0.055
-                and not self.failure and control.brake < 0.12):
-            control.brake = min(control.brake, 0.020 + 0.048 * abs(st.v))
+        if segment.gear == "D" and self.grade.value > 0.055 and not self.failure and control.brake < 0.12:
+            speed = abs(st.v)
+            if at_end:
+                control.brake = min(control.brake, 0.018 + 0.038 * speed)
+            elif self.index == len(self.plan) - 1 and speed > 0.20:
+                end = segment.end_pose
+                distance = (end[0] - pose[0]) * math.cos(end[2]) + (end[1] - pose[1]) * math.sin(end[2])
+                predicted = speed + 0.11 * max(0.0, st.a)
+                if 0.0 < distance < 0.52 and 0.14 * predicted + predicted**2 / 3.6 > distance - 0.07:
+                    control.throttle = 0.0
+                    control.brake = max(control.brake, clip(0.02 + 0.035 * speed, 0.02, 0.046))
         return control, at_end
+
+    def _uphill_neutral_hold(self, observed, speed):
+        if self.neutral_started is None:
+            if observed != GearMode.PARKING:
+                return None
+            self.neutral_started = self.chassis.sim_t
+        if self.neutral_quiet is None or self.chassis.sim_t - self.neutral_quiet < 0.19:
+            if (observed == GearMode.NEUTRAL and speed <= 0.045
+                    and self.feedback.brake >= 0.11 and self.feedback.throttle <= 0.002):
+                if self.neutral_quiet is None:
+                    self.neutral_quiet = self.chassis.sim_t
+            else:
+                self.neutral_quiet = None
+            if self.chassis.sim_t - self.neutral_started > 1.05:
+                self.failure = "坡道起步前的 N 挡制动保持未通过"
+            return VehicleControl(gear=GearMode.NEUTRAL if speed <= 0.065 else observed, brake=0.14)
+        return None
 
     def _gear_interlock(self, gear, observed, speed, dt):
         if gear != self.travel_gear:
             self.travel_gear = gear
             self.shift_origin = (self.chassis.x, self.chassis.y)
+            self.neutral_started = self.neutral_quiet = None
             self.forward = InclineForwardDrive(self.grade)
             self.motion = ParkingDrive()
-        control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+        control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
+        if control is None:
+            control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+            if control is not None and gear == GearMode.DRIVE and self.neutral_quiet is not None:
+                control.brake = max(control.brake, 0.12)
         if control is None:
             self.shift_origin = None
             return None
