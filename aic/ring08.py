@@ -237,6 +237,8 @@ class MeasuredRingTurn(RingTurnTask):
                    geometry_target=self.profile.target(st.s, st.v), boundary_cap=boundary_cap, traffic_cap=traffic_cap,
                    remaining=st.d_goal, clearance=None if not math.isfinite(gap) else gap,
                    phase=self.power.regime if self.start.ready else self.start.mode, frame_age=frame_age,
+                   left_blinker=command.left_blinker_on,right_blinker=command.right_blinker_on,
+                   waiting_for_rear=getattr(self,"waiting_for_rear",False),
                    throttle=throttle, brake=brake, steer=steer, throttle_feedback=car.throttle,
                    brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants,
                    utc_epoch_s=time.time(), velocity_xyz=[msg.pose_gnss.vel_x, msg.pose_gnss.vel_y, msg.pose_gnss.vel_z])

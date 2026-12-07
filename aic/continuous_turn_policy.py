@@ -231,6 +231,109 @@ class ContinuousTurn(MeasuredRingTurn):
         return super().longitudinal(st, car, dt, target, steer, frame_age)
 
 
+class LaneChangeTurn(ContinuousTurn):
+    """Track the public lane-change route and check destination lane occupancy before entry."""
+
+    def __init__(self,path,goal,sp,*,static,directory):
+        super().__init__(path,goal,sp,static=static,directory=directory,junction=False)
+        from .geometry import RoutePath
+
+        lanes = [(road.id,lane.id,float(lane.width),RoutePath.from_route(lane.path_points))
+                 for road in static.roads for lane in road.lanes if len(lane.path_points)>=2 and lane.width>2.3]
+        start_xy, end_xy = self.path.point_at(0.0), (goal.x,goal.y)
+        self.source_lane = self.nearest_lane(lanes,start_xy)
+        self.destination = self.nearest_lane(lanes,end_xy)
+        self.entry_s = self.complete_s = None
+        self.start_body_covered = False
+        self.waiting_for_rear = False
+        self.turn_direction = 0
+        if self.source_lane and self.destination and self.source_lane[:2] != self.destination[:2]:
+            start_path = self.source_lane[3]
+            for station in np.linspace(0,self.path.length,max(3,round(self.path.length*2))):
+                x,y = self.path.point_at(station)
+                _,error,_ = start_path.project(x,y)
+                if abs(error)>0.42:
+                    self.turn_direction = 1 if error>0 else -1
+                    break
+        self.change_verified = False
+        self.last_destination_inside = False
+
+    @staticmethod
+    def nearest_lane(lanes,xy):
+        best, distance = None,math.inf
+        for lane in lanes:
+            center = lane[3]
+            s,_,_ = center.project(*xy)
+            gap = math.dist(xy,center.point_at(s))
+            if gap<distance and gap < lane[2]/2:
+                best,distance = lane,gap
+        return best
+
+    @staticmethod
+    def inside_lane(lane, corners, inset=0.0):
+        if not lane:
+            return False
+        _,_,width,center = lane
+        for x,y in corners:
+            s,_,_ = center.project(x,y)
+            if math.dist((x,y),center.point_at(s)) > width/2-inset:
+                return False
+        return True
+
+    def traffic(self, msg, st, body):
+        cap,gap,participants=super().traffic(msg,st,body)
+        self.waiting_for_rear = False
+        if not self.destination or not self.source_lane or self.source_lane[:2]==self.destination[:2]:
+            return cap,gap,participants
+        corners = body.corners(st.x,st.y,st.yaw)
+        in_source = self.inside_lane(self.source_lane,corners)
+        self.last_destination_inside = self.inside_lane(self.destination,corners,0.025)
+        self.start_body_covered = self.start_body_covered or (in_source and self.entry_s is None)
+        if self.start_body_covered and not in_source and self.entry_s is None:
+            self.entry_s = st.s
+        if self.last_destination_inside and self.entry_s is not None and self.complete_s is None:
+            self.complete_s = st.s
+            self.change_verified = True
+
+        self.indicate = False
+        ahead = self.path.point_at(st.s + 3.5 + 2.2*max(0.0,st.v))
+        outside_ahead = abs(self.source_lane[3].project(*ahead)[1])>0.40
+        if (outside_ahead or self.entry_s is not None) and self.complete_s is None:
+            self.indicate = True
+        if not in_source or not outside_ahead:
+            return cap,gap,participants
+        _,_,width,reference = self.destination
+        progress,_,_ = reference.project(st.x,st.y)
+        for kind,x,y,length,item_width,yaw,vx,vy in participants:
+            if kind not in {"CAR","TRUCK","BUS","MOTORCYCLE","BICYCLE","PEDESTRIAN"}:
+                continue
+            for duration in (0.0,0.7,1.4,2.1):
+                ahead_s,offset,tangent = reference.project(x+vx*duration,y+vy*duration)
+                ahead_s,offset,_ = traffic_station(x+vx*duration,y+vy*duration,(ahead_s,offset,tangent),
+                                                    reference.length,reference.point_at)
+                rear_gap = progress + max(0.0,st.v)*duration-ahead_s
+                if (abs(offset)<=width/2+item_width/2 and 0<=rear_gap<body.length/2+length/2+3.0):
+                    self.waiting_for_rear = True
+                    return min(cap,0.0),gap,participants
+        return cap,gap,participants
+
+    def commands(self,msg,st,dt,target,frame_age):
+        command=super().commands(msg,st,dt,target,frame_age)
+        if getattr(self,"indicate",False):
+            command.vc.left_blinker_on = self.turn_direction>0
+            command.vc.right_blinker_on = self.turn_direction<0
+        return command
+
+    def finish_evidence(self):
+        result=super().finish_evidence()
+        result.update(start_lane_id=self.source_lane[:2] if self.source_lane else None,
+                      destination_lane_id=self.destination[:2] if self.destination else None,
+                      start_whole_body_in_lane=self.start_body_covered,entry_s_m=self.entry_s,
+                      complete_s_m=self.complete_s,whole_body_destination_at_end=self.last_destination_inside,
+                      lane_change_verified=self.change_verified)
+        return result
+
+
 class ObservedTurn(MeasuredRingTurn):
     """Record comparable full-rate geometry without changing the selected A-control packet."""
 
@@ -239,12 +342,15 @@ class ObservedTurn(MeasuredRingTurn):
 
 
 def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate):
-    allowed = {"rightangleturn", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing"}
+    allowed = {"rightangleturn", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing", "cheliangbiandao"}
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
         raise ValueError("Unsupported turning comparison")
     if policy == "continuous":
-        selected = ContinuousTurn(path, goal, sp, static=static, directory=directory,
-                                  junction=scene == "dingzilukoutongxing")
+        if scene == "cheliangbiandao":
+            selected = LaneChangeTurn(path,goal,sp,static=static,directory=directory)
+        else:
+            selected = ContinuousTurn(path,goal,sp,static=static,directory=directory,
+                                      junction=scene == "dingzilukoutongxing")
         selected.key, selected.title = scene, delegate.title
         return selected
     if scene == "huanxingzhuanwan":
