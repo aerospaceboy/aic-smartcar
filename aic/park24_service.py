@@ -3,7 +3,7 @@ import math
 
 from metacar import GearMode
 
-from .park21_service import ContinuousForwardDrive, clip
+from .park21_service import ContinuousForwardDrive, ParkingDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
 from .parking_maneuver import ParkingManeuver
 from .parking_parallel import SlopeParallelPastTask
@@ -108,16 +108,32 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
+        self.shift_origin = None
+        self.chassis = None
+
+    def step(self, msg, st, dt, goal):
+        self.chassis = st
+        return super().step(msg, st, dt, goal)
 
     def _gear_interlock(self, gear, observed, speed, dt):
-        if gear != GearMode.DRIVE or self.grade.value < 0.055:
-            return super()._gear_interlock(gear, observed, speed, dt)
         if gear != self.travel_gear:
             self.travel_gear = gear
+            self.shift_origin = (self.chassis.x, self.chassis.y)
             self.forward = InclineForwardDrive(self.grade)
-        # Keep the original slope gate until actual D feedback. The hill-start
-        # handoff in the following control step takes over the applied brake.
-        return ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+            self.motion = ParkingDrive()
+        control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+        if control is None:
+            self.shift_origin = None
+            return None
+        if self.shift_origin is not None:
+            displacement = math.dist(self.shift_origin, (self.chassis.x, self.chassis.y))
+            if displacement > 0.080:
+                self.failure = "坡道换挡未确认前发生持续位移"
+                control.gear = observed
+                control.brake = 0.12
+        if speed >= 0.09:
+            control.brake = max(control.brake, 0.12)
+        return control
 
 
 class SmoothSlopeParkingTask(SmoothParallelTask):
