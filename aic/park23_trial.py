@@ -1,5 +1,6 @@
 """Closed-loop low-speed execution of the complete certified scene-23 slot approach."""
 import math
+from collections import deque
 from pathlib import Path
 import json
 
@@ -42,7 +43,8 @@ class SweptParking23:
         self.launch_done=False
         self.breakaway=None
         self.launch_origin=None
-        self.previous_launch_speed=0.
+        self.launch_observations=deque(maxlen=3)
+        self.initial_park_since=None
         self.previous_acceleration=0.
         self.damping_until=0.
         self.torque_rising=False
@@ -55,11 +57,13 @@ class SweptParking23:
             self.launch_origin = (st.x, st.y, st.yaw, st.sim_t)
         x, y, yaw, _ = self.launch_origin
         forward = (st.x - x) * math.cos(yaw) + (st.y - y) * math.sin(yaw)
-        # At a stationary D engagement the reported wheel speed can alternate
-        # signs. Require a GNSS step and two forward samples before damping.
-        rolling = (forward >= .0007 and self.previous_launch_speed > .005
-                   and st.v > .012 and st.a > .36 and car.throttle >= .003)
-        self.previous_launch_speed = st.v
+        # Reject alternating wheel speed and millimetric position jitter at
+        # engagement. Real breakaway advances the chassis across consecutive frames.
+        self.launch_observations.append((forward, st.v))
+        rolling = (len(self.launch_observations) == 3
+                   and forward - self.launch_observations[0][0] >= .0025
+                   and all(v > .005 for _, v in self.launch_observations)
+                   and st.v > .025 and st.a > .36 and car.throttle >= .003)
         if self.breakaway is None and rolling:
             self.breakaway=st.sim_t
             self.pedal=0.
@@ -123,7 +127,7 @@ class SweptParking23:
             "columns":["arc_length","rear_x","rear_y","yaw","curvature"],"design":info,
             "legs":[{"gear":l.gear,"samples":np.column_stack((l.station,l.samples)).tolist()} for l in self.legs]
         }),encoding="utf8")
-        self.event("gear",st)
+        self.event("initial_park",st)
         return True
 
     def stop_corridor(self,pose,speed,gear,k,feedback,objects):
@@ -168,6 +172,19 @@ class SweptParking23:
                 return self.stop(st,car,str(exc))
             if not ready and st.sim_t>2.:
                 return self.stop(st,car,"no published parking slot")
+            return self.control(GearMode.PARKING)
+        if self.state == "initial_park":
+            if car.gear == GearMode.PARKING and st.v == 0. and st.a == 0.:
+                if self.initial_park_since is None:
+                    self.initial_park_since = st.sim_t
+                if st.sim_t - self.initial_park_since >= .45:
+                    self.event("gear", st)
+            else:
+                self.initial_park_since = None
+            if st.sim_t > 5. and self.state == "initial_park":
+                return self.stop(st, car, "initial parking lock did not settle")
+            if abs(st.v) > .04 and car.gear != GearMode.PARKING:
+                return self.control(car.gear, brk=.065)
             return self.control(GearMode.PARKING)
         if (abs(body.length-self.space.body.length)>.005 or abs(body.width-self.space.body.width)>.005):
             return self.stop(st,car,"body dimensions changed")

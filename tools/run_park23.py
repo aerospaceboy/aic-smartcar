@@ -5,16 +5,54 @@ from importlib.metadata import version
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import time
 
 import ctypes
 from ctypes import wintypes
-from PIL import ImageGrab, ImageStat
+from PIL import Image, ImageGrab, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = "yixingchedaoboche"
+
+
+def render_client(hwnd, width, height):
+    """Ask the owning window to render into a private DIB, including when occluded."""
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    gdi = ctypes.WinDLL("gdi32", use_last_error=True)
+    handle = wintypes.HANDLE
+    user.GetDC.argtypes, user.GetDC.restype = [handle], handle
+    user.ReleaseDC.argtypes = [handle, handle]
+    user.PrintWindow.argtypes = [handle, handle, wintypes.UINT]
+    gdi.CreateCompatibleDC.argtypes, gdi.CreateCompatibleDC.restype = [handle], handle
+    gdi.CreateDIBSection.argtypes = [handle, ctypes.c_void_p, wintypes.UINT,
+                                     ctypes.POINTER(ctypes.c_void_p), handle, wintypes.DWORD]
+    gdi.CreateDIBSection.restype = handle
+    gdi.SelectObject.argtypes, gdi.SelectObject.restype = [handle, handle], handle
+    gdi.DeleteObject.argtypes = gdi.DeleteDC.argtypes = [handle]
+    header = ctypes.create_string_buffer(struct.pack(
+        "<IiiHHIIiiII", 40, width, -height, 1, 32, 0, width * height * 4, 0, 0, 0, 0))
+    bits = ctypes.c_void_p()
+    source = user.GetDC(hwnd)
+    dc = gdi.CreateCompatibleDC(source)
+    bitmap = gdi.CreateDIBSection(dc, header, 0, ctypes.byref(bits), None, 0)
+    previous = gdi.SelectObject(dc, bitmap) if dc and bitmap else None
+    try:
+        if previous and bits.value and user.PrintWindow(hwnd, dc, 3):
+            data = ctypes.string_at(bits, width * height * 4)
+            return Image.frombytes("RGB", (width, height), data, "raw", "BGRX")
+    finally:
+        if previous:
+            gdi.SelectObject(dc, previous)
+        if bitmap:
+            gdi.DeleteObject(bitmap)
+        if dc:
+            gdi.DeleteDC(dc)
+        if source:
+            user.ReleaseDC(hwnd, source)
+    return None
 
 def capture_client(pid, dest):
     user = ctypes.WinDLL("user32",use_last_error=True)
@@ -40,18 +78,27 @@ def capture_client(pid, dest):
     user.EnumWindows(visit,0)
     if choices:
         hwnd = max(choices)[-1]
-        if user.GetForegroundWindow()==hwnd:
-            rect,origin = wintypes.RECT(),wintypes.POINT(0,0)
-            if not user.GetClientRect(hwnd,ctypes.byref(rect)) or not user.ClientToScreen(hwnd,ctypes.byref(origin)):
-                return False
-            im = ImageGrab.grab(bbox=(origin.x,origin.y,origin.x+rect.right,origin.y+rect.bottom),all_screens=True)
-            if user.GetForegroundWindow()!=hwnd:
-                return False
-        else:
-            im = ImageGrab.grab(window=hwnd)
-        if max(ImageStat.Stat(im.convert("RGB")).stddev)>3.:
+        rect, origin = wintypes.RECT(), wintypes.POINT()
+        if not user.GetClientRect(hwnd, ctypes.byref(rect)) or not user.ClientToScreen(hwnd, ctypes.byref(origin)):
+            return False
+        im = render_client(hwnd, rect.right, rect.bottom)
+        if im is not None and max(ImageStat.Stat(im).stddev) > 3.:
             im.save(dest)
             return True
+        user.WindowFromPoint.argtypes, user.WindowFromPoint.restype = [wintypes.POINT], wintypes.HWND
+        user.GetAncestor.argtypes, user.GetAncestor.restype = [wintypes.HWND, wintypes.UINT], wintypes.HWND
+        def exposed():
+            if user.GetForegroundWindow() != hwnd:
+                return False
+            return all(user.GetAncestor(user.WindowFromPoint(wintypes.POINT(
+                origin.x + rect.right * x // 10, origin.y + rect.bottom * y // 10)), 2) == hwnd
+                       for x in (1, 3, 5, 7, 9) for y in (1, 3, 5, 7, 9))
+        if exposed():
+            im = ImageGrab.grab(bbox=(origin.x, origin.y, origin.x + rect.right, origin.y + rect.bottom),
+                                all_screens=True)
+            if exposed() and max(ImageStat.Stat(im.convert("RGB")).stddev) > 3.:
+                im.save(dest)
+                return True
     return False
 
 def foreground_process_reader():

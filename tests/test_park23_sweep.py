@@ -42,8 +42,9 @@ def test_stationary_drive_wheel_speed_does_not_trigger_braking(tmp_path):
         assert trial.breakaway is None
         assert throttle > 0. and brake == 0.
 
-    # Run 155554 showed two forward samples and a resolved 1 mm displacement.
+    # In 155554 the next two GNSS steps confirm forward travel over three frames.
     trial.launch(frame(1.673, 30., .008, .21), pedals, 1 / 30)
-    throttle, brake = trial.launch(frame(1.706, 29.999, .026, .54), pedals, 1 / 30)
-    assert trial.breakaway == 1.706
+    trial.launch(frame(1.706, 29.999, .026, .54), pedals, 1 / 30)
+    throttle, brake = trial.launch(frame(1.740, 29.997, .081, 1.65), pedals, 1 / 30)
+    assert trial.breakaway == 1.740
     assert throttle == 0. and brake > 0.
