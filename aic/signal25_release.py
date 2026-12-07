@@ -10,6 +10,7 @@ from metacar import GearMode, VehicleControl
 
 from .signal25_camera import HeadWitness, signal_mount
 from .signal25_exit import ExitTraffic
+from .signal25_power import NonlinearHighSpeedController
 from .signal25_start import RollingStart
 from .signal_wait_25 import FRONT_STOP_BUFFER_M, SignalWait25Task
 from .tasks import StopTask, TaskOutput, read_speed_limit
@@ -38,6 +39,44 @@ class SignalRelease25Task(SignalWait25Task):
         self.last_phase = None
         self.launch = RollingStart()
         self.navigation_end_s = self.path.project(static.route[-1].x, static.route[-1].y)[0]
+        self.conflict_end = None
+        self.power = NonlinearHighSpeedController(max_pedal_g2=.085)
+        self.plateau_since = None
+        self.last_green_release = None
+        self.certified_until_s = None
+
+    def _conflict_boundary(self, mouth_s, stop_s, yaw):
+        # Project the transverse lane envelopes into the route, including turns'
+        # approach lanes. Their downstream edge must clear behind the entire ego.
+        edges = []
+        for road in self._roads.values():
+            for lane in road.lanes:
+                pts = lane.path_points
+                if len(pts) < 2:
+                    continue
+                heading = math.atan2(pts[-1].y-pts[0].y,pts[-1].x-pts[0].x)
+                if abs(math.cos(heading-yaw)) > .2:
+                    continue
+                p = min((pts[0],pts[-1]),key=lambda p:abs(self.path.project(p.x,p.y)[1]))
+                progress = self.path.project(p.x,p.y)[0]
+                if stop_s < progress < mouth_s:
+                    edges.append(progress + lane.width/2)
+        return max(edges) if edges else mouth_s
+
+    def _crossing_time(self, st, distance, speed):
+        # Integrate a measured two-ratio departure profile to the last cross lane.
+        v = max(0.,st.v)
+        time = (.75 if self.last_green_release is None else
+                max(0.,.75-(st.sim_t-self.last_green_release))) if v<.5 else 0.
+        plateau = 1.25 if v<4.86 else 0.
+        while distance > 0 and time < 30:
+            if 4.64<=v<4.86 and plateau>0:
+                plateau -= .05
+            else:
+                v = min(speed,v+.05*(1.65 if v<4.64 else 1.45))
+            distance -= max(.05,v)*.05
+            time += .05
+        return time+.45
 
     def _drive(self, st, dt, v_target):
         if not self.launch.ready and v_target >= max(.35,st.v):
@@ -48,6 +87,24 @@ class SignalRelease25Task(SignalWait25Task):
                 self.ctrl.lon.thr = min(thr,self.body.throttle)
             return VehicleControl(gear=GearMode.DRIVE, throttle=thr, brake=brk,
                                   steering=self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw))
+        if (self.starting or self.cross) and self.launch.ready:
+            allow = v_target > 5.2
+            if allow and self.power.regime == "gear1":
+                if not (4.65 <= st.v <= 4.84 and abs(st.a)<1.):
+                    self.plateau_since = None
+                elif self.plateau_since is None:
+                    self.plateau_since = st.sim_t
+                if self.plateau_since is None or st.sim_t-self.plateau_since < .16:
+                    if st.v < 4.65:
+                        return super()._drive(st,dt,v_target)
+                    return VehicleControl(gear=GearMode.DRIVE, throttle=.024,
+                                          steering=self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw))
+            if allow and self.power.regime=="upshift" and 4.68<=st.v<=4.83 and abs(st.a)<.85:
+                if self.power.upshift_cmd<.72:
+                    self.power.upshift_cmd = min(.72,self.power.upshift_cmd+1.95*min(dt,.05))
+            steer = self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw)
+            thr,brk = self.power.step(st.v,v_target,st.a,dt,steer_abs=abs(steer),allow_upshift=allow)
+            return VehicleControl(gear=GearMode.DRIVE,throttle=thr if st.v<=v_target+.22 else 0.,brake=brk,steering=steer)
         return super()._drive(st,dt,v_target)
 
     def _record(self, st, frame, phase, light, exit_info, front, mode, raw):
@@ -93,6 +150,8 @@ class SignalRelease25Task(SignalWait25Task):
         yaw = math.atan2(y1-mouth[1],x1-mouth[0])
         c,s = math.cos(yaw), math.sin(yaw)
         mouth_s = self.path.project(*mouth)[0]
+        if self.conflict_end is None:
+            self.conflict_end = self._conflict_boundary(mouth_s,stop_s,yaw)
         front = stop_s-st.s-body.length/2
         self.signal_context = road_id, front
         light, mast = signal_mount(msg,lane,*mouth,yaw)
@@ -113,6 +172,7 @@ class SignalRelease25Task(SignalWait25Task):
         if phase == "GREEN" and blocked and abs(st.v)<.03 and self.initial_green_hold is None:
             self.initial_green_hold = dict(t=st.sim_t, front=front, observed_phase=phase)
         if obs["status"] == "clear":
+            self.certified_until_s = mouth_s + storage
             if self.clear_since is None:
                 self.clear_since = st.sim_t
             if self.clear is None:
@@ -131,16 +191,19 @@ class SignalRelease25Task(SignalWait25Task):
             # Reserve time to enter the intersection, including the measured low-speed
             # driveline response. Regulations require a green entry; monitor every tick.
             entry_time = max(0., front) / max(.35,st.v) + (1.2 if st.v < .30 else .55)
+            clear_time = self._crossing_time(st,self.conflict_end+body.length/2-st.s,speed)
+            obs["time_to_clear_cross_lanes"] = round(clear_time,3)
             # The stopped red/green comparison identifies this physical assembly.
             # Its identity survives motion while the same mount and housings are visible.
             fresh = st.sim_t-self.optics.last_assembly <= .55
             can_launch = bool(self.observed_stop and permitted and valid_exit and
-                              light.straight_remaining_time > entry_time and (self.starting or fresh))
+                              light.straight_remaining_time > max(entry_time,clear_time) and (self.starting or fresh))
             if can_launch:
                 if not self.starting:
                     self.hold = None
                     self.ctrl.lon.reset()
                     self.launch = RollingStart()
+                    self.last_green_release = st.sim_t
                     self.release = dict(t=st.sim_t, front=front, green_remaining=light.straight_remaining_time,
                                         storage=obs["storage"], visible_to=obs["observed_beyond"],
                                         optical=self.optics.proof.copy())
@@ -148,6 +211,7 @@ class SignalRelease25Task(SignalWait25Task):
                 mode = "restart"
             elif self.starting:
                 self.starting = False
+                self.last_green_release = None
                 self.hold = None
                 self.ctrl.lon.sync_to(st.v)
                 mode = "stop_before_line"
@@ -165,8 +229,11 @@ class SignalRelease25Task(SignalWait25Task):
         if mode in ("restart","cross_intersection","cleared_intersection"):
             target = min(speed,self.ctrl.taper_speed(st.d_goal))
             # Keep room to brake for new or moving actors while crossing.
-            if blocked:
+            if obs["status"] in ("occupied","occluded_or_unknown","misaligned","insufficient_lane_length"):
                 target = 0.
+            if self.certified_until_s is not None:
+                reserve = self.certified_until_s-st.s-body.length/2-1.5-.45*st.v
+                target = min(target,math.sqrt(2*1.4*max(0.,reserve)))
             if gap is not None:
                 target = min(target, math.sqrt(2*1.4*max(0.,gap-1.2-.45*st.v)))
             if target <= .01:
@@ -179,7 +246,11 @@ class SignalRelease25Task(SignalWait25Task):
                 self.completed = dict(t=st.sim_t, remaining_to_subscene_point=st.d_goal,
                                       published_route_end_s=self.navigation_end_s, front_s=st.s+body.length/2)
         elif mode in ("yield_to_exit_queue","wait_clear_and_green"):
-            if body.gear == GearMode.PARKING or (mode == "yield_to_exit_queue" and st.s < .03 and abs(st.v) <= .18):
+            if mode == "yield_to_exit_queue" and body.gear == GearMode.DRIVE:
+                # Retain the already engaged drive gear at the flat initial queue.
+                # Meter a service hold by actual chassis motion during settling.
+                output = TaskOutput(VehicleControl(gear=GearMode.DRIVE,brake=min(.07,.013+1.4*max(0.,st.s))))
+            elif body.gear == GearMode.PARKING:
                 output = TaskOutput(VehicleControl(gear=GearMode.PARKING))
             else:
                 output = self._wait(st,dt)

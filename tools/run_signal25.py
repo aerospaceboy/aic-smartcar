@@ -151,7 +151,7 @@ def scene_escape_monitor(base, foreground_pid):
 
 def main():
     scene_key = SCENE
-    argv = ["--scene", SCENE, "--task", "signal-wait-25", "--v-cruise", "3.7",
+    argv = ["--scene", SCENE, "--task", "signal-wait-25", "--v-cruise", "7.1",
             "--launch-mode", "plain", "--launch-throttle", "0.014", "--timeout", "200", "--rounds", "1",
             "--settlement-wait", "12", "--no-record", "--signal25-diagnostics", "--tag", "signal25-release"]
     experiment_env = {"AIC_SIGNAL25_RELEASE": "1", "AIC_SIGNAL25_PHASE_CAPTURE": "1", "AIC_SIGNAL25_APPROACH_VIEWS": "1"}

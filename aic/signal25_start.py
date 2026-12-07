@@ -47,17 +47,17 @@ class RollingStart:
             self.rising = False
         anticipated = st.a+2.6*max(0.,st.a-self.previous_a)
         self.previous_a = st.a
-        if not self.rising and st.v<2.25 and (st.a>.65 or anticipated>2.8) and car.throttle>=.004:
+        if not self.rising and st.v<2.25 and (st.a>2.05 or anticipated>3.65) and car.throttle>=.004:
             self.rising = True
-            self.damping_until = st.sim_t+(.15 if st.v<1.3 else .13)
+            self.damping_until = st.sim_t+.095
         if st.sim_t < self.damping_until and st.a>.25:
             self.pedal = min(self.pedal,.0065)
             scale = min(1.,max(0.,(st.v-.06)/.20))
-            return 0., (.062 if st.v<1.3 else .046)*scale
+            return 0., (.042 if st.v<1.3 else .037)*scale
         if st.a > 2.2:
             self.pedal = max(.002,self.pedal-dt*(.008 if st.a<3.1 else .029))
         else:
-            self.pedal = min(.014,.0058+.0022*max(0.,st.v),self.pedal+dt*.012)
-        self.ready = st.v>=2.55
+            self.pedal = min(.015,.0084+.0026*max(0.,st.v),self.pedal+dt*.014)
+        self.ready = st.v>=2.25
         return self.pedal, 0.
 
