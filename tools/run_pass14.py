@@ -66,7 +66,7 @@ def main():
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (TrainingEscape,archive_incomplete_player_log,child_argv,
                                           idle_ports,save,scene_manifest,scene_registry,stop_client)
-    argv = ["--scene",SCENE,"--v-cruise","9.25","--launch-mode","plain","--launch-throttle","0.014",
+    argv = ["--scene",SCENE,"--v-cruise","10.6","--launch-mode","plain","--launch-throttle","0.014",
             "--timeout","200","--rounds","1","--settlement-wait","12","--no-record","--tag","pass14-two-regime"]
     row = {"scene":SCENE,"task":SCENE,"argv":argv}
     env = {k:v for k,v in os.environ.items() if not k.startswith("AIC_")}

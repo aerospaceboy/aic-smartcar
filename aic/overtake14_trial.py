@@ -82,6 +82,8 @@ class TwoRegimePass14(OvertakeTask):
         self.damping_until = -math.inf
         self.previous_launch_a = 0.
         self.shift_probe_start = None
+        self.plateau_since = self.unresponsive_since = None
+        self.upper_confirmed = False
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
         self.fresh_frames = None
@@ -272,12 +274,12 @@ class TwoRegimePass14(OvertakeTask):
                 self.torque_rising = False
             anticipated = st.a+2.6*max(0.,st.a-self.previous_launch_a)
             self.previous_launch_a = st.a
-            if not self.torque_rising and st.v<1.9 and anticipated>3.4 and car.throttle>=.004:
+            if not self.torque_rising and st.v<2.25 and (st.a>.65 or anticipated>2.8) and car.throttle>=.004:
                 self.torque_rising = True
-                self.damping_until = st.sim_t+(.14 if st.v<1.1 else .09)
+                self.damping_until = st.sim_t+(.15 if st.v<1.3 else .13)
             if st.sim_t<self.damping_until and st.a>.25:
                 self.launch_pedal = min(.0065,self.launch_pedal)
-                return 0.,.052 if st.v<1.15 else .030
+                return 0.,.062 if st.v<1.3 else .046
         if not self.launch_release:
             ceiling = min(.012,.006+.0016*max(0.,st.sim_t-.45))
             self.launch_pedal = min(ceiling,self.launch_pedal+.048*dt)
@@ -297,6 +299,16 @@ class TwoRegimePass14(OvertakeTask):
         # A second transition pulse is unsafe when a previous zero-torque pulse
         # has already selected the upper ratio but road speed is still near 4.8.
         driver = self.driver
+        if st.v>5.55:
+            self.upper_confirmed = True
+        if driver.regime=="gear2" and not self.upper_confirmed and st.v<4.85 and target>5.55:
+            self.unresponsive_since = self.unresponsive_since if self.unresponsive_since is not None else st.sim_t
+            if st.sim_t-self.unresponsive_since>.22 and allow:
+                driver.regime = "upshift"
+                driver.upshift_cmd = .74
+                self.unresponsive_since = None
+        else:
+            self.unresponsive_since = None
         if driver.regime=="settle" and driver.settle_elapsed_s>=.10 and allow and st.v<5.05:
             if self.shift_probe_start is None:
                 self.shift_probe_start = st.sim_t
@@ -489,12 +501,21 @@ class TwoRegimePass14(OvertakeTask):
         steer = self._steer(st,s,e,min(dt,.06))
         allow = (car.gear==GearMode.DRIVE and car.brake<.01 and self.clock_age<.12 and target>5.55
                  and self.phase in ("home","out","pass") and abs(yaw_error)<.38 and abs(steer)<.38)
+        plateau = 4.72<=st.v<=4.84 and abs(st.a)<.85 and car.throttle>=.020
+        if not plateau:
+            self.plateau_since = None
+        elif self.plateau_since is None:
+            self.plateau_since = st.sim_t
+        ready = self.plateau_since is not None and st.sim_t-self.plateau_since>=.16
         if car.gear!=GearMode.DRIVE:
             thr,brk = 0.,0.
         elif not self.launch_complete and target>=3.:
             thr,brk = self._launch(st,car,dt)
-        elif self.driver.regime=="gear1" and not (allow and 4.65<=st.v<=4.82 and abs(st.a)<=.48):
-            thr,brk,_ = self.ctrl.lon.step(st.v,st.a,min(target,4.76),dt)
+        elif self.driver.regime=="gear1" and not (allow and ready):
+            if allow and st.v>4.68:
+                thr,brk = .024,0.
+            else:
+                thr,brk,_ = self.ctrl.lon.step(st.v,st.a,target,dt)
         else:
             state = self.driver.regime
             if allow and state=="upshift" and 4.68<=st.v<=4.83 and abs(st.a)<.85 and self.driver.upshift_cmd<.72:
