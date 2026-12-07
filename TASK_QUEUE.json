@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-07T15:27:32",
-  "official_total": 3460.0,
+  "updated": "2026-12-07T16:46:29",
+  "official_total": 3670.0,
   "counts": {
-    "OFFICIAL_SCORED": 24,
+    "OFFICIAL_SCORED": 25,
     "REAL_COMPLETE": 1,
-    "REAL_PARTIAL": 2
+    "REAL_PARTIAL": 1
   },
   "tasks": [
     {
@@ -234,10 +234,11 @@
       "scene": "yixingchedaoboche",
       "name": "异形车道泊车",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "141536确认D挡并执行前进；路缘附近换向前停滞；无得分",
-      "extension_review": "141536几何离线反例：车位中心偏移0.195m，整车距公开侧线0.0222m，仍低于本地规划余量。"
+      "official": 210,
+      "status": "OFFICIAL_SCORED",
+      "verification": "163156 首轮及 163520/163639/163756 同版复验均经参赛者确认为 210 分。四轮整车入位、车身相交与禁止标线重叠 0 帧，差分加速度超限 0 帧。冻结 54efb00，5 秒独立驻车计时待证。",
+      "extension_review": "历史141536的0.20 m中心约束已复核。新候选保留全车及路缘余量，完成轨迹与逐帧证据见 docs/PARK23_VALIDATION.md。",
+      "evidence": "163756_yixingchedaoboche_r1"
     },
     {
       "id": "24",
@@ -1286,6 +1287,96 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "2fa7ea418f6819744506db46593edc0c634e3a25a64eee098078200bbe32da81",
       "participant_reply": "确认四轮均为 210 分"
+    },
+    "154217_yixingchedaoboche_r1": {
+      "run": "154217_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "9bc0517b8829e653bdf719b8cbeb75194f719d1e",
+      "score": 200,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "e01aa2f770b6b42ab1ea68acc10bc4a13e16e65fcf8e82e8352df465d4566200",
+      "participant_reply": "确认 154217 为 200 分"
+    },
+    "154658_yixingchedaoboche_r1": {
+      "run": "154658_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "289b9502e12a957aad9916221397a0d3b3735347",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "cafd7ac50e3ed1e8235bef00ce8bbf027dd249cec70430148533b4885656b96a",
+      "participant_reply": "确认 154658 为 210 分"
+    },
+    "162030_yixingchedaoboche_r1": {
+      "run": "162030_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "f44b5ff0a3c64601d3611dec3af572ffa6f56561",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "56e7408cc846b800ce271100ad180e6231ce7f21edef72bd4ed465e3c2fb2723",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "162150_yixingchedaoboche_r1": {
+      "run": "162150_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "f44b5ff0a3c64601d3611dec3af572ffa6f56561",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "795796d244509c95167370e874ecdf8544cff4f6a836f282afb2bf743d259757",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "162309_yixingchedaoboche_r1": {
+      "run": "162309_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "f44b5ff0a3c64601d3611dec3af572ffa6f56561",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "cc547f345ed97a0bbad93e0a3fdf5a02e5c3c311d833a0cde081190df8380e3b",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "162430_yixingchedaoboche_r1": {
+      "run": "162430_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "f44b5ff0a3c64601d3611dec3af572ffa6f56561",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "2a79553cc25b8fa30cf7c70423b826e9c9a7507277e8dfddf75f9f87f7d8dcac",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "163156_yixingchedaoboche_r1": {
+      "run": "163156_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "54efb00dae7304295a25ba900975c3fdbb86789d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "0ce85e6c97a78ed54973be3d46d19700ab9f2e5b21c126a26046c75496ee7eeb",
+      "participant_reply": "确认平顺版本四轮均为 210 分"
+    },
+    "163520_yixingchedaoboche_r1": {
+      "run": "163520_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "54efb00dae7304295a25ba900975c3fdbb86789d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "5f838896d79cf1e3b7334cf4dd50eef670df0d4e74f982ec4dbd5a00d57cb7ba",
+      "participant_reply": "确认平顺版本四轮均为 210 分"
+    },
+    "163639_yixingchedaoboche_r1": {
+      "run": "163639_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "54efb00dae7304295a25ba900975c3fdbb86789d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "a9fa68908264563ba81c945afa43c1d1468e897a515ca1de569d5c68c6e5e2c1",
+      "participant_reply": "确认平顺版本四轮均为 210 分"
+    },
+    "163756_yixingchedaoboche_r1": {
+      "run": "163756_yixingchedaoboche_r1",
+      "scene": "yixingchedaoboche",
+      "revision": "54efb00dae7304295a25ba900975c3fdbb86789d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "105b54b3cd851be60695cbebe2e77d5c3f22120c39b3a7ec5e6139829da20342",
+      "participant_reply": "确认平顺版本四轮均为 210 分"
     }
   },
   "sprint_vla": [
@@ -2456,5 +2547,71 @@
     "evidence": "docs/PASS15_VALIDATION.md",
     "runtime_file_count": 51,
     "runtime_digest": "5c93cf7ce8c0fd8b1a620644f99dd0de9e71aa8d8982457a04bd1a6f8f2133d8"
+  },
+  "park23_specialist": {
+    "scene": "yixingchedaoboche",
+    "branch": "codex/23-measured-service-stop",
+    "prior_stable_tag": "train-23-stable-210-162430",
+    "prior_stable_revision": "f44b5ff0a3c64601d3611dec3af572ffa6f56561",
+    "prior_stable_runs": [
+      "162030",
+      "162150",
+      "162309",
+      "162430"
+    ],
+    "prior_stable_scores": [
+      210,
+      210,
+      210,
+      210
+    ],
+    "upstream_base": "ac56216",
+    "highest_confirmed_training_score": 210,
+    "historical_training_total": 5250,
+    "base_run": "154217",
+    "base_score": 200,
+    "base_tag": "train-23-base-200-154217",
+    "first_full_score_run": "154658",
+    "first_full_score_tag": "train-23-first-210-154658",
+    "revision": "54efb00dae7304295a25ba900975c3fdbb86789d",
+    "frozen_tag": "train-23-smooth-210-163756",
+    "validation_run": "163156",
+    "repeat_runs": [
+      "163520",
+      "163639",
+      "163756"
+    ],
+    "repeat_scores": [
+      210,
+      210,
+      210
+    ],
+    "repeat_raw_abs_over_5": [
+      0,
+      0,
+      0
+    ],
+    "runtime_file_count": 37,
+    "runtime_digest": "f3dbba570bf317a3e129c16d1d2db6e73948aaf54f04158d7c566d568ed15f29",
+    "settings_digest": "ca6050582142478a079b7c8af5b1d9519a8c2e3b383e30f4d4c292f6e4adaabc",
+    "full_score_stability": "四轮参赛者逐图确认，首轮加同版连续三轮。",
+    "strict_hold_s": [
+      3.35299,
+      3.548778,
+      3.178638,
+      3.547263
+    ],
+    "strict_hold_verified": false,
+    "evidence": "docs/PARK23_VALIDATION.md",
+    "raw_local_index": "logs/park23-research/validation.json",
+    "post_freeze_trials": [
+      "164149"
+    ],
+    "main_entry_smoke": {
+      "run": "164149",
+      "raw_abs_over_5": 0,
+      "score_status": "UI显示210，单独留存，未登记人工分"
+    },
+    "next": "23 驻车五秒独立证据。由公开连续运动报文或官方带起止时间的驻车记录核实。"
   }
 }
