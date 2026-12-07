@@ -80,6 +80,7 @@ class TwoRegimePass14(OvertakeTask):
         self.release_time = None
         self.torque_rising = False
         self.damping_until = -math.inf
+        self.previous_launch_a = 0.
         self.shift_probe_start = None
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
@@ -264,16 +265,19 @@ class TwoRegimePass14(OvertakeTask):
         if self.release_time is not None and st.sim_t-self.release_time < .19:
             # Measured release torque lasts about five frames even at zero throttle.
             # A short mutually exclusive service-brake command absorbs that impulse.
+            self.launch_pedal = .0048
             return 0.,.044 if st.v>.025 and st.a>.3 else 0.
         if self.launch_release:
             if st.a<.25:
                 self.torque_rising = False
-            if not self.torque_rising and st.v<1.9 and st.a>.65 and car.throttle>=.004:
+            anticipated = st.a+2.6*max(0.,st.a-self.previous_launch_a)
+            self.previous_launch_a = st.a
+            if not self.torque_rising and st.v<1.9 and anticipated>3.4 and car.throttle>=.004:
                 self.torque_rising = True
-                self.damping_until = st.sim_t+.17
+                self.damping_until = st.sim_t+(.14 if st.v<1.1 else .09)
             if st.sim_t<self.damping_until and st.a>.25:
-                self.launch_pedal = min(.005,self.launch_pedal)
-                return 0.,.052
+                self.launch_pedal = min(.0065,self.launch_pedal)
+                return 0.,.052 if st.v<1.15 else .030
         if not self.launch_release:
             ceiling = min(.012,.006+.0016*max(0.,st.sim_t-.45))
             self.launch_pedal = min(ceiling,self.launch_pedal+.048*dt)
@@ -490,7 +494,7 @@ class TwoRegimePass14(OvertakeTask):
         elif not self.launch_complete and target>=3.:
             thr,brk = self._launch(st,car,dt)
         elif self.driver.regime=="gear1" and not (allow and 4.65<=st.v<=4.82 and abs(st.a)<=.48):
-            thr,brk,_ = self.ctrl.lon.step(st.v,st.a,target,dt)
+            thr,brk,_ = self.ctrl.lon.step(st.v,st.a,min(target,4.76),dt)
         else:
             state = self.driver.regime
             if allow and state=="upshift" and 4.68<=st.v<=4.83 and abs(st.a)<.85 and self.driver.upshift_cmd<.72:
