@@ -1,7 +1,7 @@
 """Slope parking candidate using measured chassis grade and guarded low-speed actuation."""
 import math
 
-from metacar import GearMode
+from metacar import GearMode, VehicleControl
 
 from .park21_service import ContinuousForwardDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
@@ -33,6 +33,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_a = 0.0
         self.rollback = None
         self.reverse_start = None
+        self.hill_start = None
+        self.hill_pressure = 0.0
 
     def step(self, st, car, dt, target):
         grade = self.grade.value
@@ -64,6 +66,20 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.engaged = self.feedback_confirmed = True
             self.pedal = max(car.throttle, holding - 0.0015) if st.v < 0.17 else car.throttle
             self.filtered_incline_a = st.a
+        if self.hill_start is None and car.brake >= 0.065 and abs(st.v) <= 0.055:
+            self.hill_start = st.sim_t
+            self.hill_pressure = min(0.115, car.brake)
+        if self.hill_start is not None and self.hill_pressure > 0.0:
+            # Stationary hill hold only. Establish uphill torque before releasing
+            # service pressure, then return to exclusive pedal commands.
+            torque = clip(holding + 0.0008, 0.0, 0.021)
+            if car.throttle >= torque - 0.001 or st.v >= 0.035:
+                self.hill_pressure = max(0.0, self.hill_pressure - 0.30 * dt)
+            if st.sim_t - self.hill_start >= 0.85 and self.hill_pressure > 0.0:
+                self.rollback = (st.sim_t, st.v, 0.0)
+                return 0.0, 0.12
+            self.pedal = torque
+            return torque, self.hill_pressure
         self.filtered_incline_a += (1.0 - math.exp(-dt / 0.11)) * (st.a - self.filtered_incline_a)
         predicted_speed = st.v + 0.16 * self.filtered_incline_a
         desired_a = clip(1.30 * (target - predicted_speed), -0.90, 0.82)
@@ -82,6 +98,13 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
+
+    def _staging_hold_command(self):
+        return VehicleControl(gear=GearMode.DRIVE, brake=0.11)
+
+    def _staging_hold_confirmed(self, car, st):
+        return (car.gear == GearMode.DRIVE and car.brake >= 0.10 and car.throttle <= 0.002
+                and abs(st.v) <= 0.025 and abs(st.a) <= 0.20)
 
     def _gear_interlock(self, gear, observed, speed, dt):
         changing_direction = gear != self.travel_gear
