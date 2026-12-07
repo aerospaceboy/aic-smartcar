@@ -46,6 +46,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.hill_pressure = 0.0
         self.hill_torque_since = None
         self.hill_transfer = False
+        self.hill_bridge_pressure = 0.0
 
     def launch_limits(self):
         return 0.0089, 0.0046
@@ -85,6 +86,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         if self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
             self.hill_pressure = car.brake
+            self.hill_bridge_pressure = min(0.066, car.brake)
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Stationary hill hold only. Establish uphill torque before releasing
             # service pressure, then return to exclusive pedal commands.
@@ -97,8 +99,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
                     if self.hill_transfer:
                         self.hill_pressure = max(0.0, self.hill_pressure - 0.27 * dt)
                     else:
-                        self.hill_pressure = max(0.066, self.hill_pressure - 0.26 * dt)
-                        if self.hill_pressure <= 0.066:
+                        self.hill_pressure = max(self.hill_bridge_pressure, self.hill_pressure - 0.26 * dt)
+                        if self.hill_pressure <= self.hill_bridge_pressure:
                             self.hill_transfer = True
                             self.hill_torque_since = None
             else:
@@ -241,12 +243,12 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.note = "坡道预对齐：核验 N 挡制动保持"
         if (control is not None and self.stationary is not None and self.plan is None
                 and not self.failure and not self.marking_stopped and control.gear == GearMode.DRIVE
-                and self.grade.value > 0.055 and control.brake > 0.052):
+                and self.grade.value > 0.055 and control.brake > 0.038):
             speed = abs(st.v)
             gap = self.stationary["last_feedback"]["closest_obstacle_m"]
-            need = 1.25 + 0.35 * speed + speed**2 / (2.0 * 1.60) + 0.08
+            need = 1.25 + 0.32 * speed + speed**2 / (2.0 * 1.10) + 0.09
             if gap is not None and gap > need:
-                control.brake = 0.052
+                control.brake = 0.038
         return control, done
 
     def _secure_in_slot(self, car, st, control):
