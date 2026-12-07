@@ -41,12 +41,22 @@ class ParkingDrive:
         self.moving |= speed>0.34
         if accel<0.23:
             self.armed = True
-        if (self.armed and 0.025<speed<1.25 and car.throttle>=0.004
+        if direction>0 and self.armed and 0.055<speed<1.3 and car.throttle>=0.003:
+            # Applied throttle at the drive dead zone precedes the observed
+            # positive torque spike by several frames. Detect the first rising
+            # edge before the speed feedback itself reaches the tracking cap.
+            if accel>0.32 and accel+2.4*rate>1.14:
+                self.armed = False
+                self.quiet_until = now+0.145
+                strength = clip((speed-0.06)/0.23,0.0,1.0)
+                self.pedal = -0.060*strength
+                return 0.0,-self.pedal
+        elif (self.armed and 0.025<speed<1.25 and car.throttle>=0.004
                 and accel>0.72 and accel+2.3*rate>2.4):
             self.armed = False
             self.quiet_until = now+0.13
-        if now<self.quiet_until and speed>0.12:
-            demand = -min(0.040,0.014+0.033*max(0.0,speed_ahead-target+0.21))
+        if now<self.quiet_until and speed>0.12 and accel>0.20:
+            demand = -(0.058 if direction>0 else min(0.040,0.014+0.033*max(0.0,speed_ahead-target+0.21)))
         elif speed_ahead > target+0.075:
             demand = -min(0.043,0.007+0.048*(speed_ahead-target))
         elif target-speed_ahead > 0.025:
