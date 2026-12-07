@@ -5,7 +5,7 @@ from metacar import GearMode, VehicleControl
 
 from .park21_service import ContinuousForwardDrive, ParkingDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
-from .parking_maneuver import ParkingManeuver
+from .parking_maneuver import ParkingManeuver, _axle_pose
 from .parking_parallel import SlopeParallelPastTask
 
 
@@ -49,6 +49,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.hill_pressure = 0.0
         self.hill_torque_since = None
         self.hill_transfer = False
+        self.hill_departure_confirmed = False
         self.hill_bridge_pressure = 0.0
 
     def launch_limits(self):
@@ -91,8 +92,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.hill_pressure = car.brake
             self.hill_bridge_pressure = min(0.066, car.brake)
         if self.hill_start is not None and self.hill_pressure > 0.0:
-            # Stationary hill hold only. Establish uphill torque before releasing
-            # service pressure, then return to exclusive pedal commands.
+            # Keep the ordinary shift bridge and finish the service release
+            # using measured forward motion instead of brake position alone.
             full_torque = clip(holding + 0.0025, 0.0, 0.0170)
             torque = full_torque if self.hill_transfer else 0.62 * full_torque
             if car.throttle >= torque - 0.001:
@@ -100,7 +101,14 @@ class InclineForwardDrive(ContinuousForwardDrive):
                     self.hill_torque_since = st.sim_t
                 if st.sim_t - self.hill_torque_since >= 0.13:
                     if self.hill_transfer:
-                        self.hill_pressure = max(0.0, self.hill_pressure - 0.27 * dt)
+                        if not self.hill_departure_confirmed and st.v >= 0.085 and st.a > 0.0:
+                            self.hill_departure_confirmed = True
+                        if not self.hill_departure_confirmed:
+                            self.hill_pressure = max(0.021, self.hill_pressure - 0.27 * dt)
+                            if self.hill_pressure <= 0.021 and st.v < -0.045:
+                                self.hill_pressure = min(0.032, self.hill_pressure + 0.25 * dt)
+                        else:
+                            self.hill_pressure = max(0.0, self.hill_pressure - 0.20 * dt)
                     else:
                         self.hill_pressure = max(self.hill_bridge_pressure, self.hill_pressure - 0.26 * dt)
                         if self.hill_pressure <= self.hill_bridge_pressure:
@@ -108,7 +116,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
                             self.hill_torque_since = None
             else:
                 self.hill_torque_since = None
-            if st.sim_t - self.hill_start >= 1.08 and self.hill_pressure > 0.0:
+            if st.sim_t - self.hill_start >= 1.24 and self.hill_pressure > 0.0:
                 self.rollback = (st.sim_t, st.v, 0.0)
                 return 0.0, 0.12
             self.pedal = torque
@@ -261,13 +269,27 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             control is not None and self.plan is not None and self.index == len(self.plan) - 1
             and not self.failure and not self.marking_stopped
             and 0.0 <= st.v <= 0.28
-            and self.acceptance.get("position_error_m", math.inf) <= 0.174
+            and self.acceptance.get("position_error_m", math.inf) <= 0.145
             and self.acceptance.get("footprint_margin_m", -1.0) > 0.045
             and self.acceptance.get("heading_error_deg", math.inf) <= 3.0
         )
         if (self.parked_selection or self.secure_started is not None or terminal_roll or
-                (self.note.startswith("park hold") and control is not None)):
+                (self.note.startswith("park hold") and control is not None
+                 and (msg.main_vehicle.gear == GearMode.PARKING
+                      or self.acceptance.get("position_error_m", math.inf) <= 0.145))):
             return self._secure_in_slot(msg.main_vehicle, st, control)
+        if (control is not None and self.note.startswith("park hold")
+                and self.plan is not None and self.index == len(self.plan) - 1
+                and msg.main_vehicle.gear == GearMode.DRIVE and not self.failure):
+            clearance = self.acceptance.get("min_obstacle_clearance_m")
+            if clearance is None or clearance < 0.20:
+                self.failure = "驻车交接前无法确认低速调整的障碍净空"
+                return self._brake(msg.main_vehicle.gear), False
+            segment = self.plan[self.index]
+            pose = _axle_pose((st.x, st.y, st.yaw), self.axle_offset)
+            control, _ = self._track(st, segment, pose)
+            self.note = "坡道终点：继续低速驶向驻车交接余量"
+            return control, False
         if control is not None and control.gear == GearMode.NEUTRAL and self.plan is None:
             self.note = "坡道预对齐：核验 N 挡制动保持"
         if (control is not None and self.stationary is not None and self.plan is None
