@@ -2,7 +2,34 @@ from types import SimpleNamespace as N
 
 import pytest
 
-from aic.high_speed_cruise import HighSpeedCruiseTrial, NonlinearHighSpeedController, high_speed_stopping_reserve
+from metacar import GearMode
+
+from aic.high_speed_cruise import (HighSpeedCruiseTrial, NonlinearHighSpeedController,
+                                   RegimeAdaptiveLongitudinal, high_speed_stopping_reserve)
+from aic.longitudinal import LongitudinalController
+
+
+def test_relocated_follower_does_not_escalate_during_settling_or_stalled_pulses():
+    baseline = LongitudinalController(v_cruise=1.6)
+    candidate = RegimeAdaptiveLongitudinal(baseline)
+    for _ in range(90):
+        assert candidate.step(0., 0., 1.6, 1 / 30) == baseline.step(0., 0., 1.6, 1 / 30)
+    assert candidate.mode == "detect"
+
+
+def test_regime_evidence_requires_drive_feedback_and_survives_coasting():
+    candidate = RegimeAdaptiveLongitudinal(LongitudinalController())
+    parked = N(gear=GearMode.PARKING, throttle=0., brake=1.)
+    candidate.observe_drive_feedback(parked, 8.325, 247.044)
+    assert candidate.mode == "detect"
+    drive = N(gear=GearMode.DRIVE, throttle=.020, brake=0.)
+    candidate.observe_drive_feedback(drive, .325, 1.2)
+    assert candidate.mode == "gear1"
+    candidate.observe_drive_feedback(drive, 5.5, .4)
+    candidate.observe_drive_feedback(drive, 1.5, 0.)
+    assert candidate.mode == "gear2"
+    candidate.reset()
+    assert candidate.mode == "detect"
 
 
 def _tick(trial, t, x, v, raw_a=0.0, thr_echo=0.034, brk_echo=0.0, dt=1 / 30, reason="", permitted=9.5, approaching_end=False, age=0.02):

@@ -296,7 +296,8 @@ class _FollowEpoch(RouteEpochRecovery):
             preview_end = s
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
                                    replace(task.sp, v_cruise=self.cap))
-        self.follower.ctrl.lon = RegimeAdaptiveLongitudinal(self.follower.ctrl.lon)
+        if getattr(task, "continue_after_turn", False):
+            self.follower.ctrl.lon = RegimeAdaptiveLongitudinal(self.follower.ctrl.lon)
         goal = self.follower.goal
         if self.mode in _JUNCTION_MODES or self.mode == L4_FOLLOW_REUSE_03:
             self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)
@@ -546,8 +547,16 @@ class _FollowEpoch(RouteEpochRecovery):
                 self.evidence["dynamic_conflict"] = {"pose": self._pose(st, msg), "tracks": conflicts}
                 return self._stop(msg, st, now, "前向动态制动窗口存在车辆或障碍物冲突")
             follower_msg = msg.model_copy(update={"obstacles": [lead[2]] if lead is not None else []})
+        lon = self.follower.ctrl.lon
+        if isinstance(lon, RegimeAdaptiveLongitudinal):
+            lon.observe_drive_feedback(car, st.v, st.a)
+            if lon.mode != self.evidence.get("longitudinal_mode"):
+                self.evidence["longitudinal_mode"] = lon.mode
+                self.evidence.setdefault("longitudinal_mode_changes", []).append({
+                    "mode": lon.mode, "sim_t": st.sim_t, "speed_mps": st.v,
+                    "acceleration_mps2": st.a, "throttle_feedback": car.throttle, "brake_feedback": car.brake,
+                })
         out = self.follower.step(follower_msg, local, dt)
-        self.evidence["longitudinal_mode"] = self.follower.ctrl.lon.mode
         if lead is not None:
             self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
                                                 "x": lead[2].pos_x, "y": lead[2].pos_y})

@@ -846,60 +846,43 @@ class ContinuousEchoFreshness:
 
 
 class RegimeAdaptiveLongitudinal(LongitudinalController):
-    """Adapts standard low-speed LongitudinalController across Gear-1 and latched Gear-2 states.
-
-    After natural element transitions, D/P shifts, skips, retries, or relocations,
-    online-identifies within ~0.28 s whether DRIVE has Gear-1 gain (K_THR ~= 186) or
-    latched Gear-2 gain (K_THR ~= 18), ensuring zero stalls in Gear 2 and zero
-    overshoot in Gear 1.
-    """
+    """Use the ordinary pulse launch until DRIVE feedback identifies the response."""
 
     def __init__(self, base: LongitudinalController):
         super().__init__(v_cruise=base.v_cruise, a_lim=base.a_lim, v_end=base.v_end, a_dec=base.a_dec)
         self.mode = "detect"  # detect | gear1 | gear2
-        self.probe_elapsed = 0.0
-        self.last_out_thr = 0.0
         self.brk_slew = 0.0
 
     def reset(self) -> None:
         super().reset()
         self.mode = "detect"
-        self.probe_elapsed = 0.0
-        self.last_out_thr = 0.0
         self.brk_slew = 0.0
 
     def sync_to(self, v: float) -> None:
         super().sync_to(v)
         if abs(v) < 0.15:
             self.mode = "detect"
-            self.probe_elapsed = 0.0
+
+    def observe_drive_feedback(self, car, v: float, a_meas: float) -> None:
+        from metacar import GearMode
+
+        if car.gear != GearMode.DRIVE or not all(map(math.isfinite, (v, a_meas, car.throttle, car.brake))):
+            return
+        if v >= 5.05:
+            self.mode = "gear2"
+        elif car.brake <= .002 and v < 4.40:
+            if self.mode == "detect" and .012 < car.throttle <= .036 and a_meas >= .75:
+                self.mode = "gear1"
+            elif self.mode == "gear2" and .020 < car.throttle < .065 and a_meas > 3.5:
+                self.mode = "gear1"
 
     def step(self, v: float, a_meas: float, v_target: float, dt: float) -> tuple[float, float, float]:
         base_thr, base_brk, a_cmd = super().step(v, a_meas, v_target, dt)
-        dt_c = min(0.05, max(1e-3, float(dt)))
-
-        if v >= 5.05:
-            self.mode = "gear2"
-        elif self.mode == "gear2" and v < 4.40 and 0.020 < self.last_out_thr < 0.065 and a_meas > 3.5:
-            # High-gain impulse proves simulator reset to Gear 1
-            self.mode = "gear1"
-
-        if self.mode == "detect":
-            if v_target > 0.35 and base_brk == 0.0:
-                self.probe_elapsed += dt_c
-                if (v >= 0.26 or a_meas >= 0.75) and self.last_out_thr <= 0.036:
-                    self.mode = "gear1"
-                elif self.probe_elapsed >= 0.28 and abs(v) < 0.12:
-                    self.mode = "gear2"
-            if self.mode != "gear2":
-                self.last_out_thr = base_thr
-                return base_thr, base_brk, a_cmd
-
-        if self.mode == "gear1":
-            self.last_out_thr = base_thr
+        if self.mode != "gear2":
             return base_thr, base_brk, a_cmd
 
         # Latched Gear-2 low/mid-speed control (K_THR_G2 ~= 18.0)
+        dt_c = min(0.05, max(1e-3, float(dt)))
         if base_brk > 0.0 or v_target <= 0.04 or a_cmd < -0.22 or v > v_target + 0.14:
             req_b = max(
                 base_brk,
@@ -908,18 +891,18 @@ class RegimeAdaptiveLongitudinal(LongitudinalController):
             )
             self.brk_slew = min(SERVICE_BRAKE_MAX, max(0.012, self.brk_slew + 0.24 * dt_c)) if req_b > 0.0 else 0.0
             out_b = min(SERVICE_BRAKE_MAX, max(req_b, self.brk_slew)) if req_b > 0.0 else 0.0
-            self.thr = self.last_out_thr = 0.0
+            self.thr = 0.0
             self.brk = out_b
             return 0.0, out_b, a_cmd
 
         self.brk_slew = 0.0
         if v >= v_target - 0.02:
-            self.thr = self.last_out_thr = 0.0
+            self.thr = 0.0
             self.brk = 0.0
             return 0.0, 0.0, a_cmd
 
         a_pos = min(1.55, max(0.25, a_cmd if a_cmd > 0.1 else 1.35 * (v_target - v)))
         thr = min(0.145, 0.024 + a_pos / 18.0)
-        self.thr = self.last_out_thr = thr
+        self.thr = thr
         self.brk = 0.0
         return thr, 0.0, a_cmd
