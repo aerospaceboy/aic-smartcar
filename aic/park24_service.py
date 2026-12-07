@@ -1,6 +1,8 @@
 """Slope parking candidate using measured chassis grade and guarded low-speed actuation."""
 import math
 
+from metacar import GearMode
+
 from .park21_service import ContinuousForwardDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
 from .parking_parallel import SlopeParallelPastTask
@@ -27,16 +29,50 @@ class InclineForwardDrive(ContinuousForwardDrive):
     def __init__(self, grade):
         super().__init__()
         self.grade = grade
+        self.on_incline = False
+        self.filtered_incline_a = 0.0
+        self.rollback = None
+        self.reverse_start = None
 
-    def launch_limits(self):
-        allowance = 0.040 * max(0.0, self.grade.value)
-        return min(0.020, 0.0098 + allowance), 0.0050 + allowance
+    def step(self, st, car, dt, target):
+        grade = self.grade.value
+        if self.rollback is not None:
+            return 0.0, 0.12
+        if car.gear != GearMode.DRIVE:
+            self.on_incline = False
+            return super().step(st, car, dt, target)
+        if st.v < -0.05:
+            if self.reverse_start is None:
+                self.reverse_start = (st.x, st.y)
+            lost = math.dist(self.reverse_start, (st.x, st.y))
+            if st.v <= -0.21 or lost >= 0.080:
+                self.rollback = (st.sim_t, st.v, lost)
+                return 0.0, 0.12
+        elif st.v >= 0.035:
+            self.reverse_start = None
 
-    def cruise_ceiling(self, speed):
-        # Grant continuous traction authority for observed uphill grade.
-        # The measured acceleration still closes the loop on the actual pedal.
-        allowance = 0.046 * max(0.0, self.grade.value)
-        return min(0.022, super().cruise_ceiling(speed) + allowance)
+        if grade < (0.042 if self.on_incline else 0.055):
+            self.on_incline = False
+            return super().step(st, car, dt, target)
+
+        dt = min(0.055, dt)
+        # The feedforward provides the torque needed just to stay in motion.
+        # Feedback corrects the grade model without repeatedly dropping the clutch.
+        holding = 0.004 + 9.81 * grade / 151.0
+        if not self.on_incline:
+            self.on_incline = True
+            self.engaged = self.feedback_confirmed = True
+            self.pedal = max(car.throttle, holding - 0.0015) if st.v < 0.17 else car.throttle
+            self.filtered_incline_a = st.a
+        self.filtered_incline_a += (1.0 - math.exp(-dt / 0.11)) * (st.a - self.filtered_incline_a)
+        predicted_speed = st.v + 0.16 * self.filtered_incline_a
+        desired_a = clip(1.30 * (target - predicted_speed), -0.90, 0.82)
+        demand = clip(holding + (desired_a - 0.62 * self.filtered_incline_a) / 174.0, 0.0, 0.022)
+        self.pedal += clip(demand - self.pedal, -0.045 * dt, 0.022 * dt)
+        if st.v > target + 0.31:
+            brake = clip(0.075 * (st.v - target - 0.17), 0.0, 0.052)
+            return 0.0, brake
+        return (self.pedal if car.brake < 0.012 else 0.0), 0.0
 
 
 class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
@@ -52,8 +88,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         control = super()._gear_interlock(gear, observed, speed, dt)
         if changing_direction:
             self.forward = InclineForwardDrive(self.grade)
-        if control is not None and observed != gear and abs(self.grade.value) >= 0.08:
-            control.brake = max(control.brake, 0.055)
+        if control is not None and abs(self.grade.value) >= 0.08:
+            control.brake = max(control.brake, 0.076)
         return control
 
 
@@ -72,4 +108,16 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
     def step(self, msg, st, dt):
         self.grade.observe(st, msg.pose_gnss.pos_z)
         self.maneuver.acceptance["observed_grade"] = self.grade.value
-        return super().step(msg, st, dt)
+        output = super().step(msg, st, dt)
+        rollback = self.approach.rollback or getattr(self.maneuver.forward, "rollback", None)
+        if rollback is not None:
+            self.maneuver.acceptance["rollback_stop"] = {
+                "t_s": rollback[0], "speed_mps": rollback[1], "distance_m": rollback[2],
+            }
+            output.vc.throttle = 0.0
+            output.vc.brake = 0.12
+            if abs(st.v) <= 0.045:
+                output.vc.gear = GearMode.PARKING
+            if msg.main_vehicle.gear == GearMode.PARKING and abs(st.v) <= 0.045:
+                output.failure = "坡道持续后溜，已制动并确认 P 挡"
+        return output
