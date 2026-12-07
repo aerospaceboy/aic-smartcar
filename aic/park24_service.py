@@ -158,8 +158,10 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         self.stop_past_m = 4.15
         self.grade = grade
         self.shift_origin = None
-        self.neutral_started = None
-        self.neutral_quiet = None
+        self.switch_started = None
+        self.lock_confirmed_at = None
+        self.shift_ready = False
+        self.shift_release = None
         self.chassis = None
         self.parked_selection = False
         self.secure_started = None
@@ -284,50 +286,55 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
                     control.brake = max(control.brake, clip(0.02 + 0.035 * speed, 0.02, 0.046))
         return control, at_end
 
-    def _uphill_neutral_hold(self, observed, speed):
-        if self.neutral_started is None:
-            if observed != GearMode.PARKING:
-                return None
-            self.neutral_started = self.chassis.sim_t
-        if self.neutral_quiet is None or self.chassis.sim_t - self.neutral_quiet < 0.19:
-            if (observed == GearMode.NEUTRAL and speed <= 0.045
-                    and self.feedback.brake >= 0.11 and self.feedback.throttle <= 0.002):
-                if self.neutral_quiet is None:
-                    self.neutral_quiet = self.chassis.sim_t
-            else:
-                self.neutral_quiet = None
-            if self.chassis.sim_t - self.neutral_started > 1.05:
-                self.failure = "坡道起步前的 N 挡制动保持未通过"
-            return VehicleControl(gear=GearMode.NEUTRAL if speed <= 0.065 else observed, brake=0.14)
-        return None
-
     def _gear_interlock(self, gear, observed, speed, dt):
         if gear != self.travel_gear:
             self.travel_gear = gear
             self.shift_origin = (self.chassis.x, self.chassis.y)
-            self.neutral_started = self.neutral_quiet = None
+            self.switch_started = self.chassis.sim_t
+            self.lock_confirmed_at = None
+            self.shift_ready = False
+            self.shift_release = None
             terminal = gear == GearMode.DRIVE and self.index + 1 == len(self.plan)
             self.forward = InclineForwardDrive(self.grade, terminal=terminal)
             self.motion = ParkingDrive()
-        control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
-        if control is None:
-            control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
-            if control is not None and observed == GearMode.NEUTRAL:
-                control.brake = max(control.brake, self.feedback.brake)
-            elif control is not None and gear == GearMode.DRIVE and self.neutral_quiet is not None:
-                control.brake = max(control.brake, 0.12)
-        if control is None:
-            self.shift_origin = None
-            return None
-        if self.shift_origin is not None:
-            displacement = math.dist(self.shift_origin, (self.chassis.x, self.chassis.y))
-            if displacement > 0.080:
-                self.failure = "坡道换挡未确认前发生持续位移"
-                control.gear = observed
-                control.brake = 0.12
-        if speed >= 0.09:
-            control.brake = max(control.brake, 0.12)
-        return control
+        if self.shift_origin is None:
+            return ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+
+        now = self.chassis.sim_t
+        displacement = math.dist(self.shift_origin, (self.chassis.x, self.chassis.y))
+        if displacement > 0.075 or now - self.switch_started > 2.8:
+            self.failure = "坡道制动换挡未维持静止和档位回执"
+            return VehicleControl(gear=observed, brake=0.18)
+        if not self.shift_ready:
+            self.note = "坡道换挡：核验高驻停制动回执"
+            if observed == GearMode.NEUTRAL and self.feedback.brake >= 0.48 and speed <= 0.03:
+                if self.lock_confirmed_at is None:
+                    self.lock_confirmed_at = now
+                self.shift_ready = now - self.lock_confirmed_at >= 0.14
+            else:
+                self.lock_confirmed_at = None
+            if not self.shift_ready:
+                if speed > 0.05:
+                    return VehicleControl(gear=observed, brake=0.18)
+                return VehicleControl(gear=GearMode.NEUTRAL, brake=0.52)
+
+        control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
+        if control is not None:
+            control.brake = 0.52
+            return control
+        if self.shift_release is None:
+            self.shift_release = self.feedback.brake
+            self.acceptance.setdefault("slope_shift_handoffs", []).append({
+                "phase": self.index + 1, "gear": gear.name, "feedback_t_s": now,
+                "neutral_to_travel_displacement_m": displacement,
+                "brake_feedback": self.feedback.brake,
+            })
+        if self.shift_release > 0.14 or self.feedback.brake > 0.152:
+            self.note = "坡道换挡：在确认的行驶档逐步释放高驻停制动"
+            self.shift_release = max(0.14, self.shift_release - 0.86 * dt)
+            return VehicleControl(gear=gear, brake=self.shift_release)
+        self.shift_origin = None
+        return None
 
 
 class SmoothSlopeParkingTask(SmoothParallelTask):
