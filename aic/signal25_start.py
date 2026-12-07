@@ -16,6 +16,7 @@ class RollingStart:
         self.pedal = 0.
         self.previous_a = 0.
         self.rising = False
+        self.brake_seen = False
         self.damping_until = -math.inf
         self.ready = False
 
@@ -49,8 +50,11 @@ class RollingStart:
         self.previous_a = st.a
         if not self.rising and st.v<2.25 and (st.a>.52 or anticipated>.98) and car.throttle>=.004:
             self.rising = True
+            self.brake_seen = False
             self.damping_until = st.sim_t+.11
-        awaiting_brake = self.rising and car.brake<.018 and st.a>1.2
+        if self.rising and car.brake>=.018:
+            self.brake_seen = True
+        awaiting_brake = self.rising and not self.brake_seen and st.a>1.2
         if (st.sim_t < self.damping_until or awaiting_brake) and st.a>.25:
             self.pedal = min(self.pedal,.0065)
             scale = min(1.,max(0.,(st.v-.06)/.20))
@@ -58,7 +62,7 @@ class RollingStart:
         if st.a > 2.2:
             self.pedal = max(.002,self.pedal-dt*(.008 if st.a<3.1 else .029))
         else:
-            self.pedal = min(.014,.0078+.0022*max(0.,st.v),self.pedal+dt*.013)
+            self.pedal = min(.014,.0082+.0025*max(0.,st.v),self.pedal+dt*.014)
         self.ready = st.v>=2.25
         return self.pedal, 0.
 
