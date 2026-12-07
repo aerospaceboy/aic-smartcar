@@ -6,10 +6,11 @@ import math
 from collections import Counter
 
 import cv2
+from metacar import GearMode, VehicleControl
 
-from .launch_stop import HoldStop
 from .signal25_camera import HeadWitness, signal_mount
 from .signal25_exit import ExitTraffic
+from .signal25_start import RollingStart
 from .signal_wait_25 import FRONT_STOP_BUFFER_M, SignalWait25Task
 from .tasks import StopTask, TaskOutput, read_speed_limit
 
@@ -35,6 +36,19 @@ class SignalRelease25Task(SignalWait25Task):
         self.clear_since = None
         self.limit = min(sp.v_cruise, 60/3.6)
         self.last_phase = None
+        self.launch = RollingStart()
+        self.navigation_end_s = self.path.project(static.route[-1].x, static.route[-1].y)[0]
+
+    def _drive(self, st, dt, v_target):
+        if not self.launch.ready and v_target >= max(.35,st.v):
+            thr, brk = self.launch.step(st,self.body,dt)
+            if self.launch.ready:
+                self.ctrl.lon._launched = True
+                self.ctrl.lon.sync_to(st.v)
+                self.ctrl.lon.thr = min(thr,self.body.throttle)
+            return VehicleControl(gear=GearMode.DRIVE, throttle=thr, brake=brk,
+                                  steering=self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw))
+        return super()._drive(st,dt,v_target)
 
     def _record(self, st, frame, phase, light, exit_info, front, mode, raw):
         sample = dict(t=round(st.sim_t,3), s=round(st.s,3), v=round(st.v,3), front=round(front,3),
@@ -63,7 +77,7 @@ class SignalRelease25Task(SignalWait25Task):
         return sample
 
     def step_with_camera(self, msg, st, dt, frames):
-        body = msg.main_vehicle
+        self.body = body = msg.main_vehicle
         if self._site is None:
             self._site = self._find_site(st, body)
             if self._site:
@@ -126,6 +140,7 @@ class SignalRelease25Task(SignalWait25Task):
                 if not self.starting:
                     self.hold = None
                     self.ctrl.lon.reset()
+                    self.launch = RollingStart()
                     self.release = dict(t=st.sim_t, front=front, green_remaining=light.straight_remaining_time,
                                         storage=obs["storage"], visible_to=obs["observed_beyond"],
                                         optical=self.optics.proof.copy())
@@ -138,7 +153,8 @@ class SignalRelease25Task(SignalWait25Task):
                 mode = "stop_before_line"
             elif self.observed_stop:
                 mode = "wait_clear_and_green"
-            elif blocked and phase == "GREEN" and abs(st.v)<.025 and self.queue and front > 10:
+            elif blocked and phase == "GREEN" and self.queue and front > 10 and (
+                    self.state == "yield_to_exit_queue" or abs(st.v)<.025):
                 mode = "yield_to_exit_queue"
             else:
                 mode = "approach_line"
@@ -159,10 +175,14 @@ class SignalRelease25Task(SignalWait25Task):
             else:
                 self.ctrl.lon.v_cruise = speed
                 output = TaskOutput(self._drive(st,dt,target),v_target=target)
-            if st.d_goal <= 2.5 and st.s-body.length/2 >= mouth_s and self.completed is None:
-                self.completed = dict(t=st.sim_t, remaining=st.d_goal)
+            if st.s+body.length/2 >= self.navigation_end_s and st.s-body.length/2 >= mouth_s and self.completed is None:
+                self.completed = dict(t=st.sim_t, remaining_to_subscene_point=st.d_goal,
+                                      published_route_end_s=self.navigation_end_s, front_s=st.s+body.length/2)
         elif mode in ("yield_to_exit_queue","wait_clear_and_green"):
-            output = self._wait(st,dt)
+            if body.gear == GearMode.PARKING or (mode == "yield_to_exit_queue" and st.s < .03 and abs(st.v) <= .18):
+                output = TaskOutput(VehicleControl(gear=GearMode.PARKING))
+            else:
+                output = self._wait(st,dt)
         else:
             self.target_s = stop_s-body.length/2-FRONT_STOP_BUFFER_M
             if gap is not None:
