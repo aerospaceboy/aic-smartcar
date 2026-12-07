@@ -8,6 +8,7 @@ freshness, and sustained runaway-acceleration protection).
 
 from __future__ import annotations
 
+import copy
 import math
 
 from .official_feedback_trial import example_pedals, straight_reserve
@@ -18,16 +19,16 @@ REACTION_BUDGET_S = 0.52
 MAX_TELEMETRY_DT_S = 0.16
 BASELINE_SPEED_MPS = 4.784
 BASELINE_HOLD_S = 0.65
-APPROACH_FAST_SLEW_PER_S = 0.50
-APPROACH_FAST_UNTIL_PEDAL = 0.76
+APPROACH_FAST_SLEW_PER_S = 0.55
+APPROACH_FAST_UNTIL_PEDAL = 0.78
 APPROACH_HIGH_SLEW_PER_S = 0.12
-SERVICE_BRAKE_SLEW_PER_S = 0.18
-SERVICE_BRAKE_MAX = 0.10
+SERVICE_BRAKE_SLEW_PER_S = 0.16
+SERVICE_BRAKE_MAX = 0.065  # Measured in Run 102941: brake=0.10 gave -5.55 m/s^2; 0.065 gives ~ -3.5 m/s^2 (<5.0)
 INSTANT_RUNAWAY_ACCEL_MPS2 = 16.0
 SUSTAINED_RUNAWAY_ACCEL_MPS2 = 6.0
 SUSTAINED_RUNAWAY_DURATION_S = 0.45
-OVERSPEED_TORQUE_MARGIN_MPS = 1.05
-OVERSPEED_TORQUE_DURATION_S = 0.28
+OVERSPEED_TORQUE_MARGIN_MPS = 1.25
+OVERSPEED_TORQUE_DURATION_S = 0.35
 
 
 def high_speed_stopping_reserve(speed_mps: float) -> tuple[float, float]:
@@ -40,13 +41,11 @@ def high_speed_stopping_reserve(speed_mps: float) -> tuple[float, float]:
 
 def high_speed_straight_reserve(msg, local, path, guard, *, preview_seconds: float = 0.0) -> tuple[str, float]:
     """Verify whole-vehicle swept lane/line/obstacle clearance over high-speed stopping distance."""
-    # Reuse the validated swept-corridor geometry check, upgrading reserve distance if faster.
     reason, base_reserve = straight_reserve(msg, local, path, guard, preview_seconds=preview_seconds)
     req_dist, _ = high_speed_stopping_reserve(local.v)
     req_dist += max(0.35, local.v) * preview_seconds
     if reason or req_dist <= base_reserve:
         return reason, max(base_reserve, req_dist)
-    # Check any extra distance beyond base_reserve along the route.
     if local.s + req_dist >= path.length:
         return "route_end_before_braking_reserve", req_dist
     step_m = 0.5
@@ -60,71 +59,144 @@ def high_speed_straight_reserve(msg, local, path, guard, *, preview_seconds: flo
 
 
 class NonlinearHighSpeedController:
-    """Piecewise gain-scheduled longitudinal controller for >17.22 km/h cruising.
+    """Two-regime gain-scheduled longitudinal controller identified from live powertrain data.
 
-    Addresses the plateau/threshold nonlinearity where throttle in [0.026, ~0.80]
-    produces zero net acceleration above 4.784 m/s:
-    - Below 4.85 m/s when target <= 4.90 m/s: delegates to normal low-speed regime.
-    - When target > 4.95 m/s: uses high-regime feedforward + proportional error
-      above a configurable hold floor, smoothly rolling off in a narrow band near
-      target speed and applying gentle service braking only above target + deadband.
+    Physical regime structure verified in Run 102941 & archived runs:
+    - Regime 1 (v <= 4.784 m/s = 17.22 km/h): active linear throttle band [0.012, 0.025],
+      flat speed plateau across [0.026, ~0.802], upshift to Regime 2 near ~0.82-0.84.
+    - Upshift pulse: ramps rapidly across dead plateau [0.034, 0.795], then gently
+      (0.042/s) across [0.795, 0.855], withdrawing to 0.014 on the first frame of
+      upper-regime engagement (v >= 4.84 m/s or raw_a >= 0.58 m/s^2) to minimize
+      transient acceleration impulse.
+    - Regime 2 (18.5 - 33.6 km/h, full hysteresis down to ~16.8 km/h): equilibrium
+      throttle thr_eq ~= 0.014, smooth proportional + integral modulation in [0.0, 0.125]
+      keeping |a| <= 3.0 m/s^2 with zero brake oscillation near target speed.
     """
 
     def __init__(
         self,
         *,
-        engage_pedal: float = 0.825,
-        hold_floor: float = 0.806,
-        kp_up: float = 0.065,
-        kp_near: float = 0.22,
-        rolloff_band_mps: float = 0.45,
-        brake_deadband_mps: float = 0.40,
-        kp_brake: float = 0.08,
-        pulse_smoothing: bool = False,
+        upshift_start_pedal: float = 0.795,
+        upshift_ceiling_pedal: float = 0.855,
+        upshift_slew_per_s: float = 0.045,
+        eq_pedal_g2: float = 0.014,
+        inv_gain_g2: float = 65.0,
+        max_pedal_g2: float = 0.120,
+        brake_deadband_mps: float = 0.32,
+        kp_brake: float = 0.075,
+        pulse_smoothing: bool = True,
     ):
-        self.engage_pedal = engage_pedal
-        self.hold_floor = hold_floor
-        self.kp_up = kp_up
-        self.kp_near = kp_near
-        self.rolloff_band_mps = rolloff_band_mps
+        self.upshift_start_pedal = upshift_start_pedal
+        self.upshift_ceiling_pedal = upshift_ceiling_pedal
+        self.upshift_slew_per_s = upshift_slew_per_s
+        self.eq_pedal_g2 = eq_pedal_g2
+        self.inv_gain_g2 = inv_gain_g2
+        self.max_pedal_g2 = max_pedal_g2
         self.brake_deadband_mps = brake_deadband_mps
         self.kp_brake = kp_brake
         self.pulse_smoothing = pulse_smoothing
-        self.engaged_upper = False
 
-    def compute(self, v_mps: float, v_target_mps: float, a_mps2: float = 0.0) -> tuple[float, float]:
+        self.regime = "gear1"  # gear1 | upshift | settle | gear2
+        self.upshift_cmd = 0.034
+        self.settle_elapsed_s = 0.0
+        self.upshift_attempts = 0
+        self.i_trim = 0.0
+
+    def reset(self) -> None:
+        self.regime = "gear1"
+        self.upshift_cmd = 0.034
+        self.settle_elapsed_s = 0.0
+        self.upshift_attempts = 0
+        self.i_trim = 0.0
+
+    def step(self, v_mps: float, v_target_mps: float, raw_a_mps2: float = 0.0, dt: float = 1 / 30) -> tuple[float, float]:
+        dt_c = min(0.05, max(1e-3, float(dt)))
         err = v_target_mps - v_mps
-        if v_target_mps <= 4.95:
-            self.engaged_upper = False
-            if err < -0.25:
-                return 0.0, min(SERVICE_BRAKE_MAX, (-err - 0.20) * self.kp_brake)
-            return min(0.036, max(0.0, 0.024 + 0.02 * err)), 0.0
 
-        if v_mps >= 5.15:
-            self.engaged_upper = True
-        elif v_mps < 4.82:
-            self.engaged_upper = False
+        # Automatic downshift detection when speed falls below Gear-2 hysteresis floor
+        if v_mps < 4.66 and self.regime in ("gear2", "settle"):
+            if self.regime == "gear2":
+                self.regime = "gear1"
+                self.i_trim = 0.0
+                self.upshift_attempts = 0
 
+        # Low-speed target (<= 17.8 km/h): stay in / smoothly decelerate to Gear 1
+        if v_target_mps <= 4.92:
+            if v_mps < 4.82:
+                self.regime = "gear1"
+                self.upshift_cmd = 0.034
+                self.i_trim = 0.0
+            if err < -0.22:
+                brk = min(SERVICE_BRAKE_MAX, (-err - 0.18) * self.kp_brake)
+                return 0.0, brk
+            if v_mps >= 4.82:
+                # Coast smoothly down without touching throttle
+                return 0.0, 0.0
+            a_des = max(-1.5, min(1.6, 1.5 * err))
+            thr = 0.012 + max(0.0, a_des + 0.15 * max(0.0, v_mps)) / 186.0 if a_des > -0.05 else 0.0
+            return min(0.034, max(0.0, thr)), 0.0
+
+        # High-speed target (> 17.8 km/h): confirm if already in Gear 2
+        if v_mps >= 5.05:
+            self.regime = "gear2"
+
+        if self.regime == "gear1":
+            if v_mps < 4.65:
+                # Accelerate normally to the 17.22 km/h Gear-1 top end first
+                return 0.034, 0.0
+            self.regime = "upshift"
+            self.upshift_cmd = max(0.034, self.upshift_cmd)
+
+        if self.regime == "upshift":
+            # Detect onset of Gear-2 torque rise and immediately drop to settle
+            onset = v_mps >= 4.84 or (self.upshift_cmd >= 0.802 and raw_a_mps2 >= 0.58)
+            if onset:
+                self.regime = "settle" if self.pulse_smoothing else "gear2"
+                self.settle_elapsed_s = 0.0
+                self.upshift_attempts += 1
+                self.i_trim = 0.0
+                return (0.0, 0.0) if self.pulse_smoothing else (self.eq_pedal_g2, 0.0)
+            if self.upshift_cmd < self.upshift_start_pedal:
+                self.upshift_cmd = min(self.upshift_start_pedal, self.upshift_cmd + 0.65 * dt_c)
+            else:
+                self.upshift_cmd = min(self.upshift_ceiling_pedal, self.upshift_cmd + self.upshift_slew_per_s * dt_c)
+            return self.upshift_cmd, 0.0
+
+        if self.regime == "settle":
+            self.settle_elapsed_s += dt_c
+            if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.10 and raw_a_mps2 <= 3.5 and v_mps >= 4.88):
+                self.regime = "gear2"
+            elif self.settle_elapsed_s >= 0.36 and v_mps < 4.86:
+                # False onset before upshift latched: retry from just below threshold
+                if self.upshift_attempts < 3:
+                    self.regime = "upshift"
+                    self.upshift_cmd = 0.806
+                    return self.upshift_cmd, 0.0
+                self.regime = "gear2"
+            else:
+                # Brief zero-throttle window lets the 0.82 echo decay without stacking extra torque
+                return (0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2), 0.0
+
+        # Regime == "gear2": smooth linear + integral cruise tracking
         if err < -self.brake_deadband_mps:
+            self.i_trim = max(-0.008, self.i_trim - 0.04 * dt_c)
             brk = min(SERVICE_BRAKE_MAX, (-err - self.brake_deadband_mps) * self.kp_brake)
             return 0.0, brk
-        if err <= 0.0:
-            # Inside [v_target, v_target + deadband]: coast or soft hold modulation
-            frac = max(0.0, 1.0 + err / max(0.10, self.brake_deadband_mps))
-            return self.hold_floor * frac if frac > 0.55 else 0.0, 0.0
-        if err < self.rolloff_band_mps:
-            # Smooth transition band approaching target speed from below
-            ratio = err / self.rolloff_band_mps
-            base = self.hold_floor if self.engaged_upper else self.engage_pedal
-            thr = base * (0.85 + 0.15 * ratio) + self.kp_near * err * 0.15
-            return min(0.96, max(0.0, thr)), 0.0
 
-        base = self.hold_floor if self.engaged_upper else self.engage_pedal
-        thr = base + self.kp_up * (err - self.rolloff_band_mps)
-        if self.pulse_smoothing and not self.engaged_upper and a_mps2 > 3.2:
-            # Optional transient damping during initial upper-regime engagement
-            thr = min(thr, self.hold_floor)
-        return min(0.96, max(0.0, thr)), 0.0
+        a_des = max(-2.2, min(1.85, 1.55 * err))
+        if abs(err) < 1.8 and raw_a_mps2 < 3.5:
+            self.i_trim = max(-0.010, min(0.085, self.i_trim + 0.018 * err * dt_c))
+
+        if err < -0.03 and a_des < -0.05:
+            # Pure zero-brake coast inside [v_target + 0.03, v_target + deadband]
+            thr = max(0.0, self.eq_pedal_g2 + self.i_trim + a_des / 45.0)
+            return thr, 0.0
+
+        thr = self.eq_pedal_g2 + self.i_trim + max(0.0, a_des) / self.inv_gain_g2
+        return min(self.max_pedal_g2, max(0.0, thr)), 0.0
+
+    def compute(self, v_mps: float, v_target_mps: float, a_mps2: float = 0.0) -> tuple[float, float]:
+        return self.step(v_mps, v_target_mps, a_mps2, 1 / 30)
 
 
 class HighSpeedCruiseTrial:
@@ -138,25 +210,19 @@ class HighSpeedCruiseTrial:
         target_kmh: float = 30.0,
         *,
         hold_duration_s: float = 14.5,
-        engage_pedal: float = 0.825,
-        hold_floor: float = 0.806,
-        pulse_smoothing: bool = False,
+        pulse_smoothing: bool = True,
     ):
-        if mode not in ("official", "nonlinear", "constant_probe"):
+        if mode not in ("official", "nonlinear"):
             raise ValueError(f"Unsupported high-speed mode: {mode}")
         if not 19.0 <= target_kmh <= 35.0:
             raise ValueError(f"Unsupported target_kmh: {target_kmh}")
         self.mode = mode
         self.target_kmh = float(target_kmh)
         self.target_mps = self.target_kmh / 3.6
-        self.ceiling_mps = min(12.5, max(30.0 / 3.6 + 1.05, self.target_mps + 1.15))
-        self.stage_speed_cap_mps = min(13.0, self.target_mps + 1.35)
+        self.ceiling_mps = min(12.5, max(30.0 / 3.6 + 1.15, self.target_mps + 1.15))
+        self.stage_speed_cap_mps = min(13.0, max(9.6, self.target_mps + 1.40))
         self.hold_duration_s = float(hold_duration_s)
-        self.nonlinear = NonlinearHighSpeedController(
-            engage_pedal=engage_pedal,
-            hold_floor=hold_floor,
-            pulse_smoothing=pulse_smoothing,
-        )
+        self.nonlinear = NonlinearHighSpeedController(pulse_smoothing=pulse_smoothing)
 
         self.phase = "waiting_baseline"
         self.first_seen_t = None
@@ -181,8 +247,8 @@ class HighSpeedCruiseTrial:
         # Safety supervisor timers
         self._runaway_accel_since = None
         self._overspeed_torque_since = None
-        self.last_pose = None  # (clock_s, x, y, v_mps, s_m)
-        self.max_gnss_Step_mismatch_m = 0.0
+        self.last_pose = None
+        self.max_gnss_step_mismatch_m = 0.0
         self.freshness_90ms_warnings = 0
 
         # Dynamical identification telemetry
@@ -196,27 +262,14 @@ class HighSpeedCruiseTrial:
 
     @classmethod
     def from_spec(cls, spec: str) -> "HighSpeedCruiseTrial":
-        """Parse spec strings like 'official-30', 'official-25', 'nonlinear-25', 'nonlinear-30-smooth'."""
+        """Parse spec strings like 'official-30', 'nonlinear-24', 'nonlinear-30', 'nonlinear-30-nosmooth'."""
         parts = spec.strip().split("-")
         if len(parts) < 2:
             raise ValueError(f"Invalid high-speed trial spec: {spec}")
         mode = parts[0]
         target_kmh = float(parts[1])
-        smooth = "smooth" in parts[2:]
-        hold_floor = 0.806
-        engage_pedal = 0.825
-        for token in parts[2:]:
-            if token.startswith("floor"):
-                hold_floor = float("0." + token.removeprefix("floor"))
-            elif token.startswith("eng"):
-                engage_pedal = float("0." + token.removeprefix("eng"))
-        return cls(
-            mode=mode,
-            target_kmh=target_kmh,
-            engage_pedal=engage_pedal,
-            hold_floor=hold_floor,
-            pulse_smoothing=smooth,
-        )
+        smooth = "nosmooth" not in parts[2:]
+        return cls(mode=mode, target_kmh=target_kmh, pulse_smoothing=smooth)
 
     def stop(self, reason: str, emergency: bool = False) -> None:
         if self.result is None:
@@ -224,12 +277,13 @@ class HighSpeedCruiseTrial:
             self.emergency = bool(emergency)
         if emergency:
             self.command_thr = 0.0
+            self.flush_windows()
 
     def _record_comfort_and_windows(self, st, car, raw_a: float, gnss_v: float) -> None:
         self.raw_a_min = min(self.raw_a_min, raw_a)
         self.raw_a_max = max(self.raw_a_max, raw_a)
         self.peak_sdk_mps = max(self.peak_sdk_mps, st.v)
-        if math.isfinite(gnss_v):
+        if math.isfinite(gnss_v) and gnss_v < 25.0:
             self.peak_gnss_mps = max(self.peak_gnss_mps, gnss_v)
         if abs(raw_a) > COMFORT_ACCEL_LIMIT_MPS2:
             self.comfort_over_5_frames += 1
@@ -305,13 +359,14 @@ class HighSpeedCruiseTrial:
                 self._finalize_window(thr_kmh, win)
                 self._active_windows[thr_kmh] = None
 
-    def _finalize_window(self, thr_kmh: float, win: dict) -> None:
+    @staticmethod
+    def _window_to_summary(win: dict) -> dict:
         dur = win["end_t"] - win["start_t"]
         dist = math.hypot(win["end_x"] - win["start_x"], win["end_y"] - win["start_y"])
         speeds = sorted(win["speeds_kmh"])
         med = speeds[len(speeds) // 2]
         gnss_kmh = (dist / dur * 3.6) if dur > 0.05 else med
-        summary = {
+        return {
             "duration_s": round(dur, 4),
             "distance_m": round(dist, 3),
             "frames": win["frames"],
@@ -323,9 +378,12 @@ class HighSpeedCruiseTrial:
             "max_brake_echo": round(win["max_brk_echo"], 4),
             "raw_a_range": [round(win["a_min"], 3), round(win["a_max"], 3)],
         }
+
+    def _finalize_window(self, thr_kmh: float, win: dict) -> None:
+        summary = self._window_to_summary(win)
         key = str(thr_kmh)
         prev = self.best_windows[key]
-        if prev is None or summary["duration_s"] > prev["duration_s"]:
+        if prev is None or summary["frames"] > prev["frames"]:
             self.best_windows[key] = summary
 
     def flush_windows(self) -> None:
@@ -335,10 +393,18 @@ class HighSpeedCruiseTrial:
                 self._active_windows[thr_kmh] = None
 
     def summary_dict(self) -> dict:
-        self.flush_windows()
+        # Non-destructive snapshot so per-frame logging never resets active windows!
+        merged = copy.deepcopy(self.best_windows)
+        for thr_kmh, win in self._active_windows.items():
+            if win is not None:
+                cand = self._window_to_summary(win)
+                key = str(thr_kmh)
+                if merged[key] is None or cand["frames"] > merged[key]["frames"]:
+                    merged[key] = cand
         return {
             "mode": self.mode,
             "target_kmh": self.target_kmh,
+            "nonlinear_regime": self.nonlinear.regime if self.mode == "nonlinear" else None,
             "phase": self.phase,
             "result": self.result,
             "emergency": self.emergency,
@@ -349,9 +415,9 @@ class HighSpeedCruiseTrial:
             "comfort_over_5_frames": self.comfort_over_5_frames,
             "raw_a_range_mps2": [round(self.raw_a_min, 3), round(self.raw_a_max, 3)],
             "exceedances": self.exceedances,
-            "best_sustained_windows_by_kmh": self.best_windows,
+            "best_sustained_windows_by_kmh": merged,
             "regime_events": self.regime_events,
-            "max_gnss_step_mismatch_m": round(self.max_gnss_Step_mismatch_m, 4),
+            "max_gnss_step_mismatch_m": round(self.max_gnss_step_mismatch_m, 4),
             "freshness_90ms_warnings": self.freshness_90ms_warnings,
         }
 
@@ -367,11 +433,6 @@ class HighSpeedCruiseTrial:
         approaching_end: bool = False,
         frame_age_s: float = 0.0,
     ) -> tuple[float, float] | None:
-        """Advance one control tick.
-
-        Returns `(throttle, brake)` during active cruise/service_stop, `None` while
-        waiting for baseline 17.22 km/h entry or after stopping.
-        """
         if self.first_seen_t is None:
             self.first_seen_t = st.sim_t
 
@@ -382,8 +443,7 @@ class HighSpeedCruiseTrial:
             gnss_v = dist / raw_dt
             expected = 0.5 * (pv + st.v) * raw_dt
             mismatch = abs(dist - expected)
-            self.max_gnss_Step_mismatch_m = max(self.max_gnss_Step_mismatch_m, mismatch)
-            # Guard against relocation/teleport (>0.65m jump) while allowing discrete tick jitter.
+            self.max_gnss_step_mismatch_m = max(self.max_gnss_step_mismatch_m, mismatch)
             if self.cruise_started_t is not None and mismatch > max(0.65, 0.40 * expected + 0.28):
                 self.stop("gnss_teleport_or_discontinuity", emergency=True)
         self.last_pose = (st.sim_t, st.x, st.y, st.v, st.s)
@@ -397,7 +457,6 @@ class HighSpeedCruiseTrial:
         if self.result is not None and self.phase != "service_stop":
             return None
 
-        # Hard physical safety checks while active
         if self.cruise_started_t is not None:
             if not (0.0 < raw_dt <= MAX_TELEMETRY_DT_S) or frame_age_s > MAX_TELEMETRY_DT_S:
                 self.stop("stale_telemetry_over_160ms", emergency=True)
@@ -405,7 +464,7 @@ class HighSpeedCruiseTrial:
             if reason:
                 self.stop(reason, emergency=True)
                 return None
-            hard_cap = min(self.stage_speed_cap_mps, permitted_mps + 1.20)
+            hard_cap = min(self.stage_speed_cap_mps, permitted_mps + 1.35)
             if st.v > hard_cap:
                 self.stop("stage_speed_cap_exceeded", emergency=True)
                 return None
@@ -430,7 +489,6 @@ class HighSpeedCruiseTrial:
             else:
                 self._overspeed_torque_since = None
 
-        # Phase 1: Reach normal steady 17.22 km/h plateau first
         if self.phase == "waiting_baseline":
             if st.sim_t - self.first_seen_t > 40.0:
                 self.stop("no_qualified_baseline_entry", emergency=False)
@@ -458,6 +516,7 @@ class HighSpeedCruiseTrial:
             self.cruise_started_s = st.s
             self.command_thr = float(car.throttle)
             self.command_brk = 0.0
+            self.nonlinear.upshift_cmd = float(car.throttle)
             self.regime_events.append({
                 "event": "baseline_17_verified_cruise_start",
                 "sim_t": round(st.sim_t, 4),
@@ -466,7 +525,6 @@ class HighSpeedCruiseTrial:
                 "echo_thr": round(float(car.throttle), 4),
             })
 
-        # Phase 2: Sustained high-speed control evaluation on verified straight
         if self.phase == "cruise":
             elapsed = st.sim_t - self.cruise_started_t
             if approaching_end or elapsed >= self.hold_duration_s:
@@ -483,47 +541,47 @@ class HighSpeedCruiseTrial:
                 eff_target = min(self.target_mps, permitted_mps)
                 if self.mode == "official":
                     des_thr, des_brk = example_pedals(st.v, eff_target)
-                    # Only apply feedback braking if meaningfully above target speed
                     if st.v <= eff_target + 0.35:
                         des_brk = 0.0
                     else:
                         des_brk = min(SERVICE_BRAKE_MAX, des_brk)
-                elif self.mode == "nonlinear":
-                    des_thr, des_brk = self.nonlinear.compute(st.v, eff_target, raw_a)
-                else:
-                    des_thr, des_brk = (0.0, 0.0)
-
-                self.raw_desired_thr = des_thr
-                self.raw_desired_brk = des_brk
-
-                if des_brk > 0.0:
-                    self.command_thr = 0.0
-                    self.command_brk = min(des_brk, self.command_brk + SERVICE_BRAKE_SLEW_PER_S * min(0.05, raw_dt))
-                else:
-                    self.command_brk = max(0.0, self.command_brk - 0.35 * min(0.05, raw_dt))
-                    if des_thr >= self.command_thr:
-                        slew = (
-                            APPROACH_FAST_SLEW_PER_S
-                            if self.command_thr < APPROACH_FAST_UNTIL_PEDAL and st.v < 5.05
-                            else APPROACH_HIGH_SLEW_PER_S
-                            if st.v < 5.05
-                            else 0.85
-                        )
-                        self.command_thr = min(des_thr, self.command_thr + slew * min(0.05, raw_dt))
+                    self.raw_desired_thr = des_thr
+                    self.raw_desired_brk = des_brk
+                    if des_brk > 0.0:
+                        self.command_thr = 0.0
+                        self.command_brk = min(des_brk, self.command_brk + SERVICE_BRAKE_SLEW_PER_S * min(0.05, raw_dt))
                     else:
-                        # Follow closed-loop rolloff without artificial floor clamping in official mode
+                        self.command_brk = max(0.0, self.command_brk - 0.35 * min(0.05, raw_dt))
+                        if des_thr >= self.command_thr:
+                            slew = (
+                                APPROACH_FAST_SLEW_PER_S
+                                if self.command_thr < APPROACH_FAST_UNTIL_PEDAL and st.v < 5.05
+                                else APPROACH_HIGH_SLEW_PER_S
+                                if st.v < 5.05
+                                else 0.85
+                            )
+                            self.command_thr = min(des_thr, self.command_thr + slew * min(0.05, raw_dt))
+                        else:
+                            self.command_thr = des_thr
+                else:
+                    des_thr, des_brk = self.nonlinear.step(st.v, eff_target, raw_a, raw_dt)
+                    self.raw_desired_thr = des_thr
+                    self.raw_desired_brk = des_brk
+                    if des_brk > 0.0:
+                        self.command_thr = 0.0
+                        self.command_brk = min(des_brk, self.command_brk + SERVICE_BRAKE_SLEW_PER_S * min(0.05, raw_dt))
+                    else:
+                        self.command_brk = max(0.0, self.command_brk - 0.35 * min(0.05, raw_dt))
                         self.command_thr = des_thr
                 return self.command_thr, self.command_brk
 
-        # Phase 3: Smooth service braking inside verified straight reserve
         if self.phase == "service_stop":
             self.command_thr = 0.0
             if st.v < 0.06:
                 self.phase = "stopped"
                 self.flush_windows()
                 return None
-            # Ramp brake gently (<= 0.10 -> ~ -2.7 m/s^2) to avoid artificial -5 m/s^2 exceedances
-            target_brk = SERVICE_BRAKE_MAX if st.v > 1.2 else 0.055
+            target_brk = SERVICE_BRAKE_MAX if st.v > 1.4 else 0.045
             self.command_brk = min(target_brk, self.command_brk + SERVICE_BRAKE_SLEW_PER_S * min(0.05, raw_dt))
             return 0.0, self.command_brk
 

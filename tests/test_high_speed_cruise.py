@@ -8,7 +8,7 @@ from aic.high_speed_cruise import HighSpeedCruiseTrial, NonlinearHighSpeedContro
 def _tick(trial, t, x, v, raw_a=0.0, thr_echo=0.034, brk_echo=0.0, dt=1 / 30, reason="", permitted=9.5, approaching_end=False, age=0.02):
     st = N(sim_t=t, x=x, y=0.0, yaw=0.0, v=v, a=raw_a, s=80.0 + x)
     car = N(throttle=thr_echo, brake=brk_echo)
-    return trial.step(
+    out = trial.step(
         st,
         car,
         dt,
@@ -18,6 +18,9 @@ def _tick(trial, t, x, v, raw_a=0.0, thr_echo=0.034, brk_echo=0.0, dt=1 / 30, re
         approaching_end=approaching_end,
         frame_age_s=age,
     )
+    # Verify per-frame summary_dict() is completely non-destructive
+    _ = trial.summary_dict()
+    return out
 
 
 def _enter_cruise(spec="official-30"):
@@ -26,7 +29,7 @@ def _enter_cruise(spec="official-30"):
     t = 0.0
     dt = 1 / 30
     for _ in range(25):
-        out = _tick(trial, t, x, 4.784, raw_a=0.05, thr_echo=0.034, dt=dt)
+        _tick(trial, t, x, 4.784, raw_a=0.05, thr_echo=0.034, dt=dt)
         if trial.phase == "cruise":
             break
         t += dt
@@ -35,10 +38,9 @@ def _enter_cruise(spec="official-30"):
     return trial, t, x
 
 
-def test_transient_impulse_over_5_recorded_without_aborting_cruise():
+def test_transient_impulse_over_5_recorded_and_per_frame_summary_preserves_windows():
     trial, t, x = _enter_cruise("official-30")
     dt = 1 / 30
-    # Ramp up on straight
     for _ in range(55):
         t += dt
         x += 4.784 * dt
@@ -46,7 +48,6 @@ def test_transient_impulse_over_5_recorded_without_aborting_cruise():
         assert cmd is not None and cmd[0] > 0.0
     assert trial.command_thr > 0.80
 
-    # Simulate 2-frame high-regime engagement impulse (9.6 m/s^2) — must NOT trigger withdraw!
     for impulse_a, new_v in [(9.60, 5.10), (8.20, 5.38)]:
         t += dt
         x += new_v * dt
@@ -58,7 +59,6 @@ def test_transient_impulse_over_5_recorded_without_aborting_cruise():
     assert trial.comfort_over_5_frames == 2
     assert len(trial.exceedances) == 2
 
-    # Sustain 25.2 km/h (7.0 m/s) for 6 seconds with continuous GNSS
     v = 7.0
     for _ in range(180):
         t += dt
@@ -66,17 +66,17 @@ def test_transient_impulse_over_5_recorded_without_aborting_cruise():
         cmd = _tick(trial, t, x, v, raw_a=0.05, thr_echo=trial.command_thr, dt=dt)
         assert cmd is not None and trial.phase == "cruise"
 
-    # End straight cleanly via approaching_end -> smooth service_stop
     t += dt
     x += v * dt
     cmd = _tick(trial, t, x, v, raw_a=0.0, thr_echo=trial.command_thr, dt=dt, approaching_end=True)
     assert trial.phase == "service_stop"
     assert not trial.emergency
-    assert cmd[0] == 0.0 and 0.0 < cmd[1] <= 0.10
+    assert cmd[0] == 0.0 and 0.0 < cmd[1] <= 0.065
 
     summary = trial.summary_dict()
     assert summary["comfort_over_5_frames"] == 2
     assert summary["best_sustained_windows_by_kmh"]["25.0"]["duration_s"] >= 5.8
+    assert summary["best_sustained_windows_by_kmh"]["25.0"]["frames"] >= 175
     assert summary["best_sustained_windows_by_kmh"]["25.0"]["gnss_mean_kmh"] == pytest.approx(25.2, abs=0.2)
 
 
@@ -116,22 +116,38 @@ def test_sustained_runaway_accel_stops_after_450ms_while_gnss_teleport_stops_imm
             break
     assert stopped and trial.emergency and trial.result == "sustained_runaway_acceleration"
 
-    trial2, t2, x2 = _enter_cruise("official-25")
+    trial2, t2, x2 = _enter_cruise("nonlinear-24")
     t2 += dt
-    # Teleport 2.5m in 33ms
     assert _tick(trial2, t2, x2 + 2.5, 5.0, dt=dt) is None
     assert trial2.emergency and trial2.result == "gnss_teleport_or_discontinuity"
 
 
-def test_nonlinear_piecewise_controller_maintains_floor_and_rolls_off_at_target():
-    ctrl = NonlinearHighSpeedController(engage_pedal=0.825, hold_floor=0.806)
-    thr_low, brk_low = ctrl.compute(4.78, 25.0 / 3.6)
-    assert thr_low > 0.825 and brk_low == 0.0
-    thr_mid, _ = ctrl.compute(5.8, 25.0 / 3.6)
-    assert thr_mid > 0.806
-    thr_at, brk_at = ctrl.compute(25.0 / 3.6 + 0.05, 25.0 / 3.6)
-    assert thr_at <= 0.806 and brk_at == 0.0
-    thr_over, brk_over = ctrl.compute(25.0 / 3.6 + 0.65, 25.0 / 3.6)
-    assert thr_over == 0.0 and 0.0 < brk_over <= 0.10
+def test_two_regime_controller_upshifts_settles_and_tracks_gear2_cleanly():
+    ctrl = NonlinearHighSpeedController()
+    dt = 1 / 30
+    target = 24.0 / 3.6
+    # Ramp through dead zone up to upshift threshold
+    for _ in range(45):
+        thr, brk = ctrl.step(4.784, target, 0.05, dt)
+    assert ctrl.regime == "upshift" and thr > 0.79 and brk == 0.0
+
+    # Trigger onset (raw_a >= 0.58 at thr >= 0.802) -> immediately drops to settle (0.0)
+    while ctrl.upshift_cmd < 0.805:
+        thr, _ = ctrl.step(4.784, target, 0.1, dt)
+    thr, brk = ctrl.step(4.80, target, 0.65, dt)
+    assert ctrl.regime == "settle" and thr == 0.0 and brk == 0.0
+
+    # Cross into Gear 2 (v >= 5.05) -> low fine pedal modulation (< 0.12)
+    thr_g2, brk_g2 = ctrl.step(5.40, target, 1.2, dt)
+    assert ctrl.regime == "gear2"
+    assert 0.014 < thr_g2 <= 0.120 and brk_g2 == 0.0
+
+    # Slight overshoot uses pure coast (0 brake) inside deadband
+    thr_coast, brk_coast = ctrl.step(target + 0.10, target, 0.0, dt)
+    assert thr_coast < 0.014 and brk_coast == 0.0
+
+    # Downshift below 4.66 m/s returns to gear1 cleanly
+    thr_low, brk_low = ctrl.step(4.20, 4.50, -0.5, dt)
+    assert ctrl.regime == "gear1" and 0.012 <= thr_low <= 0.034 and brk_low == 0.0
     dist, _ = high_speed_stopping_reserve(30.0 / 3.6)
     assert 28.0 < dist < 36.0
