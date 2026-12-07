@@ -20,9 +20,10 @@ def main():
     }[args.scene_id]
     argv = ["--scene", scene, "--v-cruise", str(cruise), "--a-lat", str(lat), "--smooth", str(window),
             "--turn-lookahead", str(lookahead), "--k-steer", str(steer), "--launch-mode", launch,
-            "--launch-throttle", "0.014" if args.scene_id == "08" else "0.013",
             "--timeout", "100", "--rounds", "1", "--settlement-wait", "12", "--no-record",
             "--tag", "turn-" + args.policy]
+    if launch == "plain":
+        argv.extend(["--launch-throttle", "0.014"])
     return supervise(args, scene, argv, {"AIC_TURN_POLICY": args.policy}, "turn-continuity-research")
 
 
