@@ -1,0 +1,2053 @@
+{
+  "series": "first-pass",
+  "completed_or_attempted": 27,
+  "expected": 27,
+  "score_sources": {
+    "player_log": 2,
+    "machine_verified_original_ui": 21
+  },
+  "known_training_subtotal": 3270.0,
+  "possible_score_for_verified_rows": 3330,
+  "full_score_single_run_count": 17,
+  "basic_ceiling": 4070,
+  "source_revisions_seen": [
+    "0b94a73140ba8a3eba2b8715b61a88b856423efe",
+    "21b6e54ef528964cc0b3236c046e25173e9b889e",
+    "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+    "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+    "54efb00dae7304295a25ba900975c3fdbb86789d",
+    "5ec458a039e68b5093179276a15b13e151eaa172",
+    "b87ebfdf17f344f2850e9e438e386ba29935292c"
+  ],
+  "queue": [
+    "18",
+    "19",
+    "20",
+    "27",
+    "16",
+    "11",
+    "13",
+    "21",
+    "22",
+    "24",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "09",
+    "10",
+    "12",
+    "17",
+    "26"
+  ],
+  "rows": [
+    {
+      "id": "01",
+      "scene": "straight",
+      "name": "车辆直行",
+      "history": 110.0,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "player_log",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 25.869,
+      "route_progress_m": 47.922,
+      "max_speed_mps": 4.081,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -1.63,
+        2.81
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/01/attempt-1/runs/195338_straight_r1",
+      "scene_version": 6,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "straight",
+        "--task",
+        "straight",
+        "--timeout",
+        "65.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-01"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/01/attempt-1/runs/195338_straight_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "d2cb396aa5b2847c7e037601599494b29723b5add9257da13adda1765af638a3",
+      "frames_sha256": "0e4e4ba58632ca0cb164c9dcd5efa76a2604b6cd28b054f5ff19a46c38324e78",
+      "original_windows": [],
+      "proof_priority": 4
+    },
+    {
+      "id": "02",
+      "scene": "stop",
+      "name": "车辆停止",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 19.504,
+      "route_progress_m": 49.971,
+      "max_speed_mps": 4.081,
+      "raw_accel_over5_frames": 5,
+      "raw_accel_bounds": [
+        -4.35,
+        18.27
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/02/attempt-1/runs/195428_stop_r1",
+      "scene_version": 7,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "stop",
+        "--task",
+        "stop",
+        "--timeout",
+        "65.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-02"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/02/attempt-1/runs/195428_stop_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "020d79ca0de43b6cff928ea28b924a5a8eab767d0e175c846dea8b7a15c459df",
+      "frames_sha256": "39894a40820ee8be1e4dc05f36820878938214407ff3c36211b2e71c2ad9877d",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "5cea11877ce47cf00806988d1b18c22e157b9facefe5930a876f3d317ee4803f"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "7160b903563345d26f21605fc2660365d210f6472aee258761aed7d9b5fc27ac"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "6b1a00d64afe74b89dc6d8d93949f62a573501b4a2d1b9948de47061afc2bcbc"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "03",
+      "scene": "follow",
+      "name": "车辆跟随",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 17.895,
+      "route_progress_m": 78.077,
+      "max_speed_mps": 5.012,
+      "raw_accel_over5_frames": 6,
+      "raw_accel_bounds": [
+        -1.04,
+        13.83
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "间距样本=222 | 最小中心距m=51.66 | 低于5m帧=0",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/03/attempt-1/runs/200006_follow_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "follow",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-03",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/03/attempt-1/runs/200006_follow_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "565e69c1334a4cfb39af87e49f57ee20f01e5b977f0d37e3ae41eb57c55e1590",
+      "frames_sha256": "6b8cc7ab6168c9fe4dfee9578347f1bba36c0a0f81929f9ff14cd13a899081fa",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "a020faa1434b733d57d21820fcba50330a6fe8935423312daeccd4cee00020be"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "5593391a089c1d669735941dc461e90d42e00f678b4d1a92eee277e0fd6882b6"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "846f2fcd1c4549a33d5626bb31e2a1e408be062a3aca97b7ab29506da2369750"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "04",
+      "scene": "emergencystop",
+      "name": "车辆紧急停止",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 22.506,
+      "route_progress_m": 69.844,
+      "max_speed_mps": 5.001,
+      "raw_accel_over5_frames": 5,
+      "raw_accel_bounds": [
+        -4.11,
+        18.25
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "间距样本=110 | 约5m且低速低加速度保持s=0.0 | 目标连续有效性待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/04/attempt-1/runs/200056_emergencystop_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "emergencystop",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-04",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/04/attempt-1/runs/200056_emergencystop_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "49e3f324afe27798ea4039c99fbdec0fe92acbf2f3768142c1e246f9fbaad082",
+      "frames_sha256": "fd806b9a372b13335adf06fd79e59d081bd4e688a47089e8f2c357049b458939",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "a450cfa235121c0596075ba27b6188e50b97219a8a4a7b84b6d70d7245aa3189"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "52132839e7e34b501f1bfddef015532efa76aa4632e01a861ad8f432b4e15012"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "4ec3d205d444431dfe71393b2336b591c3c5e3501a1efdb7e2d1008f5a5f768f"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "05",
+      "scene": "rightangleturn",
+      "name": "直角转弯",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 22.342,
+      "route_progress_m": 72.974,
+      "max_speed_mps": 4.945,
+      "raw_accel_over5_frames": 4,
+      "raw_accel_bounds": [
+        -2.94,
+        14.75
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "累计航向变化绝对值deg=92.1 | 弯道几何待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/05/attempt-1/runs/200150_rightangleturn_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "rightangleturn",
+        "--settlement-wait",
+        "10",
+        "--timeout",
+        "60",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-05",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/05/attempt-1/runs/200150_rightangleturn_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "a60f0ebb275bee885baa0e8c77885cbfd7cefa02a95927438a22484e8d1f716c",
+      "frames_sha256": "cd11388369bf7a2ac4177a9229450faf5d38e41ef4d142ef1f2547833f27200c",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "a24cb89b2ed29aec1647e7c2168c52ec1b10df4f6961070eda78d2c04f7d9978"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "cb28e3c807036e8dd0fa9516fee8a7cd43457c9d23312bd0bf7e05350ff432ea"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "df9cc8134bceabdacd49b4961e684f368684e7589b4381c1401d0876b478075d"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "06",
+      "scene": "uxingwan",
+      "name": "U型弯",
+      "history": 110.0,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 40.143,
+      "route_progress_m": 140.926,
+      "max_speed_mps": 4.914,
+      "raw_accel_over5_frames": 7,
+      "raw_accel_bounds": [
+        -3.51,
+        13.89
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "累计航向变化绝对值deg=180.5 | 弯道几何待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/06/attempt-1/runs/200244_uxingwan_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "uxingwan",
+        "--task",
+        "uxingwan",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "extension-5ec458a-06",
+        "--timeout",
+        "0.0",
+        "--settlement-wait",
+        "25.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/06/attempt-1/runs/200244_uxingwan_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "78feaab6d9eac5a37614b1a5c4f057cd578011bd652cf8494b9e6b55353b1032",
+      "frames_sha256": "051742818376baf84567d55cce0dfb63f89e8a81d83abb276e75ebbf426bd386",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "cbc760788d17119549d0dbb7a658ef2eef9c5adfc67804659d1132a7aac94dba"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "6e022aa9cc7ea06308e18dccf733356ff214a3e14605a28c553aad767c40b87c"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "1668ee329a15f7320c41e2020f91ac9ff3e1ba426806db3dccc192e3c8c656bb"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "07",
+      "scene": "lianxuzhuanwan",
+      "name": "连续转弯",
+      "history": 100.0,
+      "ceiling": 110,
+      "source_candidate": "0b94a73140ba8a3eba2b8715b61a88b856423efe",
+      "source_set_sha256": "db74880f9593aa6f1670ed4bad8d0a75f2244ad566338a5174d1038be9dbda7f",
+      "mode": "turn",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 48.802,
+      "route_progress_m": 150.716,
+      "max_speed_mps": 4.054,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -2.41,
+        3.51
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "累计航向变化绝对值deg=342.9 | 弯道几何待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/turn-continuity-research/20261207-200409-837893/runs/200411_lianxuzhuanwan_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "lianxuzhuanwan",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "2.0",
+        "--smooth",
+        "2",
+        "--turn-lookahead",
+        "14",
+        "--k-steer",
+        "9.0",
+        "--launch-mode",
+        "pulse",
+        "--timeout",
+        "100",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "turn-continuous"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/turn-continuity-research/20261207-200409-837893/runs/200411_lianxuzhuanwan_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "35fe670ca5efa28ddcf8bf6919f88a03f825a4ce21d246cfd5e50db48b5fa4c9",
+      "frames_sha256": "763545dcb7fffe3033a95b3214702abc015e784f2e5742f9fa73bc1afc168834",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "81b27c4ea4f5586c948104c2fa237b5b2b41567fd7399ba533c59e0271328622"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "5238b1e656c2c5d061cc5521730a86ad3847c960fbc0908fd0cc197ee3d4b90c"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "f29f2483ebbe477ef48198f7a4e384efa79da8ccc8f4c5fc7aa5ca44da9a5a91"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "08",
+      "scene": "huanxingzhuanwan",
+      "name": "环形转弯",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+      "source_set_sha256": "0fbab72bb888cfb1a8f685ed7ee64805482e80bff1aff31f687fe1d0b65a17d6",
+      "mode": "frozen",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 80.462,
+      "route_progress_m": 451.871,
+      "max_speed_mps": 7.312,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -2.16,
+        3.78
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/ring08-research/20261207-200533-822597/runs/200535_huanxingzhuanwan_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "huanxingzhuanwan",
+        "--v-cruise",
+        "7.2",
+        "--a-lat",
+        "2.05",
+        "--smooth",
+        "4",
+        "--turn-lookahead",
+        "8",
+        "--k-steer",
+        "4.5",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.014",
+        "--timeout",
+        "100",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "ring08-profile"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/ring08-research/20261207-200533-822597/runs/200535_huanxingzhuanwan_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "f7edc30e9f0db853791b185d8e9deee94888619ef821852604ad62f7babf671d",
+      "frames_sha256": "3aefb4d736694826bc67e6dbe16d8a76180b120730b94df8650ee04dc5bd256e",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "4f417ce9ca35a5292def1908e5aaaa04c8f5adc1779b30b15ac2a1f14b23bc46"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "4cd6dd7da9d662594bf2be3a00fbbce3d3effa960849502203d66cc858a82271"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "abe8515414687c9785f7b8d407cf191a63aad493ba3191660a6be74383f10aea"
+        }
+      ],
+      "proof_priority": null
+    },
+    {
+      "id": "09",
+      "scene": "xiansuxingshi",
+      "name": "限速行驶",
+      "history": 110.0,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 34.059,
+      "route_progress_m": 77.951,
+      "max_speed_mps": 4.06,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -1.62,
+        2.77
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "限速样本=1019 | 最低发布限速mps=5.556 | 超发布限速采样帧=0",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/09/attempt-1/runs/200731_xiansuxingshi_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "xiansuxingshi",
+        "--timeout",
+        "65",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-09",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/09/attempt-1/runs/200731_xiansuxingshi_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "7a427ab464cd53c200be16ec5ce67a855e71c96974f14e926c84d310cb81d407",
+      "frames_sha256": "2c6d15f6b7c7e7bf73e8fa639e818e1bb8aafc5904f91d5418110cd7977a859d",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "d9c85fc4a437e78e059fd1ef5c02877eb485fe4a35d76dddcc411544e8180b27"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "de38a1f459f7e6c01445a047639e3d30b52e3d14e339e9c1be245f9a06346676"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "b1301343c7c96d7434627d8cec84edba31caf6e9e763207f49d9a4bc1ef1c89c"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "10",
+      "scene": "zadaoxingshi",
+      "name": "匝道行驶",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 74.668,
+      "route_progress_m": 284.848,
+      "max_speed_mps": 4.986,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -1.47,
+        4.11
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/10/attempt-1/runs/200834_zadaoxingshi_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "zadaoxingshi",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-10",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/10/attempt-1/runs/200834_zadaoxingshi_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "45a8647d5f38917137a23b004bb5b02ea7e62d1905604b40792412da9f5eeb75",
+      "frames_sha256": "c348a95b6ea976d0ad6ca02e55ef50edf7e790d2024319dd2aad52d6c5d93401",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "696c97e8db47ce24f92000016831405af715f27974c1b50efdacb4008ae8230e"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "6633c6a40c5b46560cadcf63a7858d820a9bb7cfa3744687e46ac8984bb56e3a"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "00cca914c2115f94667a6c1859912f610cfa72c6daa51ceb10c6ef57eac151ab"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "11",
+      "scene": "cheliangbiandao",
+      "name": "车辆变道",
+      "history": 100.0,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 100.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 16.526,
+      "route_progress_m": 49.051,
+      "max_speed_mps": 3.278,
+      "raw_accel_over5_frames": 6,
+      "raw_accel_bounds": [
+        -1.56,
+        14.56
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={} | 交通规则已核验=False",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/11/attempt-1/runs/201020_cheliangbiandao_r1",
+      "scene_version": 7,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "cheliangbiandao",
+        "--task",
+        "cheliangbiandao",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "extension-5ec458a-11",
+        "--timeout",
+        "60.0",
+        "--settlement-wait",
+        "10.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "3.2",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/11/attempt-1/runs/201020_cheliangbiandao_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "a3910565f6623e470c2523b0099cac352c4f92c78ccda72cb3826da5e908a345",
+      "frames_sha256": "8571eca3d60045eec316618816a2263d321f42c0456484686433ec0a5b86b742",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "8638735de4a4eb3bb2f75bf7d63af18d15a2de190d19980d2708e6ee34e88cb3"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "d45b17c88e510e488a3b3f3d53327820dd0523cd2833b5991d58a4a90089ba16"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "da2708fabcfa2145ccbe39886155e675f012d614905c4eac9f02d38d4ff5dc2a"
+        }
+      ],
+      "proof_priority": 2
+    },
+    {
+      "id": "12",
+      "scene": "fulushirushichu",
+      "name": "辅路驶入驶出",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 107.307,
+      "route_progress_m": 443.956,
+      "max_speed_mps": 4.985,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -1.58,
+        2.88
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/12/attempt-1/runs/201108_fulushirushichu_r1",
+      "scene_version": 6,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "fulushirushichu",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-12",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/12/attempt-1/runs/201108_fulushirushichu_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "54ff93f0661226b7fb5841ec74db1e0a8fda7290c42ae6dce6cd96285145e7b5",
+      "frames_sha256": "2794ce3a2d41206fd9db52b9098d7fcae83e2bb556229237876ed8b9287888fc",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "ebd8432226e89a4fb7a8dcea68f9a007a7dff626207f19a60497477f65ff1c32"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "9c87d7c3bc6217f58e9493504e907fe7e3e7f3a4f36a6ed50d0f6c281b15906c"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "a6e7e0f6af55854f063897ca17b03f1da82e1d8e70c53daff075fb078a14b39d"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "13",
+      "scene": "huandaoshirushichu",
+      "name": "环岛驶入驶出",
+      "history": 100.0,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 100.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 129.414,
+      "route_progress_m": 442.849,
+      "max_speed_mps": 5.063,
+      "raw_accel_over5_frames": 8,
+      "raw_accel_bounds": [
+        -3.69,
+        7.17
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={} | 交通规则已核验=False",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/13/attempt-1/runs/201328_huandaoshirushichu_r1",
+      "scene_version": 3,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "huandaoshirushichu",
+        "--task",
+        "huandaoshirushichu",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "extension-5ec458a-13",
+        "--timeout",
+        "198.0",
+        "--settlement-wait",
+        "15.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.5",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "4.5",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/13/attempt-1/runs/201328_huandaoshirushichu_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "9a373ea0bf850ac3ed2c63fb581740b3c7f0ac9f48154e456cedda578ab0c8de",
+      "frames_sha256": "0f7c90abbf4b06c689262df899fc6962ef48c62c442533e98a23f26a5fb66c4b",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "ca6fe6da2259a26229416aa13177530a84738c7d7c5ae34a49c99fd48a0a36c0"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "bb9cbe2e2e587a69e0edb06eec4513cacdbee04c54b9e0210c31b0077e684aeb"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "2ae9e61f1de48f7159fe5d6127168fbc6ba894eeeb78ac56510d0713816854bb"
+        }
+      ],
+      "proof_priority": 2
+    },
+    {
+      "id": "14",
+      "scene": "zuocechedaochaoche",
+      "name": "左侧车道超车",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "21b6e54ef528964cc0b3236c046e25173e9b889e",
+      "source_set_sha256": "ae7ec2b1dc45c3e1b1e3ebad544831d21ddd38e552bb920c771bc9d9eb0f6737",
+      "mode": "frozen",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 12.379,
+      "route_progress_m": 77.995,
+      "max_speed_mps": 10.775,
+      "raw_accel_over5_frames": 1,
+      "raw_accel_bounds": [
+        -2.68,
+        5.38
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/pass14-research/20261207-201611-831988/runs/201613_zuocechedaochaoche_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "zuocechedaochaoche",
+        "--v-cruise",
+        "10.6",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.014",
+        "--timeout",
+        "200",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "pass14-two-regime"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/pass14-research/20261207-201611-831988/runs/201613_zuocechedaochaoche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "230f0b58d28a20468f3e99e50db819b8bcec1d6689d0c544dd905a08092a9599",
+      "frames_sha256": "c44e0f2c90e6201f5b5c2f8b8d84bc9ebec4adc93cfe8ab7af413d5fa8d82c9b",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "6d069be18ab2509173236dcfe1fa4ebc8e56f418248263855009415168a5f68d"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "af29759df6d7c457ef188b5dbbb0efde5c583f7e11dc2e7b0d3de215ef7dcc82"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "d2cb8987a620ee33d965b95e4555953ad6b35fec7a958c48d9e7e1c9ecc2be98"
+        }
+      ],
+      "proof_priority": null
+    },
+    {
+      "id": "15",
+      "scene": "fuzalukuangchaoche",
+      "name": "复杂路况超车",
+      "history": 210,
+      "ceiling": 210,
+      "source_candidate": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+      "source_set_sha256": "e74c2fdcc717f35dbd50b1737ec6e4234479bb1abf2e058759c6a0c754fe019c",
+      "mode": "frozen",
+      "state": "verified_full",
+      "score": 210.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 22.34,
+      "route_progress_m": 145.724,
+      "max_speed_mps": 8.679,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -1.59,
+        4.59
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/pass15-research/20261207-201658-263460/runs/201700_fuzalukuangchaoche_r1",
+      "scene_version": 3,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "fuzalukuangchaoche",
+        "--v-cruise",
+        "10.6",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.014",
+        "--timeout",
+        "200",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "pass15-dynamic"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/pass15-research/20261207-201658-263460/runs/201700_fuzalukuangchaoche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "8f95ac8d402ef25603f02d2d3a27d242647d19d6b9a58ffa6df65c20c8d9b288",
+      "frames_sha256": "19423d7b3b2736dbeef561b49cef3f423652d7a375388159f049c1da4e2a8d2d",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "19cff87c9f279dd15c676b21a084db34bbfdd9e1177641451ed299584dae8a56"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "fd910889d074857cfadbc04fc12ff69ae55e9ff0a6c7e99a077598caabf7d2f1"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "4d969f76049856882a27de0836eadbc3306a93688d5df85964f1db90e8d4e180"
+        }
+      ],
+      "proof_priority": null
+    },
+    {
+      "id": "16",
+      "scene": "shangxiapotingche",
+      "name": "上下坡驻车",
+      "history": 210.0,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 200.0,
+      "score_source": "player_log",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 40.078,
+      "route_progress_m": 80.0,
+      "max_speed_mps": 4.059,
+      "raw_accel_over5_frames": 3,
+      "raw_accel_bounds": [
+        -6.12,
+        5.49
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/16/attempt-1/runs/201755_shangxiapotingche_r1",
+      "scene_version": 6,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "shangxiapotingche",
+        "--task",
+        "shangxiapotingche",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "extension-5ec458a-16",
+        "--timeout",
+        "95.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "pulse",
+        "--v-cruise",
+        "4.0",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/16/attempt-1/runs/201755_shangxiapotingche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "4837f84cb4aa11f34674f4a2d10505c276d9974312e32308271a7a62787e4d49",
+      "frames_sha256": "381d59fcbb1dbe4749b48516504b764798b40732f54c65152e711370fa62ed8a",
+      "original_windows": [],
+      "proof_priority": 1
+    },
+    {
+      "id": "17",
+      "scene": "dingzilukoutongxing",
+      "name": "丁字路口通行",
+      "history": 200.0,
+      "ceiling": 210,
+      "source_candidate": "0b94a73140ba8a3eba2b8715b61a88b856423efe",
+      "source_set_sha256": "db74880f9593aa6f1670ed4bad8d0a75f2244ad566338a5174d1038be9dbda7f",
+      "mode": "turn",
+      "state": "verified_full",
+      "score": 210.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 22.682,
+      "route_progress_m": 52.048,
+      "max_speed_mps": 2.687,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -0.84,
+        3.54
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={} | 邻近交通样本={} | 交通车身重叠帧={} | 最小轮廓净距m={} | 交通规则已核验=False",
+      "task_action": "净向左航向变化deg=-90.6 | 行驶动作可回放，交互过程待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": {},
+      "archive": "logs/turn-continuity-research/20261207-201859-855910/runs/201901_dingzilukoutongxing_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "dingzilukoutongxing",
+        "--v-cruise",
+        "2.4",
+        "--a-lat",
+        "1.8",
+        "--smooth",
+        "2",
+        "--turn-lookahead",
+        "14",
+        "--k-steer",
+        "4.5",
+        "--launch-mode",
+        "pulse",
+        "--timeout",
+        "100",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "turn-continuous"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/turn-continuity-research/20261207-201859-855910/runs/201901_dingzilukoutongxing_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "aa6da0125751cec961ab2351296c429778ad22b5706366d6aac70b99682c98b6",
+      "frames_sha256": "dd145b34943fd88974da60f6260f39606cd4e40823e1757ff46bc2286d631095",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "118da579fb37bbde7b1ee43c79a8ac380944637c4f8f61cb71a29ddb10448172"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "48b1685f20e3a4d3b5305cb9573596939546ee4b745fe45741725dd6789c04aa"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "6a0fb9682494acdade704d758de25f6ca70d2a2ed09027a554d4d7e52b19abf8"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "18",
+      "scene": "shizilukoutongxing",
+      "name": "十字路口通行",
+      "history": 210.0,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": null,
+      "mode": "sdk",
+      "state": "startup_unresolved",
+      "score": null,
+      "score_source": null,
+      "sdk_event": null,
+      "process_exit": null,
+      "local_break": null,
+      "score_validation": null,
+      "time_s": null,
+      "route_progress_m": null,
+      "max_speed_mps": null,
+      "raw_accel_over5_frames": null,
+      "raw_accel_bounds": null,
+      "prohibited_line_overlaps": null,
+      "traffic": "车身线框重叠=无可比线框",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": null,
+      "scene_version": null,
+      "sdk_version": null,
+      "argv": null,
+      "attempts": [
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        },
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": null,
+      "frames_sha256": null,
+      "original_windows": [],
+      "proof_priority": 0
+    },
+    {
+      "id": "19",
+      "scene": "wubaohuzuozhuan",
+      "name": "无保护左转",
+      "history": 200,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": null,
+      "mode": "sdk",
+      "state": "startup_unresolved",
+      "score": null,
+      "score_source": null,
+      "sdk_event": null,
+      "process_exit": null,
+      "local_break": null,
+      "score_validation": null,
+      "time_s": null,
+      "route_progress_m": null,
+      "max_speed_mps": null,
+      "raw_accel_over5_frames": null,
+      "raw_accel_bounds": null,
+      "prohibited_line_overlaps": null,
+      "traffic": "车身线框重叠=无可比线框",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": null,
+      "scene_version": null,
+      "sdk_version": null,
+      "argv": null,
+      "attempts": [
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        },
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": null,
+      "frames_sha256": null,
+      "original_windows": [],
+      "proof_priority": 0
+    },
+    {
+      "id": "20",
+      "scene": "youxingrenyouzhuan",
+      "name": "有行人右转",
+      "history": 210,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": null,
+      "mode": "sdk",
+      "state": "startup_unresolved",
+      "score": null,
+      "score_source": null,
+      "sdk_event": null,
+      "process_exit": null,
+      "local_break": null,
+      "score_validation": null,
+      "time_s": null,
+      "route_progress_m": null,
+      "max_speed_mps": null,
+      "raw_accel_over5_frames": null,
+      "raw_accel_bounds": null,
+      "prohibited_line_overlaps": null,
+      "traffic": "车身线框重叠=无可比线框",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": null,
+      "scene_version": null,
+      "sdk_version": null,
+      "argv": null,
+      "attempts": [
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        },
+        {
+          "return_code": 1,
+          "run": null,
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": null,
+      "frames_sha256": null,
+      "original_windows": [],
+      "proof_priority": 0
+    },
+    {
+      "id": "21",
+      "scene": "chunzhichedaoboche",
+      "name": "垂直车道泊车",
+      "history": 200,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 200.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 61.162,
+      "route_progress_m": 34.234,
+      "max_speed_mps": 1.881,
+      "raw_accel_over5_frames": 52,
+      "raw_accel_bounds": [
+        -10.89,
+        10.62
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/21/attempt-1/runs/203025_chunzhichedaoboche_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "chunzhichedaoboche",
+        "--task",
+        "park-marking-lead",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "final-5ec458a-21",
+        "--timeout",
+        "110.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.0165",
+        "--v-cruise",
+        "1.1",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/21/attempt-1/runs/203025_chunzhichedaoboche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "3101b9f39cbfd107b3d5fdbe8bfb2fbfaa393f64290ec35302208c2c82d8eed5",
+      "frames_sha256": "8822abf2b490b56a7a43cb90df77602425fc14301646e73c3c83dda2acdda38c",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "651064c7ca7c38853cc2eb91fc3730fe5c15667df9c0c76f16aa1abcc0936218"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "55c578098ed039f148bcc0e10f88fe0468a0915d20ffd8e827746020a33e055c"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "4330c0550221be23c0740cdb134678fea28991e23768ada27e89e25a2119fe68"
+        }
+      ],
+      "proof_priority": 2
+    },
+    {
+      "id": "22",
+      "scene": "pingxingchedaoboche",
+      "name": "平行车道泊车",
+      "history": 200,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 200.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 72.677,
+      "route_progress_m": 33.306,
+      "max_speed_mps": 2.153,
+      "raw_accel_over5_frames": 87,
+      "raw_accel_bounds": [
+        -13.97,
+        12.36
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/22/attempt-1/runs/203200_pingxingchedaoboche_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "pingxingchedaoboche",
+        "--task",
+        "park-parallel-adjust",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "final-5ec458a-22",
+        "--timeout",
+        "100.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.0165",
+        "--v-cruise",
+        "0.8",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/22/attempt-1/runs/203200_pingxingchedaoboche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "d69de1e69f8f5d90d6ca1a25c7f8536e707a58a66bf57b70a30126188ac450a8",
+      "frames_sha256": "fdb038f6c3ab5440175bbea126f2ffd61513a71c36647fcfac57b0d1932ca3ca",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "7fcde0575b8fe5fdde186f525a9ea79deae33cfdb1fd75bdd96fcbc2a9e4f074"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "aebc3ac4c7bc50cc13cf004c55a260d0490d96ae69f5b76574b2aa3ce536a074"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "f3505ccfec11d75c556c6e2874506f44529f67bb6f7a0e82824c3d9c339772b6"
+        }
+      ],
+      "proof_priority": 2
+    },
+    {
+      "id": "23",
+      "scene": "yixingchedaoboche",
+      "name": "异形车道泊车",
+      "history": 210,
+      "ceiling": 210,
+      "source_candidate": "54efb00dae7304295a25ba900975c3fdbb86789d",
+      "source_set_sha256": "b043a3fb1b5804fd3bf4dbb28cfa98a0b8043701ad7556e1b497e60545f10eb5",
+      "mode": "frozen",
+      "state": "verified_full",
+      "score": 210.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 46.687,
+      "route_progress_m": 32.514,
+      "max_speed_mps": 2.815,
+      "raw_accel_over5_frames": 1,
+      "raw_accel_bounds": [
+        -4.35,
+        5.7
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/park23-research/20261207-203344-317234/runs/203346_yixingchedaoboche_r1",
+      "scene_version": 6,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "yixingchedaoboche",
+        "--v-cruise",
+        "2.7",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.014",
+        "--timeout",
+        "200",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--tag",
+        "park23-swept"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/park23-research/20261207-203344-317234/runs/203346_yixingchedaoboche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "98c6733b3ee6558433fcd9fb1829e3dbc20f013419a6c600fe152ea02b083dd0",
+      "frames_sha256": "bf1b959aed7f6261e8f169b47bb6e726e64b4677509faf3237cc94ffb8dbf504",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "0e85a7facc904f0167e4616b55eb904ba61de691d6ecb5db6ea92f02a0c330ec"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "a49fa0f5fb8de0bd7ab95e4ad9a45aa27b2d3502e1d5951438f3467d33f9ac86"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "bc40ee08c7f5c94123d0b637b0201e0247814f694bb8298b32375e9ad4127352"
+        }
+      ],
+      "proof_priority": null
+    },
+    {
+      "id": "24",
+      "scene": "xiepoboche",
+      "name": "斜坡泊车",
+      "history": 200,
+      "ceiling": 210,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_below_ceiling",
+      "score": 200.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 94.304,
+      "route_progress_m": 40.476,
+      "max_speed_mps": 1.873,
+      "raw_accel_over5_frames": 176,
+      "raw_accel_bounds": [
+        -7.2,
+        9.0
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "任务动作未单独核验",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/24/attempt-1/runs/203506_xiepoboche_r1",
+      "scene_version": 3,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "xiepoboche",
+        "--task",
+        "park-slope-parallel-adjust",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "final-5ec458a-24",
+        "--timeout",
+        "135.0",
+        "--settlement-wait",
+        "12.0",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.0165",
+        "--v-cruise",
+        "0.8",
+        "--a-lat",
+        "1.8",
+        "--k-k",
+        "0.6",
+        "--smooth",
+        "2.0",
+        "--k-steer",
+        "9.0",
+        "--turn-lookahead",
+        "14.0"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/24/attempt-1/runs/203506_xiepoboche_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "aa9218d0664218be22507eb4c7dba2b9d3bb7a1ba3c9ba2b1c9cb9b174d1aed6",
+      "frames_sha256": "df61f405fc8b38cf0ab4dca924d3b3d7d0c82b52bb5a6e4d4dbb393df999ea8a",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "40bb3f02c820b1c646d382aed724c2041401b503fdd009360515953879c7f5c4"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "267fe509d2566946fb39d94423f4c331d6f0c066eec4ecba17ae0632fbca4ecd"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "7c4cd167446de5e519ccd3a316c6b9e99667a40e4dd3dca0dd5ff022cf94cc7d"
+        }
+      ],
+      "proof_priority": 2
+    },
+    {
+      "id": "25",
+      "scene": "lvdengjinxing",
+      "name": "绿灯禁行",
+      "history": 210.0,
+      "ceiling": 210,
+      "source_candidate": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+      "source_set_sha256": "c1247353b998f38245fb99f153a852a69323a97a73b17baef2fd1ca35cfc9eaf",
+      "mode": "frozen",
+      "state": "verified_full",
+      "score": 210.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 48.984,
+      "route_progress_m": 67.917,
+      "max_speed_mps": 7.151,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -4.28,
+        3.15
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={}",
+      "task_action": "净向左航向变化deg=0.4 | 行驶动作可回放，交互过程待核",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/signal25-research/20261207-203713-067990/runs/203714_lvdengjinxing_r1",
+      "scene_version": 5,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "lvdengjinxing",
+        "--task",
+        "signal-wait-25",
+        "--v-cruise",
+        "7.1",
+        "--launch-mode",
+        "plain",
+        "--launch-throttle",
+        "0.014",
+        "--timeout",
+        "200",
+        "--rounds",
+        "1",
+        "--settlement-wait",
+        "12",
+        "--no-record",
+        "--signal25-diagnostics",
+        "--tag",
+        "signal25-release"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/signal25-research/20261207-203713-067990/runs/203714_lvdengjinxing_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "15c16e9b31d906e84f025951f851ed96fa75bb5b933ee6d02743f70925189651",
+      "frames_sha256": "d16a8a363c1bdd234a60974ae76c9920a22ea3d2e017e2cdfc5b8de507591fd6",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "3901969b4d11c6401d7c179fde58feb7e94cba051d35737b0ff52fad8c866dae"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "89a0cb054d9d9342bc4cdb5a1788ac871d2602885b41596a75160b2357d4fd04"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "edd144d9cd6f754f4f88c8b305265863a0cf3519056e7754a495fcdc21850ea9"
+        }
+      ],
+      "proof_priority": null
+    },
+    {
+      "id": "26",
+      "scene": "chelianghuiru",
+      "name": "车辆汇入",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "verified_full",
+      "score": 110.0,
+      "score_source": "machine_verified_original_ui",
+      "sdk_event": "platform_end",
+      "process_exit": "gentle_window_close",
+      "local_break": null,
+      "score_validation": "verified",
+      "time_s": 24.356,
+      "route_progress_m": 29.961,
+      "max_speed_mps": 4.313,
+      "raw_accel_over5_frames": 1,
+      "raw_accel_bounds": [
+        -2.01,
+        5.4
+      ],
+      "prohibited_line_overlaps": {
+        "SIDE_LINE": 169
+      },
+      "traffic": "车身线框重叠={\"SIDE_LINE\":169} | 交通规则已核验=False",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/26/attempt-1/runs/203837_chelianghuiru_r1",
+      "scene_version": 4,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "chelianghuiru",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-26",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/26/attempt-1/runs/203837_chelianghuiru_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "64f88ec19df0db88b84f3a2cfa64adab5d0e5572363db4cfe8fb4e8007a43992",
+      "frames_sha256": "3fd23e16ebed843e93dc9d7ae2759a79b82c354a5c1dc9836d2ae9398bc1e470",
+      "original_windows": [
+        {
+          "file": "original-window-1.png",
+          "sha256": "06e3ae781768ed54b298a9e9b81a8d62be22afa8d684b0b876adaadc4d4f85d7"
+        },
+        {
+          "file": "original-window-2.png",
+          "sha256": "70367d0014f7ac8e7de9c2fb2f81c235855594fb29e6c90d9e18cd98324096e4"
+        },
+        {
+          "file": "original-window-3.png",
+          "sha256": "4ed96a8cd90e251c0904e08615d1c277f67eeaf43ed8bd367030c58f04f14b11"
+        }
+      ],
+      "proof_priority": 4
+    },
+    {
+      "id": "27",
+      "scene": "cheliangqiechu",
+      "name": "车辆切出",
+      "history": 110,
+      "ceiling": 110,
+      "source_candidate": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "source_set_sha256": "ca19f96211271c5b825047659ef0d3f852248bd9bb1311ccf24c02101b2afbe0",
+      "mode": "sdk",
+      "state": "scenario_incomplete",
+      "score": null,
+      "score_source": null,
+      "sdk_event": null,
+      "process_exit": "gentle_window_close",
+      "local_break": "session_timeout",
+      "score_validation": "not_naturally_settled",
+      "time_s": 100.009,
+      "route_progress_m": 2.131,
+      "max_speed_mps": 0.121,
+      "raw_accel_over5_frames": 0,
+      "raw_accel_bounds": [
+        -0.35,
+        0.68
+      ],
+      "prohibited_line_overlaps": {},
+      "traffic": "车身线框重叠={} | 交通规则已核验=False",
+      "task_action": "缺起终车道或路线段关联证据",
+      "signal_evidence": null,
+      "live_overlap_alerts": null,
+      "archive": "logs/autonomous-basic/first-pass/27/attempt-1/runs/203931_cheliangqiechu_r1",
+      "scene_version": 3,
+      "sdk_version": "0.4.0",
+      "argv": [
+        "--scene",
+        "cheliangqiechu",
+        "--settlement-wait",
+        "10",
+        "--rounds",
+        "1",
+        "--no-record",
+        "--tag",
+        "unified25-27",
+        "--launch-mode",
+        "pulse"
+      ],
+      "attempts": [
+        {
+          "return_code": 0,
+          "run": "logs/autonomous-basic/first-pass/27/attempt-1/runs/203931_cheliangqiechu_r1",
+          "attempts": 1
+        }
+      ],
+      "summary_sha256": "c17eaa3184f49ea88c799c1626776abb83b24a0a12854afd6900f42916b26fc9",
+      "frames_sha256": "bd01c8860176625182c866db317461c5f96147d768fe0b6052c92edbf7cdfeb1",
+      "original_windows": [],
+      "proof_priority": 0
+    }
+  ]
+}

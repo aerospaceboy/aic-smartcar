@@ -2857,9 +2857,9 @@
     "runtime_digest": "0fbab72bb888cfb1a8f685ed7ee64805482e80bff1aff31f687fe1d0b65a17d6"
   },
   "autonomous_training": {
-    "phase": "basic_first_pass",
+    "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "419db2f",
+    "supervisor_checkpoint": "1bc9777",
     "ordered_ids": [
       "01",
       "02",
@@ -2904,7 +2904,8 @@
       "195006": 110,
       "200411": 110,
       "194816": 210,
-      "194910": 210
+      "194910": 210,
+      "201901": 210
     },
     "later_stages": [
       "基础题逐题稳定满分",
@@ -2915,6 +2916,20 @@
       "VLA",
       "多车协同",
       "循环提分"
-    ]
+    ],
+    "first_pass_attempted": 27,
+    "first_pass_verified_scores": 23,
+    "first_pass_sum": 3270,
+    "first_pass_single_full": 17,
+    "first_pass_report": "docs/BASIC_FIRST_PASS.md",
+    "active_scene": "27",
+    "deferred_startup_ids": [
+      "18",
+      "19",
+      "20"
+    ],
+    "next_ready_scene": "16",
+    "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
+    "replay27_first_full": "204246"
   }
 }
