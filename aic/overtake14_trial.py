@@ -78,6 +78,8 @@ class TwoRegimePass14(OvertakeTask):
         self.launch_pedal = 0.
         self.launch_release = False
         self.release_time = None
+        self.torque_rising = False
+        self.damping_until = -math.inf
         self.shift_probe_start = None
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
@@ -218,7 +220,7 @@ class TwoRegimePass14(OvertakeTask):
         stop = .33*max(0.,st.v)+max(0.,st.v)**2/5.+.55
         # A checkpoint inside a lane can be crossed anywhere within its arrival radius.
         # Keep the complete car in that lane before crossing, then track the SDK goal.
-        desired = self.finish_e+max(-.45,min(.45,self.home-self.finish_e))
+        desired = self.finish_e+max(-.18,min(.18,self.home-self.finish_e))
         for end_offset in (-1.0,.3,1.2):
             length = min(max(14.,2.9*st.v), self.finish+end_offset-s)
             if length<max(6.5,1.15*st.v):
@@ -226,7 +228,7 @@ class TwoRegimePass14(OvertakeTask):
             if length-leader.gap-leader.speed*length/max(1.,st.v) < body.length/2+leader.half_length+LANE_GAP_BUFFER_M:
                 continue
             path = LateralPath(s,length,e,desired,math.tan(yaw))
-            end_e,end_yaw = path.at(self.finish-.45)
+            end_e,end_yaw = path.at(self.finish-body.length/2+.1)
             half = (abs(math.cos(end_yaw))*body.width+abs(math.sin(end_yaw))*body.length)/2
             if abs(end_e-self.home)+half+.12 > self.graph.lanes[self.home_lane]["width"]/2:
                 continue
@@ -262,7 +264,16 @@ class TwoRegimePass14(OvertakeTask):
         if self.release_time is not None and st.sim_t-self.release_time < .19:
             # Measured release torque lasts about five frames even at zero throttle.
             # A short mutually exclusive service-brake command absorbs that impulse.
-            return 0.,.026 if st.v>.025 and st.a>.3 else 0.
+            return 0.,.044 if st.v>.025 and st.a>.3 else 0.
+        if self.launch_release:
+            if st.a<.25:
+                self.torque_rising = False
+            if not self.torque_rising and st.v<1.9 and st.a>.65 and car.throttle>=.004:
+                self.torque_rising = True
+                self.damping_until = st.sim_t+.17
+            if st.sim_t<self.damping_until and st.a>.25:
+                self.launch_pedal = min(.005,self.launch_pedal)
+                return 0.,.052
         if not self.launch_release:
             ceiling = min(.012,.006+.0016*max(0.,st.sim_t-.45))
             self.launch_pedal = min(ceiling,self.launch_pedal+.048*dt)
@@ -423,11 +434,11 @@ class TwoRegimePass14(OvertakeTask):
                 else:
                     self.last_veto = reason
             if self.phase == "pass":
-                if self.parallel_entry is None and leader.gap <= car.length+st.v*.50:
+                if self.parallel_entry is None and leader.gap <= car.length+st.v*.85:
                     # Approach the dashed side while abreast. The measured obstacle's
                     # width and predicted motion determine the parallel passing corridor.
                     divider = (self.left+self.home)/2
-                    parallel_e = max(divider+.30,leader.offset+leader.half_width+car.width/2+.86)
+                    parallel_e = max(divider+.30,leader.offset+leader.half_width+car.width/2+.72)
                     if e > parallel_e+.15:
                         stage = LateralPath(s,max(13.,1.7*st.v),e,parallel_e,math.tan(yaw_error))
                         if self._sweep(stage,st,s,e,traffic,cap,stage.length+3.,map_check=True) is None:
