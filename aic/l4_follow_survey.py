@@ -10,6 +10,7 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_settlement import L4_SETTLEMENT_RESEARCH, L4Settlement
 from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
@@ -48,6 +49,8 @@ class L4FollowSurvey:
         self.mode = mode
         self.ring = RouteEpochRecovery("lianxu4", ROUTE_EPOCH_MODES[0])
         self.follow = None
+        self.natural_ring_stop = None
+        self.natural_ring_brk = 0.0
         self.capture_config = None
         self.archived_junction_state = None
         self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
@@ -57,7 +60,7 @@ class L4FollowSurvey:
 
     @property
     def owns_control(self):
-        return self.follow is not None or self.ring.owns_control
+        return self.follow is not None or self.ring.owns_control or self.natural_ring_stop is not None
 
     @property
     def signal(self):
@@ -99,8 +102,9 @@ class L4FollowSurvey:
         if self.follow is not None:
             refused = TaskOutput(VehicleControl(gear=GearMode.PARKING), failure="当前公开环岛缺少整车通道")
             out = self.follow.step(api, task, msg, st, refused, now=now, sdk_running=sdk_running)
+            ring_calls = 0 if self.evidence.get("natural_turn_handoff") else 1
             self.evidence.update(state=self.follow.evidence["state"],
-                                 sdk_calls=1 + self.follow.evidence["sdk_calls"] + self.follow.evidence.get("settlement_sdk_calls", 0),
+                                 sdk_calls=ring_calls + self.follow.evidence["sdk_calls"] + self.follow.evidence.get("settlement_sdk_calls", 0),
                                  driving_resumed=self.follow.evidence["driving_resumed"])
             follow = self.follow.evidence
             if self.capture_config is not None and "sdk_advanced_after_live_following" in follow:
@@ -114,6 +118,52 @@ class L4FollowSurvey:
                         self.evidence["checkpoint_evidence_archive_error"] = str(error)
                     self.archived_junction_state = key
             return out
+
+        obs = task.observed_index
+        if (sdk_running and not self.ring.owns_control and obs is not None
+                and 0 < obs < len(task.elements) - 1
+                and (obs - 1) in task.elements_completed
+                and tuple(item.name for item in task.elements[obs:obs + 2]) == _FOLLOW_NAMES):
+            if self.natural_ring_stop is None:
+                self.natural_ring_stop = ParkedWindow()
+                self.evidence["natural_turn_handoff"] = True
+                self.evidence["state"] = "parking_after_natural_turn_completion"
+            car = msg.main_vehicle
+            if abs(st.v) >= .06:
+                self.natural_ring_brk = min(.062, max(.018, self.natural_ring_brk + .006))
+                gear = car.gear if car.gear in (GearMode.DRIVE, GearMode.PARKING, GearMode.REVERSE) else GearMode.DRIVE
+                return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=self.natural_ring_brk),
+                                  note="连续转弯自然过点后平顺减速进入环岛驻车核验")
+            park_vc = VehicleControl(gear=GearMode.PARKING)
+            self.natural_ring_stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), float(msg.scene_status.used_time))
+            if not self.natural_ring_stop.ready(.30, 5):
+                return TaskOutput(park_vc, note="连续转弯自然过点，等待环岛入口P挡稳定反馈")
+            ring_route = self.ring._locate_route(task.sections, task.elements[obs])
+            if ring_route is not None:
+                body = VehicleFootprint(car.length, car.width)
+                _, path, lo, hi = ring_route
+                misses = []
+                for s_pos, pose in _samples(path, lo + 2 * body.length, hi - 2 * body.length, 1.0):
+                    if self.ring.entry._covered_lane(task, pose, body) is not None:
+                        misses.clear()
+                    else:
+                        misses.append(round(s_pos, 3))
+                        if len(misses) >= 5:
+                            break
+                if len(misses) >= 5:
+                    self.evidence["ring_refusal"] = {
+                        "pose": self.ring._pose(st, msg),
+                        "uncovered_reference_s_m": misses,
+                        "basis": "Five consecutive public reference poses lack unique full-body twin bounds",
+                    }
+                    section = self.ring._locate_route(task.sections, task.elements[obs + 1])
+                    corridor = self._follow_corridor(task, body, section)
+                    if corridor is None:
+                        self.evidence["state"] = "successor_corridor_unverified"
+                        return TaskOutput(park_vc, failure="后继跟车通道未核验")
+                    self.follow = _FollowEpoch(body, corridor, section, self.mode, self.capture_config, allow_retry=True)
+                    self.evidence["follow_handoff"] = self.follow.evidence
+                    return TaskOutput(park_vc, note="连续转弯已自然通过，环岛通道拒绝已留证，准备切入后继跟车")
 
         out = self.ring.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         self.evidence.update(state=self.ring.evidence["state"], sdk_calls=self.ring.evidence["sdk_calls"])
@@ -170,8 +220,8 @@ class L4FollowSurvey:
 
 
 class _FollowEpoch(RouteEpochRecovery):
-    def __init__(self, body, corridor, section, mode, capture_config=None):
-        super().__init__("lianxu4", ROUTE_EPOCH_MODES[0])
+    def __init__(self, body, corridor, section, mode, capture_config=None, *, allow_retry=False):
+        super().__init__("lianxu4", ROUTE_EPOCH_MODES[1 if allow_retry else 0])
         self.body, self.expected_section = body, section
         self.marking, self.lane, margin = corridor
         self.mode = mode
@@ -242,6 +292,7 @@ class _FollowEpoch(RouteEpochRecovery):
             preview_end = s
         self.follower = FollowTask(RoutePath(_slice(path, lo, preview_end)), task.elements[self.target_index].end_point,
                                    replace(task.sp, v_cruise=self.cap))
+        self.follower.ctrl.lon = RegimeAdaptiveLongitudinal(self.follower.ctrl.lon)
         goal = self.follower.goal
         if self.mode in _JUNCTION_MODES or self.mode == L4_FOLLOW_REUSE_03:
             self.conflict_probe = OvertakeTask(self.follower.path, goal, self.follower.sp, static=task.static)

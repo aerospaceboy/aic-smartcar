@@ -89,7 +89,10 @@ def main() -> int:
             ap.error("恢复诊断仅用于原始连续场景且只运行一轮")
         a.no_record = True
     if a.l4_clean_turn:
-        if a.scene != "lianxu4" or a.task not in ("", a.scene) or a.continuous_recovery_probe or a.rounds != 1:
+        import os
+        full_l4_handoff = (os.getenv("AIC_L4_CONTINUE_AFTER_TURN") == "1"
+                           and a.continuous_recovery_probe == "guarded-l4-settlement-research")
+        if a.scene != "lianxu4" or a.task not in ("", a.scene) or (a.continuous_recovery_probe and not full_l4_handoff) or a.rounds != 1:
             ap.error("L4连续转弯实验只用于原始L4的单轮不跳关训练")
         a.no_record = True
     if a.signal25_diagnostics:

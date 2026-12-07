@@ -299,3 +299,47 @@ VLA文本运行20261205_211558_286904_vla_TextNavParking在真实100s处跨同�
 ## 零分场景第二轮（ada1aa1 → 21195dd）
 
 新增历史实跑离线校验。L4/L5 三轮确认重定位后仍有明显速度和车身位移，回放核对同一时钟世代、反馈与发出指令的先后关系。25 经三视图横向投影复核仍无法确立进向绑定。23 归档第一段前进在计划与实车的几乎同一位置触及侧线，补了整车扫掠复算入口。14/15 拆分中心距、净空和时间窗口。VLA 用同一公开归档复核前视地面盲区、目标直连与建筑包络的冲突。历史训练总账无增量，08 五张原图指纹核对仍待参赛者核分。183 项离线测试通过，本轮无新增实跑。
+
+
+## Agent 5 工作记录（公共纵向动力专项，2026-12-07；按本文件既有编号顺延，对应交接模板中的“本轮 Agent”）
+
+### 接手时的状态
+- 稳定基线 `5546899`/`a483a88`，历史确认总分 4720。公共纵向控制被「17.22 km/h 速度平台」限制，L4 第 2 项（连续转弯，1024.12 m / 200 s）与第 9 项（需均速 ≥24.5 km/h）被判不可行。
+- 此前实验代码（`official_feedback_trial.py`、`natural_cruise_entry.py` 等）带有大量人为终止条件，未能回答「能否持续高速」。
+
+### 本轮完成内容
+1. 审计并分类实验限制（人为终止 vs 真实物理安全），新建独立模块 `aic/high_speed_cruise.py`，保留整车扫掠走廊/标线/障碍/160 ms 积压/Esc 监督。
+2. 真实仿真辨识出两传动区与高速区锁存规律（见 PROJECT_HANDOFF 第 0.5 节）：直道 ≥20 km/h 9.2 s、24 km/h 12.5 s、30 km/h 稳定维持。
+3. 把两段式驱动集成进 L4 路线（`RouteTwoRegimeDriver`）：连续转弯**三次不跳关自然通过**（185.289 / 185.516 / 187.014 s），其中 `115641` 全程 0 帧超限。
+4. 定位并修复多处真实失效：低速比限幅在高速比下停滞（s≈389/399/370 m）、低速脉冲被绕过、制动预瞄三重叠加、`approach_speed_cap` 过松、回读时钟漂移造成 `awaiting_fresh_sdk_frames` 死锁（`120158`）。
+5. 交接前做了连续转弯之后的 L4 全流程准备（**未经实机验证**）：自然交接环岛、`RegimeAdaptiveLongitudinal`、`--continue-after-turn` 全流程参数、纯通信等待平顺制动、`ContinuousEchoFreshness` 加固。
+6. 离线核对 L4 第 7/9/10 项 `L4TurnProfile` 认证、第 9 项时间预算（≈183.9 s/200 s，偏紧）、第 12 项入口 4 m 引导段。
+7. 审计 `120746` 的 13 帧超限：11 帧为遥测积压保护制动，2 帧为保护制动释放/重启瞬间；核对 1083.12 m 与 1024.12 m 为同一元素的桩号与长度两种口径。
+
+### 修改的文件
+- 新增：`aic/high_speed_cruise.py`、`tests/test_high_speed_cruise.py`、`docs/HIGH_SPEED_LONGITUDINAL_REVIEW.md`。
+- 修改：`aic/l4_clean_turn_trial.py`、`aic/l4_turn_profile.py`、`aic/l4_forward_envelope.py`、`aic/l4_turn_pause.py`、`aic/l4_follow_survey.py`、`aic/scene.py`、`run_scene.py`、`tools/run_l4_settlement_research.py`（原因见 PROJECT_HANDOFF 0.2）。
+- 文档：`PROJECT_HANDOFF.md`（新增第 0 节并修正文首状态）、本文件。
+- 本地证据（未入 git）：`logs/high-speed-breakthrough-20261207/*`、`logs/l4-settlement-research/20261207-*`。
+- 公共控制器 `aic/longitudinal.py`、`controller.py`、`params.py`、`tasks.py`、`continuous.py` 零改动。
+
+### 测试结果
+- `python -m pytest tests -q`：交接前 269 passed（含新增的高速模块测试；过程中曾有 1 项因 `ContinuousEchoFreshness` 空历史不能起锚而失败，已修复）。
+- 真实仿真（`SmartCar.exe`，`aic2026`/`metacar 0.4.0`）：`102941`、`103834`、`104535`、`114939`、`115641`、`120746` 成功；`105628`、`110416`、`110808`、`113741`、`114159`、`120158` 暴露上述问题。均 `--no-record`，**无官方结算分**。
+- 交接提交中的改动（0.6 节）**未做实机验证**。
+
+### 遇到的问题
+- 高速比锁存被低速逻辑误判为退回低速比 → 路线停滞；通过逐帧对比基线 `182337` 定位到低速脉冲与 `THR_MID_CAP`。
+- 长时运行（>100 s）`sim_t` 与墙钟漂移触发 `160 ms` 积压保护；用因果回读锚解决，不放宽阈值。
+- `L4Settlement` 因 `MAX_CRUISE_MPS=4.8` 拒绝第 9 项（`100103`）；尚未改。
+
+### 未完成内容
+L4 第 3 项之后的全流程实机验证、首个 L4 官方结算分、14/15 高速重算、L5、08 优化、L1–L3 提分、与主线合并及 01/02/16 回归。原因：本轮资源用于动力辨识与连续转弯稳定性，且最后一批改动需先实机验证。
+
+### 交给下一位 Agent 的任务
+1. 实机验证 `--clean-turn --continue-after-turn --high-speed-route ...`（PROJECT_HANDOFF 0.8/0.9）。
+2. 修 `l4_settlement.py` 的速度预算与第 12 项引导段，争取 L4 首个 `Player.log 总分`。
+3. 14、15 超车重算；4. L5；5. 08；6. L1–L3；7. 合并前 01/02/16 回归与参赛者审查。
+
+### 本轮提交信息
+- 仓库 `https://github.com/aerospaceboy/aic-smartcar.git`；工作树分支 `exp/high-speed-sustained-l4`（含本交接提交），冻结分支 `freeze/high-speed-propulsion-7e09e74`；`aerospaceboy` 仅追加文档（快进，不强推）。具体提交 ID 见最终汇报与 `git log`。

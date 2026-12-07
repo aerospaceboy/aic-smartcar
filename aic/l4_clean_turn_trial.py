@@ -111,6 +111,14 @@ class FrameBacklog:
         # command. Use the full wall-time exchange as its age upper bound.
         self.best_offset = sent_at - sim_t
 
+    def advance_drift_floor(self, sim_t, sent_at):
+        # Monotonic upward drift anchor: never lowers best_offset (so fresh frames
+        # never gain an artificial positive age bias), while advancing past slow
+        # sim_t clock drift when causal echo proves T_gen >= sent_at.
+        candidate = sent_at - sim_t
+        if not math.isfinite(self.best_offset) or candidate > self.best_offset:
+            self.best_offset = candidate
+
 
 class BacklogBrakeFeedback:
     """Use a new brake response only after a sustained released command."""
@@ -363,9 +371,9 @@ class L4CleanTurnTrial(ContinuousTask):
                 self.stop_reason = None
                 self.route_trial["late_frame_latch_released_by_brake_feedback"] = round(st.sim_t, 3)
         if getattr(self, "echo_freshness", None) is not None and index == self.turn_index:
-            echo_sent = self.echo_freshness.confirmed_send_time(car, st.sim_t, now)
+            echo_sent = self.echo_freshness.confirmed_send_time(car, st.sim_t, now, st=st)
             if echo_sent is not None and self.stop_reason in (None, "turn_sdk_frame_stale"):
-                self.frame_backlog.bound_with_fresh_feedback(st.sim_t, echo_sent)
+                self.frame_backlog.advance_drift_floor(st.sim_t, echo_sent)
                 self.route_trial["echo_freshness_updates"] = self.route_trial.get("echo_freshness_updates", 0) + 1
                 if self.stop_reason == "turn_sdk_frame_stale":
                     self.stop_reason = None

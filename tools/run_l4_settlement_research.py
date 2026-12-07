@@ -175,8 +175,15 @@ def main():
         "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l4-settlement-research",
     ]
     if args.clean_turn:
-        argv[2:4] = ["--l4-clean-turn"]
-        argv[-1] = "l4-clean-turn-research"
+        if args.continue_after_turn:
+            argv = [
+                "--scene", "lianxu4", "--l4-clean-turn", "--continuous-recovery-probe", "guarded-l4-settlement-research",
+                "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "18",
+                "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l4-full-settlement",
+            ]
+        else:
+            argv[2:4] = ["--l4-clean-turn"]
+            argv[-1] = "l4-clean-turn-research"
     row = {"scene": "lianxu4", "task": "lianxu4", "argv": argv}
     if args.matched_scene:
         row = {"scene": args.matched_scene, "task": args.matched_scene, "argv": ["--scene", args.matched_scene]}

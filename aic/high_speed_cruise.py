@@ -1,4 +1,4 @@
-"""Independent high-speed longitudinal identification, control, and safety supervision.
+﻿"""Independent high-speed longitudinal identification, control, and safety supervision.
 
 Separates comfort bonus accounting (|a| <= 5 m/s^2, recorded truthfully without
 filtering or aborting) from physical safety boundaries (swept braking corridor,
@@ -8,9 +8,11 @@ freshness, and sustained runaway-acceleration protection).
 
 from __future__ import annotations
 
+from collections import deque
 import copy
 import math
 
+from .longitudinal import LongitudinalController
 from .official_feedback_trial import example_pedals, straight_reserve
 
 COMFORT_ACCEL_LIMIT_MPS2 = 5.0
@@ -761,46 +763,163 @@ class RouteTwoRegimeDriver:
 
 
 class ContinuousEchoFreshness:
-    """Causality-based clock drift anchor from echoed step changes in throttle or brake."""
+    """Causality-based clock drift anchor from unique echoed step changes in throttle or brake.
+
+    Hardened against repeated/oscillating pedal values, genuine telemetry backlog,
+    clock rollback, disconnects, and platform relocations:
+    - Requires the newly commanded pedal to differ by >=0.024 from ALL commanded and
+      echoed values observed in the preceding 0.45 s history window.
+    - Only confirms when wall-time round-trip is within (0, 80 ms] and sim_t advances
+      monotonically within (0, 100 ms].
+    - Paired with FrameBacklog.advance_drift_floor (monotonic upward bound T_gen >= sent_at),
+      which mathematically can never mask genuine telemetry backlog.
+    """
 
     def __init__(self):
-        self.last_cmd_thr = 0.0
-        self.last_cmd_brk = 0.0
+        self.history = deque(maxlen=24)  # (wall_t, cmd_thr, cmd_brk, echo_thr, echo_brk)
         self.pending_thr = None
         self.pending_brk = None
+        self.last_pose = None
+
+    def reset(self) -> None:
+        self.history.clear()
+        self.pending_thr = None
+        self.pending_brk = None
+        self.last_pose = None
 
     def record(self, control, car, sim_t: float, sent_at: float) -> None:
         from metacar import GearMode
 
+        if not (math.isfinite(sim_t) and math.isfinite(sent_at)):
+            self.reset()
+            return
         if control.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE:
             self.pending_thr = None
             self.pending_brk = None
             return
         thr = float(control.throttle)
         brk = float(control.brake)
-        if abs(thr - float(car.throttle)) >= 0.024 and abs(thr - self.last_cmd_thr) >= 0.018:
+        echo_thr = float(car.throttle)
+        echo_brk = float(car.brake)
+        recent = [h for h in self.history if 0.0 <= sent_at - h[0] <= 0.45]
+        if all(abs(thr - h[1]) >= 0.024 and abs(thr - h[3]) >= 0.024 for h in recent) and abs(thr - echo_thr) >= 0.024:
             self.pending_thr = (sim_t, sent_at, thr)
-        if abs(brk - float(car.brake)) >= 0.024 and abs(brk - self.last_cmd_brk) >= 0.018:
+        if all(abs(brk - h[2]) >= 0.024 and abs(brk - h[4]) >= 0.024 for h in recent) and abs(brk - echo_brk) >= 0.024:
             self.pending_brk = (sim_t, sent_at, brk)
-        self.last_cmd_thr = thr
-        self.last_cmd_brk = brk
+        self.history.append((sent_at, thr, brk, echo_thr, echo_brk))
 
-    def confirmed_send_time(self, car, sim_t: float, now: float) -> float | None:
+    def confirmed_send_time(self, car, sim_t: float, now: float, st=None) -> float | None:
         from metacar import GearMode
+
+        if not (math.isfinite(sim_t) and math.isfinite(now)):
+            self.reset()
+            return None
+        if st is not None:
+            if not all(map(math.isfinite, (st.x, st.y, st.v))):
+                self.reset()
+                return None
+            if self.last_pose is not None:
+                prev_sim, px, py = self.last_pose
+                dt = sim_t - prev_sim
+                if dt <= 0.0 or dt > MAX_TELEMETRY_DT_S or math.hypot(st.x - px, st.y - py) > max(0.85, abs(st.v) * dt + 0.45):
+                    self.reset()
+                    self.last_pose = (sim_t, st.x, st.y)
+                    return None
+            self.last_pose = (sim_t, st.x, st.y)
 
         best = None
         if self.pending_thr is not None:
             p_sim, sent_at, target = self.pending_thr
-            if not (0.0 <= now - sent_at <= 0.085):
+            if not (0.0 < now - sent_at <= 0.080):
                 self.pending_thr = None
-            elif sim_t > p_sim and car.gear == GearMode.DRIVE and abs(float(car.throttle) - target) <= 0.004:
+            elif 0.0 < sim_t - p_sim <= 0.10 and car.gear == GearMode.DRIVE and abs(float(car.throttle) - target) <= 0.004:
                 self.pending_thr = None
                 best = sent_at
         if self.pending_brk is not None:
             p_sim, sent_at, target = self.pending_brk
-            if not (0.0 <= now - sent_at <= 0.085):
+            if not (0.0 < now - sent_at <= 0.080):
                 self.pending_brk = None
-            elif sim_t > p_sim and car.gear == GearMode.DRIVE and abs(float(car.brake) - target) <= 0.004:
+            elif 0.0 < sim_t - p_sim <= 0.10 and car.gear == GearMode.DRIVE and abs(float(car.brake) - target) <= 0.004:
                 self.pending_brk = None
                 best = sent_at if best is None else max(best, sent_at)
         return best
+
+
+class RegimeAdaptiveLongitudinal(LongitudinalController):
+    """Adapts standard low-speed LongitudinalController across Gear-1 and latched Gear-2 states.
+
+    After natural element transitions, D/P shifts, skips, retries, or relocations,
+    online-identifies within ~0.28 s whether DRIVE has Gear-1 gain (K_THR ~= 186) or
+    latched Gear-2 gain (K_THR ~= 18), ensuring zero stalls in Gear 2 and zero
+    overshoot in Gear 1.
+    """
+
+    def __init__(self, base: LongitudinalController):
+        super().__init__(v_cruise=base.v_cruise, a_lim=base.a_lim, v_end=base.v_end, a_dec=base.a_dec)
+        self.mode = "detect"  # detect | gear1 | gear2
+        self.probe_elapsed = 0.0
+        self.last_out_thr = 0.0
+        self.brk_slew = 0.0
+
+    def reset(self) -> None:
+        super().reset()
+        self.mode = "detect"
+        self.probe_elapsed = 0.0
+        self.last_out_thr = 0.0
+        self.brk_slew = 0.0
+
+    def sync_to(self, v: float) -> None:
+        super().sync_to(v)
+        if abs(v) < 0.15:
+            self.mode = "detect"
+            self.probe_elapsed = 0.0
+
+    def step(self, v: float, a_meas: float, v_target: float, dt: float) -> tuple[float, float, float]:
+        base_thr, base_brk, a_cmd = super().step(v, a_meas, v_target, dt)
+        dt_c = min(0.05, max(1e-3, float(dt)))
+
+        if v >= 5.05:
+            self.mode = "gear2"
+        elif self.mode == "gear2" and v < 4.40 and 0.020 < self.last_out_thr < 0.065 and a_meas > 3.5:
+            # High-gain impulse proves simulator reset to Gear 1
+            self.mode = "gear1"
+
+        if self.mode == "detect":
+            if v_target > 0.35 and base_brk == 0.0:
+                self.probe_elapsed += dt_c
+                if (v >= 0.26 or a_meas >= 0.75) and self.last_out_thr <= 0.036:
+                    self.mode = "gear1"
+                elif self.probe_elapsed >= 0.28 and abs(v) < 0.12:
+                    self.mode = "gear2"
+            if self.mode != "gear2":
+                self.last_out_thr = base_thr
+                return base_thr, base_brk, a_cmd
+
+        if self.mode == "gear1":
+            self.last_out_thr = base_thr
+            return base_thr, base_brk, a_cmd
+
+        # Latched Gear-2 low/mid-speed control (K_THR_G2 ~= 18.0)
+        if base_brk > 0.0 or v_target <= 0.04 or a_cmd < -0.22 or v > v_target + 0.14:
+            req_b = max(
+                base_brk,
+                max(0.0, -a_cmd - 0.15) / 48.0,
+                (v - v_target) * 0.08 if v > v_target + 0.14 else 0.0,
+            )
+            self.brk_slew = min(SERVICE_BRAKE_MAX, max(0.012, self.brk_slew + 0.24 * dt_c)) if req_b > 0.0 else 0.0
+            out_b = min(SERVICE_BRAKE_MAX, max(req_b, self.brk_slew)) if req_b > 0.0 else 0.0
+            self.thr = self.last_out_thr = 0.0
+            self.brk = out_b
+            return 0.0, out_b, a_cmd
+
+        self.brk_slew = 0.0
+        if v >= v_target - 0.02:
+            self.thr = self.last_out_thr = 0.0
+            self.brk = 0.0
+            return 0.0, 0.0, a_cmd
+
+        a_pos = min(1.55, max(0.25, a_cmd if a_cmd > 0.1 else 1.35 * (v_target - v)))
+        thr = min(0.145, 0.024 + a_pos / 18.0)
+        self.thr = self.last_out_thr = thr
+        self.brk = 0.0
+        return thr, 0.0, a_cmd

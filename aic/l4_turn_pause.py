@@ -30,7 +30,9 @@ class TurnGuardPause:
 
         if not self.park_requested and abs(st.v) >= .06:
             gear = feedback.gear if feedback.gear in (GearMode.DRIVE, GearMode.PARKING, GearMode.REVERSE) else GearMode.DRIVE
-            return TaskOutput(VehicleControl(gear=gear, brake=.13), note="制动至可切入驻车档")
+            comms_only = conflict is not None and conflict.get("kind") == "awaiting_fresh_sdk_frames"
+            brk = .058 if comms_only else .13
+            return TaskOutput(VehicleControl(gear=gear, brake=brk), note="制动至可切入驻车档")
         self.park_requested = True
         park = VehicleControl(gear=GearMode.PARKING, brake=.13 if abs(st.v) >= .06 else 0.)
         stationary = (feedback.gear == GearMode.PARKING and abs(st.v) < .06 and abs(st.a) <= .2
