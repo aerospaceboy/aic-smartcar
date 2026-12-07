@@ -117,8 +117,11 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
-        building_motion = self.hill_start is not None and self.high_water_m < 0.095
-        torque_ceiling = 0.0166 if building_motion else min(0.0141, 0.0098 + 0.025 * grade)
+        checked_breakaway = 0.044 if self.terminal else 0.095
+        building_motion = self.hill_start is not None and self.high_water_m < checked_breakaway
+        moving_cap = min(0.0141, 0.0098 + 0.025 * grade)
+        breakaway_cap = 0.0154 if self.terminal else 0.0166
+        torque_ceiling = breakaway_cap if building_motion else moving_cap
         demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
         if building_motion and st.v < 0.16:
             demand = max(demand, min(torque_ceiling, holding + 0.0030))
@@ -140,13 +143,16 @@ class InclineForwardDrive(ContinuousForwardDrive):
         short_trim_zone = self.terminal or building_motion or self.near_stage_end
         if st.a < 0.18:
             self.trim_brake_armed = True
-        if (short_trim_zone and self.trim_brake_armed and st.v >= -0.070
-                and st.a > 1.10 and surge > 4.15 and car.throttle >= 0.009):
+        trigger_speed = -0.12 if self.terminal else -0.070
+        trigger_surge = 3.85 if self.terminal else 4.15
+        hold_s = 0.083 if self.terminal else 0.052
+        if (short_trim_zone and self.trim_brake_armed and st.v >= trigger_speed
+                and st.a > 1.10 and surge > trigger_surge and car.throttle >= 0.009):
             self.trim_brake_armed = False
             self.trim_started = st.sim_t
-            self.trim_pressure = clip(0.025 + 0.0028 * (surge - 4.15), 0.025, 0.034)
-        if (self.trim_started is not None and st.sim_t - self.trim_started <= 0.052
-                and st.v >= -0.075 and st.a > 0.68):
+            self.trim_pressure = clip(0.025 + 0.0028 * (surge - trigger_surge), 0.025, 0.034)
+        if (self.trim_started is not None and st.sim_t - self.trim_started <= hold_s
+                and st.v >= trigger_speed and st.a > 0.68):
             return 0.0, self.trim_pressure
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
