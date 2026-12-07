@@ -28,6 +28,7 @@ class SweptParking23:
         self.archive=Path(archive)
         self.space=None
         self.legs=[]
+        self.entry_clearance=None
         self.leg=0
         self.state="plan"
         self.acceptance={"complete":False,"events":[]}
@@ -121,6 +122,11 @@ class SweptParking23:
             raise ValueError("visible slot does not match published checkpoint")
         self.space=Space(self.geometry,slot,(st.x,st.y,st.yaw),body,objects)
         self.legs,info=plan(self.space,(st.x,st.y,st.yaw))
+        entry = self.legs[-1].samples
+        centers = np.column_stack((entry[:, 0] + AXLE_OFFSET * np.cos(entry[:, 2]),
+                                   entry[:, 1] + AXLE_OFFSET * np.sin(entry[:, 2]), entry[:, 2]))
+        road, neighbors = self.space.clearances(centers, objects)
+        self.entry_clearance = np.minimum(road - .073, neighbors - .105)
         self.acceptance.update(plan=info,body=[body.length,body.width],slot=vars(slot),initial_objects=objects,
                                checked_lengths_m=[leg.length for leg in self.legs])
         self.archive.joinpath("park23-plan.json").write_text(json.dumps({
@@ -293,6 +299,19 @@ class SweptParking23:
             target=min(cruise,max(.24,math.sqrt(1.6*max(0.,remaining-.04))))
         else:
             target=min(cruise,max(.11,math.sqrt(.65*max(0.,remaining-.015))))
+        if final and abs(ref[3]) > .04:
+            # Budget actuator delay and service braking *before* a narrow sweep.
+            # 161621 reached the outside neighbor while the previous torque pulse
+            # was still accelerating. Include the upcoming body-length quarter.
+            lookahead = body.length / 4 + .19 * speed + speed * speed / 3.6
+            last = np.searchsorted(leg.station, progress + lookahead, side="right")
+            available = max(0., float(self.entry_clearance[closest:max(closest+1, last)].min()))
+            target = min(target, math.hypot(.19 * 1.8, math.sqrt(3.6 * available)) - .19 * 1.8)
+            predicted_speed = speed + .14 * max(0., leg.gear * st.a)
+            if predicted_speed > target + .055:
+                self.pedal = 0.
+                brake = min(.05, .007 + .035 * (predicted_speed - target))
+                return self.control(gear, brk=brake, steer=steer, vtarget=target)
         if final and remaining<2.0:
             # Reject a second drive pulse when the observed coast can already
             # cover the remaining straight. The failed 154902 pulse arrived
