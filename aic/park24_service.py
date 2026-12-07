@@ -1,10 +1,11 @@
 """Slope parking candidate using measured chassis grade and guarded low-speed actuation."""
 import math
 
-from metacar import GearMode, VehicleControl
+from metacar import GearMode
 
 from .park21_service import ContinuousForwardDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
+from .parking_maneuver import ParkingManeuver
 from .parking_parallel import SlopeParallelPastTask
 
 
@@ -48,7 +49,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
             if self.reverse_start is None:
                 self.reverse_start = (st.x, st.y)
             lost = math.dist(self.reverse_start, (st.x, st.y))
-            if st.v <= -0.21 or lost >= 0.080:
+            if (st.v <= -0.21 and lost >= 0.035) or lost >= 0.080:
                 self.rollback = (st.sim_t, st.v, lost)
                 return 0.0, 0.12
         elif st.v >= 0.035:
@@ -67,9 +68,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.engaged = self.feedback_confirmed = True
             self.pedal = max(car.throttle, holding - 0.0015) if st.v < 0.17 else car.throttle
             self.filtered_incline_a = st.a
-        if self.hill_start is None and car.brake >= 0.065 and abs(st.v) <= 0.055:
+        if self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
-            self.hill_pressure = min(0.17, car.brake)
+            self.hill_pressure = clip(car.brake, 0.12, 0.17)
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Stationary hill hold only. Establish uphill torque before releasing
             # service pressure, then return to exclusive pedal commands.
@@ -104,48 +105,16 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
-        self.staging_hold_since = None
-        self.rest_pose = None
-
-    def _staging_needs_braking(self, car, st):
-        if self.staging_hold_since is None and abs(st.v) <= 0.14 and car.throttle <= 0.002:
-            self.staging_hold_since = st.sim_t
-        return self.staging_hold_since is None
-
-    def _staging_hold_command(self):
-        return VehicleControl(gear=GearMode.DRIVE, brake=0.17)
-
-    def _staging_hold_confirmed(self, car, st):
-        # Wheel speed can oscillate at rest on the slope. Require displacement,
-        # wheel speed and the service-brake acknowledgement to agree.
-        if car.gear != GearMode.DRIVE or car.brake < 0.15 or car.throttle > 0.002 or abs(st.v) > 0.075:
-            self.rest_pose = None
-        elif self.rest_pose is None or math.dist(self.rest_pose[:2], (st.x, st.y)) > 0.006:
-            self.rest_pose = (st.x, st.y, st.sim_t)
-        return self.rest_pose is not None and st.sim_t - self.rest_pose[2] >= 0.35
-
-    def _pause_before_search(self, msg, st):
-        return False
-
-    def step(self, msg, st, dt, goal):
-        control, done = super().step(msg, st, dt, goal)
-        if control is not None and control.gear == GearMode.DRIVE and control.brake >= 0.16 and self.plan is None:
-            elapsed = st.sim_t - self.staging_hold_since
-            self.note = "坡道预对齐：持续保持服务制动并核验车身静止"
-            if elapsed > 4.0:
-                self.failure = "坡道服务驻停未获得稳定车身反馈"
-                if abs(st.v) <= 0.045:
-                    control.gear = GearMode.PARKING
-        return control, done
 
     def _gear_interlock(self, gear, observed, speed, dt):
-        changing_direction = gear != self.travel_gear
-        control = super()._gear_interlock(gear, observed, speed, dt)
-        if changing_direction:
+        if gear != GearMode.DRIVE or self.grade.value < 0.055:
+            return super()._gear_interlock(gear, observed, speed, dt)
+        if gear != self.travel_gear:
+            self.travel_gear = gear
             self.forward = InclineForwardDrive(self.grade)
-        if control is not None and abs(self.grade.value) >= 0.08:
-            control.brake = max(control.brake, 0.076)
-        return control
+        # Keep the original slope gate until actual D feedback. The hill-start
+        # handoff in the following control step takes over the applied brake.
+        return ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
 
 
 class SmoothSlopeParkingTask(SmoothParallelTask):
