@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-07T14:54:01+08:00",
-  "official_total": 3250.0,
+  "updated": "2026-12-07T15:27:32",
+  "official_total": 3460.0,
   "counts": {
-    "OFFICIAL_SCORED": 23,
+    "OFFICIAL_SCORED": 24,
     "REAL_COMPLETE": 1,
-    "REAL_PARTIAL": 3
+    "REAL_PARTIAL": 2
   },
   "tasks": [
     {
@@ -152,10 +152,10 @@
       "scene": "fuzalukuangchaoche",
       "name": "复杂路况超车",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "152833 同ID轨迹2左道冲突，实测最小车身净距1.505m，未超越或返回",
-      "evidence": "152833_fuzalukuangchaoche_r1"
+      "official": 210,
+      "status": "OFFICIAL_SCORED",
+      "verification": "152305 满分，152420/152514/152611 同版三轮人工核验均为 210；全车回道，三轮碰撞、禁止线重叠、超速均为 0 帧，原始加速度超限 0/0/0 帧。冻结 b87ebfd。",
+      "evidence": "152611_fuzalukuangchaoche_r1"
     },
     {
       "id": "16",
@@ -1241,6 +1241,51 @@
       "ui_sha256": "abe843293c2a67a0de781435d4777edcf405016fc3eaab66ea2a3bb17811aa1e",
       "participant_reply": "确认三轮均为 110 分（144338、144423、144539）",
       "original_png_sha256": "743ae794f93be56d992f9dfc987318db3bbcc82569ab1c1c6366f1471208eda4"
+    },
+    "151743_fuzalukuangchaoche_r1": {
+      "run": "151743_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "revision": "8e7b882270b560ba866edd95941a07d4e42ea60d",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "b7c6eaef78ff4c4ae2bd9d99e0d10904e52c2e18acc1e898be0bdf68d680e0fb",
+      "participant_reply": "确认 151743 为 210 分"
+    },
+    "152305_fuzalukuangchaoche_r1": {
+      "run": "152305_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "revision": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "9f6696b8028ac37ede088065aac796acc44d556beb18eb9971deb26a8262e585",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "152420_fuzalukuangchaoche_r1": {
+      "run": "152420_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "revision": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "66412a969d831419ba51e1d36f08ef92b121d890c7e5056d79de561b6bea22f7",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "152514_fuzalukuangchaoche_r1": {
+      "run": "152514_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "revision": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "c8c58a62e9fd87de6074c6d6fc8bfdd8efc563c4ee6500c425cb1caeff6bb9b7",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "152611_fuzalukuangchaoche_r1": {
+      "run": "152611_fuzalukuangchaoche_r1",
+      "scene": "fuzalukuangchaoche",
+      "revision": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+      "score": 210,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "2fa7ea418f6819744506db46593edc0c634e3a25a64eee098078200bbe32da81",
+      "participant_reply": "确认四轮均为 210 分"
     }
   },
   "sprint_vla": [
@@ -2250,12 +2295,19 @@
     "candidate": "5ec458a",
     "sdk": "0.4.0",
     "baseline_historical_training_points": 4680,
-    "previous_same_candidate_confirmed": {"scenes": 6, "training_points": 1020},
+    "previous_same_candidate_confirmed": {
+      "scenes": 6,
+      "training_points": 1020
+    },
     "queue": "docs/unified-regression-25.json",
     "operator_guide": "docs/TEAM_ACCEPTANCE_4e1056e.md",
     "fixtures": "docs/team-interface-fixtures.json",
     "platform_support": "docs/vla-finish-400-support.json",
-    "offline_validation": {"cli_and_installed_package_matches": 25, "accepted_fixtures": 27, "rejected_mutations": 27},
+    "offline_validation": {
+      "cli_and_installed_package_matches": 25,
+      "accepted_fixtures": 27,
+      "rejected_mutations": 27
+    },
     "new_real_runs": 0,
     "new_confirmed_training_points": 0,
     "status": "await_live_authorization_and_independent_team_implementations",
@@ -2372,5 +2424,37 @@
     ],
     "rejected_candidate": "67a9ce0",
     "base_score_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
+  },
+  "pass15_specialist": {
+    "scene": "fuzalukuangchaoche",
+    "branch": "codex/15-dynamic-pass",
+    "highest_confirmed_training_score": 210,
+    "historical_training_total": 5040,
+    "first_full_score_run": "151743",
+    "first_full_score_revision": "8e7b882270b560ba866edd95941a07d4e42ea60d",
+    "first_full_score_tag": "train-15-first-210-151743",
+    "prior_repeat_failure": "152011",
+    "revision": "b87ebfdf17f344f2850e9e438e386ba29935292c",
+    "frozen_tag": "train-15-stable-210-152611",
+    "validation_run": "152305",
+    "repeat_runs": [
+      "152420",
+      "152514",
+      "152611"
+    ],
+    "repeat_scores": [
+      210,
+      210,
+      210
+    ],
+    "repeat_raw_abs_over_5": [
+      0,
+      0,
+      0
+    ],
+    "next_scene_in_order": "23",
+    "evidence": "docs/PASS15_VALIDATION.md",
+    "runtime_file_count": 51,
+    "runtime_digest": "5c93cf7ce8c0fd8b1a620644f99dd0de9e71aa8d8982457a04bd1a6f8f2133d8"
   }
 }
