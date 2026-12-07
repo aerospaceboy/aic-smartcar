@@ -2859,7 +2859,7 @@
   "autonomous_training": {
     "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "dd612bb",
+    "supervisor_checkpoint": "d0dccc7",
     "ordered_ids": [
       "01",
       "02",
@@ -2922,13 +2922,13 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "13",
+    "active_scene": "21",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "21",
+    "next_ready_scene": "22",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",
@@ -2947,6 +2947,12 @@
     "lane11_revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
     "lane11_stable_tag": "train-11-connector-stable-110-211753",
     "lane11_evidence": "docs/LANE11_VALIDATION.md",
-    "roundabout13_candidate": "30a3879"
+    "roundabout13_candidate": "30a3879",
+    "roundabout13_revision": "30a387988dd52e9ff694b438856098386c494302",
+    "roundabout13_stable_tag": "train-13-continuous-stable-110-213020",
+    "roundabout13_evidence": "docs/ROUNDABOUT13_VALIDATION.md",
+    "park21_candidate": "e87cb89",
+    "latest_machine_basic_subtotal": 3410,
+    "latest_machine_basic_verified": 24
   }
 }

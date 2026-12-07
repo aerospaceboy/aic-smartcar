@@ -11,7 +11,7 @@
 10,匝道行驶,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/10/attempt-1/runs/200834_zadaoxingshi_r1,,本轮单次满分
 11,车辆变道,110,100.0,100.0,110.0,machine_verified_original_ui,225da1ae71cc2380ea96a9ec75c850c914b2916b,logs/lane11-research/20261207-211752-162982/runs/211753_cheliangbiandao_r1,train-11-connector-stable-110-211753,平台连续四轮满分
 12,辅路驶入驶出,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/12/attempt-1/runs/201108_fulushirushichu_r1,,本轮单次满分
-13,环岛驶入驶出,110,100.0,100.0,100.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/13/attempt-1/runs/201328_huandaoshirushichu_r1,,本轮已有分差
+13,环岛驶入驶出,110,100.0,100.0,110.0,machine_verified_original_ui,30a387988dd52e9ff694b438856098386c494302,logs/roundabout13-research/20261207-213019-196184/runs/213020_huandaoshirushichu_r1,train-13-continuous-stable-110-213020,平台连续四轮满分
 14,左侧车道超车,110,110,110.0,110.0,machine_verified_original_ui,21b6e54ef528964cc0b3236c046e25173e9b889e,logs/pass14-research/20261207-201611-831988/runs/201613_zuocechedaochaoche_r1,train-14-stable-110-144539,历史稳定候选，本轮复测满分
 15,复杂路况超车,210,210,210.0,210.0,machine_verified_original_ui,b87ebfdf17f344f2850e9e438e386ba29935292c,logs/pass15-research/20261207-201658-263460/runs/201700_fuzalukuangchaoche_r1,train-15-stable-210-152611,历史稳定候选，本轮复测满分
 16,上下坡驻车,210,210.0,200.0,210.0,player_log,0274972b9f4c1bf938556d20ec0f15c63f0109a1,logs/slope16-research/20261207-210109-212326/runs/210110_shangxiapotingche_r1,train-16-service-stable-210-210110,平台稳定满分；严格五秒仍待证

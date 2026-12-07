@@ -1,0 +1,558 @@
+[
+  {
+    "run": "212123_huandaoshirushichu_r1",
+    "revision": "30a387988dd52e9ff694b438856098386c494302",
+    "tag": "roundabout13-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 442.72607,
+    "time_s": 132.134,
+    "curve": {
+      "frames": 876,
+      "mean_kmh": 12.34605,
+      "min_kmh": 3.5244,
+      "std_kmh": 3.64971,
+      "p05_kmh": 4.9068,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 1
+    },
+    "normal": {
+      "frames": 3554,
+      "mean_kmh": 12.98485,
+      "min_kmh": 3.5244,
+      "std_kmh": 3.03433,
+      "p05_kmh": 5.51862,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 8
+    },
+    "left_bend_frames": 658,
+    "right_bend_frames": 218,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      1.97882,
+      10.34297,
+      12.61509,
+      null
+    ],
+    "start_sustained_motion_s": 3.88502,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": 0.8228,
+    "steer_rate_abs_max": 1.8,
+    "curve_e_rms_m": 0.21261,
+    "e_abs_max_m": 0.80333,
+    "raw_a_min": -2.63981,
+    "raw_a_max": 4.22922,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 14.34597,
+    "raw_jerk_abs_max": 83.67884,
+    "jerk200_abs_p95": 5.86607,
+    "curve_a_abs_p95": 1.46392,
+    "curve_jerk_abs_p95": 17.04074,
+    "frame_dt_p50_p95_max_s": [
+      0.03334,
+      0.03386,
+      0.07028
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 1.44477,
+    "footprint_marking_min_m": 0.54358,
+    "interframe_clearance_lower_m": 0.47275,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 0,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "c899e24e8c7bbe3cd37a64c58de46dc75b4b1cd7cfda02ec034bda58900393cd",
+      "motion.jsonl": "ce52688c6335860b64a05301d58ebd79f01cdbdde739ad8a5ce2ecbf49633b2f",
+      "frames.csv": "7b97a45abdfcd9c5709268581957bdfd0a5efab271c1fc1817e0e45e8cf8ac67",
+      "summary.json": "e1088a5f7fa912159045f20a9e1ae9a621e24f2254083ef01c11d3856da7f8be",
+      "Player.log": "cfadf8c84b4527a9e00a1e8818f3ca2f12c10549eba28e283e4c11a9e94cc33b",
+      "original-window-2.png": "8e33921d8409fd5adf2321c4bf3d8212b0c3826dfa3930bff40ec90dd1f4cfb8",
+      "config.json": "65b7d52d2e1700cdb51abde4ee3f2f6860e14469b98643a2e432f3d1a2034ab2"
+    },
+    "source_files": 40,
+    "source_manifest_sha256": "2d5d29d24da5a8b06db4524eb8e88066e76768884c7d56ef6ec01b71661d3d5a",
+    "road_sequence": [
+      "7",
+      "3",
+      "5",
+      "9"
+    ],
+    "road_samples": [
+      {
+        "road": "7",
+        "start_s_m": 0.0,
+        "finish_s_m": 35.95245004875956,
+        "samples": 50
+      },
+      {
+        "road": null,
+        "start_s_m": 37.45845004875956,
+        "finish_s_m": 47.70825423491183,
+        "samples": 14
+      },
+      {
+        "road": "3",
+        "start_s_m": 48.32906958002551,
+        "finish_s_m": 223.64100415331592,
+        "samples": 117
+      },
+      {
+        "road": null,
+        "start_s_m": 225.24654214108378,
+        "finish_s_m": 239.66660268805882,
+        "samples": 10
+      },
+      {
+        "road": "5",
+        "start_s_m": 241.3218558678224,
+        "finish_s_m": 413.9201514022956,
+        "samples": 110
+      },
+      {
+        "road": null,
+        "start_s_m": 414.72079142402777,
+        "finish_s_m": 421.644019230651,
+        "samples": 10
+      },
+      {
+        "road": "9",
+        "start_s_m": 422.216019230651,
+        "finish_s_m": 442.726069229401,
+        "samples": 19
+      }
+    ],
+    "route_connectors_meet_graph": true,
+    "roundabout_entry_road": "7",
+    "roundabout_exit_road": "9",
+    "unobserved_lane_center_samples": 34,
+    "archive": "logs/roundabout13-research/20261207-212122-509048/runs/212123_huandaoshirushichu_r1",
+    "exit_switches": 0,
+    "score": 110,
+    "score_source": "machine_verified_original_ui"
+  },
+  {
+    "run": "212441_huandaoshirushichu_r1",
+    "revision": "30a387988dd52e9ff694b438856098386c494302",
+    "tag": "roundabout13-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 442.75307,
+    "time_s": 132.394,
+    "curve": {
+      "frames": 873,
+      "mean_kmh": 12.33704,
+      "min_kmh": 3.582,
+      "std_kmh": 3.65171,
+      "p05_kmh": 4.90824,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 1
+    },
+    "normal": {
+      "frames": 3548,
+      "mean_kmh": 13.00103,
+      "min_kmh": 3.582,
+      "std_kmh": 3.02965,
+      "p05_kmh": 5.526,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 6
+    },
+    "left_bend_frames": 655,
+    "right_bend_frames": 218,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      3.74634,
+      10.80408,
+      12.64479,
+      null
+    ],
+    "start_sustained_motion_s": 4.95028,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": 0.802,
+    "steer_rate_abs_max": 1.8,
+    "curve_e_rms_m": 0.21272,
+    "e_abs_max_m": 0.79777,
+    "raw_a_min": -2.4299,
+    "raw_a_max": 3.78015,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 13.90151,
+    "raw_jerk_abs_max": 64.80437,
+    "jerk200_abs_p95": 5.6986,
+    "curve_a_abs_p95": 1.46585,
+    "curve_jerk_abs_p95": 17.10971,
+    "frame_dt_p50_p95_max_s": [
+      0.03333,
+      0.03388,
+      0.05365
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 1.4397,
+    "footprint_marking_min_m": 0.54392,
+    "interframe_clearance_lower_m": 0.47276,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 0,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "c899e24e8c7bbe3cd37a64c58de46dc75b4b1cd7cfda02ec034bda58900393cd",
+      "motion.jsonl": "fd863b3961506af34a1aa88f791e2c8f22800727f956fe48bdb1a76bb14fd0b2",
+      "frames.csv": "64da21f37250bb1779b3b742b10323e038f1a293f91485c89cbc5ffa1639c546",
+      "summary.json": "9d00a852a2fa52c49f97143770a61409dddc80e6a0f28353f846dd3b9e7d0555",
+      "Player.log": "aa14c5d96c1c000da69dd29bff91ec2f553b5f32f0f5f6fbe67b914de41829d7",
+      "original-window-2.png": "99ba5bc6c7e53dc4b3d2543137908c85b0353f24a128853659c2efe7824f7155",
+      "config.json": "65b7d52d2e1700cdb51abde4ee3f2f6860e14469b98643a2e432f3d1a2034ab2"
+    },
+    "source_files": 40,
+    "source_manifest_sha256": "2d5d29d24da5a8b06db4524eb8e88066e76768884c7d56ef6ec01b71661d3d5a",
+    "road_sequence": [
+      "7",
+      "3",
+      "5",
+      "9"
+    ],
+    "road_samples": [
+      {
+        "road": "7",
+        "start_s_m": 0.0,
+        "finish_s_m": 36.38745004875956,
+        "samples": 51
+      },
+      {
+        "road": null,
+        "start_s_m": 37.848450048759574,
+        "finish_s_m": 47.390738678772856,
+        "samples": 13
+      },
+      {
+        "road": "3",
+        "start_s_m": 47.90901027543081,
+        "finish_s_m": 224.1843070211616,
+        "samples": 118
+      },
+      {
+        "road": null,
+        "start_s_m": 225.79380572865392,
+        "finish_s_m": 240.34970332464997,
+        "samples": 10
+      },
+      {
+        "road": "5",
+        "start_s_m": 241.97808941881377,
+        "finish_s_m": 414.2623641771139,
+        "samples": 110
+      },
+      {
+        "road": null,
+        "start_s_m": 415.02189725231386,
+        "finish_s_m": 421.86701923065095,
+        "samples": 10
+      },
+      {
+        "road": "9",
+        "start_s_m": 422.409019230651,
+        "finish_s_m": 442.04406922940103,
+        "samples": 18
+      }
+    ],
+    "route_connectors_meet_graph": true,
+    "roundabout_entry_road": "7",
+    "roundabout_exit_road": "9",
+    "unobserved_lane_center_samples": 33,
+    "archive": "logs/roundabout13-research/20261207-212440-533412/runs/212441_huandaoshirushichu_r1",
+    "exit_switches": 0,
+    "score": 110,
+    "score_source": "machine_verified_original_ui"
+  },
+  {
+    "run": "212730_huandaoshirushichu_r1",
+    "revision": "30a387988dd52e9ff694b438856098386c494302",
+    "tag": "roundabout13-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 442.80607,
+    "time_s": 133.916,
+    "curve": {
+      "frames": 873,
+      "mean_kmh": 12.32878,
+      "min_kmh": 3.5352,
+      "std_kmh": 3.66283,
+      "p05_kmh": 4.91184,
+      "max_kmh": 15.1488,
+      "pedal_reversals": 1
+    },
+    "normal": {
+      "frames": 3562,
+      "mean_kmh": 12.95772,
+      "min_kmh": 3.5352,
+      "std_kmh": 3.05695,
+      "p05_kmh": 5.51178,
+      "max_kmh": 15.1488,
+      "pedal_reversals": 8
+    },
+    "left_bend_frames": 654,
+    "right_bend_frames": 219,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      3.78167,
+      12.29156,
+      14.53357,
+      null
+    ],
+    "start_sustained_motion_s": 4.35116,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": 0.74802,
+    "steer_rate_abs_max": 1.8,
+    "curve_e_rms_m": 0.21325,
+    "e_abs_max_m": 0.79638,
+    "raw_a_min": -2.61079,
+    "raw_a_max": 4.59006,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 14.39767,
+    "raw_jerk_abs_max": 61.22288,
+    "jerk200_abs_p95": 5.86897,
+    "curve_a_abs_p95": 1.46751,
+    "curve_jerk_abs_p95": 17.18291,
+    "frame_dt_p50_p95_max_s": [
+      0.03334,
+      0.03385,
+      0.03668
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 1.44528,
+    "footprint_marking_min_m": 0.54368,
+    "interframe_clearance_lower_m": 0.47269,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 0,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "c899e24e8c7bbe3cd37a64c58de46dc75b4b1cd7cfda02ec034bda58900393cd",
+      "motion.jsonl": "757d68102b52208772bac6b878ec60ca118e7eef7d5950111ebf17bee90d7b2b",
+      "frames.csv": "e4fd8b5e088da51744028a87c48a4b3b78e8977e2aeafac7f7201f291050e962",
+      "summary.json": "090f3784d780ae18557f1460e77c399f96007d3bf8c300c523896a458274e885",
+      "Player.log": "42c18806ddc413e5eeb351117f89df3b6230aba6a187fd5e471874cde63e94c6",
+      "original-window-2.png": "ee20bf479beb8329a0b48b27f1f85192de8f462dbe40f566bd16ee6ee26d41ef",
+      "config.json": "65b7d52d2e1700cdb51abde4ee3f2f6860e14469b98643a2e432f3d1a2034ab2"
+    },
+    "source_files": 40,
+    "source_manifest_sha256": "2d5d29d24da5a8b06db4524eb8e88066e76768884c7d56ef6ec01b71661d3d5a",
+    "road_sequence": [
+      "7",
+      "3",
+      "5",
+      "9"
+    ],
+    "road_samples": [
+      {
+        "road": "7",
+        "start_s_m": 0.0,
+        "finish_s_m": 36.92945004875956,
+        "samples": 55
+      },
+      {
+        "road": null,
+        "start_s_m": 38.33745004875958,
+        "finish_s_m": 47.547293819841805,
+        "samples": 13
+      },
+      {
+        "road": "3",
+        "start_s_m": 48.12670900473274,
+        "finish_s_m": 224.62452023036408,
+        "samples": 118
+      },
+      {
+        "road": null,
+        "start_s_m": 226.227269065534,
+        "finish_s_m": 240.6969280007254,
+        "samples": 10
+      },
+      {
+        "road": "5",
+        "start_s_m": 242.3234403707453,
+        "finish_s_m": 413.636594437279,
+        "samples": 109
+      },
+      {
+        "road": null,
+        "start_s_m": 414.4488024616688,
+        "finish_s_m": 421.41001923065096,
+        "samples": 10
+      },
+      {
+        "road": "9",
+        "start_s_m": 421.998019230651,
+        "finish_s_m": 442.284069229401,
+        "samples": 19
+      }
+    ],
+    "route_connectors_meet_graph": true,
+    "roundabout_entry_road": "7",
+    "roundabout_exit_road": "9",
+    "unobserved_lane_center_samples": 33,
+    "archive": "logs/roundabout13-research/20261207-212729-461742/runs/212730_huandaoshirushichu_r1",
+    "exit_switches": 0,
+    "score": 110,
+    "score_source": "machine_verified_original_ui"
+  },
+  {
+    "run": "213020_huandaoshirushichu_r1",
+    "revision": "30a387988dd52e9ff694b438856098386c494302",
+    "tag": "roundabout13-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 442.71507,
+    "time_s": 131.287,
+    "curve": {
+      "frames": 876,
+      "mean_kmh": 12.32464,
+      "min_kmh": 3.5856,
+      "std_kmh": 3.66293,
+      "p05_kmh": 4.9419,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 1
+    },
+    "normal": {
+      "frames": 3547,
+      "mean_kmh": 13.00756,
+      "min_kmh": 3.5856,
+      "std_kmh": 3.02944,
+      "p05_kmh": 5.53032,
+      "max_kmh": 15.1524,
+      "pedal_reversals": 6
+    },
+    "left_bend_frames": 656,
+    "right_bend_frames": 220,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      3.18049,
+      9.67324,
+      11.51404,
+      null
+    ],
+    "start_sustained_motion_s": 3.18049,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": 0.83248,
+    "steer_rate_abs_max": 1.8,
+    "curve_e_rms_m": 0.21178,
+    "e_abs_max_m": 0.79257,
+    "raw_a_min": -2.45988,
+    "raw_a_max": 3.59755,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 13.7716,
+    "raw_jerk_abs_max": 51.27482,
+    "jerk200_abs_p95": 5.87955,
+    "curve_a_abs_p95": 1.45692,
+    "curve_jerk_abs_p95": 17.09499,
+    "frame_dt_p50_p95_max_s": [
+      0.03334,
+      0.03388,
+      0.03619
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 1.44077,
+    "footprint_marking_min_m": 0.54433,
+    "interframe_clearance_lower_m": 0.47311,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 0,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "c899e24e8c7bbe3cd37a64c58de46dc75b4b1cd7cfda02ec034bda58900393cd",
+      "motion.jsonl": "3e8a149537a9a33d57ee3ade4ba7c42d7a675070966d5904c55974aec625f130",
+      "frames.csv": "8e47a79d82bef15f19c30dcedc0f96575374edce47bae121706719cbce41a7a1",
+      "summary.json": "e596a726bc0e6dca2e166a6ef81862fb21110a7a191a547566518d8c02869c9b",
+      "Player.log": "71dcfe7b8af8064e6e205aa9c3b2e85501aace25a5828b33322eb2e147e937df",
+      "original-window-2.png": "0f7d636ddde2e3e29365c7ed2e474a3ec4e50195c411e26fcf1bd83e169f5b3b",
+      "config.json": "65b7d52d2e1700cdb51abde4ee3f2f6860e14469b98643a2e432f3d1a2034ab2"
+    },
+    "source_files": 40,
+    "source_manifest_sha256": "2d5d29d24da5a8b06db4524eb8e88066e76768884c7d56ef6ec01b71661d3d5a",
+    "road_sequence": [
+      "7",
+      "3",
+      "5",
+      "9"
+    ],
+    "road_samples": [
+      {
+        "road": "7",
+        "start_s_m": 0.0,
+        "finish_s_m": 35.89245004875956,
+        "samples": 48
+      },
+      {
+        "road": null,
+        "start_s_m": 37.39345004875956,
+        "finish_s_m": 47.72517404290235,
+        "samples": 14
+      },
+      {
+        "road": "3",
+        "start_s_m": 48.34704130134984,
+        "finish_s_m": 223.6770369474776,
+        "samples": 117
+      },
+      {
+        "road": null,
+        "start_s_m": 225.27855772403055,
+        "finish_s_m": 239.7015725307323,
+        "samples": 10
+      },
+      {
+        "road": "5",
+        "start_s_m": 241.3639845564546,
+        "finish_s_m": 414.0209182458261,
+        "samples": 110
+      },
+      {
+        "road": null,
+        "start_s_m": 414.7899585583118,
+        "finish_s_m": 421.705019230651,
+        "samples": 10
+      },
+      {
+        "road": "9",
+        "start_s_m": 422.25701923065094,
+        "finish_s_m": 441.714069229401,
+        "samples": 18
+      }
+    ],
+    "route_connectors_meet_graph": true,
+    "roundabout_entry_road": "7",
+    "roundabout_exit_road": "9",
+    "unobserved_lane_center_samples": 34,
+    "archive": "logs/roundabout13-research/20261207-213019-196184/runs/213020_huandaoshirushichu_r1",
+    "exit_switches": 0,
+    "score": 110,
+    "score_source": "machine_verified_original_ui"
+  }
+]
