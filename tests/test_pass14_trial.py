@@ -22,3 +22,26 @@ def test_following_room_and_spline_endpoints():
     assert safe_following_room(8.,3.) > safe_following_room(3.,8.) >= 1.5
     path = LateralPath(4.,18.,.2,3.8)
     assert path.at(4.)==(.2,0.) and path.at(22.)==(3.8,0.)
+
+
+def test_replan_at_measured_return_pose_preserves_heading_and_rear_gap():
+    # Public SDK pose at the first service-braking veto in real trial 141726.
+    import math
+    task = TwoRegimePass14.__new__(TwoRegimePass14)
+    task.guard = NS(body=VehicleFootprint(), legal_footprint=lambda st: True)
+    task.origin, task.fx, task.fy = (0.,0.),1.,0.
+    task.edges, task.road_end, task.yaw = (-1.5,6.),247.93,0.
+    task.home, task.left, task.finish, task.finish_e = .375,4.125,80.,0.
+    task.graph, task.home_lane = NS(lanes={2:{"width":3.75}}),2
+    s,e,v = 66.457,3.294,7.639
+    st = VehicleState(s,e,-math.radians(6.41),96.41,v,-2.5,s,e,80-s,11.472)
+    lead = RoadObject(1,1,-2.787,0.,3.,0.,2.,.905,True,4.)
+    old = LateralPath(62.944,16.356,3.56,0.)
+    stop = .33*v+v*v/5.+.55
+    assert task._sweep(old,st,s,e,[lead],v-.65,old.length,map_check=False,reserve=.35)
+    path = task._return_path(st,s,e,[lead],lead)
+    assert path is not None
+    assert abs(path.at(s)[1]-st.yaw)<1e-6
+    assert abs(path.at(80.)[0]-task.home)<.55
+    assert task._sweep(path,st,s,e,[lead],v,stop,map_check=True,braking=True) is None
+    assert task._return_path(st,s,e,[RoadObject(2,2,3.,1.8,0.,0.,2.,1.,True,4.)],lead) is None

@@ -20,17 +20,24 @@ class LateralPath:
     length: float
     first: float
     last: float
+    initial_slope: float = 0.
 
     def at(self, s):
         u = max(0., min(1., (s - self.start) / self.length))
         shape = u**3 * (10 + u * (-15 + 6*u))
         slope = (self.last - self.first) * 30 * u**2 * (1-u)**2 / self.length
-        return self.first + (self.last - self.first) * shape, math.atan(slope)
+        if not self.initial_slope:
+            return self.first + (self.last - self.first) * shape, math.atan(slope)
+        lateral = self.first + (self.last-self.first)*shape + self.length*self.initial_slope*(u-6*u**3+8*u**4-3*u**5)
+        slope += self.initial_slope*(1-18*u*u+32*u**3-15*u**4)
+        return lateral, math.atan(slope)
 
     def curve_speed(self, s):
         u = max(0., min(1., (s-self.start)/self.length))
         _, angle = self.at(s)
-        curvature = abs(60*u*(1-u)*(1-2*u)*(self.last-self.first)/self.length**2)*math.cos(angle)**3
+        second = (60*u*(1-u)*(1-2*u)*(self.last-self.first)/self.length**2
+                  + self.initial_slope*(-36*u+96*u*u-60*u**3)/self.length)
+        curvature = abs(second)*math.cos(angle)**3
         return math.sqrt(3.65/max(1.e-6,curvature))
 
     def preview_speed(self, s, cap):
@@ -84,6 +91,7 @@ class TwoRegimePass14(OvertakeTask):
         self.peak = 0.
         self.guard = None
         self.min_gap_at_merge = None
+        self.return_replans = []
         self.left_at = self.passed_at = self.returned_at = None
         self.deadline = None
         self.speed_limit = None
@@ -125,7 +133,7 @@ class TwoRegimePass14(OvertakeTask):
         self._state_events.append(row)
         return row
 
-    def _sweep(self, plan, st, s, e, traffic, speed, distance, *, map_check, braking=False):
+    def _sweep(self, plan, st, s, e, traffic, speed, distance, *, map_check, braking=False, reserve=0.):
         """Sweep heading-dependent vehicle rectangles, including pose tracking error, in space and time."""
         distance = max(.3,distance)
         steps = math.ceil(distance/.45)
@@ -138,7 +146,7 @@ class TwoRegimePass14(OvertakeTask):
             ds = distance*i/steps
             sample_s = s+ds
             lateral,angle = plan.at(sample_s)
-            lateral += (e-ref)*math.exp(-ds/3.)
+            lateral += ((e-ref) + ds*math.sin(angle_error))*math.exp(-ds/3.)
             angle += angle_error*math.exp(-ds/3.)
             hx = (abs(math.cos(angle))*body.length + abs(math.sin(angle))*body.width)/2
             hy = (abs(math.cos(angle))*body.width + abs(math.sin(angle))*body.length)/2
@@ -188,8 +196,38 @@ class TwoRegimePass14(OvertakeTask):
                 uncertainty = .18+min(.5,.055*t)
                 other_s = obj.gap+travel
                 space = max(other_s-obj.half_length-strip[1],strip[0]-other_s-obj.half_length)
-                if space < room + uncertainty:
+                if space < room + uncertainty + reserve:
                     return "dynamic_following_distance"
+        return None
+
+    def _return_path(self, st, s, e, traffic, leader):
+        """Find a heading-continuous route with both normal and service-braking clearance."""
+        yaw = math.remainder(st.yaw-self.yaw,2*math.pi)
+        if abs(yaw)>.52:
+            return None
+        body = self.guard.body
+        stop = .33*max(0.,st.v)+max(0.,st.v)**2/5.+.55
+        # A checkpoint inside a lane can be crossed anywhere within its arrival radius.
+        # Keep the complete car in that lane before crossing, then track the SDK goal.
+        desired = self.finish_e+max(-.45,min(.45,self.home-self.finish_e))
+        for end_offset in (-1.0,.3,1.2):
+            length = min(max(14.,2.9*st.v), self.finish+end_offset-s)
+            if length<max(6.5,1.15*st.v):
+                continue
+            if length-leader.gap-leader.speed*length/max(1.,st.v) < body.length/2+leader.half_length+LANE_GAP_BUFFER_M:
+                continue
+            path = LateralPath(s,length,e,desired,math.tan(yaw))
+            end_e,end_yaw = path.at(self.finish-.45)
+            half = (abs(math.cos(end_yaw))*body.width+abs(math.sin(end_yaw))*body.length)/2
+            if abs(end_e-self.home)+half+.12 > self.graph.lanes[self.home_lane]["width"]/2:
+                continue
+            if self._sweep(path,st,s,e,traffic,max(2.,st.v-.65),length+1.,map_check=False,reserve=.35):
+                continue
+            if self._sweep(path,st,s,e,traffic,st.v,stop,map_check=False,braking=True,reserve=.2):
+                continue
+            if self._sweep(path,st,s,e,traffic,max(2.,st.v-.65),max(length+1.,stop),map_check=True):
+                continue
+            return path
         return None
 
     def _steer(self, st, s, e, dt):
@@ -240,6 +278,7 @@ class TwoRegimePass14(OvertakeTask):
             "min_rear_gap_during_merge_m":self.min_gap_at_merge,"maximum_center_lead_m":clean(self.max_lead),
             "last_veto":self.last_veto,"local_stop":self.halt_reason,"last_observation":self.trace,
             "freshness_braking":self.frame_pauses,
+            "return_replans":self.return_replans,
             "public_road_end_m":getattr(self,"road_end",None),"sdk_deadline_s":self.deadline}
         return base
 
@@ -330,21 +369,12 @@ class TwoRegimePass14(OvertakeTask):
                 else:
                     self.last_veto = reason
             if self.phase == "pass":
-                length = min(max(14.,2.7*max(st.v,1.)), remain-.7)
-                # A tight return is allowed only at a compatible speed and heading.
-                min_length = max(10.2,1.4*max(st.v,1.))
-                if length >= min_length:
-                    path = LateralPath(s,length,e,self.finish_e)
-                    reason = self._sweep(path,st,s,e,traffic,max(2.,st.v),length+1.,map_check=True)
-                    # A faster ego must actually finish in front of the selected target.
-                    predicted_lead = length-leader.gap-leader.speed*length/max(1.,st.v)
-                    if reason is None and predicted_lead > hx+leader.half_length+LANE_GAP_BUFFER_M:
-                        self.plan = path
-                        self._event("return",st,s,e,leader)
-                    else:
-                        self.last_veto = reason or "target_not_fully_passed_at_return"
+                path = self._return_path(st,s,e,traffic,leader)
+                if path is not None:
+                    self.plan = path
+                    self._event("return",st,s,e,leader)
                 else:
-                    self.last_veto = "short_return_path"
+                    self.last_veto = "no_certified_right_lane_path"
 
         if self._returned and remain <= .15:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING) if abs(st.v)<.06 else
@@ -357,11 +387,20 @@ class TwoRegimePass14(OvertakeTask):
         target = self.plan.preview_speed(s,target)
         if self.phase == "home" and leader is None:
             target = min(target,3.)
-        if remain < 2. and not self._returned:
+        if remain <= 0. and not self._returned:
             return self._hold(msg,st,"return_not_certified_before_checkpoint")
         # Check the swept path over the reaction and service-braking distance every frame.
         stopping = .33*max(st.v,0.)+max(st.v,0.)**2/(2*2.5)+.55
         reason = self._sweep(self.plan,st,s,e,traffic,max(.2,min(target,st.v)),stopping,map_check=True,braking=True)
+        if self.phase == "return" and not reason:
+            reason = self._sweep(self.plan,st,s,e,traffic,max(2.,st.v-.45),min(stopping,remain+1.),map_check=False)
+        if reason and self.phase == "return" and leader:
+            path = self._return_path(st,s,e,traffic,leader)
+            if path is not None:
+                self.plan = path
+                self.return_replans.append({"s_m":round(s,3),"t_s":round(st.sim_t,3),"reason":reason})
+                target = self.plan.preview_speed(s, min(cap,math.sqrt(4.5*road_room)))
+                reason = None
         if reason:
             return self._hold(msg,st,"braking_sweep_"+reason)
         steer = self._steer(st,s,e,min(dt,.06))
