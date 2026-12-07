@@ -139,12 +139,16 @@ class SlopeServiceStop(StopTask):
                 self.phase = "parking"
                 self.first_park_request_s = st.sim_t
             gear = GearMode.PARKING if self.phase == "parking" else GearMode.DRIVE
-            control = VehicleControl(gear=gear,brake=0.064,steering=0.0)
+            self.pedal = max(-0.078,self.pedal-0.58*dt)
+            control = VehicleControl(gear=gear,brake=max(0.0,-self.pedal),steering=0.0)
             target = 0.0
-        elif in_goal and settled and abs(car.throttle)<0.006:
+        elif in_goal and -0.10 <= st.v <= 0.37 and abs(car.throttle)<0.006:
+            # Build the incline hold before speed crosses zero. Keep it latched
+            # while the measured motion settles and wait for D to P handoff criteria.
             self.phase = "secure"
-            self.verified_stationary_since = st.sim_t
-            control = VehicleControl(gear=GearMode.DRIVE,brake=0.064,steering=steer)
+            self.verified_stationary_since = st.sim_t if settled else None
+            self.pedal = min(self.pedal,-0.024)
+            control = VehicleControl(gear=GearMode.DRIVE,brake=-self.pedal,steering=steer)
             target = 0.0
         elif remaining <= 6.2 or self.phase == "service":
             if self.phase != "service":
