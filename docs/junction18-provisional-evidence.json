@@ -1,0 +1,114 @@
+{
+  "scene": "shizilukoutongxing",
+  "version_before": 5,
+  "version_after": 6,
+  "score": 210,
+  "source": "machine_verified_original_ui",
+  "revision": "f05cc88d82589ad76a0d181a199dfc0a9d90cf3d",
+  "source_set_sha256": "ba0c07b52806a6465281ddc43ff1690d4bcef519b7da997d6fbcbf09fdd303a1",
+  "sdk_version": "0.4.0",
+  "sdk_event": "platform_end",
+  "task_time_s": 39.009,
+  "scene_manifest": {
+    "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+    "files": 230,
+    "installed_bytes": 430331548
+  },
+  "old_manifest": {
+    "tree_sha256": "aba0fb75856b06c0909d1effd96c2d762dc404f938843afecd44ef5654185e61",
+    "files": 230,
+    "installed_bytes": 430317012
+  },
+  "old_package_archive": "logs/desktop-scene-recovery/20261208-025803-shizilukoutongxing-v5",
+  "stationary_survey": "logs/desktop-training/20261208-030918-047898",
+  "public_survey_frames": 211,
+  "static_sha256": "3fcd3e157b2c0af2979c125d6d3a01e6ffcdbc0ae11b146d4fd310b8b9f2b231",
+  "dynamic_sha256": "1048dd8ff5b0a8aa9ecc648f5fade686975a24e581361a86a99805a7d5bbe83a",
+  "run": "logs/desktop-training/20261208-032601-341402/runs/032602_shizilukoutongxing_r1",
+  "argv": [
+    "--scene",
+    "shizilukoutongxing",
+    "--tag",
+    "sprint-audit",
+    "--no-record",
+    "--settlement-wait",
+    "10",
+    "--timeout",
+    "65",
+    "--no-launch",
+    "--launch-mode",
+    "plain",
+    "--launch-throttle",
+    "0.014",
+    "--v-cruise",
+    "6.5"
+  ],
+  "environment": {
+    "AIC_SIGNAL18_RELEASE": "1",
+    "AIC_RESULT_AUDIT": "1",
+    "AIC_PROGRESS": "1"
+  },
+  "original_sha256": "71db807b2712e60e4187fb0d2e664a75b98e7c5591441da36d2115cd4c3e82c9",
+  "red_and_green_witness": {
+    "light_id": "0",
+    "road_id": "1",
+    "t": 26.1275539,
+    "phase": "GREEN",
+    "centers_px": [
+      320,
+      326,
+      336
+    ],
+    "upper_y_px": 211,
+    "height_px": 9,
+    "arm_clearance_m": 4.21,
+    "upper_red_minus_green": 8.33,
+    "lower_green_minus_red": 9.5,
+    "reference_max_change": 0.83,
+    "camera_id": "0"
+  },
+  "stop": {
+    "t": 12.5760431,
+    "front": 1.6089999999999982,
+    "phase": "GREEN"
+  },
+  "release": {
+    "t": 25.493597,
+    "front": 1.6089999999999982,
+    "green_remaining": 10.0,
+    "storage": 12.563,
+    "visible_to": [
+      18.77
+    ],
+    "optical": {
+      "light_id": "0",
+      "road_id": "1",
+      "t": 25.42693,
+      "phase": "RED",
+      "centers_px": [
+        320,
+        326,
+        336
+      ],
+      "upper_y_px": 211,
+      "height_px": 9,
+      "arm_clearance_m": 4.21,
+      "upper_red_minus_green": 10.08,
+      "lower_green_minus_red": 9.92,
+      "reference_max_change": 1.67,
+      "camera_id": "0"
+    }
+  },
+  "crossing": {
+    "t": 28.7044716,
+    "front": -0.01600000000000179,
+    "phase": "GREEN",
+    "exit": "clear",
+    "certified_prior_command": true
+  },
+  "raw_a_over5": 0,
+  "prohibited_line_overlap": {},
+  "last_conflict_lane_rear_clearance_s": 35.86,
+  "first_red_after_entry_s": 35.525,
+  "timed_clearance_pending": true
+}

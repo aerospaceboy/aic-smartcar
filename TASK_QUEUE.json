@@ -2877,7 +2877,7 @@
   "autonomous_training": {
     "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "32c1945",
+    "supervisor_checkpoint": "9b159c7",
     "ordered_ids": [
       "01",
       "02",
@@ -2946,7 +2946,6 @@
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
     "active_scene": "18",
     "deferred_startup_ids": [
-      "18",
       "19",
       "20"
     ],
@@ -2984,7 +2983,12 @@
     "park24_hold_evidence_pending": true,
     "park24_evidence": "docs/PARK24_VALIDATION.md",
     "park24_shared_regression": "docs/park24-shared-regression.json",
-    "latest_machine_basic_subtotal": 3440,
-    "latest_machine_basic_verified": 24
+    "junction18_scene_version": 6,
+    "junction18_candidate": "f05cc88",
+    "junction18_candidate_tag": "train-18-candidate-210-032602",
+    "junction18_evidence": "docs/junction18-provisional-evidence.json",
+    "junction18_stability_pending": true,
+    "latest_machine_basic_subtotal": 3650,
+    "latest_machine_basic_verified": 25
   }
 }
