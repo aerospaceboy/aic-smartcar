@@ -73,6 +73,17 @@ class SignalRelease18Task(SignalRelease25Task):
         )
         return result
 
+    def _awaiting_exit_image(self, st, front, phase, observation):
+        # Hold propulsion before the line for a brief camera gap. Fresh
+        # public traffic observations and an already verified signal remain
+        # necessary, and crossing still requires a new clear image.
+        stopping_distance = .45 * st.v + st.v**2 / (2 * 1.4)
+        return (self.starting and self.clear_since is not None and phase == "GREEN"
+                and self.optics.established and self.frame_age <= .075
+                and observation["status"] == "coverage_unverified" and bool(observation["observed_beyond"])
+                and st.sim_t - self.optics.road_view <= .70
+                and 0.0 <= st.v <= .35 and front > .70 + stopping_distance)
+
     def _receiving_speed(self, speed):
         return min(speed, 3.6)
 

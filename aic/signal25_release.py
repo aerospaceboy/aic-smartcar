@@ -76,6 +76,9 @@ class SignalRelease25Task(SignalWait25Task):
     def _downstream_speed_cap(self, station, velocity, mouth_s, speed):
         return speed
 
+    def _awaiting_exit_image(self, st, front, phase, observation):
+        return False
+
     def _crossing_time(self, st, distance, speed, mouth_s):
         # Integrate a measured two-ratio departure profile to the last cross lane.
         v = max(0.,st.v)
@@ -209,18 +212,20 @@ class SignalRelease25Task(SignalWait25Task):
             self.queue = dict(t=st.sim_t, phase=phase, front=front, blockers=obs["blockers"])
         if phase == "GREEN" and blocked and abs(st.v)<.03 and self.initial_green_hold is None:
             self.initial_green_hold = dict(t=st.sim_t, front=front, observed_phase=phase)
+        awaiting_image = self._awaiting_exit_image(st, front, phase, obs)
         if obs["status"] == "clear":
             self.certified_until_s = mouth_s + storage
             if self.clear_since is None:
                 self.clear_since = st.sim_t
             if self.clear is None:
                 self.clear = dict(t=st.sim_t, front=front, storage=obs["storage"], beyond=obs["observed_beyond"])
-        else:
+        elif not awaiting_image:
             self.clear_since = None
         if 0<=front<=3 and abs(st.v)<.025 and self.observed_stop is None:
             self.observed_stop = dict(t=st.sim_t,front=front,phase=phase)
         permitted = light is not None and self.optics.established and phase == "GREEN"
-        valid_exit = self.clear_since is not None and st.sim_t-self.clear_since >= .30
+        valid_exit = (obs["status"] == "clear" and self.clear_since is not None
+                      and st.sim_t-self.clear_since >= .30)
         crossing = front < 0.
         if crossing and self.cross is None:
             self.cross = dict(t=st.sim_t, front=front, phase=phase, exit=obs["status"],
@@ -251,6 +256,8 @@ class SignalRelease25Task(SignalWait25Task):
                                         optical=self.optics.proof.copy())
                 self.starting = True
                 mode = "restart"
+            elif awaiting_image:
+                mode = "await_exit_image"
             elif self.starting:
                 self.starting = False
                 self.last_green_release = None
@@ -287,6 +294,10 @@ class SignalRelease25Task(SignalWait25Task):
             if st.s+body.length/2 >= self.navigation_end_s and st.s-body.length/2 >= mouth_s and self.completed is None:
                 self.completed = dict(t=st.sim_t, remaining_to_subscene_point=st.d_goal,
                                       published_route_end_s=self.navigation_end_s, front_s=st.s+body.length/2)
+        elif mode == "await_exit_image":
+            brake = .022 if st.v > .14 else 0.
+            steer = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+            output = TaskOutput(VehicleControl(gear=body.gear, brake=brake, steering=steer))
         elif mode in ("yield_to_exit_queue","wait_clear_and_green"):
             if mode == "yield_to_exit_queue" and body.gear == GearMode.DRIVE:
                 # Retain the already engaged drive gear at the flat initial queue.
