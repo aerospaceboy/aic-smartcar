@@ -428,11 +428,7 @@ class L4CleanTurnTrial(ContinuousTask):
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
-            if self.route_driver is not None:
-                self.clearance_cap = self.profile.guard.approach_speed_cap(
-                    self.local, self.profile.limit_at(st.s), decel_mps2=1.85, reaction_s=.28)
-            else:
-                self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
+            self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
         self.frame_age_s = age
@@ -814,6 +810,8 @@ class L4CleanTurnTrial(ContinuousTask):
         if out.vc.gear != GearMode.DRIVE or msg.main_vehicle.gear != GearMode.DRIVE:
             return self._hold(msg, st, "turn_restart_drive_feedback_lost")
         if out.vc.brake == 0.:
+            if getattr(self, "route_driver", None) is not None and self.route_driver.controller.regime == "gear2":
+                out.vc.throttle = max(out.vc.throttle, .085 if st.v < .8 else .055)
             steer = self.restart_pp.steering(self.profile.path, self.profile.geometry, local.s, st.v,
                                              st.yaw, dt, st.x, st.y)
             out.vc.steering = _restart_steering(steer)

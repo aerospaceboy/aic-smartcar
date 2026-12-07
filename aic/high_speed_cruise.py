@@ -186,27 +186,29 @@ class NonlinearHighSpeedController:
                 self.last_thr = 0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2
                 return self.last_thr, 0.0
 
-        # Regime == "gear2": latched across all speeds [0, 33.6 km/h] while DRIVE is held (K_THR_G2 ~= 18.0)
+        # Regime == "gear2": latched across all speeds [0, 33.6 km/h] (K_THR_G2 ~= 18.0)
         if self.pulse_smoothing and raw_a_mps2 > 2.2:
             self.last_thr = 0.0
             return 0.0, 0.0
         if err < -self.brake_deadband_mps:
-            self.i_trim = max(-0.010, self.i_trim - 0.05 * dt_c)
+            self.i_trim = max(0.0, self.i_trim - 0.12 * dt_c)
             brk = min(SERVICE_BRAKE_MAX, (-err - self.brake_deadband_mps) * self.kp_brake)
             self.last_thr = 0.0
             return 0.0, brk
 
-        a_des = max(-2.2, min(1.90, 1.55 * err))
-        if abs(err) < 2.5 and raw_a_mps2 < 3.2:
-            self.i_trim = max(-0.012, min(0.085, self.i_trim + 0.032 * err * dt_c))
-
-        ff = self.eq_pedal_g2 + 0.055 * min(1.0, abs(steer_abs))
-        if err < -0.03 and a_des < -0.05:
-            thr = max(0.0, ff + self.i_trim + a_des / 25.0)
+        if err <= 0.02:
+            # Never push positive acceleration above target speed; bleed integral windup cleanly
+            self.i_trim = max(0.0, self.i_trim - 0.08 * dt_c)
+            thr = 0.0 if err < -0.02 else self.eq_pedal_g2 * 0.6
             self.last_thr = thr
             return thr, 0.0
 
-        thr = ff + self.i_trim + max(0.0, a_des) / self.inv_gain_g2
+        a_des = min(1.90, 1.55 * err)
+        if err < 2.5 and raw_a_mps2 < 3.2:
+            self.i_trim = max(0.0, min(0.075, self.i_trim + 0.030 * err * dt_c))
+
+        ff = self.eq_pedal_g2 + 0.055 * min(1.0, abs(steer_abs))
+        thr = ff + self.i_trim + a_des / self.inv_gain_g2
         self.last_thr = min(self.max_pedal_g2, max(0.0, thr))
         return self.last_thr, 0.0
 
@@ -626,7 +628,9 @@ class RouteTwoRegimeDriver:
         self._prev_clock_v = None
 
     def reset_on_non_drive(self) -> None:
-        self.controller.reset()
+        # Run 113741 proved Gear-2 ratio stays latched even across PARKING -> DRIVE within an episode;
+        # only clear transient brake/integral windup unless Gear-1 high-gain is later detected.
+        self.controller.i_trim = 0.0
         self.brk_cmd = 0.0
 
     def sync_low(self, v_mps: float) -> None:
@@ -710,11 +714,13 @@ class RouteTwoRegimeDriver:
         eff_target = min(float(out.v_target), float(upcoming_target))
         dt_c = min(0.05, max(1e-3, float(raw_dt)))
 
-        # Curve approach / speed reduction: strictly zero throttle whenever braking
-        if st.v > eff_target + 0.22:
-            a_req = min(3.3, 0.38 + 1.45 * (st.v - eff_target))
-            brk_des = min(0.068, a_req / 50.0)
-            self.brk_cmd = min(brk_des, max(0.012, self.brk_cmd + 0.22 * dt_c))
+        # Tighter speed tracking when clearance_cap is actively constraining approach to a bend
+        tight_margin = 0.06 if eff_target < 4.60 else 0.20
+        if st.v > eff_target + tight_margin:
+            self.controller.i_trim = 0.0
+            a_req = min(3.4, 0.42 + 1.65 * (st.v - eff_target))
+            brk_des = min(0.068, a_req / 48.0)
+            self.brk_cmd = min(brk_des, max(0.014, self.brk_cmd + 0.26 * dt_c))
             return 0.0, max(out.vc.brake, self.brk_cmd)
 
         self.brk_cmd = max(0.0, self.brk_cmd - 0.35 * dt_c)
