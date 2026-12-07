@@ -142,7 +142,7 @@ def verify(folder, ceiling, engine=None):
         alternate = native.get("digits-"+row["file"])
         row["windows_ocr_numeric_text"] = alternate
         if value is None and alternate and row["end_heading"]:
-            match = DIGITS.fullmatch(compact(alternate))
+            match = DIGITS.fullmatch(compact(alternate).replace("\u00b7", "."))
             if match:
                 value,match_kind = match.group(1),"fixed_numeric_region"
         row["windows_ocr_score"] = value

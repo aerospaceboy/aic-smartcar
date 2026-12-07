@@ -32,6 +32,21 @@ def test_verified_score_requires_two_independent_frames_and_normalizes_punctuati
     assert evidence["source"]=="machine_verified_original_ui"
 
 
+def test_native_numeric_region_can_recognize_decimal_as_centered_dot(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring, "version", lambda name: "test")
+    monkeypatch.setattr(scoring, "score_window",
+                        lambda path, **kwargs: np.zeros((40, 90, 3), dtype=np.uint8))
+    monkeypatch.setattr(scoring, "windows_read", lambda files: {
+        path.name: "110 · 00" if path.name.startswith("digits-") else "测试结束 总分 110《00"
+        for path in files
+    })
+    evidence = scoring.verify(folder, 110, fake_reader)
+    assert evidence["joint_frames"] == 3
+    assert evidence["score"] == 110
+    assert {row["windows_ocr_match"] for row in evidence["windows"]} == {"fixed_numeric_region"}
+
+
 def test_disagreement_in_third_png_keeps_score_pending(tmp_path, monkeypatch):
     folder = run(tmp_path)
     monkeypatch.setattr(scoring,"version",lambda name:"test")
