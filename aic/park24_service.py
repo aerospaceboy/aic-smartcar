@@ -159,6 +159,48 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         self.neutral_started = None
         self.neutral_quiet = None
         self.chassis = None
+        self.parked_selection = False
+        self.secure_started = None
+        self.secure_quiet = None
+
+    def _brake(self, gear):
+        if gear == GearMode.NEUTRAL:
+            return VehicleControl(gear=GearMode.NEUTRAL, brake=0.14)
+        return super()._brake(gear)
+
+    def _staging_hold_command(self):
+        return VehicleControl(gear=GearMode.NEUTRAL, brake=0.14)
+
+    def _staging_hold_confirmed(self, car, st):
+        return (car.gear == GearMode.NEUTRAL and car.brake >= 0.12
+                and car.throttle <= 0.002 and abs(st.a) <= 0.20 and abs(st.v) <= 0.035)
+
+    def _pause_before_search(self, msg, st):
+        return False
+
+    def _hold_slope_cusp(self, msg, st, dt, position_error, heading_error):
+        event = self.slope_cusp
+        car = msg.main_vehicle
+        if abs(st.v) > 0.045 and car.gear != GearMode.NEUTRAL:
+            self.settle = 0.0
+            self.note = "坡道换向：保持原行驶档制动"
+            return VehicleControl(gear=car.gear, brake=0.076), False
+        if car.gear == GearMode.NEUTRAL:
+            event.setdefault("neutral_feedback_t_s", round(st.sim_t, 3))
+        within = position_error <= 0.30 and abs(heading_error) <= math.radians(7)
+        if within and self._staging_hold_confirmed(car, st):
+            self.settle += dt
+        else:
+            self.settle = 0.0
+        self.note = "坡道换向：核验 N 挡制动保持"
+        if self.settle >= 0.25:
+            event["released_t_s"] = round(st.sim_t, 3)
+            self.index += 1
+            self.slope_cusp = None
+            self.settle = 0.0
+        elif st.sim_t - event["requested_t_s"] > 1.55:
+            self.failure = "坡道换向前未获得稳定的 N 挡制动反馈"
+        return self._staging_hold_command(), False
 
     def _choose_plan(self, center, obstacles, footprint):
         if not super()._choose_plan(center, obstacles, footprint):
@@ -181,6 +223,11 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     def step(self, msg, st, dt, goal):
         self.chassis = st
         control, done = super().step(msg, st, dt, goal)
+        if (self.parked_selection or self.secure_started is not None or
+                (self.note.startswith("park hold") and control is not None)):
+            return self._secure_in_slot(msg.main_vehicle, st, control)
+        if control is not None and control.gear == GearMode.NEUTRAL and self.plan is None:
+            self.note = "坡道预对齐：核验 N 挡制动保持"
         if (control is not None and self.stationary is not None and self.plan is None
                 and not self.failure and not self.marking_stopped and control.gear == GearMode.DRIVE
                 and self.grade.value > 0.055 and control.brake > 0.052):
@@ -190,6 +237,35 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             if gap is not None and gap > need:
                 control.brake = 0.052
         return control, done
+
+    def _secure_in_slot(self, car, st, control):
+        if self.failure or self.marking_stopped:
+            return control, False
+        if self.secure_started is None:
+            self.secure_started = st.sim_t
+        if self.parked_selection:
+            self.note = "坡道终点：保持 P 挡"
+            return VehicleControl(gear=GearMode.PARKING), self.hold >= self.hold_sec
+
+        self.note = "坡道终点：核验整车入位与 N 挡制动保持"
+        if (self.acceptance["footprint_margin_m"] <= 0.0 or self.acceptance["position_error_m"] > 0.20
+                or self.acceptance["heading_error_deg"] > 5.0):
+            self.failure = "坡道驻车锁交接时整车未保持合法入位"
+            return self._brake(car.gear), False
+        if self._staging_hold_confirmed(car, st):
+            if self.secure_quiet is None:
+                self.secure_quiet = st.sim_t
+            if st.sim_t - self.secure_quiet >= 0.28:
+                self.parked_selection = True
+                self.acceptance["terminal_neutral_quiet_s"] = st.sim_t - self.secure_quiet
+                return VehicleControl(gear=GearMode.PARKING), False
+        else:
+            self.secure_quiet = None
+        if st.sim_t - self.secure_started > 1.8:
+            self.failure = "坡道终点未取得平稳的档位交接回执"
+        if abs(st.v) > 0.045 and car.gear != GearMode.NEUTRAL:
+            return self._brake(car.gear), False
+        return self._staging_hold_command(), False
 
     def _track(self, st, segment, pose):
         control, at_end = super()._track(st, segment, pose)
@@ -253,6 +329,7 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
 class SmoothSlopeParkingTask(SmoothParallelTask):
     title = "24 斜坡泊车坡度反馈控制"
     scene_names = SlopeParallelPastTask.scene_names
+    manages_completion = True
     approach_cruise = 0.84
     trace_filename = "park24-motion.jsonl"
 

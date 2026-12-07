@@ -531,6 +531,12 @@ class StationaryParkingManeuver(ParkingManeuver):
     def _pause_before_search(self, msg, st):
         return False
 
+    def _staging_hold_command(self):
+        return VehicleControl(gear=GearMode.PARKING)
+
+    def _staging_hold_confirmed(self, car, st):
+        return car.gear == GearMode.PARKING and abs(st.a) <= 0.2
+
     def step(self, msg, st, dt, goal):
         if self.failure:
             control = self._brake(msg.main_vehicle.gear) if abs(st.v) >= 0.06 else VehicleControl(gear=GearMode.PARKING)
@@ -585,18 +591,18 @@ class StationaryParkingManeuver(ParkingManeuver):
             evidence["brake_frames_commanded"] += 1
             self.note = "停稳取证：连续发送制动，等待速度与执行器反馈"
             return self._brake(car.gear), False
-        if car.gear != GearMode.PARKING or abs(st.a) > 0.2:
+        if not self._staging_hold_confirmed(car, st):
             self.parked_for = 0.0
         else:
             self.parked_for += min(0.1, max(0.0, dt))
         self.note = "停稳取证：等待实际P挡与连续静止"
         if self.parked_for < 0.30:
-            return VehicleControl(gear=GearMode.PARKING), False
+            return self._staging_hold_command(), False
 
         evidence["park_confirmed"] = sample
         if self._pause_before_search(msg, st):
             self.note = "已确认P挡，保持停车观测当帧障碍"
-            return VehicleControl(gear=GearMode.PARKING), False
+            return self._staging_hold_command(), False
         if evidence["brake_start_speed_mps"] >= 0.15 and "first_brake_feedback" not in evidence:
             return self._park_after_failure("已经驻车，但SDK未确认行进中的制动反馈，跳过搜弧")
         if self.slot is None:
@@ -617,7 +623,7 @@ class StationaryParkingManeuver(ParkingManeuver):
             return self._park_after_failure(f"驻车单次搜弧失败，当前车身净空 {clearance_text}；{detail}")
         evidence["outcome"] = "驻车搜弧已取得候选"
         self.note = "驻车搜弧通过，下一帧按已有跟踪器执行"
-        return VehicleControl(gear=GearMode.PARKING), False
+        return self._staging_hold_command(), False
 
 
 class MarkingStationaryParkingManeuver(StationaryParkingManeuver):
