@@ -34,6 +34,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
         self.traction_trim = 0.0
+        self.previous_raw = 0.0
+        self.damping_until = -math.inf
+        self.rise_armed = True
         self.rollback = None
         self.reverse_start = None
         self.hill_start = None
@@ -90,6 +93,18 @@ class InclineForwardDrive(ContinuousForwardDrive):
                 return 0.0, 0.12
             self.pedal = torque
             return torque, self.hill_pressure
+        growth = max(0.0, st.a - self.previous_raw)
+        self.previous_raw = st.a
+        if st.a < 0.20:
+            self.rise_armed = True
+        if (self.rise_armed and car.throttle >= 0.008 and 0.17 < st.v < 1.55
+                and st.a > 0.55 and st.a + 1.9 * growth > 2.60):
+            self.rise_armed = False
+            self.damping_until = st.sim_t + 0.115
+        if st.sim_t < self.damping_until and st.v > 0.17 and st.a > 0.14:
+            pressure = clip(0.020 + 0.005 * (st.a + growth), 0.020, 0.039)
+            return 0.0, pressure
+
         self.filtered_incline_a += (1.0 - math.exp(-dt / 0.24)) * (st.a - self.filtered_incline_a)
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
@@ -115,9 +130,43 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         self.shift_origin = None
         self.chassis = None
 
+    def _choose_plan(self, center, obstacles, footprint):
+        if not super()._choose_plan(center, obstacles, footprint):
+            return False
+        if len(self.plan) >= 2:
+            first, second = self.plan[:2]
+            if first.gear == second.gear == "D" and first.curvature == second.curvature == 0.0:
+                straight = self.planner._straight_path(first.start_pose, second.end_pose)
+                if straight and abs(straight[0].arc_len - first.arc_len - second.arc_len) < 1e-6:
+                    self.acceptance["checked_segments_before_join"] = self.acceptance["segments"]
+                    self.plan[:2] = straight
+                    self._sample_plan()
+                    first, = straight
+                    self.acceptance["segments"] = [dict(
+                        gear="D", radius_m=None, length_m=first.arc_len, curvature_per_m=0.0,
+                        start_pose=first.start_pose, end_pose=first.end_pose,
+                    )] + self.acceptance["segments"][2:]
+        return True
+
     def step(self, msg, st, dt, goal):
         self.chassis = st
-        return super().step(msg, st, dt, goal)
+        control, done = super().step(msg, st, dt, goal)
+        if (control is not None and self.stationary is not None and self.plan is None
+                and not self.failure and not self.marking_stopped and control.gear == GearMode.DRIVE
+                and self.grade.value > 0.055 and control.brake > 0.052):
+            speed = abs(st.v)
+            gap = self.stationary["last_feedback"]["closest_obstacle_m"]
+            need = 1.25 + 0.35 * speed + speed**2 / (2.0 * 1.60) + 0.08
+            if gap is not None and gap > need:
+                control.brake = 0.052
+        return control, done
+
+    def _track(self, st, segment, pose):
+        control, at_end = super()._track(st, segment, pose)
+        if (at_end and segment.gear == "D" and self.grade.value > 0.055
+                and not self.failure and control.brake < 0.12):
+            control.brake = min(control.brake, 0.020 + 0.048 * abs(st.v))
+        return control, at_end
 
     def _gear_interlock(self, gear, observed, speed, dt):
         if gear != self.travel_gear:
