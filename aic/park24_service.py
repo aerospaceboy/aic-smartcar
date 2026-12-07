@@ -34,6 +34,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
         self.traction_trim = 0.0
+        self.raw_incline_a = 0.0
+        self.torque_relief = 0.0
         self.rollback = None
         self.reverse_start = None
         self.hill_start = None
@@ -97,13 +99,23 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
-        torque_ceiling = min(0.0148, 0.0100 + 0.027 * grade)
+        torque_ceiling = min(0.0141, 0.0098 + 0.025 * grade)
         demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
         self.pedal += clip(demand - self.pedal, -0.017 * dt, 0.009 * dt)
+        growth = max(0.0, st.a - self.raw_incline_a)
+        self.raw_incline_a = st.a
+        # Keep the drive loaded while reducing torque ahead of the delayed
+        # peak. Avoid switching to the service brake for each wheel-speed pulse.
+        surge = st.a + 2.0 * growth
+        if car.throttle > 0.008 and st.a > 0.24 and surge > 1.65:
+            self.torque_relief = max(self.torque_relief, min(0.0072, 0.0024 * (surge - 1.35)))
+        elif st.a < 0.30:
+            self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
-        return (self.pedal if car.brake < 0.012 else 0.0), 0.0
+        traction = max(0.0048, self.pedal - self.torque_relief)
+        return (traction if car.brake < 0.012 else 0.0), 0.0
 
 
 class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
