@@ -1,16 +1,16 @@
 """Scene 25 training candidate. Only public SDK inputs can authorize motion across the line."""
 from __future__ import annotations
 
-import json
 import math
+import time
 from collections import Counter
 
-import cv2
 from metacar import GearMode, VehicleControl
 
 from .signal25_camera import HeadWitness, signal_mount
 from .signal25_exit import ExitTraffic
 from .signal25_power import NonlinearHighSpeedController
+from .signal25_recording import JunctionRecording
 from .signal25_start import RollingStart
 from .signal_wait_25 import FRONT_STOP_BUFFER_M, SignalWait25Task
 from .tasks import StopTask, TaskOutput, read_speed_limit
@@ -25,7 +25,10 @@ class SignalRelease25Task(SignalWait25Task):
         self.traffic = ExitTraffic()
         self.directory = out / "signal25_release"
         self.directory.mkdir()
-        self.timeline = self.directory / "decisions.jsonl"
+        self.recorder = JunctionRecording(self.directory)
+        self.pending = None
+        self.clock_floor = None
+        self.frame_age = 0.
         self.state = "approach"
         self.observed_stop = self.cross = self.clear = self.release = self.completed = None
         self.queue = self.initial_green_hold = None
@@ -81,6 +84,11 @@ class SignalRelease25Task(SignalWait25Task):
         return time+.45
 
     def _drive(self, st, dt, v_target):
+        if self.frame_age > .075 or len(self.recorder.jobs)>60:
+            # Remove torque before acting on a delayed wheel-speed sample.
+            brake = .032 if .12<st.v<2.5 and st.a>-.16 and self.body.throttle>.003 else 0.
+            return VehicleControl(gear=GearMode.DRIVE,throttle=0.,brake=brake,
+                                  steering=self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw))
         if not self.launch.ready and v_target >= max(.35,st.v):
             thr, brk = self.launch.step(st,self.body,dt)
             if self.launch.ready:
@@ -135,30 +143,24 @@ class SignalRelease25Task(SignalWait25Task):
         sample = dict(t=round(st.sim_t,3), s=round(st.s,3), v=round(st.v,3), front=round(front,3),
                       phase=phase, light_id=light.id if light else None, state=mode, **exit_info,
                       verified=self.optics.established,
+                      motion_age_s=round(self.frame_age,4),
                       observed_head_alignments=len(self.optics.references),
                       ground_age_s=round(st.sim_t-self.optics.road_view,3) if math.isfinite(self.optics.road_view) else None)
         self.counts[mode] += 1
         changed = self.state != mode or self.last_phase != phase
         save = raw is not None and self.last_photo != phase or changed
-        if save:
-            if raw is None:
-                raw = next((f.frame for f in frame if f.frame is not None and f.frame.shape[:2] == (480,640)), None)
-            if raw is not None:
-                name = f"view-{st.sim_t:.3f}.png"
-                ok, data = cv2.imencode(".png", raw)
-                if ok:
-                    (self.directory/name).write_bytes(data.tobytes())
-                    sample["image"] = name
-                    if self.optics.established:
-                        self.last_photo = phase
+        if save and raw is not None and self.optics.established:
+            self.last_photo = phase
         if changed:
             self.events.append({k:sample[k] for k in ("t","s","v","front","phase","state","status")})
         self.state, self.last_phase = mode, phase
-        with self.timeline.open("a",encoding="utf-8") as out:
-            out.write(json.dumps(sample, allow_nan=False) + "\n")
+        self.pending = sample, save
         return sample
 
     def step_with_camera(self, msg, st, dt, frames):
+        offset = time.monotonic()-st.sim_t
+        self.clock_floor = offset if self.clock_floor is None else min(offset,self.clock_floor+.0008*dt)
+        self.frame_age = max(0.,offset-self.clock_floor)
         self.body = body = msg.main_vehicle
         if self._site is None:
             self._site = self._find_site(st, body)
@@ -225,7 +227,7 @@ class SignalRelease25Task(SignalWait25Task):
             # The stopped red/green comparison identifies this physical assembly.
             # Its identity survives motion while the same mount and housings are visible.
             fresh = st.sim_t-self.optics.last_assembly <= .55
-            can_launch = bool(self.observed_stop and permitted and valid_exit and
+            can_launch = bool(self.observed_stop and permitted and valid_exit and (self.starting or self.frame_age<=.075) and
                               light.straight_remaining_time > required_time and (self.starting or fresh))
             if can_launch:
                 if not self.starting:

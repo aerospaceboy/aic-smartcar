@@ -55,7 +55,7 @@ class RollingStart:
         if self.rising and car.brake>=.018:
             self.brake_seen = True
         awaiting_brake = self.rising and not self.brake_seen and st.a>1.2
-        if (st.sim_t < self.damping_until or awaiting_brake) and st.a>.25:
+        if (st.sim_t < self.damping_until or awaiting_brake) and st.a>.08:
             self.pedal = min(self.pedal,.0065)
             scale = min(1.,max(0.,(st.v-.06)/.20))
             return 0., (.042 if st.v<1.3 else .037)*scale

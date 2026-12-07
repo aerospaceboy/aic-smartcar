@@ -342,7 +342,11 @@ class SceneSession:
                         (out / "terminal_recovery_request.json").write_text(
                             json.dumps(recovery.evidence, ensure_ascii=False), encoding="utf-8")
                         terminal_request_archived = True
-                if signal_diag is not None and signal_diag.first_error is None:
+                if signal_release is not None and signal_release.pending is not None:
+                    sample, photo = signal_release.pending
+                    signal_release.recorder.submit(signal_diag,msg,st,frames,task.signal_context,sample,photo)
+                    signal_release.pending = None
+                elif signal_diag is not None and signal_diag.first_error is None:
                     try:
                         signal_diag.observe(msg, st, frames, task.signal_context)
                     except (OSError, TypeError, ValueError, cv2.error) as exc:
@@ -412,6 +416,8 @@ class SceneSession:
             }
             api._model_socket.close()
             api._streaming_socket.close()
+            if signal_release is not None:
+                signal_release.recorder.close()
 
         # 场景在 socket 关闭后会发起「结束场景请求」，并只在进程退出时 flush Player.log，
         # 因此必须等它自行退出再解析得分（不要提前 terminate，否则结算行会丢）。
