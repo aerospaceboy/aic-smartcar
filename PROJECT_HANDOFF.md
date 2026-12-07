@@ -1,9 +1,121 @@
-# PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
+﻿# PROJECT_HANDOFF — AIC 智能驾驶专项赛工程交接（当前状态快照）
 
-> 当前运行状态以第 21 节、TASK_QUEUE.json 的 sprint_992e04a 及逐轮证据为准。第 1 至 20 节保留历史交接背景。
+> **当前运行状态以第 0 节（2026-12-07 高速纵向专项快照）为准**；其后第 21 节、TASK_QUEUE.json 的 sprint_992e04a 及逐轮证据为此前状态。第 1 至 22 节保留历史交接背景，其中与第 0.5 节冲突的「17.22 km/h 平台」结论已失效。
 >
 > 本文件取代 `HANDOFF.md` / `HANDOFF_FINAL.md` / `PHASE*_REPORT.md` 中的历史叙述。
-> 更新时间：2026-12-05。基线版本 `v1-straight-110`，当前本地检查点用 `git log -1 --oneline` 查看。
+> 更新时间：2026-12-07（第 0 节）；其余节 2026-12-05/06。基线版本 `v1-straight-110`，当前本地检查点用 `git log -1 --oneline` 查看。
+
+## 0. 当前状态快照（2026-12-07，Agent 5：公共纵向动力突破专项）— 本节优先于下文旧叙述
+
+> **阅读规则**：下文第 1–22 节及后续检查点是此前 Agent 的历史记录，其中凡称「纵向速度被限制在 17.22 km/h 平台 / 无法超过 17 km/h 因而 L4 第 2、9 项不可行」的结论，**已被本节第 0.5 节的实测推翻**，以本节为准。稳定基线（`v1-straight-110`、`1165e6b`、`08ad698`、`5546899`、`a483a88`、`5ec458a`）与主工作区高分场景代码未被改动。
+
+### 0.1 本轮成果的归属与位置（重要）
+
+- 全部新代码在**独立 git 工作树** `F:\aic-high-speed-l4`，分支 `exp/high-speed-sustained-l4`（派生自 `02e9ea5`，与 `aerospaceboy` 的合并基点为 `c99a335`，两线**已分叉**）。
+- 冻结分支 `freeze/high-speed-propulsion-7e09e74`（= 提交 `7e09e74`，三次自然通关、269 单测通过的最后一个**已实测**状态）。
+- 主工作区 `F:\aic智能驾驶`（分支 `aerospaceboy`）**没有**合入这些代码：合入需按 AGENTS.md 第 4、6 条做 01/02/16 回归并由参赛者审查，未执行。
+- 本轮之后又有**未经真实仿真验证**的改动（见 0.6），已提交到 exp 分支顶端；它们不是冻结点。
+
+### 0.2 本轮新增/修改文件（exp 分支）
+
+| 文件 | 作用 |
+|---|---|
+| `aic/high_speed_cruise.py` ※新增 | `HighSpeedCruiseTrial`（直道持续巡航辨识 + 独立物理安全监督）、`NonlinearHighSpeedController`（两工作区控制）、`RouteTwoRegimeDriver`（L4 路线级驱动，含 `step_unguarded`）、`ContinuousEchoFreshness`（因果踏板回读时钟锚）、`RegimeAdaptiveLongitudinal`（对标准 `LongitudinalController` 的旁路适配，**未实测**） |
+| `aic/l4_clean_turn_trial.py` ※修改 | 接入 `--high-speed-trial` / `--high-speed-route` / `--continue-after-turn`；低速脉冲保留；完成连续转弯后平顺驻车；回读锚定 |
+| `aic/l4_turn_profile.py` ※修改 | `high_speed_route` 速度包络（缓弯 8.2 m/s、中弯 6.8 m/s、`a_dec` ≥1.85）；预瞄 0.45 s |
+| `aic/l4_forward_envelope.py` ※修改 | `approach_speed_cap(decel_mps2, reaction_s)` 可参数化（默认值不变） |
+| `aic/l4_turn_pause.py` ※修改 | 仅「纯遥测等待」分支制动 0.058（原 0.13 会产生 −6~−8 m/s²），碰撞类仍 0.13 |
+| `aic/l4_follow_survey.py` ※修改（**未实测**） | 连续转弯自然过点后的「自然交接」：平顺减速→P 档→环岛通道核验→`_FollowEpoch(allow_retry=True)`；跟车用 `RegimeAdaptiveLongitudinal` |
+| `aic/scene.py` / `run_scene.py` / `tools/run_l4_settlement_research.py` ※修改 | 新环境变量/参数 `AIC_L4_HIGH_SPEED_TRIAL`、`AIC_L4_HIGH_SPEED_ROUTE`、`AIC_L4_CONTINUE_AFTER_TURN`；`--clean-turn --continue-after-turn` 现在走 `guarded-l4-settlement-research` 全流程 |
+| `tests/test_high_speed_cruise.py` ※新增 | 高速模块单测 |
+| `docs/HIGH_SPEED_LONGITUDINAL_REVIEW.md` ※新增 | 本专项工程审查材料（限制审计、物理机理、各阶段结果） |
+| `logs/high-speed-breakthrough-20261207/` | `breakthrough-evidence.json`（15 轮 SHA-256 索引）+ `high-speed-breakthrough-plots.png`（**未入 git，本地证据**） |
+
+### 0.3 提交脉络（exp 分支）
+
+`f4eed84` 试验与安全监督 → `35d1181` 两段式控制器 → `c4de0c4` 尾波抑制 → `6003058` 入场新鲜度 → `d724784` 路线集成 → `b879776`/`3cd822c` 低速下限与脉冲 → `a83f1f1` 锁存高速比 → `92b7513` → `1167326` 速度包络 → `6833407` 阶梯微脉冲 → `2416a8f` 回读锚 → `7e09e74` 审查文档（冻结）→ 本次交接提交（含 0.6 的未实测改动）。
+
+### 0.4 已验证正常的功能（均来自真实 `SmartCar.exe` 实测，`Player.log` 无官方结算分）
+
+| 结论 | 证据运行 |
+|---|---|
+| 直道连续 ≥20 km/h 9.243 s、≥30 km/h 8.870 s（官方公式，33.2 km/h） | `102941` |
+| 两段式控制器 24 km/h 维持 12.5 s，SDK 中位 23.90 / GNSS 23.89 km/h | `103834` |
+| 30 km/h 维持：≥29.5 km/h 7.73 s，中位 30.67 km/h | `104535` |
+| L4 第 2 项「连续转弯」不跳关自然过点：185.289 s（`114939`，提交 1167326）、185.516 s（`115641`，6833407，**全程 0 帧 \|a\|>5**）、187.014 s（`120746`，2416a8f，13 帧超限） | 见 `logs/l4-settlement-research/20261207-*` |
+
+注意：三次通关来自**不同提交**；同一提交连续三轮满分通过**未被证明**。其间 `120158`（6833407）失败于 `awaiting_fresh_sdk_frames` 死锁，随后以 `2416a8f` 修复。以上专项运行均在过点后主动驻车（`--no-record`），**本轮新增官方确认分 0；历史确认总分保持 4720**。
+
+### 0.5 纵向动力物理规律（取代旧「17.22 km/h 平台」结论）
+
+1. 低速传动区 `v≤4.784 m/s`：有效油门 `[0.013,0.025]`（`K_THR≈186`）；`[0.026,≈0.80]` 为 17.22 km/h 平台（这是**传动比上限**，不是整车速度上限）。
+2. 踏板到 ≈0.81–0.84 触发高速传动比。连续给高油门换区会冲击 +9.6~+12.9 m/s²；**单帧 0.8100 后归零约 0.11 s**，峰值降至 +2.8 m/s²（`115641`）。
+3. 高速传动区锁存：此后在 DRIVE 下 0–33.65 km/h 全速域增益 `K_THR_G2≈18`（约 1/10），平衡油门约 `0.022+0.055·|steer|`；即使减速到 0 或经 `PARKING→DRIVE`（`113741`）也**不自动退回**低速比。上限约 33.65 km/h。把低速比的 `THR_MID_CAP=0.017` 套在高速比上会因油门低于滚动阻力而**停滞**（`110416/110808` 停在 s≈389 m 的根因）。
+4. 低速比下仍需 85 ms 开/270 ms 关的低速扭矩脉冲（`LowSpeedDrivePacing`）。
+5. 路线长度口径：1083.12 m 是「连续转弯」检查点的**路线绝对桩号**；1024.12 m 是该元素的**公开长度**（= 1083.12 − 元素起点桩号约 59.0 m）；离线几何得 1022.84 m，策略证据 `public_length_m=1023.116`，过点时桩号 ≈1082.3 m。三者是同一元素的不同口径，不矛盾。
+
+### 0.6 当前未验证/有风险的内容（下一位必须先处理）
+
+1. **本次交接提交中的改动没有做过真实仿真**：`RegimeAdaptiveLongitudinal`、`L4FollowSurvey` 自然交接、`run_scene.py`/`run_l4_settlement_research.py` 的全流程参数分支。仅 269 项单测通过（其中 1 项在本轮暴露并修复了 `ContinuousEchoFreshness` 空历史不能起锚的缺陷）。**必须先做 `--clean-turn --continue-after-turn` 实机验证，再信任它们。**
+2. `120746` 的 13 帧超限分类（已审计）：11 帧 = 遥测积压/等待新鲜帧期间的保护制动（`brake 0.068→0.13`，−5.1~−8.2 m/s²，sim_t 62.1–63.2 共 10 帧 + 176.98 共 1 帧）；2 帧 = 保护制动释放/重启瞬间（`row 3420` −5.43、`row 5719` −6.45）。无一帧来自普通驾驶或正常制动阶段。已将纯通信等待制动降为 0.058（未实测）。
+3. 回读锚定 `ContinuousEchoFreshness` 加固（未实测）：历史窗口去重、往返 ≤80 ms、sim_t 单调且步长 ≤0.10 s、位姿跳变 >max(0.85, v·dt+0.45) 即清空；配合只上调不下调的 `FrameBacklog.advance_drift_floor`，数学上不会掩盖真实积压。**不得**用重置时间锚代替它。
+4. 全程跑通 L4 时尚未验证：高速比锁存跨元素/跳关/重定位/`retry_level` 后是否仍成立（`RegimeAdaptiveLongitudinal` 的在线辨识正是为此设计，未实测）；`L4Settlement` 对第 9 项的 `EXCEEDS_TIME` 判定使用 `MAX_CRUISE_MPS=4.8`，会**错误拒绝**第 9 项（`100103` 即如此），必须按实测动力上调。
+5. L4 第 7、9、10 项离线 `L4TurnProfile` 认证：第 7 项通过（`planned_time_s≈100.3`），第 9 项在 `high_speed_route=True` 下通过（长度 1336.6 m，`planned_time_s≈183.9`，不含低速节点余量，**偏紧**），第 10 项通过（16.7 m）。第 9 项原始 `audit_route` 在 824.7 m 处不通过，只靠 profile 的逐点认证放行，需实机验证。
+6. 第 12 项「平行车道泊车」入口：`100103` 中自然推进后车辆在距起点 1.9 m 处，以起点前 4 m 引导段投影则匹配（离线 e=0.19 m，不带引导段则偏 1.9 m）；推测 `_natural_entry` 的入口几何没有该引导段而卡在 `当前姿态或方向与SDK路线不一致`。
+7. 仍未解决：L4 第 5 项（十字路口，信号灯授权未取得，6 个观测窗口后跳关）、第 6 项（超车通道未认证）、L5 全部、14/15 超车的高速重算、08 余量优化、L1–L3 提分。均**未开始使用新控制器**。
+
+### 0.7 本轮试过但失败/被否定的方案
+
+- 低油门（≤0.634）标定、滚动过冲再给油：证伪（平台是传动比上限）。
+- 官方速度反馈公式 `u=clip(0.2·(v_t−v)+0.2,0,1)` 原样用于 30 km/h：过冲到 33.7 km/h 并有 28 帧超限。
+- 在高速比下沿用 `THR_MID_CAP=0.017` / 误判退回低速比：路线停滞（`110416`、`110808`、`113741` 在 s≈370–399 m 停车）。
+- 去掉低速脉冲：停滞。
+- 放宽 `approach_speed_cap` 到 1.85 m/s²：在 s≈369.7 m 弯口触发扫掠走廊保护；恢复保守值后改为 1.50 m/s²（`1167326`）。
+- 三重叠加制动预瞄（1.15 s + 曲线斜坡 + 追踪早刹）：使 s=700–940 m 缓弯被限在 20.3 km/h，改为 0.45 s 后最后 52.7 m 通过。
+- 原 `BacklogBrakeFeedback` 对已轻微制动的弯前无法更新时钟基准（`120158` 死锁）：以 `ContinuousEchoFreshness` 取代。
+
+### 0.8 命令（均在 `F:\aic-high-speed-l4`，环境 `D:\anaconda\anaco\envs\aic2026\python.exe`）
+
+```powershell
+# 单测（本轮结果：269 passed）
+& "D:\anaconda\anaco\envs\aic2026\python.exe" -m pytest tests -q
+# 直道辨识（离线校验去掉 --authorized-training --scene-escape-only 即可）
+& "...\python.exe" tools\run_l4_settlement_research.py --main-repo "F:\aic智能驾驶" --authorized-training --scene-escape-only --clean-turn --track-speed-cap --track-clearance-cap --verify-preturn-freshness --straight-30 --high-speed-trial nonlinear-30
+# 连续转弯自然通关（已三次通过，过点后驻车）
+& "...\python.exe" tools\run_l4_settlement_research.py --main-repo "F:\aic智能驾驶" --authorized-training --scene-escape-only --clean-turn --track-speed-cap --track-clearance-cap --rolling-backlog-recovery --verify-preturn-freshness --high-speed-route
+# 全流程贯通（本次新增，未实测）：追加 --continue-after-turn
+```
+
+每轮前确认无 `SmartCar.exe`（`tasklist /FI "IMAGENAME eq SmartCar.exe"`）、端口 5061/5063 空闲；工具自带 `logs\unified25-live\active` 锁与 Esc 监督，勿手动删他人锁。
+
+### 0.9 下一位 Agent 优先任务（按收益）
+
+1. 实机跑 `--clean-turn --continue-after-turn --high-speed-route ...`（先单轮），看 `l4-settlement-research/<时间>/runs/*/summary.json` 的 `element_evidence`：#3→#4→… 的交接、`RegimeAdaptiveLongitudinal.mode`、有无停滞；发现问题先改 `l4_follow_survey.py` 自然交接分支，再扩展到 #5 以后。
+2. 把 `l4_settlement.py` 的 `MAX_CRUISE_MPS=4.8` 与 `_activate` 内 `EXCEEDS_TIME` 改为按实测动力的元素级速度预算（第 9 项需均速 ≥24.5 km/h；离线估计可达，实机未验证），并为第 12 项加 4 m 引导段。
+3. 取得 L4 首个有 `Player.log 总分:` 的训练结算（不要用 `--no-record` 之外的手段伪造成绩）。
+4. 14、15 超车：用 0.5 的实测加速能力重算相对速度/所需长度/回道距离，保持安全间距不缩小。
+5. L5 → 08 → L1–L3；已得分场景（01/02/03/04/09/16/21/22/24 等）**不要**全局启用高速模式，需 A/B。
+6. 在 aerospaceboy 合入前：对 `aic/longitudinal.py`、`controller.py`、`params.py`（本轮零改动）复核，并做 01/02/16 回归（110/110/200）。
+
+### 0.10 限制与注意事项
+
+- 只用合法 `metacar` 字段；不修改仿真器/评分器；官方分只能来自 `Player.log` 的 `总分:` 或参赛者 UI 确认，遥测推算须标「未确认」。
+- `|a|>5 m/s²` 一律如实记录，不过滤、不隐藏；物理安全（走廊、标线、障碍、速度护栏、160 ms 积压、Esc）不得放宽。
+- 不得重新引入「单帧 a>2.7 撤油」「`pedal_ceiling=0.634`」「`capture≤0.24`」「5.84 m/s 阶段上限」等人为限制。
+- 核心算法（控制律、标定、决策）为 AI 辅助候选，须参赛者审查后方可作为正式参赛版本；`docs/HIGH_SPEED_LONGITUDINAL_REVIEW.md` 为审查材料。
+- 仿真使用 `exebox` 隐藏桌面，截图不可见用户桌面；本轮所有图像为 SmartCar 内部相机帧。
+
+### 0.11 Git 与远程
+
+- 远程：`origin = https://github.com/aerospaceboy/aic-smartcar.git`。
+- exp 分支 `exp/high-speed-sustained-l4` 与冻结分支 `freeze/high-speed-propulsion-7e09e74` 推送到同名远程分支；`aerospaceboy` 仅追加本文档与历史记录（快进推送，未强推）。最新提交见 `git log -1`。
+
+### 0.12 给下一位 Agent 的接手说明
+
+先读本节与 `docs/HIGH_SPEED_LONGITUDINAL_REVIEW.md`，在 `F:\aic-high-speed-l4` 里工作；`git checkout freeze/high-speed-propulsion-7e09e74` 可回到最后一个确认过的状态做 A/B。不要在主工作区直接改公共控制器。以得分为目标：先拿 L4 首个官方结算，再 14/15、L5。
+
+---
+
 
 ---
 
