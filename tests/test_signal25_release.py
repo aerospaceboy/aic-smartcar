@@ -36,3 +36,32 @@ def test_outgoing_green_alone_cannot_identify_head_and_cross_traffic_sweep_is_co
     assert swept(-15.,8.,0.,-3.,-40.,10.,2.,8.)
     assert not swept(-15.,8.,0.,3.,-40.,10.,2.,8.)
 
+
+def test_confirmed_mount_compares_the_same_pixels_when_the_green_housing_splits(monkeypatch):
+    import numpy as np
+    from aic import signal25_camera as vision
+
+    cam = Obj(id="front",image_width=640,image_height=480,fov=60.,position=Obj(x=1.67,y=0,z=1.91),
+              orientation=Obj(ori_x=0,ori_y=0,ori_z=0),intrinsic_matrix=[554.,0,320.,0,415.,240.,0,0,1])
+    msg = Obj(sensor=Obj(ego_rgb_cams=[cam]),main_vehicle=Obj(height=1.91))
+    light = Obj(id="lamp",road_id="out",position=Obj(x=43,y=-4),straight_state=Obj(name="RED"),
+                left_state=Obj(name="RED"),right_state=Obj(name="RED"))
+    mast = Obj(pos_x=43.,pos_y=-4.,length=10.6,width=.42)
+    xs,y,h = [320,326,336],211,9
+    monkeypatch.setattr(vision,"read_heads",lambda *args:
+                        (xs,y,h,np.zeros((3,2))) if light.straight_state.name=="RED" else None)
+    witness = vision.HeadWitness()
+    for frame in range(15):
+        light.straight_state.name = "RED" if frame < 8 else "GREEN"
+        im = np.full((480,640,3),180,dtype=np.uint8)
+        for x in (320,336):
+            im[y:y+h,x-1:x+2] = np.arange(h,dtype=np.uint8)[:,None,None]*9+44
+        im[y:y+2,325:328] = 75 if frame < 8 else 56
+        im[y+6:y+8,325:328] = 58 if frame < 8 else 82
+        st = Obj(x=0.,y=0.,yaw=0.,v=0.,sim_t=frame*.2)
+        witness.observe(msg,st,[Obj(id="front",frame=im)],light,mast,(43.,0.),(55.,0.),(0.,1.),1.3)
+        if frame < 9:
+            assert not witness.established
+    assert witness.established
+    assert witness.proof["phase"] == "GREEN"
+

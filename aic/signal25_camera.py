@@ -94,6 +94,9 @@ class HeadWitness:
         self.arm_clear = False
         self.last_optical_match = -math.inf
         self.last_assembly = -math.inf
+        self.stationary_since = None
+        self.anchor = None
+        self.flanks = None
 
     def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
         if light is None:
@@ -129,6 +132,28 @@ class HeadWitness:
                         and np.all(ground.mean(axis=1) > 45)):
                     self.road_view = st.sim_t
             data = read_heads(gray, base[0], .665*cam.intrinsic_matrix[0]*max(mast.length, mast.width)/base[2], base[2])
+            stationary = abs(st.v) <= .025
+            pose = (st.x, st.y, st.yaw)
+            if not stationary or self.pose is None or math.dist(pose[:2], self.pose[:2]) > .035 or abs(pose[2]-self.pose[2]) > .002:
+                self.samples.clear()
+                self.anchor = self.flanks = None
+                self.stationary_since = st.sim_t if stationary else None
+                self.pose = pose if stationary else None
+            locked = stationary and self.stationary_since is not None and st.sim_t-self.stationary_since >= .45
+            if locked and self.anchor is None and data is not None:
+                self.anchor = data[:3]
+                xs, y, h = self.anchor
+                self.flanks = [gray[y:y+h,x-1:x+2].astype(float) for x in (xs[0], xs[2])]
+            if locked and self.anchor is not None:
+                # Reacquire by the two unchanged side housings. The illuminated
+                # straight lens may split its own thresholded silhouette in two.
+                xs, y, h = self.anchor
+                refs = [gray[y:y+h,x-1:x+2].astype(float) for x in (xs[0],xs[2])]
+                if any(np.median(np.abs(a-b))>12 or np.std(a)<8 for a,b in zip(refs,self.flanks)):
+                    continue
+                tile = max(1,round(h/5))
+                value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)] for x in xs])
+                data = xs,y,h,value
             if data is None:
                 continue
             xs, y, h, value = data
@@ -138,13 +163,8 @@ class HeadWitness:
             self.arm_clear = True
             self.last_assembly = st.sim_t
             phase = light.straight_state.name
-            if abs(st.v) > .025 or phase not in ('RED', 'GREEN'):
+            if not locked or self.anchor is None or phase not in ('RED', 'GREEN'):
                 continue
-            anchor = (st.x, st.y, st.yaw)
-            if (self.pose is None or math.dist(anchor[:2], self.pose[:2]) > .045
-                    or abs(anchor[2] - self.pose[2]) > .003):
-                self.samples.clear()
-                self.pose = anchor
             sides = (light.left_state.name, light.right_state.name)
             by_phase = self.samples.setdefault(sides, {})
             by_phase.setdefault(phase, deque(maxlen=12)).append((st.sim_t, value))
