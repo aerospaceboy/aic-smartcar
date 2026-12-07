@@ -200,13 +200,15 @@ class SmoothVerticalManeuver(CheckedLeadParking):
 
 class SmoothVerticalTask(MarkingPastParkTask):
     title = "21 垂直泊车连续低速控制"
+    approach_cruise = 1.49
+    trace_filename = "park21-motion.jsonl"
 
     def __init__(self,path,goal,sp,*,static,directory):
         super().__init__(path,goal,sp,static=static)
         self.maneuver = SmoothVerticalManeuver()
         self.approach = ContinuousForwardDrive()
         self.clock_floor = None
-        self.trace = (directory/"park21-motion.jsonl").open("w",encoding="utf8",buffering=32768)
+        self.trace = (directory/self.trace_filename).open("w",encoding="utf8",buffering=32768)
 
     def step(self,msg,st,dt):
         offset = time.monotonic()-st.sim_t
@@ -220,7 +222,7 @@ class SmoothVerticalTask(MarkingPastParkTask):
             lane = self.maneuver.marking.path
             progress = lane.project(st.x, st.y)[0]
             staging_remaining = self.lane_goal_s + self.maneuver.stop_past_m - progress
-            curvature_cap = self.lane_tools.speed_for_curvature(progress, 1.49, 1.0, self.sp.turn_lookahead)
+            curvature_cap = self.lane_tools.speed_for_curvature(progress, self.approach_cruise, 1.0, self.sp.turn_lookahead)
             # Keep enough room for the existing staging brake and guarded stop.
             approach_cap = min(curvature_cap, max(0.65, math.sqrt(1.18 * max(0.0, staging_remaining - 0.4))))
             out.v_target = approach_cap

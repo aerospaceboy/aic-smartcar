@@ -238,9 +238,14 @@ class SceneSession:
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
         park21_service = (self.scene_key,task_key)==("chunzhichedaoboche","park-marking-lead") and os.getenv("AIC_PARK21")=="1"
+        park22_service = ((self.scene_key, task_key) == ("pingxingchedaoboche", "park-parallel-adjust")
+                          and os.getenv("AIC_PARK22") == "1")
         if park21_service:
             from .park21_service import SmoothVerticalTask
             task = SmoothVerticalTask(path,goal,self.sp,static=static,directory=out)
+        elif park22_service:
+            from .park22_service import SmoothParallelTask
+            task = SmoothParallelTask(path, goal, self.sp, static=static, directory=out)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
@@ -428,7 +433,7 @@ class SceneSession:
         amax = max((r["a"] for r in rows), default=0.0)
         amin = min((r["a"] for r in rows), default=0.0)
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
-        if park21_service:
+        if park21_service or park22_service:
             task.finish_evidence()
         acceptance = dict(getattr(task, "acceptance", {}))
         if recovery is not None:
