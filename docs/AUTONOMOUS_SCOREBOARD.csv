@@ -22,7 +22,7 @@
 21,垂直车道泊车,210,200,200.0,210.0,machine_verified_original_ui,2ce0c20c379e6a6be0a9d4085f96a9b67023322c,logs/park21-research/20261207-221552-108653/runs/221553_chunzhichedaoboche_r1,train-21-service-stable-210-221553,平台连续四轮满分；严格五秒仍待证
 22,平行车道泊车,210,200,200.0,210.0,machine_verified_original_ui,5c77a62dd43cf1932a4a0b831bc9139bab56e4c1,logs/park22-research/20261207-224555-708951/runs/224556_pingxingchedaoboche_r1,train-22-service-stable-210-224556,平台连续四轮满分；严格五秒仍待证
 23,异形车道泊车,210,210,210.0,210.0,machine_verified_original_ui,54efb00dae7304295a25ba900975c3fdbb86789d,logs/park23-research/20261207-203344-317234/runs/203346_yixingchedaoboche_r1,train-23-smooth-210-163756,历史稳定候选，本轮复测满分；严格五秒仍待证
-24,斜坡泊车,210,200,200.0,210.0,machine_verified_original_ui,0312f23abb411a46a4c233f25a2a5186050c1e75,logs/park24-research/20261208-011754-884932/runs/011756_xiepoboche_r1,,已两轮满分，连续稳定性及严格五秒待证
+24,斜坡泊车,210,200,200.0,210.0,machine_verified_original_ui,bc70455fa0e4a4a8c14d3c8014db17545f566060,logs/park24-research/20261208-021356-098086/runs/021357_xiepoboche_r1,train-24-service-stable-210-021958,平台连续四轮满分；严格五秒仍待证
 25,绿灯禁行,210,210.0,210.0,210.0,machine_verified_original_ui,492d7b05d3f64753759fe9060a0f7ed5ca51612a,logs/signal25-research/20261207-203713-067990/runs/203714_lvdengjinxing_r1,train-25-stable-210-180925,历史稳定候选，本轮复测满分
 26,车辆汇入,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/26/attempt-1/runs/203837_chelianghuiru_r1,,本轮单次满分
 27,车辆切出,110,110,,110.0,machine_verified_original_ui,e27cc5f169ac4ca8620e44ffde7412e8dd035679,logs/autonomous-basic/replay27/20261207-204800-980440/runs/204802_cheliangqiechu_r1,train-27-machine-stable-110-204802,平台连续四轮满分
