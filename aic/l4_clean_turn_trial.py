@@ -246,7 +246,7 @@ class L4CleanTurnTrial(ContinuousTask):
             self.official_trial = OfficialFeedbackTrial(int(probe_drive_transition.split("-")[1]))
             self.drive_calibration = None
         self.diagnostic_brake = 0.
-        self.low_speed_pacing = LowSpeedDrivePacing() if pace_low_speed_drive else None
+        self.low_speed_pacing = LowSpeedDrivePacing() if (pace_low_speed_drive or self.route_driver is not None) else None
         self.coast_probe = StraightCoastProbe() if probe_straight_coast else None
         self.command_trace = {}
         self.track_speed_cap = track_speed_cap
@@ -509,6 +509,9 @@ class L4CleanTurnTrial(ContinuousTask):
             )
             out.vc.throttle = thr
             out.vc.brake = brk
+            if self.low_speed_pacing is not None and self.route_driver.controller.regime == "gear1":
+                # Keep the validated low-speed torque pacing the baseline relies on below ~2.65 m/s.
+                self._pace_low_speed_drive(st, car, out)
             self.command_trace.update(
                 route_driver_regime=self.route_driver.controller.regime,
                 route_driver_upcoming_mps=round(upcoming, 3),
