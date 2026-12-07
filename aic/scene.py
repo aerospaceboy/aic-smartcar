@@ -242,6 +242,12 @@ class SceneSession:
             from .signal25_release import SignalRelease25Task
 
             signal_release = task = SignalRelease25Task(path, goal, self.sp, static=static, out=out)
+        elif self.scene_key == task_key == "shizilukoutongxing" and os.getenv("AIC_SIGNAL18_RELEASE") == "1":
+            from .signal18_release import SignalRelease18Task
+
+            signal_release = task = SignalRelease18Task(path, goal, self.sp, static=static, out=out)
+            (out / "signal18_geometry.json").write_text(
+                json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)

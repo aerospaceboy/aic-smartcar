@@ -17,13 +17,15 @@ from .tasks import StopTask, TaskOutput, read_speed_limit
 
 
 class SignalRelease25Task(SignalWait25Task):
+    scene_number = "25"
+    witness_type = HeadWitness
     title = "25 绿灯禁行 · 直行灯视觉复核和出口储车核验"
 
     def __init__(self, path, goal, sp, *, static, out):
         super().__init__(path, goal, sp, static=static)
-        self.optics = HeadWitness()
+        self.optics = self.witness_type()
         self.traffic = ExitTraffic()
-        self.directory = out / "signal25_release"
+        self.directory = out / f"signal{self.scene_number}_release"
         self.directory.mkdir()
         self.recorder = JunctionRecording(self.directory)
         self.pending = None
@@ -68,17 +70,25 @@ class SignalRelease25Task(SignalWait25Task):
                     edges.append(progress + lane.width/2)
         return max(edges) if edges else mouth_s
 
-    def _crossing_time(self, st, distance, speed):
+    def _receiving_speed(self, speed):
+        return speed
+
+    def _downstream_speed_cap(self, station, velocity, mouth_s, speed):
+        return speed
+
+    def _crossing_time(self, st, distance, speed, mouth_s):
         # Integrate a measured two-ratio departure profile to the last cross lane.
         v = max(0.,st.v)
         time = (.75 if self.last_green_release is None else
                 max(0.,.75-(st.sim_t-self.last_green_release))) if v<.5 else 0.
         plateau = 1.25 if v<4.86 else 0.
+        origin = st.s + distance
         while distance > 0 and time < 30:
             if 4.64<=v<4.86 and plateau>0:
                 plateau -= .05
             else:
                 v = min(speed,v+.05*(1.65 if v<4.64 else 1.45))
+            v = min(v, self._downstream_speed_cap(origin-distance, v, mouth_s, speed))
             distance -= max(.05,v)*.05
             time += .05
         return time+.45
@@ -169,7 +179,7 @@ class SignalRelease25Task(SignalWait25Task):
         lane = self._downstream
         if lane is None:
             out = self._wait(st,dt)
-            out.note = "25 wait_unassociated_geometry"
+            out.note = f"{self.scene_number} wait_unassociated_geometry"
             return out
         stop_s, road_id = self._site
         mouth = lane.path.pts[0]
@@ -187,10 +197,11 @@ class SignalRelease25Task(SignalWait25Task):
         if limit is not None:
             self.limit = min(self.limit, limit)
         speed = self.limit
-        storage = body.length+1.5+.45*speed+speed**2/(2*1.4)
+        receiving_speed = self._receiving_speed(speed)
+        storage = body.length+1.5+.45*receiving_speed+receiving_speed**2/(2*1.4)
         raw = self.optics.observe(msg,st,frames,light,mast,mouth,lane.path.point_at(storage),(-s,c),body.width/2+.20)
         self.traffic.update(msg.obstacles, st.sim_t)
-        obs = self.traffic.evaluate(msg,st,mouth,yaw,stop_s-mouth_s,lane.width,speed,mast,self.optics)
+        obs = self.traffic.evaluate(msg,st,mouth,yaw,stop_s-mouth_s,lane.width,receiving_speed,mast,self.optics)
         if storage > lane.path.length:
             obs["status"] = "insufficient_lane_length"
         blocked = obs["status"] == "occupied"
@@ -218,7 +229,7 @@ class SignalRelease25Task(SignalWait25Task):
             # Reserve time to enter the intersection, including the measured low-speed
             # driveline response. Regulations require a green entry; monitor every tick.
             entry_time = max(0., front) / max(.35,st.v) + (1.2 if st.v < .30 else .55)
-            clear_time = self._crossing_time(st,self.conflict_end+body.length/2-st.s,speed)
+            clear_time = self._crossing_time(st,self.conflict_end+body.length/2-st.s,speed,mouth_s)
             obs["time_to_clear_cross_lanes"] = round(clear_time,3)
             # Reserve the conflict-window budget before launch. Once committed,
             # reacquire entry permission and storage continuously. A revision
@@ -258,7 +269,7 @@ class SignalRelease25Task(SignalWait25Task):
         self.cross_permitted = permitted and valid_exit and self.starting
         gap = obs["hazard_gap"]
         if mode in ("restart","cross_intersection","cleared_intersection"):
-            target = min(speed,self.ctrl.taper_speed(st.d_goal))
+            target = min(self._downstream_speed_cap(st.s, st.v, mouth_s, speed), self.ctrl.taper_speed(st.d_goal))
             # Keep room to brake for new or moving actors while crossing.
             if obs["status"] in ("occupied","occluded_or_unknown","misaligned","insufficient_lane_length"):
                 target = 0.
@@ -292,16 +303,18 @@ class SignalRelease25Task(SignalWait25Task):
             output = StopTask.step(self,msg,st,dt) if self.target_s > st.s and self.hold is None else self._wait(st,dt)
         self._record(st,frames,phase,light,obs,front,mode,raw)
         output.done = False
-        output.note = f"25 {mode} phase={phase} verified={int(self.optics.established)} front={front:.2f} exit={obs['status']}"
+        output.note = f"{self.scene_number} {mode} phase={phase} verified={int(self.optics.established)} front={front:.2f} exit={obs['status']}"
         return output
 
     @property
     def acceptance(self):
         lawful_cross = (self.cross is not None and self.cross["certified_prior_command"]
                         and self.cross["phase"]=="GREEN" and self.cross["exit"]=="clear")
-        return dict(complete=self.completed is not None and lawful_cross, signal25_release=dict(
+        evidence = dict(
             approach=self._site, lane=(self._downstream.road_id,self._downstream.lane_id) if self._downstream else None,
             queue=self.queue, green_queue_hold=self.initial_green_hold, stop=self.observed_stop, first_clear=self.clear,
             release=self.release, crossing=self.cross, goal=self.completed, phase_witness=self.optics.proof,
-            states=dict(self.counts), transitions=self.events))
+            states=dict(self.counts), transitions=self.events)
+        return {"complete": self.completed is not None and lawful_cross,
+                f"signal{self.scene_number}_release": evidence}
 

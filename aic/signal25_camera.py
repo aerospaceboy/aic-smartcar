@@ -9,10 +9,10 @@ import cv2
 import numpy as np
 
 
-def projection(cam, st, xy):
+def projection(cam, st, xy, *, expected_fov=60.0, horizontal_scale=.665):
     # Effective horizontal focal length fitted to eight mast bearings in the two
     # archived approach views. Only the checked front camera profile is supported.
-    if ((cam.image_width, cam.image_height) != (640, 480) or abs(cam.fov - 60) > .2
+    if ((cam.image_width, cam.image_height) != (640, 480) or abs(cam.fov - expected_fov) > .2
             or max(abs(v) for v in (cam.orientation.ori_x, cam.orientation.ori_y, cam.orientation.ori_z)) > .2):
         return None
     c, s = math.cos(st.yaw), math.sin(st.yaw)
@@ -22,7 +22,7 @@ def projection(cam, st, xy):
         return None
     left = -s * dx + c * dy - cam.position.y
     k = cam.intrinsic_matrix
-    return k[2] - .665 * k[0] * left / depth, k[5] + k[4] * cam.position.z / depth, depth
+    return k[2] - horizontal_scale * k[0] * left / depth, k[5] + k[4] * cam.position.z / depth, depth
 
 
 def signal_mount(msg, lane, x0, y0, yaw):
@@ -49,14 +49,14 @@ def signal_mount(msg, lane, x0, y0, yaw):
     return matches[0] if len(matches) == 1 else (None, None)
 
 
-def read_heads(gray, pitch_center, span_px, depth, threshold=125):
+def read_heads(gray, pitch_center, span_px, depth, threshold=125, focal_y=415.7):
     """Resolve the three upright housings on the arm, excluding the roadside pole."""
     height, width = gray.shape
     focus = min(70, max(12, round(span_px)))
     left, right = max(0, round(pitch_center) - focus), min(width, round(pitch_center) - 3)
     # Optical search uses physical head heights above a roof camera.
-    top = max(0, math.floor(height / 2 - 415.7 * 6.7 / depth))
-    bottom = min(height, math.ceil(height / 2 - 415.7 * 1.55 / depth))
+    top = max(0, math.floor(height / 2 - focal_y * 6.7 / depth))
+    bottom = min(height, math.ceil(height / 2 - focal_y * 1.55 / depth))
     if right - left < 12 or bottom - top < 7:
         return None
     _, _, components, _ = cv2.connectedComponentsWithStats((gray[top:bottom, left:right] < threshold).astype('uint8'))
@@ -74,7 +74,7 @@ def read_heads(gray, pitch_center, span_px, depth, threshold=125):
             triples.append((centers, round((a[1] + c[1]) / 2), round(h)))
     if len(triples) != 1:
         if not triples and threshold == 125:
-            return read_heads(gray, pitch_center, span_px, depth, threshold=106)
+            return read_heads(gray, pitch_center, span_px, depth, threshold=106, focal_y=focal_y)
         return None
     centers, y, h = triples[0]
     tile = max(1, round(h / 5))
@@ -84,6 +84,13 @@ def read_heads(gray, pitch_center, span_px, depth, threshold=125):
 
 
 class HeadWitness:
+    expected_fov = 60.0
+    horizontal_scale = .665
+    focal_y = 415.7
+
+    def _project(self, cam, st, xy):
+        return projection(cam, st, xy, expected_fov=self.expected_fov, horizontal_scale=self.horizontal_scale)
+
     def __init__(self):
         self.identity = None
         self.pose = None
@@ -109,13 +116,13 @@ class HeadWitness:
             cam, im = cams.get(fr.id), fr.frame
             if cam is None or im is None or im.shape != (cam.image_height, cam.image_width, 3):
                 continue
-            base = projection(cam, st, (mast.pos_x, mast.pos_y))
+            base = self._project(cam, st, (mast.pos_x, mast.pos_y))
             if not base:
                 continue
             gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
             # Ground support on both sides of the body and at the entrance,
             # midpoint and far edge. Explicit occlusion checks run in the traffic model.
-            points = [projection(cam, st, (mouth[0]+f*(end[0]-mouth[0])+a*left[0]*half_width,
+            points = [self._project(cam, st, (mouth[0]+f*(end[0]-mouth[0])+a*left[0]*half_width,
                                           mouth[1]+f*(end[1]-mouth[1])+a*left[1]*half_width))
                       for f in (0, .5, 1) for a in (-1, 0, 1)]
             if all(p is not None and 3 <= p[0] < cam.image_width-3 and 3 <= p[1] < cam.image_height-3
@@ -130,7 +137,8 @@ class HeadWitness:
                 if (blue_sky-blue_road > 32 and np.all(ground[:,0]-ground[:,2] < (blue_sky+blue_road)/2)
                         and np.all(ground.mean(axis=1) > 45)):
                     self.road_view = st.sim_t
-            data = read_heads(gray, base[0], .665*cam.intrinsic_matrix[0]*max(mast.length, mast.width)/base[2], base[2])
+            arm_span_px = self.horizontal_scale * cam.intrinsic_matrix[0] * max(mast.length, mast.width) / base[2]
+            data = read_heads(gray, base[0], arm_span_px, base[2], 125, self.focal_y)
             stationary = abs(st.v) <= .025
             pose = (st.x, st.y, st.yaw)
             if not stationary or self.pose is None or math.dist(pose[:2], self.pose[:2]) > .035 or abs(pose[2]-self.pose[2]) > .002:
