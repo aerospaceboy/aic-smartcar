@@ -20,7 +20,7 @@ class MeasuredRingTurn(RingTurnTask):
         road = RoadObservations(static, self.key)
         self.markings = MarkingClearance(road.lines)
         self.start = RollingStart()
-        self.power = NonlinearHighSpeedController(max_pedal_g2=0.095)
+        self.power = NonlinearHighSpeedController(max_pedal_g2=0.053)
         self.clock_floor = self.plateau_since = self.shift_probe = self.unresponsive_since = None
         self.upper_confirmed = False
         self.prior_pose = None
@@ -77,7 +77,12 @@ class MeasuredRingTurn(RingTurnTask):
             brake = 0.032 if 0.12 < st.v < 2.5 and st.a > -0.16 and car.throttle > 0.003 else 0.0
             return 0.0, max(brake, 0.04 if st.v > target + 0.2 else 0)
         if not self.start.ready and target >= max(0.35, st.v):
-            return self.start.step(st, car, dt)
+            throttle, brake = self.start.step(st, car, dt)
+            if self.start.ready:
+                self.ctrl.lon._launched = True
+                self.ctrl.lon.sync_to(st.v)
+                self.ctrl.lon.thr = min(throttle, car.throttle)
+            return throttle, brake
         allow = target > 5.20
         if self.power.regime == "gear1" and allow:
             if not (4.65 <= st.v <= 4.84 and abs(st.a) < 1.0):
@@ -85,7 +90,14 @@ class MeasuredRingTurn(RingTurnTask):
             elif self.plateau_since is None:
                 self.plateau_since = st.sim_t
             if self.plateau_since is None or st.sim_t - self.plateau_since < 0.16:
-                return self.power.step(st.v, target, st.a, dt, steer_abs=abs(steer), allow_upshift=False)
+                if st.v < 4.65:
+                    throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, target, dt)
+                    # Match the measured breakaway pedal before increasing low-ratio torque.
+                    throttle = min(throttle, 0.015 + 0.002 * max(0.0, st.v - 2.25),
+                                   car.throttle + 0.040 * min(dt, 0.05))
+                    self.ctrl.lon.thr = throttle
+                    return throttle, brake
+                return min(0.024, car.throttle + 0.040 * min(dt, 0.05)), 0.0
         if self.power.regime == "upshift" and allow and 4.68 <= st.v <= 4.83 and abs(st.a) < 0.85:
             if self.power.upshift_cmd < 0.72:
                 self.power.upshift_cmd = min(0.72, self.power.upshift_cmd + 1.95 * min(dt, 0.05))
