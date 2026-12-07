@@ -63,3 +63,12 @@ def test_ignored_scores_after_local_break(tmp_path):
     data["settlement"]["local_break"]="session_timeout"
     path.write_text(json.dumps(data),encoding="utf8")
     assert scoring.verify(folder,110,fake_reader)["status"]=="not_naturally_settled"
+
+def test_scoped_external_safety_stop_cannot_be_counted(tmp_path):
+    folder = run(tmp_path)
+    stop = folder.parent.parent/"safety-stop.json"
+    stop.write_text(json.dumps({"reason": "candidate_uphill_rollback", "client_pid": 17}), encoding="utf8")
+    receipt = scoring.verify(folder, 110, fake_reader)
+    assert receipt["status"] == "safety_stopped"
+    assert receipt["score"] is None
+    assert receipt["safety_stop"]["client_pid"] == 17

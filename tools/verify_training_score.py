@@ -86,6 +86,10 @@ def verify(folder, ceiling, engine=None):
         "local_break":finish.get("local_break"), "operator_stop":execution.get("stop_reason"),
         "ceiling":ceiling, "score":None, "source":None,
     }
+    safety_stop = execution_file.with_name("safety-stop.json")
+    if safety_stop.is_file():
+        return dict(receipt, status="safety_stopped", safety_stop=read(safety_stop),
+                    safety_stop_sha256=sha(safety_stop))
     if finish.get("sdk_event") != "platform_end" or finish.get("local_break") or execution.get("stop_reason"):
         return dict(receipt,status="not_naturally_settled")
     if not receipt["revision"] or not fingerprints:
