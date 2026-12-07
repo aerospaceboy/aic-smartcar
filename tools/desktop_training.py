@@ -73,10 +73,36 @@ class DesktopTrainingClient:
 
 
 
-def install_stationary_survey(scene, archive):
+def install_stationary_survey(scene, archive, duration):
     """Record public SDK inputs while maintaining a stationary vehicle."""
+    import cv2
     from aic.tasks import TaskOutput
     from metacar import GearMode, VehicleControl
+
+    class SurveyCamera(scene.SceneAPI):
+        def main_loop(self):
+            image_dir = archive / "public-camera"
+            image_dir.mkdir()
+            last = float("-inf")
+            index = 0
+            with (image_dir / "frames.jsonl").open("w", encoding="utf-8", buffering=1) as stamps:
+                for msg, frames in super().main_loop():
+                    t = msg.scene_status.used_time
+                    dimensions = {cam.id: (cam.image_height, cam.image_width) for cam in msg.sensor.ego_rgb_cams}
+                    if t - last >= .18:
+                        for frame in frames or ():
+                            im = frame.frame
+                            if im is None or im.shape[:2] != dimensions.get(frame.id) or min(im.shape[:2]) < 64:
+                                continue
+                            valid, encoded = cv2.imencode(".png", im, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+                            if not valid:
+                                continue
+                            name = f"{index:05}.png"
+                            (image_dir / name).write_bytes(encoded.tobytes())
+                            stamps.write(json.dumps({"frame": name, "t": t, "camera_id": frame.id}) + "\n")
+                            index += 1
+                            last = t
+                    yield msg, frames
 
     class StationarySurvey:
         title = "官方场景驻车取证"
@@ -95,7 +121,7 @@ def install_stationary_survey(scene, archive):
             stationary = abs(st.v) <= 0.045
             parked = msg.main_vehicle.gear == GearMode.PARKING
             control = VehicleControl(gear=GearMode.PARKING if stationary else msg.main_vehicle.gear, brake=1.0)
-            complete = st.sim_t - self.started >= 7.0 and stationary and parked
+            complete = st.sim_t - self.started >= duration and stationary and parked
             if complete:
                 self.log.close()
             return TaskOutput(control, note="公开 SDK 定点取证", failure="驻车取证结束" if complete else "")
@@ -104,3 +130,4 @@ def install_stationary_survey(scene, archive):
         return StationarySurvey(static)
 
     scene.build_task = build_task
+    scene.SceneAPI = SurveyCamera

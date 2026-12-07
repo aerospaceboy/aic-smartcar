@@ -137,7 +137,7 @@ def scene_escape_monitor(base, foreground_pid):
     return SceneEscape()
 
 
-def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None, desktop=None, survey=False):
+def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None, desktop=None, survey_seconds=None):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -184,7 +184,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
             1,
         )
 
-    if survey:
+    if survey_seconds is not None:
         if desktop is None:
             raise ValueError("The stationary survey is scoped to official desktop launches")
         tools_path = str(Path(__file__).resolve().parent)
@@ -192,7 +192,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
             "raise SystemExit(run_scene.main())",
             f"sys.path.insert(0, {tools_path!r})\n"
             "from desktop_training import install_stationary_survey\n"
-            "install_stationary_survey(scene, dest)\n"
+            f"install_stationary_survey(scene, dest, {float(survey_seconds)!r})\n"
             "raise SystemExit(run_scene.main())",
             1,
         )
@@ -222,7 +222,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
              text=True).strip(),"scene":scene_key,"scene_version":resource,"scene_manifest":scene_manifest(scene),
              "sdk_version":version("metacar"),"argv":argv,
              "launch_route":"official_desktop" if desktop is not None else "sdk_client",
-             "stationary_survey":survey,"env":{k:v for k,v in env.items() if k.startswith("AIC_")}})
+             "stationary_survey":survey_seconds is not None,"survey_seconds":survey_seconds,"env":{k:v for k,v in env.items() if k.startswith("AIC_")}})
         attached = None
         if desktop is not None:
             from desktop_training import DesktopTrainingClient
