@@ -41,6 +41,8 @@ class SweptParking23:
         self.coasting_into_slot=False
         self.launch_done=False
         self.breakaway=None
+        self.launch_origin=None
+        self.previous_launch_speed=0.
         self.previous_acceleration=0.
         self.damping_until=0.
         self.torque_rising=False
@@ -49,7 +51,16 @@ class SweptParking23:
     def launch(self,st,car,dt):
         """Meter breakaway and absorb the drive torque which persists after release."""
         dt=min(.055,dt)
-        if self.breakaway is None and st.v>.012 and st.a>.36:
+        if self.launch_origin is None:
+            self.launch_origin = (st.x, st.y, st.yaw, st.sim_t)
+        x, y, yaw, _ = self.launch_origin
+        forward = (st.x - x) * math.cos(yaw) + (st.y - y) * math.sin(yaw)
+        # At a stationary D engagement the reported wheel speed can alternate
+        # signs. Require a GNSS step and two forward samples before damping.
+        rolling = (forward >= .0007 and self.previous_launch_speed > .005
+                   and st.v > .012 and st.a > .36 and car.throttle >= .003)
+        self.previous_launch_speed = st.v
+        if self.breakaway is None and rolling:
             self.breakaway=st.sim_t
             self.pedal=0.
         if self.breakaway is None:
@@ -68,7 +79,8 @@ class SweptParking23:
             self.damping_until=st.sim_t+(.15 if st.v<1.3 else .13)
         if st.sim_t<self.damping_until and st.a>.25:
             self.pedal=min(self.pedal,.0065)
-            return 0.,.062 if st.v<1.3 else .046
+            strength = min(1., max(0., (st.v - .06) / .20))
+            return 0., (.062 if st.v < 1.3 else .046) * strength
         if st.a>2.2:
             self.pedal=max(.002,self.pedal-dt*(.008 if st.a<3.1 else .029))
         else:
@@ -281,6 +293,11 @@ class SweptParking23:
                 return self.control(gear,brk=min(.078,brake),steer=steer,vtarget=target)
         error=target-speed
         if self.leg==0 and not self.launch_done and target>=2.55:
+            if self.launch_origin is not None:
+                x, y, yaw, started = self.launch_origin
+                forward = (st.x - x) * math.cos(yaw) + (st.y - y) * math.sin(yaw)
+                if st.sim_t - started > 8.0 and forward < .06:
+                    return self.stop(st, car, "no verified forward travel during drive engagement")
             thr,brk=self.launch(st,car,dt)
             return self.control(gear,thr,brk,steer,target)
         if error<-.10:

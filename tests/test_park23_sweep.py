@@ -23,3 +23,27 @@ def test_complete_sweep_from_recorded_initial_pose_with_all_slot_neighbors():
     assert design["terminal_slot_m"]>.025
     # The previously imposed 20 cm center circle excludes this valid pose.
     assert math.dist(design["target"][:2],(slot.x,slot.y))>.2
+
+
+def test_stationary_drive_wheel_speed_does_not_trigger_braking(tmp_path):
+    from types import SimpleNamespace
+
+    from aic.park23_trial import SweptParking23
+
+    trial = SweptParking23(None, None, tmp_path)
+    pedals = SimpleNamespace(throttle=.006)
+    def frame(t, y, speed, acceleration):
+        return SimpleNamespace(sim_t=t, x=-6.35, y=y, yaw=-math.pi / 2,
+                               v=speed, a=acceleration)
+
+    # Consecutive real samples in run 160151 alternated wheel speed at one GNSS pose.
+    for i, speed in enumerate((-.014, .017, -.021, .021, -.021, .019)):
+        throttle, brake = trial.launch(frame(.36 + i / 30, 30., speed, 1.25), pedals, 1 / 30)
+        assert trial.breakaway is None
+        assert throttle > 0. and brake == 0.
+
+    # Run 155554 showed two forward samples and a resolved 1 mm displacement.
+    trial.launch(frame(1.673, 30., .008, .21), pedals, 1 / 30)
+    throttle, brake = trial.launch(frame(1.706, 29.999, .026, .54), pedals, 1 / 30)
+    assert trial.breakaway == 1.706
+    assert throttle == 0. and brake > 0.
