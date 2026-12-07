@@ -95,8 +95,7 @@ class HeadWitness:
         self.last_optical_match = -math.inf
         self.last_assembly = -math.inf
         self.stationary_since = None
-        self.anchor = None
-        self.flanks = None
+        self.references = {}
 
     def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
         if light is None:
@@ -136,54 +135,63 @@ class HeadWitness:
             pose = (st.x, st.y, st.yaw)
             if not stationary or self.pose is None or math.dist(pose[:2], self.pose[:2]) > .035 or abs(pose[2]-self.pose[2]) > .002:
                 self.samples.clear()
-                self.anchor = self.flanks = None
+                self.references.clear()
                 self.stationary_since = st.sim_t if stationary else None
                 self.pose = pose if stationary else None
             locked = stationary and self.stationary_since is not None and st.sim_t-self.stationary_since >= .45
-            if locked and self.anchor is None and data is not None:
-                self.anchor = data[:3]
-                xs, y, h = self.anchor
-                self.flanks = [gray[y:y+h,x-1:x+2].astype(float) for x in (xs[0], xs[2])]
-            if locked and self.anchor is not None:
-                # Reacquire by the two unchanged side housings. The illuminated
-                # straight lens may split its own thresholded silhouette in two.
-                xs, y, h = self.anchor
-                refs = [gray[y:y+h,x-1:x+2].astype(float) for x in (xs[0],xs[2])]
-                if any(np.median(np.abs(a-b))>12 or np.std(a)<8 for a,b in zip(refs,self.flanks)):
+            if data is not None:
+                xs,y,h,_ = data
+                underside = cam.position.z + (cam.intrinsic_matrix[5]-y-h)*base[2]/cam.intrinsic_matrix[4]
+                if underside >= msg.main_vehicle.height+.60:
+                    self.arm_clear = True
+                    self.last_assembly = st.sim_t
+                    if locked:
+                        key = (tuple(xs),y,h)
+                        flanks = np.array([gray[y:y+h,x-1:x+2] for x in (xs[0],xs[2])],dtype=float)
+                        # Each alignment comes from an actual unambiguous three-head observation.
+                        # A later settled view can recover from one transient suspension pitch.
+                        if key not in self.references:
+                            self.references[key] = {}
+                        self.references[key][light.straight_state.name] = flanks
+            if not locked or light.straight_state.name not in ("GREEN","RED"):
+                continue
+            for (xs,y,h), templates in self.references.items():
+                refs = np.array([gray[y:y+h,x-1:x+2] for x in (xs[0],xs[2])],dtype=float)
+                if min(np.std(a) for a in refs)<8:
                     continue
+                if not any(all(np.median(np.abs(a-b))<=12 for a,b in zip(refs,template))
+                           for template in templates.values()):
+                    continue
+                underside = cam.position.z + (cam.intrinsic_matrix[5]-y-h)*base[2]/cam.intrinsic_matrix[4]
+                if underside < msg.main_vehicle.height+.60:
+                    continue
+                self.last_assembly = st.sim_t
                 tile = max(1,round(h/5))
                 value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)] for x in xs])
-                data = xs,y,h,value
-            if data is None:
-                continue
-            xs, y, h, value = data
-            underside = cam.position.z + (cam.intrinsic_matrix[5] - y - h) * base[2] / cam.intrinsic_matrix[4]
-            if underside < msg.main_vehicle.height + .60:
-                continue
-            self.arm_clear = True
-            self.last_assembly = st.sim_t
-            phase = light.straight_state.name
-            if not locked or self.anchor is None or phase not in ('RED', 'GREEN'):
-                continue
-            sides = (light.left_state.name, light.right_state.name)
-            by_phase = self.samples.setdefault(sides, {})
-            by_phase.setdefault(phase, deque(maxlen=12)).append((st.sim_t, value))
-            if not all(len(by_phase.get(k, ())) >= 3 and by_phase[k][-1][0] - by_phase[k][0][0] > .24
-                       for k in ('RED', 'GREEN')):
-                continue
-            red, green = (np.median([v for _, v in by_phase[k]], axis=0) for k in ('RED', 'GREEN'))
-            top_delta, bottom_delta = (red-green)[1]
-            controls = float(np.max(np.abs((red-green)[[0, 2]])))
-            if min(top_delta, -bottom_delta) < max(5., controls + 1.5):
-                continue
-            current, other = (green, red) if phase == 'GREEN' else (red, green)
-            if np.linalg.norm(value[1]-current[1]) + 2.0 >= np.linalg.norm(value[1]-other[1]):
-                continue
-            self.established = True
-            self.last_optical_match = st.sim_t
-            self.proof = dict(light_id=light.id, road_id=light.road_id, t=st.sim_t, phase=phase,
-                              centers_px=xs, upper_y_px=y, height_px=h, arm_clearance_m=round(underside, 2),
-                              upper_red_minus_green=round(top_delta, 2), lower_green_minus_red=round(-bottom_delta, 2),
-                              reference_max_change=round(controls, 2), camera_id=cam.id)
-            return im
+                if self._compare(light,cam.id,st.sim_t,xs,y,h,value,underside):
+                    return im
         return None
+
+    def _compare(self,light,camera_id,t,xs,y,h,value,underside):
+        phase = light.straight_state.name
+        key = (xs,y,h,light.left_state.name,light.right_state.name)
+        by_phase = self.samples.setdefault(key,{})
+        by_phase.setdefault(phase,deque(maxlen=12)).append((t,value))
+        if not all(len(by_phase.get(k, ())) >= 3 and by_phase[k][-1][0] - by_phase[k][0][0] > .24
+                   for k in ('RED', 'GREEN')):
+            return False
+        red, green = (np.median([v for _, v in by_phase[k]], axis=0) for k in ('RED', 'GREEN'))
+        top_delta, bottom_delta = (red-green)[1]
+        controls = float(np.max(np.abs((red-green)[[0, 2]])))
+        if min(top_delta, -bottom_delta) < max(5., controls + 1.5):
+            return False
+        current, other = (green, red) if phase == 'GREEN' else (red, green)
+        if np.linalg.norm(value[1]-current[1]) + 2.0 >= np.linalg.norm(value[1]-other[1]):
+            return False
+        self.established = True
+        self.last_optical_match = t
+        self.proof = dict(light_id=light.id, road_id=light.road_id, t=t, phase=phase,
+                          centers_px=xs, upper_y_px=y, height_px=h, arm_clearance_m=round(underside, 2),
+                          upper_red_minus_green=round(top_delta, 2), lower_green_minus_red=round(-bottom_delta, 2),
+                          reference_max_change=round(controls, 2), camera_id=camera_id)
+        return True

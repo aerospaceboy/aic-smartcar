@@ -135,6 +135,7 @@ class SignalRelease25Task(SignalWait25Task):
         sample = dict(t=round(st.sim_t,3), s=round(st.s,3), v=round(st.v,3), front=round(front,3),
                       phase=phase, light_id=light.id if light else None, state=mode, **exit_info,
                       verified=self.optics.established,
+                      observed_head_alignments=len(self.optics.references),
                       ground_age_s=round(st.sim_t-self.optics.road_view,3) if math.isfinite(self.optics.road_view) else None)
         self.counts[mode] += 1
         changed = self.state != mode or self.last_phase != phase
@@ -294,7 +295,9 @@ class SignalRelease25Task(SignalWait25Task):
 
     @property
     def acceptance(self):
-        return dict(complete=self.completed is not None, signal25_release=dict(
+        lawful_cross = (self.cross is not None and self.cross["certified_prior_command"]
+                        and self.cross["phase"]=="GREEN" and self.cross["exit"]=="clear")
+        return dict(complete=self.completed is not None and lawful_cross, signal25_release=dict(
             approach=self._site, lane=(self._downstream.road_id,self._downstream.lane_id) if self._downstream else None,
             queue=self.queue, green_queue_hold=self.initial_green_hold, stop=self.observed_stop, first_clear=self.clear,
             release=self.release, crossing=self.cross, goal=self.completed, phase_witness=self.optics.proof,
