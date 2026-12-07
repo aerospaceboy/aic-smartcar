@@ -215,7 +215,16 @@
       "official": 200,
       "status": "OFFICIAL_SCORED",
       "verification": "181836_chunzhichedaoboche_r1 统一训练源码5ec458a复现，ui_confirmation.json；全车入位边距0.131m，记录保持4.053s；中/侧线复算0帧重叠，未判稳定",
-      "evidence": "181836_chunzhichedaoboche_r1"
+      "evidence": "181836_chunzhichedaoboche_r1",
+      "autonomous_verification": {
+        "score": 210,
+        "source": "machine_verified_original_ui",
+        "stable_runs": ["220503", "220812", "221124", "221553"],
+        "revision": "2ce0c20",
+        "tag": "train-21-service-stable-210-221553",
+        "evidence": "docs/park21-stable-evidence.json",
+        "strict_parking_hold_evidence": "pending"
+      }
     },
     {
       "id": "22",

@@ -19,7 +19,7 @@
 18,十字路口通行,210,210.0,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 19,无保护左转,210,200,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 20,有行人右转,210,210,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
-21,垂直车道泊车,210,200,200.0,200.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/21/attempt-1/runs/203025_chunzhichedaoboche_r1,,本轮已有分差
+21,垂直车道泊车,210,200,200.0,210.0,machine_verified_original_ui,2ce0c20c379e6a6be0a9d4085f96a9b67023322c,logs/park21-research/20261207-221552-108653/runs/221553_chunzhichedaoboche_r1,train-21-service-stable-210-221553,平台连续四轮满分；严格五秒仍待证
 22,平行车道泊车,210,200,200.0,200.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/22/attempt-1/runs/203200_pingxingchedaoboche_r1,,本轮已有分差
 23,异形车道泊车,210,210,210.0,210.0,machine_verified_original_ui,54efb00dae7304295a25ba900975c3fdbb86789d,logs/park23-research/20261207-203344-317234/runs/203346_yixingchedaoboche_r1,train-23-smooth-210-163756,历史稳定候选，本轮复测满分；严格五秒仍待证
 24,斜坡泊车,210,200,200.0,200.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/24/attempt-1/runs/203506_xiepoboche_r1,,本轮已有分差
