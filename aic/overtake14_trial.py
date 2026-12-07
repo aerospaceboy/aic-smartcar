@@ -75,6 +75,7 @@ class TwoRegimePass14(OvertakeTask):
         self.launch_complete = False
         self.launch_pedal = 0.
         self.launch_release = False
+        self.shift_probe_start = None
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
         self.fresh_frames = None
@@ -247,26 +248,42 @@ class TwoRegimePass14(OvertakeTask):
 
     def _launch(self, st, car, dt):
         """Meter breakaway, remove torque as soon as rolling, then build up to first gear."""
-        if st.sim_t < .16:
+        if st.sim_t < .10:
             return 0.,0.
         dt = min(.055,dt)
-        if st.v > .024 and not self.launch_release:
+        if st.v > .018 and not self.launch_release:
             self.launch_release = True
-            self.launch_pedal = 0.
-        if self.launch_release and st.a > 1.65:
-            self.launch_pedal = max(0.,self.launch_pedal-.08*dt)
-            return 0.,0.
         if not self.launch_release:
-            ceiling = min(.014,.009+.0022*max(0.,st.sim_t-.65))
-            self.launch_pedal = min(ceiling,self.launch_pedal+.035*dt)
+            ceiling = min(.012,.004+.0016*max(0.,st.sim_t-.40))
+            self.launch_pedal = min(ceiling,self.launch_pedal+.024*dt)
+        elif st.a>.85:
+            # Wheel torque persists for several echoed frames. Back off at onset;
+            # a full lift followed by a steep ramp re-engages the clutch each time.
+            self.launch_pedal = max(.002,self.launch_pedal-dt*(.004 if st.a < 2. else .022))
         else:
-            self.launch_pedal = min(.018,self.launch_pedal+.040*dt)
-        if st.v>=2.7:
+            self.launch_pedal = min(.023,self.launch_pedal+dt*.0065)
+        if st.v>=3.4:
             self.launch_complete = True
             self.ctrl.lon._launched = True
             self.ctrl.lon.thr = min(self.launch_pedal,car.throttle)
             self.ctrl.lon.sync_to(st.v)
         return self.launch_pedal,0.
+
+    def _upper_drive(self, st, target, dt, steer, allow):
+        # A second transition pulse is unsafe when a previous zero-torque pulse
+        # has already selected the upper ratio but road speed is still near 4.8.
+        driver = self.driver
+        if driver.regime=="settle" and driver.settle_elapsed_s>=.10 and allow and st.v<5.05:
+            if self.shift_probe_start is None:
+                self.shift_probe_start = st.sim_t
+            if st.sim_t-self.shift_probe_start < .52:
+                driver.last_thr = min(.055,.023+.12*(st.sim_t-self.shift_probe_start))
+                return driver.last_thr,0.
+        previous = driver.regime
+        result = driver.step(st.v,target,st.a,dt,steer_abs=abs(steer),allow_upshift=allow)
+        if previous!="settle" or driver.regime!="settle":
+            self.shift_probe_start = None
+        return result
 
     def _hold(self, msg, st, reason, emergency=False):
         self.halt_reason = self.halt_reason or reason
@@ -460,7 +477,7 @@ class TwoRegimePass14(OvertakeTask):
                 # Traverse only the measured low-ratio plateau faster. The calibrated
                 # near-onset ramp, single pulse, and zero-torque settling stay active.
                 self.driver.upshift_cmd = min(.72,self.driver.upshift_cmd+1.95*min(dt,.05))
-            thr,brk = self.driver.step(st.v,target,st.a,dt,steer_abs=abs(steer),allow_upshift=allow)
+            thr,brk = self._upper_drive(st,target,dt,steer,allow)
             if state=="gear1" and self.driver.regime=="upshift" and self.upshift is None:
                 self.upshift = {"s_m":round(s,3),"t_s":round(st.sim_t,3),"speed_mps":round(st.v,3)}
         if st.v > target+.22:
