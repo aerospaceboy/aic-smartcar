@@ -7,7 +7,7 @@ from metacar import GearMode, VehicleControl
 
 from .acceptance import RoadObservations
 from .parking_plan import VehicleFootprint, to_local
-from .ring08_geometry import MarkingClearance, RingSpeedProfile
+from .ring08_geometry import MarkingClearance, RingSpeedProfile, traffic_station
 from .signal25_power import NonlinearHighSpeedController
 from .tasks import RingTurnTask, TaskOutput, read_speed_limit
 
@@ -97,7 +97,8 @@ class MeasuredRingTurn(RingTurnTask):
         self.contacts = 0
 
     def traffic_projections(self, x, y, own_progress):
-        yield (*self.path.project(x,y),own_progress)
+        projection = traffic_station(x, y, self.path.project(x,y), self.path.length, self.path.point_at)
+        yield (*projection, own_progress)
 
     def traffic(self, msg, st, body):
         target = self.speed_limit

@@ -7,6 +7,7 @@ from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 
 from .ring08 import MeasuredRingTurn
+from .ring08_geometry import traffic_station
 
 
 def safe_corner_arcs(path, station, points, markings):
@@ -207,9 +208,12 @@ class ContinuousTurn(MeasuredRingTurn):
 
     def traffic_projections(self, x, y, own_progress):
         raw, lateral, tangent = self.path.project(x,y)
-        yield raw, lateral, tangent, own_progress
+        projection = traffic_station(x, y, (raw,lateral,tangent), self.path.length, self.path.point_at)
+        yield (*projection, own_progress)
         if self.profile.arcs:
-            yield (*self.profile.project_pose(x,y,raw), self.profile.tracking_s)
+            rounded = traffic_station(x, y, self.profile.project_pose(x,y,raw),
+                                      self.profile.station[-1], self.profile.line)
+            yield (*rounded, self.profile.tracking_s)
 
     def longitudinal(self, st, car, dt, target, steer, frame_age):
         # All overriding stops, including insufficient clearance, remain authoritative.

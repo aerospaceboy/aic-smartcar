@@ -7,6 +7,19 @@ from scipy.spatial import cKDTree
 from .acceptance import _segment_hits_box
 
 
+def traffic_station(x, y, projection, length, point_at):
+    """Keep true longitudinal distance when nearest-point projection hits a route endpoint."""
+    station, lateral, tangent = projection
+    if station > 1e-6 and station < length - 1e-6:
+        return projection
+    px, py = point_at(station)
+    dx, dy = x-px, y-py
+    along = dx*math.cos(tangent) + dy*math.sin(tangent)
+    if (station <= 1e-6 and along < 0) or (station >= length - 1e-6 and along > 0):
+        return station+along, -dx*math.sin(tangent)+dy*math.cos(tangent), tangent
+    return projection
+
+
 class MarkingClearance:
     """Exact segment-to-rectangle distance for nearby prohibited lines, capped at four metres."""
 
