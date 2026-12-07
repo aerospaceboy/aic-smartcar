@@ -279,11 +279,18 @@ class DynamicPass15(TwoRegimePass14):
             lanes.insert(0,2)
         if self._pass_seen or self.phase=="return":
             lanes=[self.passing_lane if self.passing_lane is not None else lanes[0]]
-        options=[(lane,velocity,offset) for velocity in (cap,min(cap,8.2),min(cap,6.8))
-                 for lane in lanes for offset in (7.,14.,1.,22.,-5.,30.)]
-        if self._pass_seen:
-            options=[(i,v,o) for i in lanes for v in (cap,min(cap,8.2),min(cap,6.8)) for o in (0.,4.,9.,15.)]
-        for _ in range(min(9,len(options))):
+        # A safe window between two different moving cars can be much narrower
+        # than a car length. Explore both return station and attainable pace.
+        length=self.guard.body.length
+        speeds=tuple(dict.fromkeys(min(cap,v) for v in (8.0,7.6,7.2,6.8,8.5,cap,6.2)))
+        offsets=tuple(length*k for k in (1.5,2.,2.5,3.,.75,3.5,4.5,0.,-1.,6.))
+        options=[(lane,v,d) for lane in lanes for v in speeds for d in offsets]
+        if self._pass_seen or self.phase=="return":
+            # Once returning, delaying the last change can close a safe rear
+            # gap. Test continuing now, in the current speed range, first.
+            speeds=tuple(dict.fromkeys(min(cap,max(5.7,v)) for v in (st.v,st.v+.7,st.v-.7,8.,cap)))
+            options=[(i,v,o) for o in (0.,1.5,4.,8.) for i in lanes for v in speeds]
+        for _ in range(min(14,len(options))):
             lane,velocity,offset=options[self.search_index%len(options)]
             self.search_index+=1
             route=self.make_route(st,s,e,lane,leader,velocity,offset)
@@ -297,6 +304,7 @@ class DynamicPass15(TwoRegimePass14):
                 self.last_veto="future_hard_line"
                 continue
             self.route=self.plan=route
+            self.search_index=0
             self.passing_lane=lane
             self.last_validation=st.sim_t
             self.window_events.append({"time_s":round(st.sim_t,3),"s_m":round(s,2),"lane":self.lane_ids[lane],
