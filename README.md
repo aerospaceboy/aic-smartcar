@@ -6,7 +6,7 @@
 ```powershell
 conda activate aic2026
 cd "F:\aic智能驾驶"
-python -m pytest tests -q                        # 74 passed
+python -m pytest tests -q                        # 运行当前分支的离线回归
 python run_scene.py --scene straight --rounds 1  # 01 车辆直行（官方 110）
 python run_scene.py --board                      # 27 题计分板
 ```
@@ -21,6 +21,7 @@ python run_scene.py --board                      # 27 题计分板
 - 环境配置：[ENVIRONMENT.md](ENVIRONMENT.md) / [SIMULATION_TEST.md](SIMULATION_TEST.md)
 
 ## 成绩口径
-- 官方确认：**420 分**（01=110、02=110、16=200）
+- 01、02、16 的稳定回归基准合计 **420 分**（110、110、200）。
+- 逐场训练最高分见 `SCOREBOARD.csv`，同一候选的复现范围和本轮连续道路结果见 `PROJECT_HANDOFF.md`。
 - 遥测通过待官方 UI 确认：见 `SCOREBOARD.csv`
 - 不得把遥测推算分记为官方分。

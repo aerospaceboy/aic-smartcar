@@ -2134,5 +2134,21 @@
         "resume_with": "队员提供绕障且有占用确认的导航/停车方案或主动巡检方案。现有 OCR 单次写入机制继续保留。"
       }
     ]
+  },
+  "l4_natural_handoff_20261207": {
+    "date": "2026-12-07",
+    "branch": "exp/high-speed-sustained-l4",
+    "tested_candidate": "f922a16eaa5939934b224191c70b5d5e1b894358",
+    "run": "131925_lianxu4_r1",
+    "official_score": null,
+    "historical_training_total": 4720,
+    "natural_follow_advance": true,
+    "last_observed_element": 10,
+    "next": [
+      "Bind the element 9 deadline estimate to executable speeds and full-body route validation.",
+      "Capture the parked trajectory prefix rejected at element 10.",
+      "Verify full-body lane coverage at the element 12 parking lead-in."
+    ],
+    "review": "PROJECT_HANDOFF.md / Agent 6"
   }
 }
