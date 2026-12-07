@@ -117,6 +117,16 @@ def foreground_process_reader():
 
     return read
 
+
+def latest_decision(path):
+    with path.open("rb") as stream:
+        stream.seek(0, 2)
+        stream.seek(max(0, stream.tell() - 12000))
+        for line in reversed(stream.read().splitlines()):
+            if line.startswith(b"{") and line.endswith(b"}"):
+                return json.loads(line)
+    return None
+
 def scene_escape_monitor(base, foreground_pid):
     class SceneEscape(base):
         client_pid = None
@@ -176,6 +186,7 @@ def main():
         monitor = scene_escape_monitor(TrainingEscape,foreground_process_reader())
         stop = None
         shots = []
+        hud = {}
         with monitor as esc, (attempt/"launcher.log").open("wb") as log:
             child = subprocess.Popen(child_argv(row,live=True,attempt=str(attempt),scene_root=str(scene.parent)),
                                      cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -193,6 +204,20 @@ def main():
                     if elapsed>75 and not (attempt/"handshake.json").exists() or elapsed>325:
                         stop = "startup_or_wall_watchdog"
                         break
+                    if esc.client_pid and len(hud) < 4:
+                        trace = next(attempt.glob("runs/*/signal25_release/decisions.jsonl"),None)
+                        row_now = latest_decision(trace) if trace else None
+                        if row_now:
+                            state = row_now["state"]
+                            if state in {"yield_to_exit_queue","wait_clear_and_green","restart","cross_intersection"} and state not in hud:
+                                dest = trace.parent / ("hud-" + state + ".png")
+                                try:
+                                    saved = capture_client(esc.client_pid,dest)
+                                except OSError:
+                                    saved = False
+                                if saved:
+                                    hud[state] = {"before":row_now,"after":latest_decision(trace),"file":dest.name}
+                                    save(trace.parent/"hud-index.json",hud)
                     stream = next(attempt.glob("runs/*/stream_end.json"),None)
                     if stream and esc.client_pid:
                         ended = ended or time.monotonic()

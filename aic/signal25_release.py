@@ -117,7 +117,9 @@ class SignalRelease25Task(SignalWait25Task):
             # Reserve time to enter the intersection, including the measured low-speed
             # driveline response. Regulations require a green entry; monitor every tick.
             entry_time = max(0., front) / max(.35,st.v) + (1.2 if st.v < .30 else .55)
-            fresh = st.sim_t-self.optics.last_optical_match <= .55
+            # The stopped red/green comparison identifies this physical assembly.
+            # Its identity survives motion while the same mount and housings are visible.
+            fresh = st.sim_t-self.optics.last_assembly <= .55
             can_launch = bool(self.observed_stop and permitted and valid_exit and
                               light.straight_remaining_time > entry_time and (self.starting or fresh))
             if can_launch:

@@ -49,7 +49,7 @@ def signal_mount(msg, lane, x0, y0, yaw):
     return matches[0] if len(matches) == 1 else (None, None)
 
 
-def read_heads(gray, pitch_center, span_px, depth):
+def read_heads(gray, pitch_center, span_px, depth, threshold=125):
     """Resolve the three upright housings on the arm, excluding the roadside pole."""
     height, width = gray.shape
     focus = min(70, max(12, round(span_px)))
@@ -59,7 +59,7 @@ def read_heads(gray, pitch_center, span_px, depth):
     bottom = min(height, math.ceil(height / 2 - 415.7 * 1.55 / depth))
     if right - left < 12 or bottom - top < 7:
         return None
-    _, _, components, _ = cv2.connectedComponentsWithStats((gray[top:bottom, left:right] < 125).astype('uint8'))
+    _, _, components, _ = cv2.connectedComponentsWithStats((gray[top:bottom, left:right] < threshold).astype('uint8'))
     boxes = sorted((int(x + left), int(y + top), int(w), int(h))
                    for x, y, w, h, a in components[1:] if w >= 2 and h > w and h >= 4 and a >= 8)
     triples = []
@@ -73,6 +73,8 @@ def read_heads(gray, pitch_center, span_px, depth):
                 and .85 * h < pitch_center - centers[2] < 3.6 * h):
             triples.append((centers, round((a[1] + c[1]) / 2), round(h)))
     if len(triples) != 1:
+        if not triples and threshold == 125:
+            return read_heads(gray, pitch_center, span_px, depth, threshold=106)
         return None
     centers, y, h = triples[0]
     tile = max(1, round(h / 5))
@@ -91,6 +93,7 @@ class HeadWitness:
         self.road_view = -math.inf
         self.arm_clear = False
         self.last_optical_match = -math.inf
+        self.last_assembly = -math.inf
 
     def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
         if light is None:
@@ -117,7 +120,13 @@ class HeadWitness:
                    for p in points):
                 ground = np.array([np.median(im[round(p[1])-1:round(p[1])+2,
                                                 round(p[0])-1:round(p[0])+2], axis=(0, 1)) for p in points])
-                if np.all((ground[:,2] >= ground[:,0]-8) & (ground.mean(axis=1) > 45)):
+                # Use the same image's unobstructed road and sky as references.
+                # Distant asphalt can be mildly blue in the decoded camera.
+                road_ref = np.median(im[330:352,308:332], axis=(0,1))
+                sky_ref = np.median(im[110:135,308:332], axis=(0,1))
+                blue_road, blue_sky = road_ref[0]-road_ref[2], sky_ref[0]-sky_ref[2]
+                if (blue_sky-blue_road > 32 and np.all(ground[:,0]-ground[:,2] < (blue_sky+blue_road)/2)
+                        and np.all(ground.mean(axis=1) > 45)):
                     self.road_view = st.sim_t
             data = read_heads(gray, base[0], .665*cam.intrinsic_matrix[0]*max(mast.length, mast.width)/base[2], base[2])
             if data is None:
@@ -127,6 +136,7 @@ class HeadWitness:
             if underside < msg.main_vehicle.height + .60:
                 continue
             self.arm_clear = True
+            self.last_assembly = st.sim_t
             phase = light.straight_state.name
             if abs(st.v) > .025 or phase not in ('RED', 'GREEN'):
                 continue
