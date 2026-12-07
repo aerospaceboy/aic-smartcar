@@ -41,6 +41,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.hill_start = None
         self.hill_pressure = 0.0
         self.hill_torque_since = None
+        self.hill_transfer = False
 
     def launch_limits(self):
         return 0.0089, 0.0046
@@ -82,15 +83,22 @@ class InclineForwardDrive(ContinuousForwardDrive):
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Stationary hill hold only. Establish uphill torque before releasing
             # service pressure, then return to exclusive pedal commands.
-            torque = clip(holding + 0.0025, 0.0, 0.0170)
+            full_torque = clip(holding + 0.0025, 0.0, 0.0170)
+            torque = full_torque if self.hill_transfer else 0.62 * full_torque
             if car.throttle >= torque - 0.001:
                 if self.hill_torque_since is None:
                     self.hill_torque_since = st.sim_t
-                if st.sim_t - self.hill_torque_since >= 0.15:
-                    self.hill_pressure = max(0.0, self.hill_pressure - 0.24 * dt)
+                if st.sim_t - self.hill_torque_since >= 0.13:
+                    if self.hill_transfer:
+                        self.hill_pressure = max(0.0, self.hill_pressure - 0.27 * dt)
+                    else:
+                        self.hill_pressure = max(0.066, self.hill_pressure - 0.26 * dt)
+                        if self.hill_pressure <= 0.066:
+                            self.hill_transfer = True
+                            self.hill_torque_since = None
             else:
                 self.hill_torque_since = None
-            if st.sim_t - self.hill_start >= 0.95 and self.hill_pressure > 0.0:
+            if st.sim_t - self.hill_start >= 1.08 and self.hill_pressure > 0.0:
                 self.rollback = (st.sim_t, st.v, 0.0)
                 return 0.0, 0.12
             self.pedal = torque
