@@ -1,0 +1,442 @@
+[
+  {
+    "run": "211435_cheliangbiandao_r1",
+    "revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
+    "tag": "lane11-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 49.3299,
+    "time_s": 19.138,
+    "curve": {
+      "frames": 0,
+      "mean_kmh": null,
+      "min_kmh": null,
+      "std_kmh": null,
+      "p05_kmh": null,
+      "max_kmh": null,
+      "pedal_reversals": 0
+    },
+    "normal": {
+      "frames": 357,
+      "mean_kmh": 11.4071,
+      "min_kmh": 10.89,
+      "std_kmh": 0.18273,
+      "p05_kmh": 11.05416,
+      "max_kmh": 11.8296,
+      "pedal_reversals": 0
+    },
+    "left_bend_frames": 0,
+    "right_bend_frames": 0,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      0.83779,
+      3.58088,
+      4.85537,
+      null
+    ],
+    "start_sustained_motion_s": 0.83779,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": null,
+    "steer_rate_abs_max": 0.89993,
+    "curve_e_rms_m": null,
+    "e_abs_max_m": 0.19519,
+    "raw_a_min": -1.35002,
+    "raw_a_max": 3.48708,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 23.3938,
+    "raw_jerk_abs_max": 59.41784,
+    "jerk200_abs_p95": 5.64707,
+    "curve_a_abs_p95": null,
+    "curve_jerk_abs_p95": null,
+    "frame_dt_p50_p95_max_s": [
+      0.03333,
+      0.03382,
+      0.03681
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 0.11709,
+    "footprint_marking_min_m": 0.89987,
+    "interframe_clearance_lower_m": 0.84803,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 526,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "a2d4809f91879cf9279b5deae175ee069fd0490cbc6dc8b02a5e89d6c619fa83",
+      "motion.jsonl": "00d3c46bd6da3a270d1ecfffc97540c1aa97ac872ff17aebbd80201820374404",
+      "frames.csv": "518910b14951bb3930f7a9756b26fcefc8cf395296bf51cb8df60df995ec2727",
+      "summary.json": "87c0dd266534d1ba7033362b87efe1932a81f5f819cef9ebe048b87996b6fb6e",
+      "Player.log": "c153a02acf514fde6512f7ae3450b095a00a8081a0041e59a33ca05c07be5153",
+      "original-window-2.png": "0e9b9b8454b23ce09d919da79e43809cf0b315be387fcd7e1a875436eb736142",
+      "config.json": "c3588f895434c4be36ada30762dc1466f9efd2a5f4918043abe7d9110c9c51b7"
+    },
+    "source_files": 41,
+    "source_manifest_sha256": "9e9c2400f80b8dcc02cf3f44cb7eece583a9d83d823852a4b6fb112a290a9ef9",
+    "archive": "logs/lane11-research/20261207-211434-542810/runs/211435_cheliangbiandao_r1",
+    "locked_score": 110.0,
+    "score_source": "machine_verified_original_ui",
+    "lane_observations": {
+      "min_prohibited_clearance_m": 0.8998664142347784,
+      "contact_frames": 0,
+      "start_lane_id": [
+        "1",
+        "3"
+      ],
+      "destination_lane_id": [
+        "1",
+        "2"
+      ],
+      "start_whole_body_in_lane": true,
+      "entry_s_m": 3.791775345003176,
+      "complete_s_m": 15.969602163911391,
+      "whole_body_destination_at_end": true,
+      "lane_change_verified": true,
+      "connector": {
+        "transition_length_m": 18.0,
+        "delay_m": 0.0,
+        "continuous_margin_lower_m": 0.4240775015555268,
+        "curvature_max": 0.059290484982421475,
+        "endpoint_offset_from_goal_m": 0.5487500000000027
+      }
+    },
+    "nearest_obstacle_m": 0.9999948917732963,
+    "right_indicator_start_s": 0.9044976
+  },
+  {
+    "run": "211615_cheliangbiandao_r1",
+    "revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
+    "tag": "lane11-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 49.3179,
+    "time_s": 18.085,
+    "curve": {
+      "frames": 0,
+      "mean_kmh": null,
+      "min_kmh": null,
+      "std_kmh": null,
+      "p05_kmh": null,
+      "max_kmh": null,
+      "pedal_reversals": 0
+    },
+    "normal": {
+      "frames": 355,
+      "mean_kmh": 11.47934,
+      "min_kmh": 10.8504,
+      "std_kmh": 0.21272,
+      "p05_kmh": 11.05344,
+      "max_kmh": 11.8188,
+      "pedal_reversals": 0
+    },
+    "left_bend_frames": 0,
+    "right_bend_frames": 0,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      0.80157,
+      2.34137,
+      3.64921,
+      null
+    ],
+    "start_sustained_motion_s": 0.80157,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": null,
+    "steer_rate_abs_max": 0.89992,
+    "curve_e_rms_m": null,
+    "e_abs_max_m": 0.19561,
+    "raw_a_min": -1.11027,
+    "raw_a_max": 3.35287,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 15.76035,
+    "raw_jerk_abs_max": 66.60109,
+    "jerk200_abs_p95": 6.31775,
+    "curve_a_abs_p95": null,
+    "curve_jerk_abs_p95": null,
+    "frame_dt_p50_p95_max_s": [
+      0.03334,
+      0.03401,
+      0.03576
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 0.11402,
+    "footprint_marking_min_m": 0.89857,
+    "interframe_clearance_lower_m": 0.84842,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 495,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "a2d4809f91879cf9279b5deae175ee069fd0490cbc6dc8b02a5e89d6c619fa83",
+      "motion.jsonl": "e7065de1b2c848f3d4559cdb913ead9d0bdc8c703aced931880238388530b794",
+      "frames.csv": "659b1915552f23b7a9ad1a47f62ed6f8a911ba1819d88be50bf0cb89c9877fad",
+      "summary.json": "e420b78ab6c459510a05cbe6e6fc399ee473008664db6aad478d6de5310459b3",
+      "Player.log": "ebf31fe736887f57e87ac03b70bcb809d13ea25fa5e74133f45d3a895e5ab681",
+      "original-window-2.png": "afdb4b7bdc59d1df56e7184f4f153b2e9605a832b9d3902b0a80bd2a103e08f9",
+      "config.json": "c3588f895434c4be36ada30762dc1466f9efd2a5f4918043abe7d9110c9c51b7"
+    },
+    "source_files": 41,
+    "source_manifest_sha256": "9e9c2400f80b8dcc02cf3f44cb7eece583a9d83d823852a4b6fb112a290a9ef9",
+    "archive": "logs/lane11-research/20261207-211613-973441/runs/211615_cheliangbiandao_r1",
+    "locked_score": 110.0,
+    "score_source": "machine_verified_original_ui",
+    "lane_observations": {
+      "min_prohibited_clearance_m": 0.898573094021743,
+      "contact_frames": 0,
+      "start_lane_id": [
+        "1",
+        "3"
+      ],
+      "destination_lane_id": [
+        "1",
+        "2"
+      ],
+      "start_whole_body_in_lane": true,
+      "entry_s_m": 3.758052388867005,
+      "complete_s_m": 15.941533189356788,
+      "whole_body_destination_at_end": true,
+      "lane_change_verified": true,
+      "connector": {
+        "transition_length_m": 18.0,
+        "delay_m": 0.0,
+        "continuous_margin_lower_m": 0.4240775015555268,
+        "curvature_max": 0.059290484982421475,
+        "endpoint_offset_from_goal_m": 0.5487500000000027
+      }
+    },
+    "nearest_obstacle_m": 1.0001389229752256,
+    "right_indicator_start_s": 1.3042326
+  },
+  {
+    "run": "211704_cheliangbiandao_r1",
+    "revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
+    "tag": "lane11-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 49.2949,
+    "time_s": 18.1,
+    "curve": {
+      "frames": 0,
+      "mean_kmh": null,
+      "min_kmh": null,
+      "std_kmh": null,
+      "p05_kmh": null,
+      "max_kmh": null,
+      "pedal_reversals": 0
+    },
+    "normal": {
+      "frames": 355,
+      "mean_kmh": 11.46433,
+      "min_kmh": 10.8216,
+      "std_kmh": 0.21925,
+      "p05_kmh": 11.02572,
+      "max_kmh": 11.79,
+      "pedal_reversals": 0
+    },
+    "left_bend_frames": 0,
+    "right_bend_frames": 0,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      0.80302,
+      2.2796,
+      3.62292,
+      null
+    ],
+    "start_sustained_motion_s": 0.80302,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": null,
+    "steer_rate_abs_max": 0.90122,
+    "curve_e_rms_m": null,
+    "e_abs_max_m": 0.19516,
+    "raw_a_min": -1.14004,
+    "raw_a_max": 3.85769,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 15.69904,
+    "raw_jerk_abs_max": 71.05979,
+    "jerk200_abs_p95": 7.48321,
+    "curve_a_abs_p95": null,
+    "curve_jerk_abs_p95": null,
+    "frame_dt_p50_p95_max_s": [
+      0.03334,
+      0.03412,
+      0.03615
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 0.117,
+    "footprint_marking_min_m": 0.89864,
+    "interframe_clearance_lower_m": 0.84754,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 495,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "a2d4809f91879cf9279b5deae175ee069fd0490cbc6dc8b02a5e89d6c619fa83",
+      "motion.jsonl": "d2f1355eeff5514333fb0c71eadfbc208faee1440cb0e87ab992de4530e2cd57",
+      "frames.csv": "0c3c71c2742815f80c56730633ae33e4c8fcb2ff03c10028e15e6d8fce54bdec",
+      "summary.json": "390f26ec761cd5f56ae8807eff2810be115312be42cf137e75dba597dddc5c88",
+      "Player.log": "34653b8391604a47e40d12c5c05275e8a0d1cf3920291b0c80d698d54180bf87",
+      "original-window-2.png": "73f2ee65e62b0b65988128d29f875e73b2de6dd559c882149f863e9fa3ef4161",
+      "config.json": "c3588f895434c4be36ada30762dc1466f9efd2a5f4918043abe7d9110c9c51b7"
+    },
+    "source_files": 41,
+    "source_manifest_sha256": "9e9c2400f80b8dcc02cf3f44cb7eece583a9d83d823852a4b6fb112a290a9ef9",
+    "archive": "logs/lane11-research/20261207-211703-019798/runs/211704_cheliangbiandao_r1",
+    "locked_score": 110.0,
+    "score_source": "machine_verified_original_ui",
+    "lane_observations": {
+      "min_prohibited_clearance_m": 0.8986417231035257,
+      "contact_frames": 0,
+      "start_lane_id": [
+        "1",
+        "3"
+      ],
+      "destination_lane_id": [
+        "1",
+        "2"
+      ],
+      "start_whole_body_in_lane": true,
+      "entry_s_m": 3.7302059118355904,
+      "complete_s_m": 15.945518990456566,
+      "whole_body_destination_at_end": true,
+      "lane_change_verified": true,
+      "connector": {
+        "transition_length_m": 18.0,
+        "delay_m": 0.0,
+        "continuous_margin_lower_m": 0.4240775015555268,
+        "curvature_max": 0.059290484982421475,
+        "endpoint_offset_from_goal_m": 0.5487500000000027
+      }
+    },
+    "nearest_obstacle_m": 1.0000779836283156,
+    "right_indicator_start_s": 1.30580425
+  },
+  {
+    "run": "211753_cheliangbiandao_r1",
+    "revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
+    "tag": "lane11-smooth",
+    "sdk": "platform_end",
+    "local_break": null,
+    "arrived": true,
+    "progress_m": 49.3949,
+    "time_s": 18.203,
+    "curve": {
+      "frames": 0,
+      "mean_kmh": null,
+      "min_kmh": null,
+      "std_kmh": null,
+      "p05_kmh": null,
+      "max_kmh": null,
+      "pedal_reversals": 0
+    },
+    "normal": {
+      "frames": 357,
+      "mean_kmh": 11.43908,
+      "min_kmh": 10.8288,
+      "std_kmh": 0.21855,
+      "p05_kmh": 11.0376,
+      "max_kmh": 11.7972,
+      "pedal_reversals": 0
+    },
+    "left_bend_frames": 0,
+    "right_bend_frames": 0,
+    "stops": [],
+    "start_to_0p5_5_10_17_kmh_s": [
+      0.80186,
+      2.71255,
+      3.68276,
+      null
+    ],
+    "start_sustained_motion_s": 0.80186,
+    "pedal_both_frames": 0,
+    "curve_steer_rate_p95": null,
+    "steer_rate_abs_max": 0.90235,
+    "curve_e_rms_m": null,
+    "e_abs_max_m": 0.19464,
+    "raw_a_min": -1.07995,
+    "raw_a_max": 3.7802,
+    "raw_a_over5": 0,
+    "raw_jerk_abs_p95": 16.17935,
+    "raw_jerk_abs_max": 70.20379,
+    "jerk200_abs_p95": 6.05321,
+    "curve_a_abs_p95": null,
+    "curve_jerk_abs_p95": null,
+    "frame_dt_p50_p95_max_s": [
+      0.03333,
+      0.03382,
+      0.03563
+    ],
+    "nonadvancing_time_frames": 0,
+    "control_modes": [
+      "build",
+      "clutch",
+      "engage",
+      "gear1"
+    ],
+    "max_projection_step_m": 0.115,
+    "footprint_marking_min_m": 0.89859,
+    "interframe_clearance_lower_m": 0.84843,
+    "line_overlaps": {},
+    "contact_frames": 0,
+    "obstacle_frames": 497,
+    "overspeed_frames": 0,
+    "files": {
+      "geometry.json": "a2d4809f91879cf9279b5deae175ee069fd0490cbc6dc8b02a5e89d6c619fa83",
+      "motion.jsonl": "242bc442525c0fd3c49401a92064bfd0a15c86272fd804431ec0ef6315428f95",
+      "frames.csv": "65f6e0b7c3028a8582a323cf26824686162ca4996a4947899deab21276f1e5a6",
+      "summary.json": "15cdc46f59f92be6e65c5c046f2399b941513f66f9dda756daad8f89dd1ef3ac",
+      "Player.log": "f61a7fad95aca40018cb82de727a45c89f4d2fa846b17b287d03fef6e10a8d76",
+      "original-window-2.png": "88c6ab721f154c045330f9821056d634ae05173ad095946b03501224bd3d88e1",
+      "config.json": "c3588f895434c4be36ada30762dc1466f9efd2a5f4918043abe7d9110c9c51b7"
+    },
+    "source_files": 41,
+    "source_manifest_sha256": "9e9c2400f80b8dcc02cf3f44cb7eece583a9d83d823852a4b6fb112a290a9ef9",
+    "archive": "logs/lane11-research/20261207-211752-162982/runs/211753_cheliangbiandao_r1",
+    "locked_score": 110.0,
+    "score_source": "machine_verified_original_ui",
+    "lane_observations": {
+      "min_prohibited_clearance_m": 0.8985907670784494,
+      "contact_frames": 0,
+      "start_lane_id": [
+        "1",
+        "3"
+      ],
+      "destination_lane_id": [
+        "1",
+        "2"
+      ],
+      "start_whole_body_in_lane": true,
+      "entry_s_m": 3.714085644960104,
+      "complete_s_m": 15.996758871619123,
+      "whole_body_destination_at_end": true,
+      "lane_change_verified": true,
+      "connector": {
+        "transition_length_m": 18.0,
+        "delay_m": 0.0,
+        "continuous_margin_lower_m": 0.4240775015555268,
+        "curvature_max": 0.059290484982421475,
+        "endpoint_offset_from_goal_m": 0.5487500000000027
+      }
+    },
+    "nearest_obstacle_m": 1.0009035599929057,
+    "right_indicator_start_s": 1.27038884
+  }
+]

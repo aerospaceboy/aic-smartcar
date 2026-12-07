@@ -2922,13 +2922,13 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "11",
+    "active_scene": "13",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "13",
+    "next_ready_scene": "21",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",
@@ -2943,6 +2943,10 @@
     "slope16_revision": "0274972b9f4c1bf938556d20ec0f15c63f0109a1",
     "slope16_hold_evidence_pending": true,
     "slope16_evidence": "docs/SLOPE16_VALIDATION.md",
-    "lane11_candidate": "0484f8b"
+    "lane11_candidate": "0484f8b",
+    "lane11_revision": "225da1ae71cc2380ea96a9ec75c850c914b2916b",
+    "lane11_stable_tag": "train-11-connector-stable-110-211753",
+    "lane11_evidence": "docs/LANE11_VALIDATION.md",
+    "roundabout13_candidate": "30a3879"
   }
 }
