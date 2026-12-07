@@ -265,7 +265,11 @@ class SceneSession:
         goal = sub.end_point
         path = build_path(static, goal)
         task_key = self.task_key or self.scene_key
-        if self.l4_clean_turn:
+        pass14 = self.scene_key == task_key == "zuocechedaochaoche" and os.getenv("AIC_PASS14_TWO_REGIME") == "1"
+        if pass14:
+            from .overtake14_trial import TwoRegimePass14
+            task = TwoRegimePass14(path, goal, self.sp, static=static)
+        elif self.l4_clean_turn:
             from .l4_clean_turn_trial import L4CleanTurnTrial
 
             task: TaskBase = L4CleanTurnTrial(path, goal, self.sp, static=static,
@@ -294,8 +298,9 @@ class SceneSession:
         if frame_state:
             path = task.path
         geometry_path = None
-        if frame_state or hasattr(task, "maneuver"):
-            geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
+        if pass14 or frame_state or hasattr(task, "maneuver"):
+            geometry_path = out / ("pass_geometry.json" if pass14 else
+                                   "continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         if junction_survey is not None:
             junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
@@ -362,6 +367,10 @@ class SceneSession:
                     api.set_vehicle_control(vc)
                     send_done = time.perf_counter()
                     task.record_control_sent(vc, msg.main_vehicle, st.sim_t, control_sent_at)
+                elif pass14:
+                    sent_at = time.monotonic()
+                    api.set_vehicle_control(vc)
+                    task.record_control_sent(vc, msg.main_vehicle, st.sim_t, sent_at)
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 if road_observer is not None and hasattr(task, "observe_boundary"):
@@ -385,7 +394,7 @@ class SceneSession:
                     arrived = True
                 if self.l4_clean_turn:
                     screenshot_done = time.perf_counter()
-                else:
+                elif not pass14:
                     api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
@@ -426,6 +435,13 @@ class SceneSession:
                     "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
+                if pass14:
+                    rows[-1].update(sdk_speed_mps=st.v,raw_acceleration_mps2=st.a,
+                                    left_signal=vc.left_blinker_on,right_signal=vc.right_blinker_on,
+                                    pass_trace=json.dumps(task.trace,separators=(",", ":")),
+                                    public_obstacles=json.dumps([[o.id,o.type.name,o.pos_x,o.pos_y,o.vel_x,o.vel_y,
+                                                                  o.ori_z,o.length,o.width] for o in msg.obstacles],
+                                                                separators=(",", ":")))
                 if self.l4_clean_turn:
                     rows[-1].update(
                         sdk_element_time_s=msg.scene_status.used_time,

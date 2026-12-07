@@ -1,0 +1,118 @@
+"""Run one independent scene-14 training trial under the shared training supervisor."""
+import argparse
+import ctypes
+from ctypes import wintypes
+from datetime import datetime
+from importlib.metadata import version
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from PIL import ImageGrab
+from run_l4_settlement_research import foreground_process_reader, scene_escape_monitor
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENE = "zuocechedaochaoche"
+
+
+def capture_client(pid, dest):
+    user = ctypes.WinDLL("user32",use_last_error=True)
+    user.GetWindowThreadProcessId.argtypes = (wintypes.HWND,ctypes.POINTER(wintypes.DWORD))
+    user.IsWindowVisible.argtypes = (wintypes.HWND,)
+    user.GetClientRect.argtypes = (wintypes.HWND,ctypes.POINTER(wintypes.RECT))
+    choices = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL,wintypes.HWND,wintypes.LPARAM)
+    @callback_type
+    def visit(hwnd,_):
+        owner,rect = wintypes.DWORD(),wintypes.RECT()
+        user.GetWindowThreadProcessId(hwnd,ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(hwnd) and user.GetClientRect(hwnd,ctypes.byref(rect)):
+            area = rect.right*rect.bottom
+            if area > 640*320:
+                choices.append((area,hwnd))
+        return True
+    user.EnumWindows(visit,0)
+    if choices:
+        ImageGrab.grab(window=max(choices)[1]).save(dest)
+        return True
+    return False
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--main-repo",type=Path,required=True)
+    ap.add_argument("--authorized-training",action="store_true")
+    args = ap.parse_args()
+    main = args.main_repo.resolve(strict=True)
+    sys.path.insert(0,str(main/"tools"))
+    from unified_regression_queue import (TrainingEscape,archive_incomplete_player_log,child_argv,
+                                          idle_ports,save,scene_manifest,scene_registry,stop_client)
+    argv = ["--scene",SCENE,"--v-cruise","9.0","--launch-mode","plain","--launch-throttle","0.014",
+            "--timeout","200","--rounds","1","--settlement-wait","12","--no-record","--tag","pass14-two-regime"]
+    row = {"scene":SCENE,"task":SCENE,"argv":argv}
+    env = {k:v for k,v in os.environ.items() if not k.startswith("AIC_")}
+    env.update(AIC_PASS14_TWO_REGIME="1",AIC_RESULT_AUDIT="1",AIC_PROGRESS="1")
+    if not args.authorized_training:
+        subprocess.run(child_argv(row,live=False),cwd=ROOT,env=env,check=True)
+        return 0
+    scene,resource = scene_registry(row)
+    lock = main/"logs/unified25-live/active"
+    lock.parent.mkdir(exist_ok=True)
+    lock.mkdir()
+    try:
+        idle_ports()
+        subprocess.run(["taskkill","/IM","SmartCar.exe","/F"],capture_output=True)
+        attempt = main/"logs/pass14-research"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        attempt.mkdir(parents=True)
+        save(attempt/"config.json",{"candidate":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,
+             text=True).strip(),"scene":SCENE,"scene_version":resource,"scene_manifest":scene_manifest(scene),
+             "sdk_version":version("metacar"),"argv":argv,"env":{k:v for k,v in env.items() if k.startswith("AIC_")}})
+        print(attempt,flush=True)
+        monitor = scene_escape_monitor(TrainingEscape,foreground_process_reader())
+        stop = None
+        shots = []
+        with monitor as esc, (attempt/"launcher.log").open("wb") as log:
+            child = subprocess.Popen(child_argv(row,live=True,attempt=str(attempt),scene_root=str(scene.parent)),
+                                     cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+            started = time.monotonic()
+            ended = None
+            try:
+                while child.poll() is None:
+                    marker = attempt/"client.json"
+                    if marker.exists() and not esc.client_pid:
+                        esc.client_pid = json.loads(marker.read_text(encoding="utf-8"))["pid"]
+                    if esc.check() is not None:
+                        stop = "operator_escape"
+                        break
+                    elapsed = time.monotonic()-started
+                    if elapsed>75 and not (attempt/"handshake.json").exists() or elapsed>325:
+                        stop = "startup_or_wall_watchdog"
+                        break
+                    stream = next(attempt.glob("runs/*/stream_end.json"),None)
+                    if stream and esc.client_pid:
+                        ended = ended or time.monotonic()
+                        if len(shots)<3 and time.monotonic()-ended >= (1.2,3.,6.)[len(shots)]:
+                            dest = stream.parent/f"original-window-{len(shots)+1}.png"
+                            try:
+                                ok = capture_client(esc.client_pid,dest)
+                            except OSError:
+                                ok = False
+                            shots.append(dest.name if ok else None)
+                    time.sleep(.12)
+            finally:
+                if child.poll() is None:
+                    stop_client(attempt,child,scene)
+        archive_incomplete_player_log(attempt)
+        result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots}
+        save(attempt/"execution.json",result)
+        print(json.dumps(result),flush=True)
+        return 130 if stop=="operator_escape" else child.returncode or int(stop is not None)
+    finally:
+        lock.rmdir()
+
+
+if __name__=="__main__":
+    sys.exit(main())
