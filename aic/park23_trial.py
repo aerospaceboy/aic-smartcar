@@ -223,7 +223,7 @@ class SweptParking23:
                         slot_margin=round(margin,4),yaw_error=round(yaw_error,5))
         final=self.leg==len(self.legs)-1
         if self.state=="brake_to_rest" or road<.073 or obs<.105:
-            if not final or remaining>.30 or self.state not in ("drive","brake_to_rest"):
+            if not final or remaining>.30 or self.state not in ("drive","terminal_service","brake_to_rest"):
                 return self.stop(st,car,"uncertified service braking clearance")
             if self.state!="brake_to_rest":
                 self.event("brake_to_rest",st)
@@ -283,6 +283,26 @@ class SweptParking23:
                 self.gear_start=None
                 self.event("gear",st)
             return self.control(GearMode.PARKING)
+        if self.state == "terminal_service":
+            self.pedal = 0.
+            if speed > .012:
+                brake = min(.082, .022 + .11 * speed)
+                return self.control(gear, brk=brake, steer=steer)
+            if margin < .005 or yaw_error > math.radians(3):
+                return self.stop(st, car, "service stop outside legal terminal")
+            self.event("secure", st)
+            return self.control(gear, brk=.04, steer=steer)
+        if final and self.state == "drive" and remaining < .75 and abs(ref[3]) < .01:
+            # Use the straight's rolling energy and one bounded service stop.
+            # The geometric endpoint includes a full-vehicle interior margin.
+            stopping_distance = .095 * speed + speed * speed / (2 * 1.65)
+            if speed > .045 and remaining <= stopping_distance:
+                self.pedal = 0.
+                self.event("terminal_service", st)
+                return self.control(gear, brk=min(.082, .022 + .11 * speed), steer=steer)
+            if speed > .12 and speed * speed / (.68) > max(0., remaining) + .035:
+                self.pedal = 0.
+                return self.control(gear, steer=steer)
         if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.04:
             if speed>.033:
                 return self.control(gear,brk=.065,steer=steer)
