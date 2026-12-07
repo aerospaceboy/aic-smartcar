@@ -89,3 +89,25 @@ def test_rapid_can_use_fixed_decimal_region_after_label_split(tmp_path, monkeypa
     assert evidence["joint_frames"] == 3
     assert evidence["score"] == 110
     assert all(row["rapidocr_numeric_lines"] == [("110.00", .99)] for row in evidence["windows"])
+
+
+def test_native_numeric_region_does_not_join_separate_integer_tokens(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring, "version", lambda name: "test")
+    monkeypatch.setattr(scoring, "score_window",
+                        lambda path, **kwargs: np.zeros((40, 90, 3), dtype=np.uint8))
+
+    def read_crops(paths):
+        return {
+            path.name: (
+                "1 110 ． 00" if path.name.endswith("2.png") else "110 · 00"
+            ) if path.name.startswith("digits-") else "测试结束 总允、：110．00"
+            for path in paths
+        }
+
+    monkeypatch.setattr(scoring, "windows_read", read_crops)
+    evidence = scoring.verify(folder, 110, fake_reader)
+    assert evidence["joint_frames"] == 2
+    assert evidence["score"] == 110
+    assert evidence["windows"][1]["windows_ocr_numeric_text"] == "1 110 ． 00"
+    assert evidence["windows"][1]["windows_ocr_score"] is None

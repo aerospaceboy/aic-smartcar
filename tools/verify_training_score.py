@@ -17,6 +17,7 @@ import numpy as np
 TOTAL = re.compile(r"总分[:：]([0-9]{1,4}\.[0-9]{2})(?![0-9.])")
 WINDOWS_TOTAL = re.compile(r"测试结束[,、]?总[分、]:([0-9]{1,4}\.[0-9]{2})\Z")
 DIGITS = re.compile(r"([0-9]{1,4}\.[0-9]{2})\Z")
+WINDOWS_DIGITS = re.compile(r"([0-9]{1,4})\s*[.·]\s*([0-9]{2})\Z")
 LOG_TOTAL = re.compile(r"总分:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
@@ -153,9 +154,12 @@ def verify(folder, ceiling, engine=None):
         alternate = native.get("digits-"+row["file"])
         row["windows_ocr_numeric_text"] = alternate
         if value is None and alternate and row["end_heading"]:
-            match = DIGITS.fullmatch(compact(alternate).replace("\u00b7", "."))
+            # Preserve boundaries between numeric OCR tokens. A separate
+            # leading digit may be a fragment of the adjacent score label.
+            match = WINDOWS_DIGITS.fullmatch(unicodedata.normalize("NFKC", alternate).strip())
             if match:
-                value,match_kind = match.group(1),"fixed_numeric_region"
+                value = ".".join(match.groups())
+                match_kind = "fixed_numeric_region"
         row["windows_ocr_score"] = value
         row["windows_ocr_match"] = match_kind
         coherent.update(score for score in (row["rapidocr_score"],row["windows_ocr_score"]) if score is not None)
