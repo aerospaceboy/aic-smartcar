@@ -27,16 +27,17 @@ class ParkingGrade:
 
 
 class InclineForwardDrive(ContinuousForwardDrive):
-    def __init__(self, grade):
+    def __init__(self, grade, *, terminal=False):
         super().__init__()
         self.grade = grade
+        self.terminal = terminal
         self.on_incline = False
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
         self.traction_trim = 0.0
         self.raw_incline_a = 0.0
         self.torque_relief = 0.0
-        self.trim_brake_armed = True
+        self.trim_brake_armed = self.terminal
         self.rollback = None
         self.last_chassis = None
         self.longitudinal_m = 0.0
@@ -129,7 +130,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
 
         if st.a < 0.18:
-            self.trim_brake_armed = True
+            self.trim_brake_armed = self.terminal
         if (self.trim_brake_armed and not building_motion and st.v >= -0.065
                 and st.a > 1.10 and surge > 4.55 and car.throttle >= 0.009):
             # A single low-pressure correction covers the actuator delay while
@@ -227,7 +228,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.travel_gear = gear
             self.shift_origin = (self.chassis.x, self.chassis.y)
             self.neutral_started = self.neutral_quiet = None
-            self.forward = InclineForwardDrive(self.grade)
+            terminal = gear == GearMode.DRIVE and self.index + 1 == len(self.plan)
+            self.forward = InclineForwardDrive(self.grade, terminal=terminal)
             self.motion = ParkingDrive()
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
         if control is None:
