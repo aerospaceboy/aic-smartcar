@@ -16,40 +16,12 @@ class SignalRelease18Task(SignalRelease25Task):
     scene_number = "18"
     title = "18 十字路口通行 · 灯态确认与出口净空"
     witness_type = Junction18Witness
+    front_stop_buffer_m = 1.0
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.plateau_above_since = None
         self.rear_clearance = None
         self.first_non_green_after_entry = None
-
-    def _drive(self, st, dt, v_target):
-        # A measured speed slightly above the lower-ratio plateau used to
-        # prevent the calibrated controller from even inspecting the shift.
-        # Confirm the response over multiple frames, then use the existing
-        # low-torque probe and upper-ratio confirmation.
-        near_ceiling = (self.starting and self.launch.ready and self.power.regime == "gear1"
-                        and self.frame_age <= .075 and v_target > 5.2
-                        and 4.88 <= st.v <= 5.12 and -.9 <= st.a <= .50
-                        and self.body.brake < .010)
-        if near_ceiling:
-            if self.plateau_above_since is None:
-                self.plateau_above_since = st.sim_t
-            elif st.sim_t - self.plateau_above_since >= .12:
-                self.power.regime = "gear2"
-                self.upper_confirmed = False
-        else:
-            self.plateau_above_since = None
-        command = super()._drive(st, dt, v_target)
-        if (self.starting and self.launch.ready and self.power.regime == "gear1"
-                and self.frame_age <= .075 and v_target > 5.2 and st.v >= 4.20):
-            # Meter the last part of the lower ratio so the vehicle enters
-            # the measured shift band without coasting back from an overshoot.
-            forecast = st.v + .18 * max(0.0, st.a)
-            pedal_ceiling = max(.0085, .0185 - .035 * max(0.0, forecast - 4.55))
-            command.throttle = min(command.throttle, pedal_ceiling)
-            self.ctrl.lon.thr = min(self.ctrl.lon.thr, command.throttle)
-        return command
 
     def step_with_camera(self, msg, st, dt, frames):
         output = super().step_with_camera(msg, st, dt, frames)

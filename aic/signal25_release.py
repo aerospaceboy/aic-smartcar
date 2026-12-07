@@ -19,6 +19,7 @@ from .tasks import StopTask, TaskOutput, read_speed_limit
 class SignalRelease25Task(SignalWait25Task):
     scene_number = "25"
     witness_type = HeadWitness
+    front_stop_buffer_m = FRONT_STOP_BUFFER_M
     title = "25 绿灯禁行 · 直行灯视觉复核和出口储车核验"
 
     def __init__(self, path, goal, sp, *, static, out):
@@ -308,7 +309,7 @@ class SignalRelease25Task(SignalWait25Task):
             else:
                 output = self._wait(st,dt)
         else:
-            self.target_s = stop_s-body.length/2-FRONT_STOP_BUFFER_M
+            self.target_s = stop_s-body.length/2-self.front_stop_buffer_m
             if gap is not None:
                 self.target_s = min(self.target_s,st.s+max(0.,gap-1.5))
             output = StopTask.step(self,msg,st,dt) if self.target_s > st.s and self.hold is None else self._wait(st,dt)
