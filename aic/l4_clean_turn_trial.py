@@ -34,6 +34,8 @@ RESTART_SPEED_MPS = 1.2
 RESTART_STEER_LIMIT = .35
 PRETURN_COAST_THROTTLE = .014
 PRETURN_AGE_WARNING_S = .10
+ROUTE_MIN_TARGET_MPS = 3.3
+STALL_RELAUNCH_AFTER_S = 1.5
 
 
 class FrameBacklogRecovery:
@@ -217,6 +219,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.high_speed_raw_prev = None
         self.route_driver = RouteTwoRegimeDriver() if high_speed_route and self.high_speed_trial is None else None
         self.continue_after_turn = bool(continue_after_turn)
+        self.stall_since = None
         self.last_turn_clock_s = 0.0
         self.smooth_hold_brk = 0.0
         self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive,
@@ -314,6 +317,10 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.profile is None or self.observed_index != self.turn_index or self.local is None:
             return super()._route_speed_command(section, s)
         planned = self.profile.limit_at(s)
+        if self.route_driver is not None:
+            # Baseline passed this class of bend at >= ~12 km/h. Below V_MID the validated throttle cap
+            # (THR_MID_CAP) cannot restart the car, so never plan a profile target under that floor.
+            planned = max(planned, ROUTE_MIN_TARGET_MPS)
         if self.clearance_cap < planned:
             return self.clearance_cap, "l4_measured_pose_braking_room"
         return planned, "l4_verified_turn_profile"
@@ -481,9 +488,19 @@ class L4CleanTurnTrial(ContinuousTask):
         if self.high_speed_trial is not None:
             return self._step_high_speed_trial(msg, st, local, dt, out)
         if self.route_driver is not None:
-            upcoming = self.profile.braking_preview_at(st.s, st.v)
+            upcoming = max(self.profile.braking_preview_at(st.s, st.v), ROUTE_MIN_TARGET_MPS)
             if self.clearance_cap < upcoming:
                 upcoming = self.clearance_cap
+            # A stalled car under the low-speed throttle cap restarts through the validated launch routine.
+            if st.v < .3 and out.v_target > 2.5 and car.brake < .01:
+                if self.stall_since is None:
+                    self.stall_since = st.sim_t
+                elif st.sim_t - self.stall_since >= STALL_RELAUNCH_AFTER_S:
+                    self.ctrl.lon.reset()
+                    self.stall_since = None
+                    self.route_trial["stall_relaunches"] = self.route_trial.get("stall_relaunches", 0) + 1
+            else:
+                self.stall_since = None
             thr, brk = self.route_driver.step(
                 msg, st, local, car, out,
                 upcoming_target=upcoming,
