@@ -168,6 +168,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
         shots = []
         settlement_views = []
         departure_views = []
+        startup_window = None
+        next_startup_capture = 25.0
         with monitor as esc, (attempt/"launcher.log").open("wb") as log:
             child = subprocess.Popen(child_argv(row,live=True,attempt=str(attempt),scene_root=str(scene.parent)),
                                      cwd=runtime,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -185,10 +187,19 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                         stop = "operator_escape"
                         break
                     elapsed = time.monotonic()-started
-                    if elapsed>85 and not (attempt/"handshake.json").exists() or elapsed>325:
-                        stop = "startup_watchdog" if not (attempt/"handshake.json").exists() else "wall_watchdog"
-                        break
                     handshake = attempt / "handshake.json"
+                    if (esc.client_pid and elapsed >= next_startup_capture
+                            and not handshake.exists() and startup_window is None):
+                        next_startup_capture = elapsed + 4.0
+                        name = "startup-window.png"
+                        try:
+                            if capture_client(esc.client_pid,attempt/name):
+                                startup_window = name
+                        except OSError:
+                            pass
+                    if (elapsed > 85 and not handshake.exists()) or elapsed > 325:
+                        stop = "startup_watchdog" if not handshake.exists() else "wall_watchdog"
+                        break
                     if esc.client_pid and len(departure_views) < 2 and handshake.exists():
                         age = time.time() - handshake.stat().st_mtime
                         if age >= (5., 12.)[len(departure_views)]:
@@ -217,7 +228,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                 if child.poll() is None:
                     stop_client(attempt,child,scene)
         archive_incomplete_player_log(attempt)
-        result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots,"settlement_windows":settlement_views}
+        result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots,"settlement_windows":settlement_views,"startup_window":startup_window}
         save(attempt/"execution.json",result)
         print(json.dumps(result),flush=True)
         return 130 if stop=="operator_escape" else child.returncode or int(stop is not None)
