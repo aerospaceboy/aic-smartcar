@@ -302,14 +302,19 @@ class SweptParking23:
         if final and self.state == "drive" and remaining < .75 and abs(ref[3]) < .01:
             # Use the straight's rolling energy and one bounded service stop.
             # The geometric endpoint includes a full-vehicle interior margin.
-            stopping_distance = .095 * speed + speed * speed / (2 * 1.65)
+            stopping_distance = max(0., .085 * speed + speed * speed / (2 * 2.1) - .006)
             if speed > .045 and remaining <= stopping_distance:
                 self.pedal = 0.
                 self.event("terminal_service", st)
                 return self.control(gear, brk=min(.082, .022 + .11 * speed), steer=steer)
             if speed > .12 and speed * speed / (.68) > max(0., remaining) + .035:
                 self.pedal = 0.
-                return self.control(gear, steer=steer)
+                # Preserve a controllable terminal roll when the car enters the
+                # straight carrying excess kinetic energy. The previous coast
+                # still had 0.53 m/s at 0.12 m and needed protective braking.
+                reference = math.sqrt(.28 ** 2 + .65 * max(0., remaining - .11))
+                brake = min(.036, .004 + .05 * (speed - reference)) if speed > reference else 0.
+                return self.control(gear, brk=brake, steer=steer, vtarget=reference)
         if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.04:
             if speed>.033:
                 return self.control(gear,brk=.065,steer=steer)
