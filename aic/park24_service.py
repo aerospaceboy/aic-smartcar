@@ -100,6 +100,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
 
 class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     max_lane_offset_m = 0.05
+    # Let the complete swept-route and 33 m budgets adjudicate centimetric
+    # variation of the stationary point on the incline.
+    max_early_m = 13.25
 
     def __init__(self, grade):
         super().__init__()
