@@ -258,6 +258,32 @@ class LaneChangeTurn(ContinuousTurn):
         self.change_verified = False
         self.last_destination_inside = False
 
+    def step(self,msg,st,dt):
+        from dataclasses import replace
+        from .lane_change_geometry import fit_lane_connector
+        from .parking_plan import VehicleFootprint
+        from .path_tools import PathTools
+
+        if not hasattr(self,"connector_evidence"):
+            self.connector_evidence = None
+            suitable = self.source_lane and self.destination and self.source_lane[:2] != self.destination[:2]
+            if suitable:
+                body = VehicleFootprint(msg.main_vehicle.length,msg.main_vehicle.width)
+                candidate = fit_lane_connector(st,self.goal,self.source_lane,self.destination,body,
+                                               msg.obstacles,self.markings)
+                if candidate is not None:
+                    self.path,self.connector_evidence = candidate
+                    self.tools = PathTools(self.path,smooth_window=self.sp.smooth_window)
+                    self.profile = self.pp2 = TurnGuide(self.path,self.tools,self.sp)
+                    file = self.directory/"geometry.json"
+                    observed = json.loads(file.read_bytes())
+                    observed.update(checked_lane_connector=self.connector_evidence, lane_connector_xy=self.path.pts)
+                    file.write_text(json.dumps(observed),encoding="utf8")
+        if self.connector_evidence is not None:
+            station,error,_ = self.path.project(st.x,st.y)
+            st = replace(st,s=station,e=error)
+        return super().step(msg,st,dt)
+
     @staticmethod
     def nearest_lane(lanes,xy):
         best, distance = None,math.inf
@@ -330,7 +356,7 @@ class LaneChangeTurn(ContinuousTurn):
                       destination_lane_id=self.destination[:2] if self.destination else None,
                       start_whole_body_in_lane=self.start_body_covered,entry_s_m=self.entry_s,
                       complete_s_m=self.complete_s,whole_body_destination_at_end=self.last_destination_inside,
-                      lane_change_verified=self.change_verified)
+                      lane_change_verified=self.change_verified,connector=self.connector_evidence)
         return result
 
 
