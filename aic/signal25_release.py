@@ -42,6 +42,8 @@ class SignalRelease25Task(SignalWait25Task):
         self.conflict_end = None
         self.power = NonlinearHighSpeedController(max_pedal_g2=.085)
         self.plateau_since = None
+        self.shift_probe = self.unresponsive_since = None
+        self.upper_confirmed = False
         self.last_green_release = None
         self.certified_until_s = None
 
@@ -103,7 +105,29 @@ class SignalRelease25Task(SignalWait25Task):
                 if self.power.upshift_cmd<.72:
                     self.power.upshift_cmd = min(.72,self.power.upshift_cmd+1.95*min(dt,.05))
             steer = self.ctrl.pp.steering(self.path,st.s,st.v,st.yaw)
+            # The first pulse may already have latched the higher ratio. Use
+            # the frozen 14 low-torque response probe before any second pulse.
+            if st.v > 5.55:
+                self.upper_confirmed = True
+            if self.power.regime == "gear2" and not self.upper_confirmed and st.v < 4.85 and allow:
+                if self.unresponsive_since is None:
+                    self.unresponsive_since = st.sim_t
+                elif st.sim_t - self.unresponsive_since > .22:
+                    self.power.regime = "upshift"
+                    self.power.upshift_cmd = .74
+                    self.unresponsive_since = None
+            else:
+                self.unresponsive_since = None
+            if self.power.regime == "settle" and self.power.settle_elapsed_s >= .10 and allow and st.v < 5.05:
+                if self.shift_probe is None:
+                    self.shift_probe = st.sim_t
+                if st.sim_t-self.shift_probe < .52:
+                    self.power.last_thr = min(.055,.023+.12*(st.sim_t-self.shift_probe))
+                    return VehicleControl(gear=GearMode.DRIVE,throttle=self.power.last_thr,steering=steer)
+            previous = self.power.regime
             thr,brk = self.power.step(st.v,v_target,st.a,dt,steer_abs=abs(steer),allow_upshift=allow)
+            if previous != "settle" or self.power.regime != "settle":
+                self.shift_probe = None
             return VehicleControl(gear=GearMode.DRIVE,throttle=thr if st.v<=v_target+.22 else 0.,brake=brk,steering=steer)
         return super()._drive(st,dt,v_target)
 

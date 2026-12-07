@@ -45,9 +45,9 @@ class RollingStart:
             return 0., .044 if st.v>.025 and st.a>.3 else 0.
         if st.a < .25:
             self.rising = False
-        anticipated = st.a+2.6*max(0.,st.a-self.previous_a)
+        anticipated = st.a+3.2*max(0.,st.a-self.previous_a)
         self.previous_a = st.a
-        if not self.rising and st.v<2.25 and (st.a>2.05 or anticipated>3.65) and car.throttle>=.004:
+        if not self.rising and st.v<2.25 and (st.a>.62 or anticipated>1.35) and car.throttle>=.004:
             self.rising = True
             self.damping_until = st.sim_t+.095
         if st.sim_t < self.damping_until and st.a>.25:
