@@ -47,6 +47,7 @@ class ParallelAdjustment(CheckedLeadParking):
     max_early_m = 13.0
     join_reverse_arcs = True
     max_lane_offset_m = .134
+    adjustment_lengths_m = ((3.5, 1.85),)
 
     def checked_adjustment(self, pose, footprint, accepted):
         slot = self.slot
@@ -59,15 +60,19 @@ class ParallelAdjustment(CheckedLeadParking):
         # Entry point remains subject to the original slot and obstacle checks.
         final = _axle_pose((slot.x - side*uy*offset, slot.y + side*ux*offset, yaw),
                            self.axle_offset)
-        entry = (final[0]-ux*1.85, final[1]-uy*1.85, yaw)
-        ahead = (pose[0]+3.5*math.cos(pose[2]), pose[1]+3.5*math.sin(pose[2]), pose[2])
-        lead = self.planner._straight_path(pose, ahead)
-        adjust = self.planner._straight_path(entry, final)
-        if not lead or not adjust:
-            return None
-        arcs = self.planner._solve_two_arc(ahead, entry, self.min_radius, "R", "R",
-                                          accept=lambda path: accepted(lead + path + adjust))
-        return lead + arcs + adjust if arcs else None
+        for advance, forward_seat in self.adjustment_lengths_m:
+            entry = (final[0] - ux * forward_seat, final[1] - uy * forward_seat, yaw)
+            ahead = (pose[0] + advance * math.cos(pose[2]),
+                     pose[1] + advance * math.sin(pose[2]), pose[2])
+            lead = self.planner._straight_path(pose, ahead)
+            adjust = self.planner._straight_path(entry, final)
+            if not lead or not adjust:
+                continue
+            arcs = self.planner._solve_two_arc(ahead, entry, self.min_radius, "R", "R",
+                                              accept=lambda path: accepted(lead + path + adjust))
+            if arcs:
+                return lead + arcs + adjust
+        return None
 
 
 class ParallelPastTask(MarkingPastParkTask):

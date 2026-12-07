@@ -157,6 +157,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
 
 class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     max_lane_offset_m = 0.05
+    adjustment_lengths_m = ((4.25, 0.91), (4.20, 1.05), (4.0, 1.25), (3.5, 1.85))
     # Let the complete swept-route and 33 m budgets adjudicate centimetric
     # variation of the stationary point on the incline.
     max_early_m = 13.25
