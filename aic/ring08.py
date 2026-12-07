@@ -13,13 +13,53 @@ from .signal25_start import RollingStart
 from .tasks import RingTurnTask, TaskOutput, read_speed_limit
 
 
+class RingDeparture(RollingStart):
+    """Settle on the service brake and catch the first measured clutch torque."""
+
+    def __init__(self):
+        super().__init__()
+        self.settled_since = None
+        self.releasing = False
+        self.release_pressure = 0.10
+        self.previous_speed = 0.0
+
+    def step(self, st, car, dt):
+        previous_speed, self.previous_speed = self.previous_speed, st.v
+        if self.release_pressure > 0.0:
+            if not self.releasing:
+                if car.gear != GearMode.DRIVE or abs(st.v) > 0.04:
+                    self.settled_since = None
+                elif self.settled_since is None:
+                    self.settled_since = st.sim_t
+                elif st.sim_t - self.settled_since >= 0.42:
+                    self.releasing = True
+            if self.releasing:
+                self.release_pressure = max(0.0, self.release_pressure - 0.18 * min(dt, 0.05))
+            return 0.0, self.release_pressure
+        if self.breakaway is None and car.throttle >= 0.003 and previous_speed > 0.004 and st.v > 0.008 and st.a > 0.14:
+            self.breakaway = st.sim_t
+            self.pedal = 0.0
+        throttle, brake = super().step(st, car, dt)
+        if self.breakaway is not None and st.sim_t - self.breakaway < 0.22 and st.a > 0.14:
+            return 0.0, 0.083
+        if st.v < 2.25:
+            if st.a > 0.75 or (car.brake > 0.035 and st.a > 0.45):
+                self.pedal = min(self.pedal, 0.0055)
+                return 0.0, 0.064 if st.v < 1.35 else 0.045
+            if brake > 0.0:
+                return 0.0, min(0.065, 1.30 * brake)
+            self.pedal = min(self.pedal, car.throttle + 0.0007)
+            throttle = min(throttle, self.pedal)
+        return throttle, brake
+
+
 class MeasuredRingTurn(RingTurnTask):
     def __init__(self, path, goal, sp, *, static, directory):
         super().__init__(path, goal, sp)
         self.profile = RingSpeedProfile(path, self.tools, sp)
         road = RoadObservations(static, self.key)
         self.markings = MarkingClearance(road.lines)
-        self.start = RollingStart()
+        self.start = RingDeparture()
         self.power = NonlinearHighSpeedController(max_pedal_g2=0.053)
         self.clock_floor = self.plateau_since = self.shift_probe = self.unresponsive_since = None
         self.upper_confirmed = False
@@ -150,6 +190,10 @@ class MeasuredRingTurn(RingTurnTask):
             boundary_cap = 0.0
         target = min(self.profile.target(st.s, st.v), self.ctrl.taper_speed(st.d_goal), traffic_cap, boundary_cap)
         steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
+        if not self.start.ready:
+            steering_limit = min(1.0, 0.28 + 0.19 * max(0.0, st.v))
+            steer = max(-steering_limit, min(steering_limit, steer))
+            self.pp2.prev_steer = steer
         throttle, brake = self.longitudinal(st, car, dt, target, steer, frame_age)
         command = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steer)
         self.min_margin = min(self.min_margin, margin)
@@ -158,7 +202,8 @@ class MeasuredRingTurn(RingTurnTask):
                    length=car.length, width=car.width, margin=margin, predicted_margin=predicted, target=target,
                    phase=self.power.regime if self.start.ready else "breakaway", frame_age=frame_age,
                    throttle=throttle, brake=brake, steer=steer, throttle_feedback=car.throttle,
-                   brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants)
+                   brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants,
+                   utc_epoch_s=time.time(), velocity_xyz=[msg.pose_gnss.vel_x, msg.pose_gnss.vel_y, msg.pose_gnss.vel_z])
         self.trace.write(json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n")
         return TaskOutput(command, v_target=target, speed_limit=self.speed_limit,
                           note=f"{row['phase']} marking={margin:.3f} age={frame_age:.3f}")

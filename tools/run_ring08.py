@@ -177,6 +177,7 @@ def main():
         monitor = scene_escape_monitor(TrainingEscape,foreground_process_reader())
         stop = None
         shots = []
+        departure_views = []
         with monitor as esc, (attempt/"launcher.log").open("wb") as log:
             child = subprocess.Popen(child_argv(row,live=True,attempt=str(attempt),scene_root=str(scene.parent)),
                                      cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -194,6 +195,18 @@ def main():
                     if elapsed>75 and not (attempt/"handshake.json").exists() or elapsed>325:
                         stop = "startup_or_wall_watchdog"
                         break
+                    handshake = attempt / "handshake.json"
+                    if esc.client_pid and len(departure_views) < 2 and handshake.exists():
+                        age = time.time() - handshake.stat().st_mtime
+                        if age >= (5., 12.)[len(departure_views)]:
+                            name = f"departure-window-{len(departure_views)+1}.png"
+                            try:
+                                ok = capture_client(esc.client_pid, attempt / name)
+                            except OSError:
+                                ok = False
+                            departure_views.append({"file": name if ok else None, "elapsed_from_handshake_s": age,
+                                                    "utc_epoch_s": time.time()})
+                            save(attempt / "departure-windows.json", departure_views)
                     stream = next(attempt.glob("runs/*/stream_end.json"),None)
                     if stream and esc.client_pid:
                         ended = ended or time.monotonic()

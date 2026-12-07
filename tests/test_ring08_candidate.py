@@ -23,3 +23,22 @@ def test_speed_plan_brakes_before_a_bend_and_arrival():
     assert profile.target(22, 5) < profile.target(14, 5)
     assert profile.target(path.length - .1, 5) <= 1.21
     assert np.all(profile.cap[:-1] ** 2 - profile.cap[1:] ** 2 <= 2.4 * np.diff(profile.station) + 1e-8)
+
+
+def test_ring_departure_absorbs_the_first_clutch_surge_before_pedal_reapplication():
+    from metacar import GearMode
+    from aic.ring08 import RingDeparture
+
+    departure = RingDeparture()
+    car = SimpleNamespace(gear=GearMode.DRIVE, throttle=0.006, brake=0)
+    pose = SimpleNamespace(sim_t=0.0, x=0, y=0, yaw=0, a=0.0, v=0.0)
+    assert departure.step(pose, car, 1 / 30) == (0, 0.1)
+    for frame in range(1, 40):
+        pose.sim_t = frame / 30
+        departure.step(pose, car, 1 / 30)
+    pose.v, pose.a = 0.006, 0.12
+    departure.step(pose, car, 1 / 30)
+    pose.sim_t += 1 / 30
+    pose.v, pose.a = 0.014, 0.24
+    throttle, brake = departure.step(pose, car, 1 / 30)
+    assert throttle == 0 and brake > 0.06
