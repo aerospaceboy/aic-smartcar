@@ -2859,7 +2859,7 @@
   "autonomous_training": {
     "phase": "basic_individual_optimization",
     "supervisor_branch": "codex/aic-autonomous",
-    "supervisor_checkpoint": "f3aea02",
+    "supervisor_checkpoint": "dd612bb",
     "ordered_ids": [
       "01",
       "02",
@@ -2922,13 +2922,13 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "16",
+    "active_scene": "11",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "11",
+    "next_ready_scene": "13",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",
@@ -2938,6 +2938,11 @@
       "204802"
     ],
     "replay27_evidence": "docs/EXIT27_VALIDATION.md",
-    "slope16_candidate": "d1af663"
+    "slope16_candidate": "d1af663",
+    "slope16_platform_stable_tag": "train-16-service-stable-210-210110",
+    "slope16_revision": "0274972b9f4c1bf938556d20ec0f15c63f0109a1",
+    "slope16_hold_evidence_pending": true,
+    "slope16_evidence": "docs/SLOPE16_VALIDATION.md",
+    "lane11_candidate": "0484f8b"
   }
 }
