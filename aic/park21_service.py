@@ -111,7 +111,6 @@ class ContinuousForwardDrive:
 
 class SmoothVerticalManeuver(CheckedLeadParking):
     confirm_cusp_park = True
-    shift_brake = 0.095
 
     def __init__(self):
         super().__init__()
@@ -120,7 +119,7 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         self.feedback = None
         self.frame_dt = 1.0/30
         self.gear_quiet_at = None
-        self.release_pressure = self.shift_brake
+        self.settled_since = None
 
     def step(self,msg,st,dt,goal):
         self.feedback = msg.main_vehicle
@@ -139,29 +138,41 @@ class SmoothVerticalManeuver(CheckedLeadParking):
                 command.brake = clip(0.018 + 0.042*abs(st.v),0.022,0.064)
         return command,done
 
+    def _pause_before_search(self, msg, st):
+        # Match the confirmed resting start of the irregular-slot candidate.
+        # Wait out wheel oscillation before planning or releasing the P lock.
+        if abs(st.v) > 0.008 or abs(st.a) > 0.065:
+            self.settled_since = None
+        elif self.settled_since is None:
+            self.settled_since = st.sim_t
+        if self.settled_since is not None and st.sim_t - self.settled_since >= 0.48:
+            self.stationary["parking_lock_quiet_s"] = st.sim_t - self.settled_since
+            return False
+        if st.sim_t - self.stationary["brake_start_s"] > 5.0:
+            self.failure = "预对齐停位的 P 挡静止回执不稳定"
+        return True
+
     def _gear_interlock(self, gear, observed, speed, dt):
         previous = self.requested_gear
         control = super()._gear_interlock(gear, observed, speed, dt)
         if control is not None:
             self.gear_quiet_at = None
-            self.release_pressure = self.shift_brake
-            if speed < 0.09 and self.feedback.throttle <= 0.005:
-                control.brake = self.shift_brake
+            if speed <= 0.030 and self.feedback.throttle <= 0.002:
+                # At confirmed rest, leave the P lock with zero propulsion.
+                # D/R brake is used whenever the chassis starts to roll.
+                control.brake = 0.0
+            else:
+                control.gear = observed
             return control
 
         now = time.monotonic()
         if self.gear_quiet_at is None or previous != gear:
             self.gear_quiet_at = now
-        if now - self.gear_quiet_at < 0.16:
-            return VehicleControl(gear=gear, brake=self.release_pressure)
-        # After the gear is acknowledged, do not release the whole stationary
-        # brake in one physics tick. Start propulsion only after the release.
-        if self.release_pressure > 0.0:
-            if speed > 0.09:
-                self.release_pressure = self.shift_brake
-                return VehicleControl(gear=gear, brake=self.release_pressure)
-            self.release_pressure = max(0.0, self.release_pressure - 0.13 * dt)
-            return VehicleControl(gear=gear, brake=self.release_pressure)
+        if now - self.gear_quiet_at < 0.20:
+            if speed > 0.045:
+                self.gear_quiet_at = now
+                return VehicleControl(gear=gear, brake=0.062)
+            return VehicleControl(gear=gear)
         return None
 
     def _track(self,st,segment,pose):
