@@ -758,3 +758,49 @@ class RouteTwoRegimeDriver:
         if brk > 0.0:
             return 0.0, brk
         return thr, 0.0
+
+
+class ContinuousEchoFreshness:
+    """Causality-based clock drift anchor from echoed step changes in throttle or brake."""
+
+    def __init__(self):
+        self.last_cmd_thr = 0.0
+        self.last_cmd_brk = 0.0
+        self.pending_thr = None
+        self.pending_brk = None
+
+    def record(self, control, car, sim_t: float, sent_at: float) -> None:
+        from metacar import GearMode
+
+        if control.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE:
+            self.pending_thr = None
+            self.pending_brk = None
+            return
+        thr = float(control.throttle)
+        brk = float(control.brake)
+        if abs(thr - float(car.throttle)) >= 0.024 and abs(thr - self.last_cmd_thr) >= 0.018:
+            self.pending_thr = (sim_t, sent_at, thr)
+        if abs(brk - float(car.brake)) >= 0.024 and abs(brk - self.last_cmd_brk) >= 0.018:
+            self.pending_brk = (sim_t, sent_at, brk)
+        self.last_cmd_thr = thr
+        self.last_cmd_brk = brk
+
+    def confirmed_send_time(self, car, sim_t: float, now: float) -> float | None:
+        from metacar import GearMode
+
+        best = None
+        if self.pending_thr is not None:
+            p_sim, sent_at, target = self.pending_thr
+            if not (0.0 <= now - sent_at <= 0.085):
+                self.pending_thr = None
+            elif sim_t > p_sim and car.gear == GearMode.DRIVE and abs(float(car.throttle) - target) <= 0.004:
+                self.pending_thr = None
+                best = sent_at
+        if self.pending_brk is not None:
+            p_sim, sent_at, target = self.pending_brk
+            if not (0.0 <= now - sent_at <= 0.085):
+                self.pending_brk = None
+            elif sim_t > p_sim and car.gear == GearMode.DRIVE and abs(float(car.brake) - target) <= 0.004:
+                self.pending_brk = None
+                best = sent_at if best is None else max(best, sent_at)
+        return best

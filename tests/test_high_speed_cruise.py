@@ -187,3 +187,16 @@ def test_route_two_regime_driver_gates_upshift_on_curvature_and_brakes_smoothly(
     msg.scene_status.used_time = 12.0
     thr_b, brk_b = drv.step(msg, st_fast, local, car, out, upcoming_target=4.5, geometry=curved_geom, dt=1 / 30)
     assert thr_b == 0.0 and 0.0 < brk_b <= 0.068
+
+
+def test_continuous_echo_freshness_anchors_clock_drift_only_on_causal_echo():
+    from metacar import GearMode
+    from aic.high_speed_cruise import ContinuousEchoFreshness
+
+    ef = ContinuousEchoFreshness()
+    ef.record(N(gear=GearMode.DRIVE, throttle=0.085, brake=0.0), N(gear=GearMode.DRIVE, throttle=0.022, brake=0.0), 100.0, 200.0)
+    assert ef.confirmed_send_time(N(gear=GearMode.DRIVE, throttle=0.022, brake=0.0), 100.033, 200.035) is None
+    assert ef.confirmed_send_time(N(gear=GearMode.DRIVE, throttle=0.085, brake=0.0), 100.033, 200.035) == 200.0
+    # Stale echo (>85ms) is rejected
+    ef.record(N(gear=GearMode.DRIVE, throttle=0.0, brake=0.068), N(gear=GearMode.DRIVE, throttle=0.0, brake=0.0), 101.0, 201.0)
+    assert ef.confirmed_send_time(N(gear=GearMode.DRIVE, throttle=0.0, brake=0.068), 101.033, 201.120) is None

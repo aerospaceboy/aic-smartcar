@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
-from .high_speed_cruise import HighSpeedCruiseTrial, RouteTwoRegimeDriver, high_speed_straight_reserve
+from .high_speed_cruise import ContinuousEchoFreshness, HighSpeedCruiseTrial, RouteTwoRegimeDriver, high_speed_straight_reserve
 from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
@@ -218,6 +218,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.high_speed_trial = HighSpeedCruiseTrial.from_spec(high_speed_trial) if high_speed_trial else None
         self.high_speed_raw_prev = None
         self.route_driver = RouteTwoRegimeDriver() if high_speed_route and self.high_speed_trial is None else None
+        self.echo_freshness = ContinuousEchoFreshness() if self.route_driver is not None else None
         self.continue_after_turn = bool(continue_after_turn)
         self.stall_since = None
         self.last_turn_clock_s = 0.0
@@ -361,6 +362,13 @@ class L4CleanTurnTrial(ContinuousTask):
             if self.stop_reason == "turn_sdk_frame_stale":
                 self.stop_reason = None
                 self.route_trial["late_frame_latch_released_by_brake_feedback"] = round(st.sim_t, 3)
+        if getattr(self, "echo_freshness", None) is not None and index == self.turn_index:
+            echo_sent = self.echo_freshness.confirmed_send_time(car, st.sim_t, now)
+            if echo_sent is not None and self.stop_reason in (None, "turn_sdk_frame_stale"):
+                self.frame_backlog.bound_with_fresh_feedback(st.sim_t, echo_sent)
+                self.route_trial["echo_freshness_updates"] = self.route_trial.get("echo_freshness_updates", 0) + 1
+                if self.stop_reason == "turn_sdk_frame_stale":
+                    self.stop_reason = None
         if self.preturn_freshness is not None:
             sent_at = self.preturn_freshness.confirmed_send_time(car, st.sim_t, now)
             if sent_at is not None and index is not None and index < self.turn_index:
@@ -785,6 +793,8 @@ class L4CleanTurnTrial(ContinuousTask):
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.backlog_brake_feedback.record_command(
             control, car, sim_t, sent_at, backlog_braking=self.backlog_recovery.since is not None)
+        if getattr(self, "echo_freshness", None) is not None:
+            self.echo_freshness.record(control, car, sim_t, sent_at)
         if self.preturn_freshness is not None and self.observed_index is not None and self.observed_index < self.turn_index:
             self.preturn_freshness.record(control, car, sim_t, sent_at, probe=self.preturn_coast)
 
@@ -855,7 +865,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
         # Old speed samples are not a basis for shifting gears or resuming.
         gear = msg.main_vehicle.gear
-        return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=.13), note="遥测积压，保持当前档位安全制动")
+        stale_brk = .068 if getattr(self, "route_driver", None) is not None else .13
+        return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=stale_brk), note="遥测积压，保持当前档位安全制动")
 
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.
