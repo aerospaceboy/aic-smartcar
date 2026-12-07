@@ -34,9 +34,6 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
         self.traction_trim = 0.0
-        self.previous_raw = 0.0
-        self.damping_until = -math.inf
-        self.rise_armed = True
         self.rollback = None
         self.reverse_start = None
         self.hill_start = None
@@ -67,25 +64,25 @@ class InclineForwardDrive(ContinuousForwardDrive):
         dt = min(0.055, dt)
         # The feedforward provides the torque needed just to stay in motion.
         # Feedback corrects the grade model without repeatedly dropping the clutch.
-        holding = 0.004 + 9.81 * grade / 151.0
+        holding = 0.0038 + 9.81 * grade / 181.0
         if not self.on_incline:
             self.on_incline = True
             self.engaged = self.feedback_confirmed = True
-            self.pedal = max(car.throttle, holding - 0.0015) if st.v < 0.17 else car.throttle
+            self.pedal = max(car.throttle, holding) if st.v < 0.17 else car.throttle
             self.filtered_incline_a = st.a
             self.filtered_incline_v = st.v
         if self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
-            self.hill_pressure = clip(car.brake, 0.12, 0.17)
+            self.hill_pressure = car.brake
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Stationary hill hold only. Establish uphill torque before releasing
             # service pressure, then return to exclusive pedal commands.
-            torque = clip(holding + 0.0008, 0.0, 0.021)
+            torque = clip(holding + 0.0025, 0.0, 0.0170)
             if car.throttle >= torque - 0.001:
                 if self.hill_torque_since is None:
                     self.hill_torque_since = st.sim_t
                 if st.sim_t - self.hill_torque_since >= 0.15:
-                    self.hill_pressure = max(0.0, self.hill_pressure - 0.46 * dt)
+                    self.hill_pressure = max(0.0, self.hill_pressure - 0.24 * dt)
             else:
                 self.hill_torque_since = None
             if st.sim_t - self.hill_start >= 0.95 and self.hill_pressure > 0.0:
@@ -93,24 +90,13 @@ class InclineForwardDrive(ContinuousForwardDrive):
                 return 0.0, 0.12
             self.pedal = torque
             return torque, self.hill_pressure
-        growth = max(0.0, st.a - self.previous_raw)
-        self.previous_raw = st.a
-        if st.a < 0.20:
-            self.rise_armed = True
-        if (self.rise_armed and car.throttle >= 0.008 and 0.17 < st.v < 1.55
-                and st.a > 0.55 and st.a + 1.9 * growth > 2.60):
-            self.rise_armed = False
-            self.damping_until = st.sim_t + 0.115
-        if st.sim_t < self.damping_until and st.v > 0.17 and st.a > 0.14:
-            pressure = clip(0.020 + 0.005 * (st.a + growth), 0.020, 0.039)
-            return 0.0, pressure
-
         self.filtered_incline_a += (1.0 - math.exp(-dt / 0.24)) * (st.a - self.filtered_incline_a)
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
-        demand = clip(holding + 0.0052 * velocity_error + self.traction_trim, 0.0, 0.022)
-        self.pedal += clip(demand - self.pedal, -0.022 * dt, 0.012 * dt)
+        torque_ceiling = min(0.0175, 0.0105 + 0.027 * grade)
+        demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
+        self.pedal += clip(demand - self.pedal, -0.017 * dt, 0.009 * dt)
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
