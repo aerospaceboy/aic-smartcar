@@ -140,8 +140,16 @@ def scene_escape_monitor(base, foreground_pid):
 def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
-    from unified_regression_queue import (TrainingEscape,archive_incomplete_player_log,child_argv,
+    from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
                                           idle_ports,save,scene_manifest,scene_registry,stop_client)
+    child_code = CHILD.replace("from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES",
+                               "from aic import continuous\nCONTINUOUS_KEYS = continuous.CONTINUOUS_KEYS\n"
+                               "CONTINUOUS_PARK_AUDIT_SCENES = getattr(continuous, 'CONTINUOUS_PARK_AUDIT_SCENES', {})")
+
+    def child_argv(row, **config):
+        payload = {"argv":row["argv"],"task":row["task"],**config}
+        return [sys.executable,"-I","-B","-X","utf8","-c",child_code,json.dumps(payload,ensure_ascii=False)]
+
     task = argv[argv.index("--task") + 1] if "--task" in argv else scene_key
     row = {"scene":scene_key,"task":task,"argv":argv}
     env = {k:v for k,v in os.environ.items() if not k.startswith("AIC_")}
