@@ -140,10 +140,12 @@ class ForwardEnvelope:
         body = SimpleNamespace(length=self.line_car.length + distance, width=self.line_car.width)
         return self._clear_lines(center, body)
 
-    def approach_speed_cap(self, st, upper):
+    def approach_speed_cap(self, st, upper, *, decel_mps2=1.0, reaction_s=.40):
         """Reserve room for ordinary braking from the measured pose."""
+        denom = 2.0 * max(.25, float(decel_mps2))
+        react = max(.10, float(reaction_s))
         def room(speed):
-            return self.straight_sweep_clear(st, .40 * speed + speed**2 / 2.0)
+            return self.straight_sweep_clear(st, react * speed + speed**2 / denom)
 
         if room(upper):
             return upper

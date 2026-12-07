@@ -592,3 +592,103 @@ class HighSpeedCruiseTrial:
             return 0.0, self.command_brk
 
         return None
+
+
+class RouteTwoRegimeDriver:
+    """Route-integrated two-regime high-speed longitudinal driver for L4 continuous turns.
+
+    Enforces curvature/corridor/preview gating before initiating Gear-1 -> Gear-2
+    upshifts, tracks spatial speed caps smoothly in Gear 2, and uses <=0.068
+    service braking ahead of bends to avoid -5 m/s^2 braking exceedances.
+    """
+
+    def __init__(self):
+        self.controller = NonlinearHighSpeedController(pulse_smoothing=True)
+        self.brk_cmd = 0.0
+        self.upshift_entries = 0
+        self.gear2_frames = 0
+        self.comfort_over_5_frames = 0
+        self.raw_a_min = 0.0
+        self.raw_a_max = 0.0
+        self.exceedances = []
+        self._prev_clock_v = None
+
+    def sync_low(self, v_mps: float) -> None:
+        if v_mps < 4.82:
+            self.controller.reset()
+        self.brk_cmd = 0.0
+
+    def summary_dict(self) -> dict:
+        return {
+            "regime": self.controller.regime,
+            "upshift_entries": self.upshift_entries,
+            "gear2_frames": self.gear2_frames,
+            "comfort_over_5_frames": self.comfort_over_5_frames,
+            "raw_a_range_mps2": [round(self.raw_a_min, 3), round(self.raw_a_max, 3)],
+            "exceedances": self.exceedances,
+        }
+
+    def step(self, msg, st, local, car, out, *, upcoming_target: float, geometry, dt: float) -> tuple[float, float]:
+        from metacar import GearMode
+
+        clock = float(msg.scene_status.used_time)
+        old = self._prev_clock_v
+        self._prev_clock_v = (clock, st.v)
+        raw_dt = clock - old[0] if old is not None and clock > old[0] else dt
+        raw_a = (st.v - old[1]) / raw_dt if old is not None and raw_dt > 0.0 else st.a
+
+        self.raw_a_min = min(self.raw_a_min, raw_a)
+        self.raw_a_max = max(self.raw_a_max, raw_a)
+        if abs(raw_a) > COMFORT_ACCEL_LIMIT_MPS2:
+            self.comfort_over_5_frames += 1
+            if len(self.exceedances) < 60:
+                self.exceedances.append({
+                    "sim_t": round(clock, 3),
+                    "s_m": round(st.s, 2),
+                    "v_kmh": round(st.v * 3.6, 2),
+                    "raw_a_mps2": round(raw_a, 3),
+                    "regime": self.controller.regime,
+                })
+
+        if out.vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or out.gap is not None:
+            self.sync_low(st.v)
+            return out.vc.throttle, out.vc.brake
+
+        eff_target = min(float(out.v_target), float(upcoming_target))
+        dt_c = min(0.05, max(1e-3, float(raw_dt)))
+
+        # Curve approach / speed reduction when current speed exceeds previewed target
+        if st.v > eff_target + 0.24:
+            if st.v < 4.66:
+                self.controller.regime = "gear1"
+                self.controller.i_trim = 0.0
+            a_req = min(3.3, 0.38 + 1.45 * (st.v - eff_target))
+            brk_des = min(0.068, a_req / 50.0)
+            self.brk_cmd = min(brk_des, max(0.012, self.brk_cmd + 0.22 * dt_c))
+            return 0.0, max(out.vc.brake, self.brk_cmd)
+
+        self.brk_cmd = max(0.0, self.brk_cmd - 0.35 * dt_c)
+        upshift_safe = (
+            car.brake < 0.01
+            and out.vc.brake == 0.0
+            and eff_target >= 5.55
+            and upcoming_target >= 5.45
+            and abs(local.e) <= 0.18
+            and geometry.max_curvature_ahead(local.s, 13.0) <= 0.013
+        )
+
+        prev_regime = self.controller.regime
+        if prev_regime == "gear1" and not upshift_safe:
+            # Stay safely in normal Gear-1 controller on bends or narrow margins
+            return min(0.034, out.vc.throttle), out.vc.brake
+        if prev_regime == "upshift" and not upshift_safe and st.v < 4.90:
+            self.controller.regime = "gear1"
+            self.controller.upshift_cmd = 0.034
+            return min(0.034, out.vc.throttle), out.vc.brake
+
+        thr, brk = self.controller.step(st.v, eff_target, raw_a, dt_c)
+        if prev_regime != "upshift" and self.controller.regime == "upshift":
+            self.upshift_entries += 1
+        if self.controller.regime == "gear2":
+            self.gear2_frames += 1
+        return thr, max(out.vc.brake, brk)

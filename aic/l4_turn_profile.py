@@ -25,7 +25,7 @@ TRACKING_CENTER_SHIFT_M = .20
 
 class L4TurnProfile:
     def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed, *,
-                 straight_ceiling=PLANNED_VELOCITY_MPS):
+                 straight_ceiling=PLANNED_VELOCITY_MPS, high_speed_route=False):
         _, raw_path, start, end = section
         self.start, self.end = start, end
         count = max(1, math.ceil((end - start) / SPACING_M))
@@ -59,7 +59,9 @@ class L4TurnProfile:
         self.intervals = self._excluded_intervals(self.station, self.guarded)
         baseline_caps = [baseline_speed(s) for s in self.station]
         self.straight_ceiling = straight_ceiling
-        self.speed = self._speed_envelope(params, baseline_caps, state, straight_ceiling=straight_ceiling)
+        self.high_speed_route = bool(high_speed_route)
+        self.speed = self._speed_envelope(params, baseline_caps, state, straight_ceiling=straight_ceiling,
+                                          high_speed_route=self.high_speed_route)
         predicted_time = self.travel_time(self.cumulative, self.speed)
         if not math.isfinite(predicted_time):
             raise ValueError("The route has no finite speed through a checked interval")
@@ -116,21 +118,31 @@ class L4TurnProfile:
             result.append([round(float(stations[a]), 3), round(float(stations[b]), 3)])
         return result
 
-    def _speed_envelope(self, params, baseline_caps, state, *, straight_ceiling=PLANNED_VELOCITY_MPS):
+    def _speed_envelope(self, params, baseline_caps, state, *, straight_ceiling=PLANNED_VELOCITY_MPS,
+                        high_speed_route=False):
         squares = []
         curvature = np.array([max(abs(self.geometry.curvature_at(local, w))
                                   for w in (1.35, params.smooth_window, 3.6)) if guarded else math.inf
                               for local, guarded in zip(self.cumulative, self.guarded)])
-        straight = self.guarded & (curvature <= .005)
+        straight = self.guarded & (curvature <= (.006 if high_speed_route else .005))
         ds = np.diff(self.cumulative)
         clearance_from_bend = distance_transform_edt(straight) * float(np.median(ds))
-        ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)
+        if high_speed_route:
+            gentle_cap = min(straight_ceiling, 7.60)
+            base_cap = np.where(curvature <= .020, gentle_cap, PLANNED_VELOCITY_MPS)
+            ceilings = np.where(clearance_from_bend >= 5., straight_ceiling, base_cap)
+            comfort_lat = min(params.a_lat_max, 1.28)
+            a_dec_plan = max(params.a_dec, 1.85)
+        else:
+            ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)
+            comfort_lat = min(params.a_lat_max, COMFORT_LATERAL_MPS2)
+            a_dec_plan = params.a_dec
         comfort = ceilings**2
         for i, (baseline, local, guarded) in enumerate(zip(baseline_caps, self.cumulative, self.guarded)):
             if guarded:
                 curve = max(1e-9, curvature[i])
                 cap = min(ceilings[i], math.sqrt(params.a_lat_max / curve))
-                comfort[i] = min(comfort[i], min(params.a_lat_max, COMFORT_LATERAL_MPS2) / curve)
+                comfort[i] = min(comfort[i], comfort_lat / curve)
                 pose = self.guard.route_pose(self.path, state, local)
                 limit = self._swept_stop_cap(pose, cap)**2
             else:
@@ -138,7 +150,8 @@ class L4TurnProfile:
             squares.append(limit)
         # Reserve distance for speed tracking before curvature builds up. Only
         # use preview within the same continuously verified stretch of route.
-        preview_s = np.minimum(self.cumulative[-1], self.cumulative + PLANNED_VELOCITY_MPS * TURN_SPEED_RESPONSE_S)
+        preview_v = max(PLANNED_VELOCITY_MPS, 6.8) if high_speed_route else PLANNED_VELOCITY_MPS
+        preview_s = np.minimum(self.cumulative[-1], self.cumulative + preview_v * TURN_SPEED_RESPONSE_S)
         next_index = np.searchsorted(self.cumulative, preview_s)
         verified_run = np.cumsum(~self.guarded)
         preview_allowed = self.guarded & (verified_run == verified_run[next_index])
@@ -148,7 +161,7 @@ class L4TurnProfile:
         for i, distance in enumerate(ds, 1):
             squares[i] = min(squares[i], squares[i - 1] + 2 * params.a_lim * distance)
         for i in range(len(ds) - 1, -1, -1):
-            squares[i] = min(squares[i], squares[i + 1] + 2 * params.a_dec * ds[i])
+            squares[i] = min(squares[i], squares[i + 1] + 2 * a_dec_plan * ds[i])
         return np.sqrt(squares)
 
     def _swept_stop_cap(self, pose, cap):
@@ -176,7 +189,8 @@ class L4TurnProfile:
         return float(np.interp(station, self.station, self.speed))
 
     def braking_preview_at(self, station, speed):
-        end = min(self.end, station + .85 * speed)
+        horizon = 1.15 if getattr(self, "high_speed_route", False) else .85
+        end = min(self.end, station + horizon * speed)
         first = int(np.searchsorted(self.station, station, side="right")) - 1
         last = int(np.searchsorted(self.station, end))
         if not np.all(self.guarded[first:last + 1]):

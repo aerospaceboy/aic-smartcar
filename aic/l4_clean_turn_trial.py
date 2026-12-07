@@ -12,7 +12,7 @@ from .continuous import _GOAL_TOL, ContinuousTask
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .drive_history_trial import DriveHistoryTrial
-from .high_speed_cruise import HighSpeedCruiseTrial, high_speed_straight_reserve
+from .high_speed_cruise import HighSpeedCruiseTrial, RouteTwoRegimeDriver, high_speed_straight_reserve
 from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
@@ -210,11 +210,15 @@ class L4CleanTurnTrial(ContinuousTask):
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
                  probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
                  probe_straight_coast=False, calibrate_high_drive=False, probe_drive_transition=False,
-                 high_speed_trial=""):
+                 high_speed_trial="", high_speed_route=False, continue_after_turn=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
         self.high_speed_trial = HighSpeedCruiseTrial.from_spec(high_speed_trial) if high_speed_trial else None
         self.high_speed_raw_prev = None
+        self.route_driver = RouteTwoRegimeDriver() if high_speed_route and self.high_speed_trial is None else None
+        self.continue_after_turn = bool(continue_after_turn)
+        self.last_turn_clock_s = 0.0
+        self.smooth_hold_brk = 0.0
         self.drive_calibration = (StraightDriveCalibration(extended=calibrate_high_drive,
                                                             transition=probe_drive_transition)
                                   if (calibrate_straight_drive or calibrate_high_drive or probe_drive_transition)
@@ -291,9 +295,12 @@ class L4CleanTurnTrial(ContinuousTask):
             if self.high_speed_trial is not None:
                 ceiling = self.high_speed_trial.ceiling_mps
             else:
-                ceiling = STRAIGHT_TRIAL_VELOCITY_MPS if straight_speed_trial else PLANNED_VELOCITY_MPS
+                ceiling = (STRAIGHT_TRIAL_VELOCITY_MPS
+                           if (straight_speed_trial or self.route_driver is not None)
+                           else PLANNED_VELOCITY_MPS)
             self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0],
-                                         straight_ceiling=ceiling)
+                                         straight_ceiling=ceiling,
+                                         high_speed_route=self.route_driver is not None)
         except ValueError as exc:
             self.route_trial["refusal"] = str(exc)
         else:
@@ -322,7 +329,12 @@ class L4CleanTurnTrial(ContinuousTask):
             self.park_since = st.sim_t
         stable = self.park_since is not None and st.sim_t - self.park_since >= .30
         gear = car.gear if car.gear in (GearMode.DRIVE, GearMode.REVERSE, GearMode.PARKING) else GearMode.DRIVE
-        control = (VehicleControl(gear=gear, throttle=0., brake=.13)
+        if getattr(self, "route_driver", None) is not None and self.stop_reason == "turn_completed_checkpoint_observed":
+            self.smooth_hold_brk = min(.065, max(.018, getattr(self, "smooth_hold_brk", 0.) + .006))
+            hold_brk = self.smooth_hold_brk
+        else:
+            hold_brk = .13
+        control = (VehicleControl(gear=gear, throttle=0., brake=hold_brk)
                    if abs(st.v) >= .06 else VehicleControl(gear=GearMode.PARKING))
         self.route_trial["state"] = self.stop_reason
         # A local research stop never claims an SDK settlement or a score.
@@ -358,9 +370,19 @@ class L4CleanTurnTrial(ContinuousTask):
             return self._brake_stale_frame(msg, st, age)
         if self.stop_reason:
             return self._hold(msg, st, self.stop_reason)
+        if index == self.turn_index:
+            self.last_turn_clock_s = float(msg.scene_status.used_time)
         if index is not None and index > self.turn_index:
-            return self._hold(msg, st, "turn_completed_checkpoint_observed"
-                              if self.turn_index in self.elements_completed else "turn_transition_without_checkpoint")
+            self.route_trial.setdefault("turn_checkpoint_completion", {
+                "completed": self.turn_index in self.elements_completed,
+                "sim_t": round(st.sim_t, 3),
+                "s_m": round(st.s, 3),
+                "turn_used_time_s": round(self.last_turn_clock_s, 3),
+                "route_driver": self.route_driver.summary_dict() if self.route_driver is not None else None,
+            })
+            if not self.continue_after_turn or self.turn_index not in self.elements_completed:
+                return self._hold(msg, st, "turn_completed_checkpoint_observed"
+                                  if self.turn_index in self.elements_completed else "turn_transition_without_checkpoint")
         if index != self.turn_index:
             out = super().step(msg, st, dt)
             if (self.preturn_freshness is not None and index is not None and index < self.turn_index
@@ -382,12 +404,15 @@ class L4CleanTurnTrial(ContinuousTask):
             return self._hold(msg, st, "turn_pose_unavailable")
         guarded = self.profile.is_guarded_ahead(st)
         ceiling = self.profile.straight_ceiling if guarded else PLANNED_VELOCITY_MPS
-        if st.v > ceiling + .20:
+        overspeed_tol = .90 if self.route_driver is not None else .20
+        if st.v > ceiling + overspeed_tol:
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
         if (not guarded and self.guard_pause is None and self.backlog_recovery.since is None
                 and self.restart_progress is None):
             self.trim = 0.
+            if self.route_driver is not None:
+                self.route_driver.sync_low(st.v)
             return super().step(msg, st, dt)
         self.local = self.profile.state_on_profile(st) if guarded else None
         # Check a longer swept stopping corridor during a Park-to-Drive restart.
@@ -396,7 +421,11 @@ class L4CleanTurnTrial(ContinuousTask):
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
-            self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
+            if self.route_driver is not None:
+                self.clearance_cap = self.profile.guard.approach_speed_cap(
+                    self.local, self.profile.limit_at(st.s), decel_mps2=1.85, reaction_s=.28)
+            else:
+                self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
         self.frame_age_s = age
@@ -451,6 +480,26 @@ class L4CleanTurnTrial(ContinuousTask):
                                   pre_calibration_throttle=out.vc.throttle)
         if self.high_speed_trial is not None:
             return self._step_high_speed_trial(msg, st, local, dt, out)
+        if self.route_driver is not None:
+            upcoming = self.profile.braking_preview_at(st.s, st.v)
+            if self.clearance_cap < upcoming:
+                upcoming = self.clearance_cap
+            thr, brk = self.route_driver.step(
+                msg, st, local, car, out,
+                upcoming_target=upcoming,
+                geometry=self.profile.geometry,
+                dt=dt,
+            )
+            out.vc.throttle = thr
+            out.vc.brake = brk
+            self.command_trace.update(
+                route_driver_regime=self.route_driver.controller.regime,
+                route_driver_upcoming_mps=round(upcoming, 3),
+                route_driver_thr=round(thr, 4),
+                route_driver_brk=round(brk, 4),
+            )
+            self.route_trial["route_driver"] = self.route_driver.summary_dict()
+            return out
         if self.drive_calibration is not None:
             self._calibrate_straight_drive(msg, st, local, dt, out)
             if self.drive_calibration.transition and self.drive_calibration.result is not None:
@@ -778,14 +827,14 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
-        if self.high_speed_trial is not None:
+        if getattr(self, "high_speed_trial", None) is not None:
             self.high_speed_trial.stop("stale_telemetry", True)
             self.route_trial["high_speed_cruise"] = self.high_speed_trial.summary_dict()
         if self.drive_calibration is not None:
             self.drive_calibration.stop("stale_telemetry")
-        if self.history_trial is not None:
+        if getattr(self, "history_trial", None) is not None:
             self.history_trial.stop("stale_telemetry")
-        if self.official_trial is not None:
+        if getattr(self, "official_trial", None) is not None:
             self.official_trial.stop("stale_telemetry",True)
         if self.coast_probe is not None and self.coast_probe.started is not None:
             self.coast_probe.phase = "done"
@@ -801,7 +850,7 @@ class L4CleanTurnTrial(ContinuousTask):
         self.trim = 0.
         self.approach_brake = 0.
         self.pedal_probe_cancelled |= self.pedal_probe_started is not None
-        if self.high_speed_trial is not None:
+        if getattr(self, "high_speed_trial", None) is not None:
             self.high_speed_trial.stop("safety_guard", True)
             self.route_trial["high_speed_cruise"] = self.high_speed_trial.summary_dict()
         if self.drive_calibration is not None:

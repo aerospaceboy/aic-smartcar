@@ -151,3 +151,33 @@ def test_two_regime_controller_upshifts_settles_and_tracks_gear2_cleanly():
     assert ctrl.regime == "gear1" and 0.012 <= thr_low <= 0.034 and brk_low == 0.0
     dist, _ = high_speed_stopping_reserve(30.0 / 3.6)
     assert 28.0 < dist < 36.0
+
+
+def test_route_two_regime_driver_gates_upshift_on_curvature_and_brakes_smoothly():
+    from metacar import GearMode
+    from aic.high_speed_cruise import RouteTwoRegimeDriver
+
+    drv = RouteTwoRegimeDriver()
+    msg = N(scene_status=N(used_time=10.0))
+    car = N(gear=GearMode.DRIVE, throttle=0.034, brake=0.0)
+    out = N(vc=N(gear=GearMode.DRIVE, throttle=0.034, brake=0.0), v_target=8.0, gap=None)
+    st = N(v=4.78, a=0.05, s=100.0)
+    local = N(s=100.0, e=0.05)
+
+    # High curvature ahead -> blocks upshift, stays <= 0.034
+    curved_geom = N(max_curvature_ahead=lambda s, d: 0.04)
+    thr, brk = drv.step(msg, st, local, car, out, upcoming_target=8.0, geometry=curved_geom, dt=1 / 30)
+    assert drv.controller.regime == "gear1" and thr <= 0.034 and brk == 0.0
+
+    # Straight ahead -> enters upshift cleanly
+    straight_geom = N(max_curvature_ahead=lambda s, d: 0.002)
+    msg.scene_status.used_time = 10.033
+    thr2, brk2 = drv.step(msg, st, local, car, out, upcoming_target=8.0, geometry=straight_geom, dt=1 / 30)
+    assert drv.controller.regime == "upshift" and thr2 > 0.034 and brk2 == 0.0
+
+    # Approaching slower bend from Gear 2 -> smooth service brake <= 0.068
+    drv.controller.regime = "gear2"
+    st_fast = N(v=7.5, a=0.0, s=220.0)
+    msg.scene_status.used_time = 12.0
+    thr_b, brk_b = drv.step(msg, st_fast, local, car, out, upcoming_target=4.5, geometry=curved_geom, dt=1 / 30)
+    assert thr_b == 0.0 and 0.0 < brk_b <= 0.068

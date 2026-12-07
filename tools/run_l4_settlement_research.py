@@ -106,6 +106,10 @@ def main():
                         help="Within rolling entry, withdraw once near its peak and verify the zero echo before re-engaging")
     parser.add_argument("--high-speed-trial", default="",
                         help="Run independent sustained high-speed cruise trial, e.g. official-30 or nonlinear-25")
+    parser.add_argument("--high-speed-route", action="store_true",
+                        help="Use verified two-regime high-speed driver through L4 continuous turn")
+    parser.add_argument("--continue-after-turn", action="store_true",
+                        help="Continue into subsequent L4 elements after passing continuous-turn checkpoint")
     args = parser.parse_args()
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
                                        if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
@@ -241,6 +245,10 @@ def main():
             env["AIC_L4_DRIVE_TRANSITION"] = "example-" + str(args.official_feedback_kmh) + entry_mode
         if args.high_speed_trial:
             env["AIC_L4_HIGH_SPEED_TRIAL"] = args.high_speed_trial
+        if args.high_speed_route:
+            env["AIC_L4_HIGH_SPEED_ROUTE"] = "1"
+        if args.continue_after_turn:
+            env["AIC_L4_CONTINUE_AFTER_TURN"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
