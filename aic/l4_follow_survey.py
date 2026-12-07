@@ -120,6 +120,10 @@ class L4FollowSurvey:
             return out
 
         obs = task.observed_index
+        # The full candidate must earn this checkpoint before recovery may own the car.
+        if (getattr(task, "continue_after_turn", False)
+                and (obs is None or obs <= task.turn_index or task.turn_index not in task.elements_completed)):
+            return normal
         if (sdk_running and not self.ring.owns_control and obs is not None
                 and 0 < obs < len(task.elements) - 1
                 and (obs - 1) in task.elements_completed
@@ -543,6 +547,7 @@ class _FollowEpoch(RouteEpochRecovery):
                 return self._stop(msg, st, now, "前向动态制动窗口存在车辆或障碍物冲突")
             follower_msg = msg.model_copy(update={"obstacles": [lead[2]] if lead is not None else []})
         out = self.follower.step(follower_msg, local, dt)
+        self.evidence["longitudinal_mode"] = self.follower.ctrl.lon.mode
         if lead is not None:
             self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
                                                 "x": lead[2].pos_x, "y": lead[2].pos_y})

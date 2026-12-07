@@ -111,6 +111,8 @@ def main():
     parser.add_argument("--continue-after-turn", action="store_true",
                         help="Continue into subsequent L4 elements after passing continuous-turn checkpoint")
     args = parser.parse_args()
+    if args.continue_after_turn and (not args.clean_turn or args.matched_scene or args.high_speed_trial):
+        parser.error("--continue-after-turn requires the full --clean-turn route")
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
                                        if name not in {"public_grade_scene", "authorized_training", "main_repo"}):
         parser.error("Stationary route survey accepts no driving or foreground-only options")
@@ -192,12 +194,15 @@ def main():
         key = args.public_grade_scene
         row = {"scene": key, "task": key, "argv": ["--scene", key]}
         argv = [sys.executable, "-m", "tools.survey_power_route", key]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("AIC_")}
+    if args.continue_after_turn:
+        env["AIC_L4_CONTINUE_AFTER_TURN"] = "1"
     if not args.authorized_training and args.public_grade_scene:
         scene_registry(row)
         print("Public route survey ready; no simulator started.")
         return
     if not args.authorized_training:
-        subprocess.run(child_argv(row, live=False), cwd=CANDIDATE, check=True)
+        subprocess.run(child_argv(row, live=False), cwd=CANDIDATE, env=env, check=True)
         print("L4 research CLI validated offline; simulator and training ports untouched.")
         return
 
@@ -214,7 +219,6 @@ def main():
         attempt = log_root / datetime.now().strftime("%Y%m%d-%H%M%S")
         attempt.mkdir()
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=CANDIDATE, text=True).strip()
-        env = {k: v for k, v in os.environ.items() if not k.startswith("AIC_")}
         env["AIC_RESULT_AUDIT"] = "1"
         env["AIC_L4_WIDE_SIGNAL_VIEW"] = "1"
         if args.track_speed_cap:
@@ -254,8 +258,6 @@ def main():
             env["AIC_L4_HIGH_SPEED_TRIAL"] = args.high_speed_trial
         if args.high_speed_route:
             env["AIC_L4_HIGH_SPEED_ROUTE"] = "1"
-        if args.continue_after_turn:
-            env["AIC_L4_CONTINUE_AFTER_TURN"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,
@@ -269,7 +271,7 @@ def main():
         with monitor as escape, (attempt / "launcher.log").open("wb") as output:
             if escape.check() is not None:
                 save(attempt / "stop.json", {"reason": "operator_escape", "escape_event": escape.escape})
-                return
+                return 130
             command = (argv + [str(attempt)] if direct_child else
                        child_argv(row, live=True, attempt=str(attempt), scene_root=str(scene_dir.parent)))
             child = subprocess.Popen(command,
@@ -308,9 +310,12 @@ def main():
             result["first_other_window_escape"] = escape.ignored_other_window
         save(attempt / "execution.json", result)
         print(json.dumps(result, ensure_ascii=False))
+        if stop_reason in ("operator_stop", "operator_escape"):
+            return 130
+        return child.returncode or int(stop_reason is not None)
     finally:
         lock.rmdir()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

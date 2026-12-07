@@ -25,7 +25,7 @@ def _road(rid, left, right):
                 predecessor_ids=[], successor_ids=[], stop_line=[])
 
 
-def _setup(*, ring_gap=True, mode=L4_FOLLOW_SURVEY):
+def _setup(*, ring_gap=True, mode=L4_FOLLOW_SURVEY, continue_after_turn=False):
     elements = [Data(name=name, start_point=_point(a), end_point=_point(b)) for name, a, b in (
         ("车辆直行", 0, 15), ("连续转弯", 16, 55), ("环岛驶入、驶出", 56, 128),
         ("车辆跟随", 129, 200), ("十字路口通行", 201, 230),
@@ -35,6 +35,8 @@ def _setup(*, ring_gap=True, mode=L4_FOLLOW_SURVEY):
     static = Data(roads=roads, route=points, sub_scenes=elements)
     task = ContinuousTask(RoutePath.from_route(points), elements[0].end_point, SceneParams(), static=static)
     task.elements_completed = {0}
+    task.continue_after_turn = continue_after_turn
+    task.turn_index = 1
     task.element_records[1].timeout_observed = True
     calls = []
     api = Data(skip_level=lambda: calls.append("skip"), retry_level=lambda: calls.append("retry"),
@@ -113,6 +115,14 @@ def test_real_ring_refusal_then_two_bound_skips_only_and_no_leader_means_park():
         out = frame(t, 3, t - 1.08, 130)
         assert out.vc.gear == GearMode.PARKING and out.vc.throttle == 0
     assert out.failure and not probe.evidence["driving_resumed"] and len(calls) == 2
+
+
+def test_full_candidate_returns_turn_failure_without_requesting_a_skip():
+    probe, calls, frame = _setup(continue_after_turn=True)
+    for t in (0, .06, .12, .18, .24, .30):
+        out = frame(t, 1, t + 1., 24)
+    assert out.failure == "initial timeout"
+    assert calls == [] and not probe.owns_control
 
 
 def test_continuous_public_ring_bounds_never_authorize_the_second_skip():

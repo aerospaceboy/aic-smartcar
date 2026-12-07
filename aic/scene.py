@@ -153,6 +153,14 @@ def _sdk_geometry(static: SceneStaticData) -> dict:
     }
 
 
+def supports_l4_clean_turn(scene_key: str, task_key: str, recovery: str | None) -> bool:
+    from .l4_settlement import L4_SETTLEMENT_RESEARCH
+
+    return (scene_key == "lianxu4" and task_key in ("", scene_key)
+            and (recovery is None or (recovery == L4_SETTLEMENT_RESEARCH
+                                      and os.getenv("AIC_L4_CONTINUE_AFTER_TURN") == "1")))
+
+
 @dataclass
 class SceneSession:
     """一次真实场景会话。"""
@@ -179,9 +187,8 @@ class SceneSession:
             raise ValueError(f"连续泊车候选 {self.task_key} 仅用于 {expected_scene}")
         if self.signal25_diagnostics and (self.scene_key, self.task_key) != ("lvdengjinxing", "signal-wait-25"):
             raise ValueError("停止线诊断仅用于场景25的停车等待候选")
-        if self.l4_clean_turn and (self.scene_key != "lianxu4" or self.task_key not in ("", "lianxu4")
-                                   or self.continuous_recovery is not None):
-            raise ValueError("L4 clean-turn research requires the original L4 task without SDK skips")
+        if self.l4_clean_turn and not supports_l4_clean_turn(self.scene_key, self.task_key, self.continuous_recovery):
+            raise ValueError("L4 clean-turn research requires the original L4 task and an eligible recovery mode")
         recovery = junction_survey = None
         if self.continuous_recovery == "terminal-skip":
             if (self.scene_key, self.task_key) != ("lianxu2", L2_PARK_AUDIT_KEY):
@@ -275,7 +282,7 @@ class SceneSession:
                                              probe_drive_transition=os.getenv("AIC_L4_DRIVE_TRANSITION", ""),
                                              high_speed_trial=os.getenv("AIC_L4_HIGH_SPEED_TRIAL", ""),
                                              high_speed_route=os.getenv("AIC_L4_HIGH_SPEED_ROUTE") == "1",
-                                             continue_after_turn=os.getenv("AIC_L4_CONTINUE_AFTER_TURN") == "1")
+                                             continue_after_turn=recovery is not None)
         elif expected_scene is not None:
             task = ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
         else:

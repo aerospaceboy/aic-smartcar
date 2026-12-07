@@ -21,7 +21,7 @@ from aic.continuous import CONTINUOUS_KEYS, CONTINUOUS_PARK_AUDIT_SCENES, L2_PAR
 from aic.params import SceneParams
 from aic.l4_follow_survey import L4_FOLLOW_SURVEY_CAPS
 from aic.route_epoch_recovery import RECOVERY_PAIRS, ROUTE_EPOCH_MODES
-from aic.scene import ROOT, RUNS, SceneSession
+from aic.scene import ROOT, RUNS, SceneSession, supports_l4_clean_turn
 
 
 def main() -> int:
@@ -89,11 +89,8 @@ def main() -> int:
             ap.error("恢复诊断仅用于原始连续场景且只运行一轮")
         a.no_record = True
     if a.l4_clean_turn:
-        import os
-        full_l4_handoff = (os.getenv("AIC_L4_CONTINUE_AFTER_TURN") == "1"
-                           and a.continuous_recovery_probe == "guarded-l4-settlement-research")
-        if a.scene != "lianxu4" or a.task not in ("", a.scene) or (a.continuous_recovery_probe and not full_l4_handoff) or a.rounds != 1:
-            ap.error("L4连续转弯实验只用于原始L4的单轮不跳关训练")
+        if a.rounds != 1 or not supports_l4_clean_turn(a.scene, a.task, a.continuous_recovery_probe):
+            ap.error("L4连续转弯实验仅支持原始L4单轮和已启用的过点交接模式")
         a.no_record = True
     if a.signal25_diagnostics:
         if a.scene != "lvdengjinxing" or a.task != "signal-wait-25" or a.rounds != 1:
