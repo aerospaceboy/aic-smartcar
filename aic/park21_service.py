@@ -41,22 +41,12 @@ class ParkingDrive:
         self.moving |= speed>0.34
         if accel<0.23:
             self.armed = True
-        if direction>0 and self.armed and 0.055<speed<1.3 and car.throttle>=0.003:
-            # Applied throttle at the drive dead zone precedes the observed
-            # positive torque spike by several frames. Detect the first rising
-            # edge before the speed feedback itself reaches the tracking cap.
-            if accel>0.32 and accel+2.4*rate>1.14:
-                self.armed = False
-                self.quiet_until = now+0.145
-                strength = clip((speed-0.06)/0.23,0.0,1.0)
-                self.pedal = -0.060*strength
-                return 0.0,-self.pedal
-        elif (self.armed and 0.025<speed<1.25 and car.throttle>=0.004
+        if (self.armed and 0.025<speed<1.25 and car.throttle>=0.004
                 and accel>0.72 and accel+2.3*rate>2.4):
             self.armed = False
             self.quiet_until = now+0.13
-        if now<self.quiet_until and speed>0.12 and accel>0.20:
-            demand = -(0.058 if direction>0 else min(0.040,0.014+0.033*max(0.0,speed_ahead-target+0.21)))
+        if now<self.quiet_until and speed>0.12:
+            demand = -min(0.040,0.014+0.033*max(0.0,speed_ahead-target+0.21))
         elif speed_ahead > target+0.075:
             demand = -min(0.043,0.007+0.048*(speed_ahead-target))
         elif target-speed_ahead > 0.025:
@@ -73,12 +63,59 @@ class ParkingDrive:
         return max(0.0,self.pedal) if car.brake<0.012 else 0.0,max(0.0,-self.pedal)
 
 
+class ContinuousForwardDrive:
+    """Build drive torque once, keep it engaged while rolling and coast before the stop."""
+
+    def __init__(self):
+        self.engaged = False
+        self.feedback_confirmed = False
+        self.pedal = 0.0
+        self.accel = 0.0
+        self.coasting = False
+
+    def step(self, st, car, dt, target):
+        if car.gear != GearMode.DRIVE:
+            self.__init__()
+            return 0.0, 0.035 if abs(st.v) < 0.09 else 0.10
+        dt = min(0.055, dt)
+        self.accel += (1.0 - math.exp(-dt / 0.10)) * (st.a - self.accel)
+        speed = max(0.0, st.v)
+        if st.v < -0.10:
+            self.pedal = 0.0
+            return 0.0, 0.042
+        if not self.engaged:
+            if car.brake >= 0.010 or (car.throttle > 0.002 and not self.feedback_confirmed):
+                return 0.0, 0.0
+            self.feedback_confirmed = True
+            if speed < 0.025 or st.a < 0.15:
+                self.pedal = min(0.0098, self.pedal + 0.007 * dt)
+                return self.pedal, 0.0
+            self.engaged = True
+            self.pedal = min(0.0050, self.pedal)
+
+        lookahead_speed = speed + 0.21 * self.accel
+        error = target - lookahead_speed
+        if speed > target + 0.32:
+            self.coasting = True
+        elif speed < target + 0.12:
+            self.coasting = False
+        if self.coasting:
+            self.pedal = 0.0
+            return 0.0, clip(0.033 * (speed - target - 0.24), 0.0, 0.036)
+        desired_accel = clip(1.35 * error, -0.24, 0.78)
+        ceiling = min(0.0150, 0.0066 + 0.0033 * speed)
+        self.pedal += dt * clip(0.0075 * (desired_accel - self.accel), -0.017, 0.0065)
+        self.pedal = clip(self.pedal, 0.0020, ceiling)
+        return (self.pedal if car.brake < 0.009 else 0.0), 0.0
+
+
 class SmoothVerticalManeuver(CheckedLeadParking):
     confirm_cusp_park = True
 
     def __init__(self):
         super().__init__()
         self.motion = ParkingDrive()
+        self.forward = ContinuousForwardDrive()
         self.feedback = None
         self.frame_dt = 1.0/30
         self.gear_quiet_at = None
@@ -129,7 +166,11 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         near = math.dist(pose[:2],self.endpoint[:2])<2.8
         nominal = min(0.53 if near else 0.86,max(0.25,math.sqrt(1.12*max(0.0,remaining-0.095))))
         direction = -1 if segment.gear=="R" else 1
-        control.throttle,control.brake=self.motion.step(st,self.feedback,self.frame_dt,nominal,direction)
+        if direction > 0:
+            nominal = min(0.59 if near else 1.12, max(0.26, math.sqrt(0.93 * max(0.0, remaining - 0.10))))
+            control.throttle, control.brake = self.forward.step(st, self.feedback, self.frame_dt, nominal)
+        else:
+            control.throttle, control.brake = self.motion.step(st, self.feedback, self.frame_dt, nominal, direction)
         return control,end
 
 
@@ -139,7 +180,7 @@ class SmoothVerticalTask(MarkingPastParkTask):
     def __init__(self,path,goal,sp,*,static,directory):
         super().__init__(path,goal,sp,static=static)
         self.maneuver = SmoothVerticalManeuver()
-        self.approach = ParkingDrive()
+        self.approach = ContinuousForwardDrive()
         self.clock_floor = None
         self.trace = (directory/"park21-motion.jsonl").open("w",encoding="utf8",buffering=32768)
 
@@ -151,11 +192,18 @@ class SmoothVerticalTask(MarkingPastParkTask):
         out=super().step(msg,st,dt)
         car=msg.main_vehicle
         vc=out.vc
+        if out.note=="park SDK lane-center approach" and not out.failure:
+            lane = self.maneuver.marking.path
+            progress = lane.project(st.x, st.y)[0]
+            staging_remaining = self.lane_goal_s + self.maneuver.stop_past_m - progress
+            curvature_cap = self.lane_tools.speed_for_curvature(progress, 1.49, 1.0, self.sp.turn_lookahead)
+            # Keep enough room for the existing staging brake and guarded stop.
+            approach_cap = min(curvature_cap, max(0.65, math.sqrt(1.18 * max(0.0, staging_remaining - 0.4))))
+            out.v_target = approach_cap
+            vc.throttle, vc.brake = self.approach.step(st, car, dt, approach_cap)
         if age>0.13 and vc.throttle>0 and vc.gear in (GearMode.DRIVE,GearMode.REVERSE):
             vc.throttle = 0.0
             vc.brake = max(vc.brake,0.032 if abs(st.v)>0.4 else 0.0)
-        elif out.note=="park SDK lane-center approach" and not out.failure:
-            vc.throttle,vc.brake = self.approach.step(st,car,dt,out.v_target,1)
         self.trace.write(json.dumps(dict(t=st.sim_t,x=st.x,y=st.y,z=msg.pose_gnss.pos_z,yaw=st.yaw,
                                          v=st.v,a=st.a,s=st.s,error=st.e,note=out.note,target=out.v_target,
                                          index=self.maneuver.index,gear=vc.gear.name,gear_feedback=car.gear.name,
