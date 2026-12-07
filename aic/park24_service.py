@@ -32,6 +32,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.grade = grade
         self.on_incline = False
         self.filtered_incline_a = 0.0
+        self.filtered_incline_v = 0.0
+        self.traction_trim = 0.0
         self.rollback = None
         self.reverse_start = None
         self.hill_start = None
@@ -68,6 +70,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.engaged = self.feedback_confirmed = True
             self.pedal = max(car.throttle, holding - 0.0015) if st.v < 0.17 else car.throttle
             self.filtered_incline_a = st.a
+            self.filtered_incline_v = st.v
         if self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
             self.hill_pressure = clip(car.brake, 0.12, 0.17)
@@ -87,13 +90,14 @@ class InclineForwardDrive(ContinuousForwardDrive):
                 return 0.0, 0.12
             self.pedal = torque
             return torque, self.hill_pressure
-        self.filtered_incline_a += (1.0 - math.exp(-dt / 0.11)) * (st.a - self.filtered_incline_a)
-        predicted_speed = st.v + 0.16 * self.filtered_incline_a
-        desired_a = clip(1.30 * (target - predicted_speed), -0.90, 0.82)
-        demand = clip(holding + (desired_a - 0.62 * self.filtered_incline_a) / 174.0, 0.0, 0.022)
-        self.pedal += clip(demand - self.pedal, -0.045 * dt, 0.022 * dt)
-        if st.v > target + 0.31:
-            brake = clip(0.075 * (st.v - target - 0.17), 0.0, 0.052)
+        self.filtered_incline_a += (1.0 - math.exp(-dt / 0.24)) * (st.a - self.filtered_incline_a)
+        self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
+        velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
+        self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
+        demand = clip(holding + 0.0052 * velocity_error + self.traction_trim, 0.0, 0.022)
+        self.pedal += clip(demand - self.pedal, -0.022 * dt, 0.012 * dt)
+        if st.v > target + 0.46:
+            brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
         return (self.pedal if car.brake < 0.012 else 0.0), 0.0
 
