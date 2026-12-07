@@ -126,12 +126,14 @@ class InclineForwardDrive(ContinuousForwardDrive):
         if car.throttle > 0.008 and st.a > 0.24 and surge > 1.65:
             relief_cap = 0.0044 if building_motion else 0.0072
             self.torque_relief = max(self.torque_relief, min(relief_cap, 0.0024 * (surge - 1.35)))
+        elif not self.terminal and -0.15 < st.v < -0.035 and st.a > 0.24 and growth > 0.65:
+            self.torque_relief = max(self.torque_relief, 0.0060)
         elif st.a < 0.30:
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
 
         if st.a < 0.18:
             self.trim_brake_armed = self.terminal
-        if (self.trim_brake_armed and not building_motion and st.v >= -0.065
+        if (self.trim_brake_armed and st.v >= -0.070
                 and st.a > 1.10 and surge > 4.55 and car.throttle >= 0.009):
             # A single low-pressure correction covers the actuator delay while
             # the coast request reaches the wheels. Do not change gear or rearm
@@ -310,7 +312,9 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
         if control is None:
             control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
-            if control is not None and gear == GearMode.DRIVE and self.neutral_quiet is not None:
+            if control is not None and observed == GearMode.NEUTRAL:
+                control.brake = max(control.brake, self.feedback.brake)
+            elif control is not None and gear == GearMode.DRIVE and self.neutral_quiet is not None:
                 control.brake = max(control.brake, 0.12)
         if control is None:
             self.shift_origin = None
