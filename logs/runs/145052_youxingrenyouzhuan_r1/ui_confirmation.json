@@ -1,9 +1,0 @@
-{
-  "run": "145052_youxingrenyouzhuan_r1",
-  "scene": "youxingrenyouzhuan",
-  "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
-  "ui_sha256": "24ef18ef7fd6f5d441926e8873488601b0c8660c91c0df2a0343d85ea153572d",
-  "score": 210,
-  "source": "参赛者人工确认训练结束界面",
-  "participant_reply": "已核对并确认这七项"
-}

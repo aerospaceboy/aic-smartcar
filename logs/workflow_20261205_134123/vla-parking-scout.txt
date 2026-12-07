@@ -1,2 +1,0 @@
-﻿VLA 等待场景接入，证据目录 F:\aic智能驾驶\logs\vla\20261205_135046_342342_vla_IllegalParkingDetection
-VLA vla_IllegalParkingDetection：图像 54，OCR 0，上报帧 0，日志得分 0.0，采样时段结束

@@ -1,9 +1,0 @@
-{
-  "run": "145326_emergencystop_r1",
-  "scene": "emergencystop",
-  "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
-  "ui_sha256": "99459cc1cb27814eb5c45246448e0c104f53432c944beeaca860e9701a87cb0c",
-  "score": 110,
-  "source": "参赛者人工确认训练结束界面",
-  "participant_reply": "已核对并确认这七项"
-}

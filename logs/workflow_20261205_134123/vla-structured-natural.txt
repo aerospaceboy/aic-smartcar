@@ -1,3 +1,0 @@
-﻿VLA 等待场景接入，证据目录 F:\aic智能驾驶\logs\vla\20261205_134124_900173_vla_TextNavParking
-VLA vla_TextNavParking：图像 24，OCR 1，上报帧 1665，官方分 0.0，采样时段结束
-{"image": "004_000.81s.png", "extension": {"TextInfo": {"OcrText": "100秒内找到空的停车位\n停车，并且全程不得超过\n30km/h", "TimeText": "100秒内", "LocationText": "空的停车位", "ActionText": "找到并停车，并且全程不得超过30km/h"}, "FunctionZoneResult": null, "ParkingResult": null}}

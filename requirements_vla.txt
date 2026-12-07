@@ -1,4 +1,0 @@
-# tools/run_vla.py 的离线中英文 OCR 依赖。仅安装到独立 VLA venv。
-# RapidOCR 的 wheel 内含 PP-OCRv4 检测、识别和文字方向 ONNX 权重。
-rapidocr_onnxruntime==1.4.4
-onnxruntime==1.23.2

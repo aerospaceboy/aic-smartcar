@@ -1,9 +1,0 @@
-{
-  "run": "144833_stop_r1",
-  "scene": "stop",
-  "revision": "2e3eaa974a1b38f028f4e023ee0340867a614179",
-  "ui_sha256": "ccd71cb0bab0251f3fe993b18d8e38ae0d130bbb1cb7f289e2180eee49e069b7",
-  "score": 110,
-  "source": "参赛者人工确认训练结束界面",
-  "participant_reply": "已核对并确认这七项"
-}

@@ -1,0 +1,2 @@
+aic/*.py -text
+run_scene.py -text

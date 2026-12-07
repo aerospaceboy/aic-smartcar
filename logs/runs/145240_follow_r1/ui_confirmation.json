@@ -1,9 +1,0 @@
-{
-  "run": "145240_follow_r1",
-  "scene": "follow",
-  "revision": "e1b29bffe1044d016a974eaf4472fc58db577fde",
-  "ui_sha256": "5ba541d65499518220adebfec374cc709ef6fdbf6e2c5d913f701b619ab8d7d9",
-  "score": 110,
-  "source": "参赛者人工确认训练结束界面",
-  "participant_reply": "已核对并确认这七项"
-}
