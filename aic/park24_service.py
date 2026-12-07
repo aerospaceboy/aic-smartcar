@@ -37,7 +37,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.raw_incline_a = 0.0
         self.torque_relief = 0.0
         self.rollback = None
-        self.reverse_start = None
+        self.last_chassis = None
+        self.longitudinal_m = 0.0
+        self.high_water_m = 0.0
         self.hill_start = None
         self.hill_pressure = 0.0
         self.hill_torque_since = None
@@ -53,15 +55,16 @@ class InclineForwardDrive(ContinuousForwardDrive):
         if car.gear != GearMode.DRIVE:
             self.on_incline = False
             return super().step(st, car, dt, target)
-        if st.v < -0.05:
-            if self.reverse_start is None:
-                self.reverse_start = (st.x, st.y)
-            lost = math.dist(self.reverse_start, (st.x, st.y))
-            if (st.v <= -0.21 and lost >= 0.035) or lost >= 0.080:
-                self.rollback = (st.sim_t, st.v, lost)
-                return 0.0, 0.12
-        elif st.v >= 0.035:
-            self.reverse_start = None
+        chassis = (st.x, st.y, st.yaw)
+        if self.last_chassis is not None:
+            x, y, yaw = self.last_chassis
+            self.longitudinal_m += (st.x - x) * math.cos(yaw) + (st.y - y) * math.sin(yaw)
+        self.last_chassis = chassis
+        self.high_water_m = max(self.high_water_m, self.longitudinal_m)
+        lost = self.high_water_m - self.longitudinal_m
+        if (st.v <= -0.21 and lost >= 0.035) or lost >= 0.075:
+            self.rollback = (st.sim_t, st.v, lost)
+            return 0.0, 0.12
 
         if grade < (0.042 if self.on_incline else 0.055):
             self.on_incline = False
@@ -107,8 +110,11 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.filtered_incline_v += (1.0 - math.exp(-dt / 0.28)) * (st.v - self.filtered_incline_v)
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
-        torque_ceiling = min(0.0141, 0.0098 + 0.025 * grade)
+        building_motion = self.hill_start is not None and self.high_water_m < 0.095
+        torque_ceiling = 0.0170 if building_motion else min(0.0141, 0.0098 + 0.025 * grade)
         demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
+        if building_motion and st.v < 0.16:
+            demand = max(demand, min(torque_ceiling, holding + 0.0030))
         self.pedal += clip(demand - self.pedal, -0.017 * dt, 0.009 * dt)
         growth = max(0.0, st.a - self.raw_incline_a)
         self.raw_incline_a = st.a
@@ -116,7 +122,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
         # peak. Avoid switching to the service brake for each wheel-speed pulse.
         surge = st.a + 2.0 * growth
         if car.throttle > 0.008 and st.a > 0.24 and surge > 1.65:
-            self.torque_relief = max(self.torque_relief, min(0.0072, 0.0024 * (surge - 1.35)))
+            relief_cap = 0.0044 if building_motion else 0.0072
+            self.torque_relief = max(self.torque_relief, min(relief_cap, 0.0024 * (surge - 1.35)))
         elif st.a < 0.30:
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
         if st.v > target + 0.46:
