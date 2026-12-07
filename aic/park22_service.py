@@ -18,7 +18,8 @@ class SmoothParallelManeuver(SmoothVerticalManeuver, ParallelAdjustment):
 
 class SmoothParallelTask(SmoothVerticalTask, ParallelPastTask):
     title = "22 平行泊车连续低速控制"
-    approach_cruise = 1.22
+    # Preserve the guarded pre-alignment region with the longer swept approach.
+    approach_cruise = 0.96
     trace_filename = "park22-motion.jsonl"
 
     def __init__(self, path, goal, sp, *, static, directory):
