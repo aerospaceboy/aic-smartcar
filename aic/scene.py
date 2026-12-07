@@ -237,6 +237,10 @@ class SceneSession:
         task_key = self.task_key or self.scene_key
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
+        ring_candidate = self.scene_key == task_key == "huanxingzhuanwan" and os.getenv("AIC_RING08_CANDIDATE") == "1"
+        if ring_candidate:
+            from .ring08 import MeasuredRingTurn
+            task = MeasuredRingTurn(path, goal, self.sp, static=static, directory=out / "ring08")
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
@@ -438,6 +442,8 @@ class SceneSession:
             acceptance["maneuver_complete"] = task.maneuver_complete
             acceptance["checkpoint_after_maneuver"] = bool(task.maneuver_complete and rows and rows[-1]["remain"] <= 2.5)
             acceptance["complete"] = acceptance["checkpoint_after_maneuver"]
+        if ring_candidate:
+            acceptance["ring08"] = task.finish_evidence()
         if not manages_completion:
             acceptance["positional_arrival"] = bool(arrived or done)
         if road_observer is not None:

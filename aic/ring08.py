@@ -1,0 +1,156 @@
+"""Independent scene 08 controller for the public ring route. No simulated time or station triggers."""
+import json
+import math
+import time
+
+from metacar import GearMode, VehicleControl
+
+from .acceptance import RoadObservations
+from .parking_plan import VehicleFootprint, to_local
+from .ring08_geometry import MarkingClearance, RingSpeedProfile
+from .signal25_power import NonlinearHighSpeedController
+from .signal25_start import RollingStart
+from .tasks import RingTurnTask, TaskOutput, read_speed_limit
+
+
+class MeasuredRingTurn(RingTurnTask):
+    def __init__(self, path, goal, sp, *, static, directory):
+        super().__init__(path, goal, sp)
+        self.profile = RingSpeedProfile(path, self.tools, sp)
+        road = RoadObservations(static, self.key)
+        self.markings = MarkingClearance(road.lines)
+        self.start = RollingStart()
+        self.power = NonlinearHighSpeedController(max_pedal_g2=0.095)
+        self.clock_floor = self.plateau_since = self.shift_probe = self.unresponsive_since = None
+        self.upper_confirmed = False
+        self.prior_pose = None
+        self.speed_limit = 60 / 3.6
+        self.directory = directory
+        directory.mkdir()
+        geometry = dict(route=path.pts, goal=[goal.x, goal.y], prohibited_segments=road.lines.tolist(),
+                        station_m=self.profile.station.tolist(), speed_cap_mps=self.profile.cap.tolist())
+        (directory / "geometry.json").write_text(json.dumps(geometry), encoding="utf8")
+        self.trace = (directory / "motion.jsonl").open("w", encoding="utf8", buffering=32768)
+        self.min_margin = math.inf
+        self.contacts = 0
+
+    def traffic(self, msg, st, body):
+        target = self.speed_limit
+        nearest = math.inf
+        participants = []
+        for obstacle in msg.obstacles:
+            kind = obstacle.type.name
+            if kind in {"ROAD_MARK", "PARKING_SLOT"}:
+                continue
+            x, y = obstacle.pos_x, obstacle.pos_y
+            length, width = obstacle.length, obstacle.width
+            distance = math.hypot(x - st.x, y - st.y)
+            if distance > 60 + max(length, width):
+                continue
+            participants.append([kind, x, y, length, width, obstacle.ori_z, obstacle.vel_x, obstacle.vel_y])
+            if min(length, width) <= 0:
+                if distance < max(4, st.v * 2):
+                    target = 0.0
+                continue
+            yaw = -math.radians(obstacle.ori_z)
+            footprint = VehicleFootprint(length, width)
+            corners = footprint.corners(x, y, yaw)
+            gap = body.aabb_overlap(to_local((st.x, st.y, st.yaw), corners))
+            nearest = min(nearest, gap)
+            for lead in (0.0, 0.75, 1.5, 2.25):
+                progress, lateral, tangent = self.path.project(x + obstacle.vel_x * lead, y + obstacle.vel_y * lead)
+                heading = yaw - tangent
+                side = (width * abs(math.cos(heading)) + length * abs(math.sin(heading))) / 2
+                if abs(lateral) > side + body.width / 2 + 0.45:
+                    continue
+                along = (length * abs(math.cos(heading)) + width * abs(math.sin(heading))) / 2
+                if progress + along < st.s - body.length / 2:
+                    continue
+                room = progress - along - st.s - body.length / 2 - 2.0 - 0.35 * st.v
+                target = min(target, math.sqrt(2.4 * max(0.0, room)))
+        return target, nearest, participants
+
+    def longitudinal(self, st, car, dt, target, steer, frame_age):
+        if target <= 0.05:
+            return 0.0, 0.24 if st.v > 0.08 else 0.13
+        if frame_age > 0.095:
+            brake = 0.032 if 0.12 < st.v < 2.5 and st.a > -0.16 and car.throttle > 0.003 else 0.0
+            return 0.0, max(brake, 0.04 if st.v > target + 0.2 else 0)
+        if not self.start.ready and target >= max(0.35, st.v):
+            return self.start.step(st, car, dt)
+        allow = target > 5.20
+        if self.power.regime == "gear1" and allow:
+            if not (4.65 <= st.v <= 4.84 and abs(st.a) < 1.0):
+                self.plateau_since = None
+            elif self.plateau_since is None:
+                self.plateau_since = st.sim_t
+            if self.plateau_since is None or st.sim_t - self.plateau_since < 0.16:
+                return self.power.step(st.v, target, st.a, dt, steer_abs=abs(steer), allow_upshift=False)
+        if self.power.regime == "upshift" and allow and 4.68 <= st.v <= 4.83 and abs(st.a) < 0.85:
+            if self.power.upshift_cmd < 0.72:
+                self.power.upshift_cmd = min(0.72, self.power.upshift_cmd + 1.95 * min(dt, 0.05))
+        if st.v > 5.55:
+            self.upper_confirmed = True
+        if self.power.regime == "gear2" and not self.upper_confirmed and st.v < 4.85 and allow:
+            if self.unresponsive_since is None:
+                self.unresponsive_since = st.sim_t
+            elif st.sim_t - self.unresponsive_since > 0.22:
+                self.power.regime = "upshift"
+                self.power.upshift_cmd = 0.74
+                self.unresponsive_since = None
+        else:
+            self.unresponsive_since = None
+        if self.power.regime == "settle" and self.power.settle_elapsed_s >= 0.10 and allow and st.v < 5.05:
+            if self.shift_probe is None:
+                self.shift_probe = st.sim_t
+            if st.sim_t - self.shift_probe < 0.52:
+                self.power.last_thr = min(0.055, 0.023 + 0.12 * (st.sim_t - self.shift_probe))
+                return self.power.last_thr, 0.0
+        previous = self.power.regime
+        throttle, brake = self.power.step(st.v, target, st.a, dt, steer_abs=abs(steer), allow_upshift=allow)
+        if previous != "settle" or self.power.regime != "settle":
+            self.shift_probe = None
+        return (throttle if st.v <= target + 0.22 else 0.0), brake
+
+    def step(self, msg, st, dt):
+        car = msg.main_vehicle
+        body = VehicleFootprint(car.length, car.width)
+        offset = time.monotonic() - st.sim_t
+        self.clock_floor = offset if self.clock_floor is None else min(offset, self.clock_floor + 0.0008 * dt)
+        frame_age = max(0.0, offset - self.clock_floor)
+        sign = read_speed_limit(msg)
+        if sign is not None:
+            self.speed_limit = min(60 / 3.6, sign)
+        traffic_cap, gap, participants = self.traffic(msg, st, body)
+        margin = self.markings.at(st.x, st.y, st.yaw, car.length, car.width)
+        yaw_rate = 0.0 if self.prior_pose is None else math.remainder(st.yaw - self.prior_pose, 2 * math.pi) / dt
+        self.prior_pose = st.yaw
+        distance = max(0.0, st.v) * 0.26
+        next_yaw = st.yaw + 0.26 * yaw_rate
+        heading = (st.yaw + next_yaw) / 2
+        predicted = self.markings.at(st.x + distance * math.cos(heading), st.y + distance * math.sin(heading),
+                                     next_yaw, car.length, car.width)
+        reserve = min(margin, predicted)
+        boundary_cap = self.sp.v_cruise
+        if reserve < 0.42:
+            boundary_cap = min(boundary_cap, 3.6 + max(0.0, reserve - 0.12) * 9.0)
+        if reserve <= 0.065:
+            boundary_cap = 0.0
+        target = min(self.profile.target(st.s, st.v), self.ctrl.taper_speed(st.d_goal), traffic_cap, boundary_cap)
+        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
+        throttle, brake = self.longitudinal(st, car, dt, target, steer, frame_age)
+        command = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steer)
+        self.min_margin = min(self.min_margin, margin)
+        self.contacts += gap <= 0
+        row = dict(t=st.sim_t, v=st.v, a=st.a, s=st.s, e=st.e, x=st.x, y=st.y, yaw=st.yaw,
+                   length=car.length, width=car.width, margin=margin, predicted_margin=predicted, target=target,
+                   phase=self.power.regime if self.start.ready else "breakaway", frame_age=frame_age,
+                   throttle=throttle, brake=brake, steer=steer, throttle_feedback=car.throttle,
+                   brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants)
+        self.trace.write(json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n")
+        return TaskOutput(command, v_target=target, speed_limit=self.speed_limit,
+                          note=f"{row['phase']} marking={margin:.3f} age={frame_age:.3f}")
+
+    def finish_evidence(self):
+        self.trace.close()
+        return dict(min_prohibited_clearance_m=self.min_margin, contact_frames=self.contacts)
