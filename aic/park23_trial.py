@@ -46,6 +46,7 @@ class SweptParking23:
         self.launch_origin=None
         self.launch_observations=deque(maxlen=3)
         self.initial_park_since=None
+        self.initial_lock_position = None
         self.previous_acceleration=0.
         self.damping_until=0.
         self.torque_rising=False
@@ -133,6 +134,7 @@ class SweptParking23:
             "columns":["arc_length","rear_x","rear_y","yaw","curvature"],"design":info,
             "legs":[{"gear":l.gear,"samples":np.column_stack((l.station,l.samples)).tolist()} for l in self.legs]
         }),encoding="utf8")
+        self.initial_lock_position = (st.x, st.y)
         self.event("initial_park",st)
         return True
 
@@ -189,7 +191,12 @@ class SweptParking23:
                 self.initial_park_since = None
             if st.sim_t > 5. and self.state == "initial_park":
                 return self.stop(st, car, "initial parking lock did not settle")
-            if abs(st.v) > .04 and car.gear != GearMode.PARKING:
+            moved = math.hypot(st.x - self.initial_lock_position[0], st.y - self.initial_lock_position[1])
+            # A P request issued at rest first engages the automatic brake. Keep
+            # that brake engaged while the lock acknowledgement arrives. A new D
+            # request on a zero-displacement wheel oscillation released it in 162150.
+            if (abs(st.v) > .04 and car.gear != GearMode.PARKING
+                    and (moved > .008 or car.brake < .85)):
                 return self.control(car.gear, brk=.065)
             return self.control(GearMode.PARKING)
         if (abs(body.length-self.space.body.length)>.005 or abs(body.width-self.space.body.width)>.005):
