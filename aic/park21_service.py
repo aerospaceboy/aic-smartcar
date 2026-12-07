@@ -73,9 +73,15 @@ class ContinuousForwardDrive:
         self.accel = 0.0
         self.coasting = False
 
+    def launch_limits(self):
+        return 0.0098, 0.0050
+
+    def cruise_ceiling(self, speed):
+        return min(0.0150, 0.0066 + 0.0033 * speed)
+
     def step(self, st, car, dt, target):
         if car.gear != GearMode.DRIVE:
-            self.__init__()
+            ContinuousForwardDrive.__init__(self)
             return 0.0, 0.035 if abs(st.v) < 0.09 else 0.10
         dt = min(0.055, dt)
         self.accel += (1.0 - math.exp(-dt / 0.10)) * (st.a - self.accel)
@@ -87,11 +93,12 @@ class ContinuousForwardDrive:
             if car.brake >= 0.010 or (car.throttle > 0.002 and not self.feedback_confirmed):
                 return 0.0, 0.0
             self.feedback_confirmed = True
+            launch_ceiling, breakaway_pedal = self.launch_limits()
             if speed < 0.025 or st.a < 0.15:
-                self.pedal = min(0.0098, self.pedal + 0.007 * dt)
+                self.pedal = min(launch_ceiling, self.pedal + 0.007 * dt)
                 return self.pedal, 0.0
             self.engaged = True
-            self.pedal = min(0.0050, self.pedal)
+            self.pedal = min(breakaway_pedal, self.pedal)
 
         lookahead_speed = speed + 0.21 * self.accel
         error = target - lookahead_speed
@@ -103,7 +110,7 @@ class ContinuousForwardDrive:
             self.pedal = 0.0
             return 0.0, clip(0.033 * (speed - target - 0.24), 0.0, 0.036)
         desired_accel = clip(1.35 * error, -0.24, 0.78)
-        ceiling = min(0.0150, 0.0066 + 0.0033 * speed)
+        ceiling = self.cruise_ceiling(speed)
         self.pedal += dt * clip(0.0075 * (desired_accel - self.accel), -0.017, 0.0065)
         self.pedal = clip(self.pedal, 0.0020, ceiling)
         return (self.pedal if car.brake < 0.009 else 0.0), 0.0
