@@ -20,19 +20,24 @@ class RingDeparture(RollingStart):
         super().__init__()
         self.settled_since = None
         self.releasing = False
-        self.release_pressure = 0.10
+        self.release_pressure = 0.035
+        self.rest_pose = None
         self.previous_speed = 0.0
 
     def step(self, st, car, dt):
         previous_speed, self.previous_speed = self.previous_speed, st.v
         if self.release_pressure > 0.0:
             if not self.releasing:
-                if car.gear != GearMode.DRIVE or abs(st.v) > 0.04:
-                    self.settled_since = None
-                elif self.settled_since is None:
-                    self.settled_since = st.sim_t
-                elif st.sim_t - self.settled_since >= 0.42:
-                    self.releasing = True
+                # Wheel speed alternates sign on the service brake even with a stationary chassis.
+                # Compare physical displacement over the observation window instead.
+                if car.gear != GearMode.DRIVE:
+                    self.rest_pose = None
+                else:
+                    if self.rest_pose is None or math.dist((st.x, st.y), self.rest_pose) > 0.012:
+                        self.rest_pose = (st.x, st.y)
+                        self.settled_since = st.sim_t
+                    elif st.sim_t - self.settled_since >= 0.42:
+                        self.releasing = True
             if self.releasing:
                 self.release_pressure = max(0.0, self.release_pressure - 0.18 * min(dt, 0.05))
             return 0.0, self.release_pressure
