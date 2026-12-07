@@ -6,7 +6,7 @@
 05,rightangleturn,直角转弯,110,110,OFFICIAL_SCORED,22.297,75.124,0,5,-3.0,144921_rightangleturn_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 06,uxingwan,U型弯,110,110.0,OFFICIAL_SCORED,40.139,141.873,0,6,-3.01,193457_uxingwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 07,lianxuzhuanwan,连续转弯,110,100.0,OFFICIAL_SCORED,54.36,152.605,0,12,-3.51,194159_lianxuzhuanwan_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
-08,huanxingzhuanwan,环形转弯,110,110,OFFICIAL_SCORED,99.195,452.856,0,6,-1.8,5ec458a 同参数五轮均自然结束，历史人工核分为 100、110、100、110、100，其中 212201、212647 满分，五轮整车禁止标线重叠均为 0 帧。稳定性专项进行中。
+08,huanxingzhuanwan,环形转弯,110,110,OFFICIAL_SCORED,80.304,452.856,0,0,-2.22,190512 首轮及 190848/191632/191824 连续三轮同版人工核分 110，四轮 SDK 自然结束，用时不足 81 s，禁止标线重叠及差分加速度超限均为 0。
 09,xiansuxingshi,限速行驶,110,110.0,OFFICIAL_SCORED,33.973,80.003,,0,-1.62,144505_xiansuxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 10,zadaoxingshi,匝道行驶,110,110,OFFICIAL_SCORED,77.331,286.967,0,0,-1.5,150129_zadaoxingshi_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定
 11,cheliangbiandao,车辆变道,110,100.0,OFFICIAL_SCORED,16.496,49.99,0,5,-1.56,194409_cheliangbiandao_r1 参赛者核对训练UI；动作与交通证据见逐轮档案，未判稳定

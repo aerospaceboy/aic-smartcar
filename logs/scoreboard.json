@@ -1453,10 +1453,126 @@
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\212904_huanxingzhuanwan_r1",
         "revision": "5ec458a039e68b5093179276a15b13e151eaa172"
+      },
+      {
+        "ts": "2026-12-07T19:23:38",
+        "score": 110,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "ring08-profile",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "ring08": {
+            "min_prohibited_clearance_m": 0.3005090222222131,
+            "contact_frames": 0
+          },
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2399,
+          "footprint_frames": 2399,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 80.229,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 26.1,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\ring08-research\\20261207-190511-455630\\runs\\190512_huanxingzhuanwan_r1",
+        "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4"
+      },
+      {
+        "ts": "2026-12-07T19:23:38",
+        "score": 110,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "ring08-profile",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "ring08": {
+            "min_prohibited_clearance_m": 0.30031376640841545,
+            "contact_frames": 0
+          },
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2408,
+          "footprint_frames": 2408,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 80.551,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 26.36,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\ring08-research\\20261207-190847-164815\\runs\\190848_huanxingzhuanwan_r1",
+        "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4"
+      },
+      {
+        "ts": "2026-12-07T19:23:39",
+        "score": 110,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "ring08-profile",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "ring08": {
+            "min_prohibited_clearance_m": 0.30066504023967244,
+            "contact_frames": 0
+          },
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2402,
+          "footprint_frames": 2402,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 80.361,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 26.37,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\ring08-research\\20261207-191630-840072\\runs\\191632_huanxingzhuanwan_r1",
+        "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4"
+      },
+      {
+        "ts": "2026-12-07T19:23:39",
+        "score": 110,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "ring08-profile",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "ring08": {
+            "min_prohibited_clearance_m": 0.30045825849367436,
+            "contact_frames": 0
+          },
+          "positional_arrival": true,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 2400,
+          "footprint_frames": 2400,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": false
+        },
+        "time_s": 80.304,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 26.24,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\ring08-research\\20261207-191823-089474\\runs\\191824_huanxingzhuanwan_r1",
+        "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4"
       }
     ],
     "status": "",
-    "loss_reason": "加速度超限 6 帧"
+    "loss_reason": "无"
   },
   "zadaoxingshi": {
     "runs": [

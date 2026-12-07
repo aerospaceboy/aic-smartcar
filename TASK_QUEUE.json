@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T18:38:27",
+  "updated": "2026-12-07T19:23:39",
   "official_total": 3990.0,
   "counts": {
     "OFFICIAL_SCORED": 27
@@ -82,8 +82,8 @@
       "max": 110,
       "official": 110,
       "status": "OFFICIAL_SCORED",
-      "verification": "5ec458a 同参数五轮均自然结束，历史人工核分为 100、110、100、110、100，其中 212201、212647 满分，五轮整车禁止标线重叠均为 0 帧。稳定性专项进行中。",
-      "evidence": "212647_huanxingzhuanwan_r1"
+      "verification": "190512 首轮及 190848/191632/191824 连续三轮同版人工核分 110，四轮 SDK 自然结束，用时不足 81 s，禁止标线重叠及差分加速度超限均为 0。",
+      "evidence": "191824_huanxingzhuanwan_r1"
     },
     {
       "id": "09",
@@ -1480,6 +1480,42 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058",
       "participant_reply": "已通过GitHub核对历史五轮结算原图，分数依次为100、110、100、110、100。其中212201和212647明确显示110分。"
+    },
+    "190512_huanxingzhuanwan_r1": {
+      "run": "190512_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "67b5425b6b46a9b5785592bf0469c4153194a12febe52f03c1fe88da490587ab",
+      "participant_reply": "确认 190512 为 110 分"
+    },
+    "190848_huanxingzhuanwan_r1": {
+      "run": "190848_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "c5361cd985b5ba5b39d28bb803157b5a04c23f88e5750c1c4904b960da1d499a",
+      "participant_reply": "确认三轮均为 110 分"
+    },
+    "191632_huanxingzhuanwan_r1": {
+      "run": "191632_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "2ff91bd726c10d0613af64c292482177ced4b339026c1277a2a076f6c4522db5",
+      "participant_reply": "确认三轮均为 110 分"
+    },
+    "191824_huanxingzhuanwan_r1": {
+      "run": "191824_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "4f0699a9d0903e30d254f578537a4a32841061754c733318879f610aec80f5d3",
+      "participant_reply": "确认三轮均为 110 分"
     }
   },
   "sprint_vla": [
@@ -2801,7 +2837,23 @@
     "highest_confirmed_training_score": 110,
     "historical_training_total": 5570,
     "branch": "codex/08-curvature-speed",
-    "status": "optimizing",
-    "evidence": "docs/RING08_VALIDATION.md"
+    "status": "stable_110",
+    "evidence": "docs/RING08_VALIDATION.md",
+    "revision": "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4",
+    "frozen_tag": "train-08-stable-110-191824",
+    "entry": "tools/run_verified_pass08.py",
+    "validation_run": "190512",
+    "repeat_runs": [
+      "190848",
+      "191632",
+      "191824"
+    ],
+    "repeat_scores": [
+      110,
+      110,
+      110
+    ],
+    "runtime_file_count": 39,
+    "runtime_digest": "0fbab72bb888cfb1a8f685ed7ee64805482e80bff1aff31f687fe1d0b65a17d6"
   }
 }
