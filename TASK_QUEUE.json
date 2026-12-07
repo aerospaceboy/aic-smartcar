@@ -2150,5 +2150,15 @@
       "Verify full-body lane coverage at the element 12 parking lead-in."
     ],
     "review": "PROJECT_HANDOFF.md / Agent 6"
+  },
+  "l4_opening_straight_ab_20261207": {
+    "reference": "131925",
+    "candidate_run": "134322",
+    "revision": "40937e7984a5c20ced702c070fc48b50229a59cb",
+    "branch": "codex/l4-straight-early-upshift",
+    "status": "independent_candidate_for_participant_review",
+    "official_score": null,
+    "review": "docs/L4_OPENING_STRAIGHT_REVIEW.md on the candidate branch",
+    "reference_and_candidate_metrics": "EXPERIMENT_LOG.jsonl / 20261207-134320"
   }
 }
