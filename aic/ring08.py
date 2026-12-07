@@ -186,6 +186,17 @@ class MeasuredRingTurn(RingTurnTask):
             self.shift_probe = None
         return (throttle if st.v <= target + 0.22 else 0.0), brake
 
+    def commands(self, msg, st, dt, target, frame_age):
+        car = msg.main_vehicle
+        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
+        if not self.start.ready:
+            steering_limit = min(1.0, 0.28 + 0.19 * max(0.0, st.v))
+            steer = max(-steering_limit, min(steering_limit, steer))
+            self.pp2.prev_steer = steer
+        throttle, brake = self.longitudinal(st, car, dt, target, steer, frame_age)
+        command = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steer)
+        return TaskOutput(command, v_target=target, speed_limit=self.speed_limit)
+
     def step(self, msg, st, dt):
         car = msg.main_vehicle
         body = VehicleFootprint(car.length, car.width)
@@ -211,24 +222,22 @@ class MeasuredRingTurn(RingTurnTask):
         if reserve <= 0.065:
             boundary_cap = 0.0
         target = min(self.profile.target(st.s, st.v), self.ctrl.taper_speed(st.d_goal), traffic_cap, boundary_cap)
-        steer = self.pp2.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
-        if not self.start.ready:
-            steering_limit = min(1.0, 0.28 + 0.19 * max(0.0, st.v))
-            steer = max(-steering_limit, min(steering_limit, steer))
-            self.pp2.prev_steer = steer
-        throttle, brake = self.longitudinal(st, car, dt, target, steer, frame_age)
-        command = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steer)
+        decision = self.commands(msg, st, dt, target, frame_age)
+        command = decision.vc
+        steer, throttle, brake = command.steering, command.throttle, command.brake
         self.min_margin = min(self.min_margin, margin)
         self.contacts += gap <= 0
         row = dict(t=st.sim_t, v=st.v, a=st.a, s=st.s, e=st.e, x=st.x, y=st.y, yaw=st.yaw,
-                   length=car.length, width=car.width, margin=margin, predicted_margin=predicted, target=target,
+                   length=car.length, width=car.width, margin=margin, predicted_margin=predicted, target=decision.v_target,
+                   geometry_target=self.profile.target(st.s, st.v), boundary_cap=boundary_cap, traffic_cap=traffic_cap,
+                   remaining=st.d_goal, clearance=None if not math.isfinite(gap) else gap,
                    phase=self.power.regime if self.start.ready else self.start.mode, frame_age=frame_age,
                    throttle=throttle, brake=brake, steer=steer, throttle_feedback=car.throttle,
                    brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants,
                    utc_epoch_s=time.time(), velocity_xyz=[msg.pose_gnss.vel_x, msg.pose_gnss.vel_y, msg.pose_gnss.vel_z])
         self.trace.write(json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n")
-        return TaskOutput(command, v_target=target, speed_limit=self.speed_limit,
-                          note=f"{row['phase']} marking={margin:.3f} age={frame_age:.3f}")
+        decision.note += f" {row['phase']} marking={margin:.3f} age={frame_age:.3f}"
+        return decision
 
     def finish_evidence(self):
         self.trace.close()

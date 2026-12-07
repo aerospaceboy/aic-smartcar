@@ -241,6 +241,11 @@ class SceneSession:
         if ring_candidate:
             from .ring08 import MeasuredRingTurn
             task = MeasuredRingTurn(path, goal, self.sp, static=static, directory=out / "ring08")
+        turn_policy = os.getenv("AIC_TURN_POLICY")
+        if turn_policy:
+            from .continuous_turn_policy import supervised_turn
+            task = supervised_turn(self.scene_key, task_key, turn_policy, path, goal, self.sp,
+                                   static, out / "turn", task)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
@@ -444,6 +449,8 @@ class SceneSession:
             acceptance["complete"] = acceptance["checkpoint_after_maneuver"]
         if ring_candidate:
             acceptance["ring08"] = task.finish_evidence()
+        if turn_policy:
+            acceptance["turn_policy"] = task.finish_evidence()
         if not manages_completion:
             acceptance["positional_arrival"] = bool(arrived or done)
         if road_observer is not None:

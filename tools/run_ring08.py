@@ -151,6 +151,10 @@ def main():
     ap.add_argument("--main-repo",type=Path,required=True)
     ap.add_argument("--authorized-training",action="store_true")
     args = ap.parse_args()
+    return supervise(args, scene_key, argv, experiment_env, archive_name)
+
+
+def supervise(args, scene_key, argv, experiment_env, archive_name):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (TrainingEscape,archive_incomplete_player_log,child_argv,
