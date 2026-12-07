@@ -32,8 +32,8 @@ class RollingStart:
         dt = min(.055,dt)
         displacement = (st.x-x)*math.cos(yaw) + (st.y-y)*math.sin(yaw)
         self.recent.append((displacement,st.v))
-        rolling = (len(self.recent)==3 and displacement-self.recent[0][0]>=.0025
-                   and all(v>.005 for _,v in self.recent) and st.v>.025 and st.a>.36 and car.throttle>=.003)
+        rolling = (len(self.recent)==3 and displacement-self.recent[0][0]>=.0015
+                   and min(self.recent[-1][1],self.recent[-2][1])>.005 and st.v>.018 and st.a>.32 and car.throttle>=.003)
         if self.breakaway is None and rolling:
             self.breakaway = st.sim_t
         if self.breakaway is None:
@@ -47,17 +47,18 @@ class RollingStart:
             self.rising = False
         anticipated = st.a+3.2*max(0.,st.a-self.previous_a)
         self.previous_a = st.a
-        if not self.rising and st.v<2.25 and (st.a>.62 or anticipated>1.35) and car.throttle>=.004:
+        if not self.rising and st.v<2.25 and (st.a>.52 or anticipated>.98) and car.throttle>=.004:
             self.rising = True
-            self.damping_until = st.sim_t+.095
-        if st.sim_t < self.damping_until and st.a>.25:
+            self.damping_until = st.sim_t+.11
+        awaiting_brake = self.rising and car.brake<.018 and st.a>1.2
+        if (st.sim_t < self.damping_until or awaiting_brake) and st.a>.25:
             self.pedal = min(self.pedal,.0065)
             scale = min(1.,max(0.,(st.v-.06)/.20))
             return 0., (.042 if st.v<1.3 else .037)*scale
         if st.a > 2.2:
             self.pedal = max(.002,self.pedal-dt*(.008 if st.a<3.1 else .029))
         else:
-            self.pedal = min(.015,.0084+.0026*max(0.,st.v),self.pedal+dt*.014)
+            self.pedal = min(.014,.0078+.0022*max(0.,st.v),self.pedal+dt*.013)
         self.ready = st.v>=2.25
         return self.pedal, 0.
 
