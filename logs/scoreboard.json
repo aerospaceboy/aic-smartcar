@@ -2961,10 +2961,1733 @@
         "max_kmh": 14.63,
         "end_reason": "SDK 平台结束事件",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\140212_lvdengjinxing_r1"
+      },
+      {
+        "ts": "2026-12-07T17:21:20",
+        "score": 200.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_FAILED",
+        "acceptance": {
+          "complete": false,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 12.6789808,
+              "front": 1.602999999999998,
+              "phase": "RED"
+            },
+            "first_clear": {
+              "t": 5.684066,
+              "front": 16.861999999999995,
+              "storage": 12.868,
+              "beyond": [
+                23.53
+              ]
+            },
+            "release": {
+              "t": 14.9236822,
+              "front": 1.602999999999998,
+              "green_remaining": 9.563293,
+              "storage": 12.868,
+              "visible_to": [
+                38.19,
+                39.93
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 14.9236822,
+                "phase": "GREEN",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 213,
+                "height_px": 9,
+                "arm_clearance_m": 3.75,
+                "upper_red_minus_green": 12.67,
+                "lower_green_minus_red": 19.17,
+                "reference_max_change": 2.33,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 16.8325863,
+              "front": -0.07000000000000384,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": null,
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 15.5978775,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 213,
+              "height_px": 9,
+              "arm_clearance_m": 3.75,
+              "upper_red_minus_green": 12.67,
+              "lower_green_minus_red": 19.17,
+              "reference_max_change": 3.5,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 131,
+              "approach_line": 248,
+              "wait_clear_and_green": 67,
+              "restart": 57,
+              "cross_intersection": 368,
+              "cleared_intersection": 51
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 0.301,
+                "s": 0.0,
+                "v": -0.058,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 0.401,
+                "s": 0.001,
+                "v": -0.011,
+                "front": 16.862,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 4.48,
+                "s": 0.001,
+                "v": 0.0,
+                "front": 16.862,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 12.679,
+                "s": 15.26,
+                "v": 0.001,
+                "front": 1.603,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 14.487,
+                "s": 15.26,
+                "v": 0.0,
+                "front": 1.603,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 14.924,
+                "s": 15.26,
+                "v": 0.0,
+                "front": 1.603,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 16.833,
+                "s": 16.933,
+                "v": 2.464,
+                "front": -0.07,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 24.517,
+                "s": 44.403,
+                "v": 3.733,
+                "front": -27.54,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 29.18,
+                "s": 61.744,
+                "v": 3.671,
+                "front": -44.881,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 922,
+              "stop_window_lights_on_other_roads": 94
+            },
+            "samples": 20,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 94
+            },
+            "stationary_ego_images": 0,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 922,
+              "phase_transitions": 3,
+              "stationary_image_bursts": 1,
+              "images": 10,
+              "approach_views": [
+                {
+                  "frame_id": 264,
+                  "sim_t": 8.831002,
+                  "front_to_line_m": 9.754999999999995,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 296,
+                  "sim_t": 9.90234,
+                  "front_to_line_m": 6.7769999999999975,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 344,
+                  "sim_t": 11.5066309,
+                  "front_to_line_m": 2.7789999999999964,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 679,
+          "footprint_frames": 922,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 30.856,
+        "arrived": false,
+        "a_over_5": 9,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 13.73,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-171800-073184\\runs\\171801_lvdengjinxing_r1",
+        "revision": "4fda6a315122a464a4f07928a93ca3382e730817"
+      },
+      {
+        "ts": "2026-12-07T17:38:32",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_COMPLETE",
+        "acceptance": {
+          "complete": true,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "CAR",
+                  "x": 15.9,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "STATIC",
+                  "x": 0.22,
+                  "y": -4.05,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 15.033164,
+              "front": 1.615999999999996,
+              "phase": "RED"
+            },
+            "first_clear": {
+              "t": 8.14582348,
+              "front": 16.305999999999997,
+              "storage": 27.513,
+              "beyond": [
+                28.65,
+                38.55
+              ]
+            },
+            "release": {
+              "t": 35.1034546,
+              "front": 1.615999999999996,
+              "green_remaining": 10.0,
+              "storage": 27.513,
+              "visible_to": [
+                38.19,
+                39.91
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 34.9361649,
+                "phase": "RED",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 211,
+                "height_px": 9,
+                "arm_clearance_m": 3.96,
+                "upper_red_minus_green": 10.0,
+                "lower_green_minus_red": 14.5,
+                "reference_max_change": 2.83,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 38.11306,
+              "front": -0.0010000000000047748,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": {
+              "t": 48.2797241,
+              "remaining_to_subscene_point": 7.553158941793825,
+              "published_route_end_s": 69.0,
+              "front_s": 69.044
+            },
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 35.4037361,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 211,
+              "height_px": 9,
+              "arm_clearance_m": 3.96,
+              "upper_red_minus_green": 10.0,
+              "lower_green_minus_red": 14.5,
+              "reference_max_change": 2.83,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 151,
+              "approach_line": 297,
+              "wait_clear_and_green": 600,
+              "restart": 90,
+              "cross_intersection": 278,
+              "cleared_intersection": 35
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 5.064,
+                "s": 0.0,
+                "v": -0.002,
+                "front": 16.863,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 15.033,
+                "s": 15.247,
+                "v": -0.004,
+                "front": 1.616,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 15.067,
+                "s": 15.247,
+                "v": -0.007,
+                "front": 1.616,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 25.096,
+                "s": 15.247,
+                "v": 0.0,
+                "front": 1.616,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 35.103,
+                "s": 15.247,
+                "v": 0.0,
+                "front": 1.616,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 38.113,
+                "s": 16.864,
+                "v": 1.661,
+                "front": -0.001,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 45.133,
+                "s": 46.481,
+                "v": 6.128,
+                "front": -29.618,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 47.41,
+                "s": 61.836,
+                "v": 6.119,
+                "front": -44.973,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 1451,
+              "stop_window_lights_on_other_roads": 623
+            },
+            "samples": 31,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 623
+            },
+            "stationary_ego_images": 1,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 1451,
+              "phase_transitions": 5,
+              "stationary_image_bursts": 3,
+              "images": 22,
+              "approach_views": [
+                {
+                  "frame_id": 334,
+                  "sim_t": 11.205843,
+                  "front_to_line_m": 9.678999999999995,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 363,
+                  "sim_t": 12.1762228,
+                  "front_to_line_m": 6.946999999999996,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 409,
+                  "sim_t": 13.7192545,
+                  "front_to_line_m": 2.993999999999996,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1280,
+          "footprint_frames": 1451,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 48.547,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 25.66,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-173540-730302\\runs\\173542_lvdengjinxing_r1",
+        "revision": "d44d746136bf9e6515d60828ffb15d88346dc23d"
+      },
+      {
+        "ts": "2026-12-07T18:13:43",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_COMPLETE",
+        "acceptance": {
+          "complete": true,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "CAR",
+                  "x": 15.9,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "STATIC",
+                  "x": 0.22,
+                  "y": -4.05,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 15.306675,
+              "front": 1.6039999999999957,
+              "phase": "GREEN"
+            },
+            "first_clear": {
+              "t": 8.142888,
+              "front": 16.406999999999996,
+              "storage": 27.513,
+              "beyond": [
+                38.02
+              ]
+            },
+            "release": {
+              "t": 35.165905,
+              "front": 1.6039999999999957,
+              "green_remaining": 10.0,
+              "storage": 27.513,
+              "visible_to": [
+                38.03,
+                39.89
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 35.0659065,
+                "phase": "RED",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 211,
+                "height_px": 9,
+                "arm_clearance_m": 3.96,
+                "upper_red_minus_green": 10.17,
+                "lower_green_minus_red": 22.0,
+                "reference_max_change": 1.0,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 38.4157753,
+              "front": -0.028000000000002245,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": {
+              "t": 48.4688339,
+              "remaining_to_subscene_point": 7.529159448437791,
+              "published_route_end_s": 69.0,
+              "front_s": 69.068
+            },
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 35.56667,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 211,
+              "height_px": 9,
+              "arm_clearance_m": 3.96,
+              "upper_red_minus_green": 10.17,
+              "lower_green_minus_red": 22.0,
+              "reference_max_change": 1.0,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 153,
+              "approach_line": 304,
+              "wait_clear_and_green": 593,
+              "restart": 97,
+              "cross_intersection": 274,
+              "cleared_intersection": 36
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 5.128,
+                "s": 0.0,
+                "v": 0.007,
+                "front": 16.863,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 15.14,
+                "s": 15.24,
+                "v": 0.399,
+                "front": 1.623,
+                "phase": "GREEN",
+                "state": "approach_line",
+                "status": "clear"
+              },
+              {
+                "t": 15.307,
+                "s": 15.259,
+                "v": -0.004,
+                "front": 1.604,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 25.162,
+                "s": 15.259,
+                "v": 0.0,
+                "front": 1.604,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 35.166,
+                "s": 15.259,
+                "v": 0.0,
+                "front": 1.604,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 38.416,
+                "s": 16.891,
+                "v": 1.416,
+                "front": -0.028,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 45.184,
+                "s": 45.125,
+                "v": 6.881,
+                "front": -28.262,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 47.598,
+                "s": 61.859,
+                "v": 6.101,
+                "front": -44.996,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 1457,
+              "stop_window_lights_on_other_roads": 626
+            },
+            "samples": 34,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 626
+            },
+            "stationary_ego_images": 1,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 1457,
+              "phase_transitions": 5,
+              "stationary_image_bursts": 2,
+              "images": 17,
+              "approach_views": [
+                {
+                  "frame_id": 341,
+                  "sim_t": 11.4273033,
+                  "front_to_line_m": 9.816999999999993,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 376,
+                  "sim_t": 12.5975952,
+                  "front_to_line_m": 6.522999999999996,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 418,
+                  "sim_t": 14.0024195,
+                  "front_to_line_m": 2.9679999999999964,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1298,
+          "footprint_frames": 1457,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 48.77,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 25.69,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-180450-214600\\runs\\180451_lvdengjinxing_r1",
+        "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a"
+      },
+      {
+        "ts": "2026-12-07T18:13:43",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_COMPLETE",
+        "acceptance": {
+          "complete": true,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "CAR",
+                  "x": 15.9,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "STATIC",
+                  "x": 0.22,
+                  "y": -4.05,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 15.394743,
+              "front": 1.5979999999999954,
+              "phase": "GREEN"
+            },
+            "first_clear": {
+              "t": 8.201129,
+              "front": 16.433999999999997,
+              "storage": 27.513,
+              "beyond": [
+                38.06
+              ]
+            },
+            "release": {
+              "t": 35.2304268,
+              "front": 1.5979999999999954,
+              "green_remaining": 10.0,
+              "storage": 27.513,
+              "visible_to": [
+                38.08,
+                39.93
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 35.16349,
+                "phase": "RED",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 211,
+                "height_px": 9,
+                "arm_clearance_m": 3.96,
+                "upper_red_minus_green": 17.5,
+                "lower_green_minus_red": 22.33,
+                "reference_max_change": 1.17,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 38.6820564,
+              "front": -3.552713678800501e-15,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": {
+              "t": 49.5542145,
+              "remaining_to_subscene_point": 7.527159490803952,
+              "published_route_end_s": 69.0,
+              "front_s": 69.07
+            },
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 35.66491,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 211,
+              "height_px": 9,
+              "arm_clearance_m": 3.96,
+              "upper_red_minus_green": 17.5,
+              "lower_green_minus_red": 22.33,
+              "reference_max_change": 1.17,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 155,
+              "approach_line": 305,
+              "wait_clear_and_green": 593,
+              "restart": 103,
+              "cross_intersection": 298,
+              "cleared_intersection": 36
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 5.181,
+                "s": 0.0,
+                "v": -0.012,
+                "front": 16.863,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 15.195,
+                "s": 15.232,
+                "v": 0.495,
+                "front": 1.631,
+                "phase": "GREEN",
+                "state": "approach_line",
+                "status": "clear"
+              },
+              {
+                "t": 15.395,
+                "s": 15.265,
+                "v": -0.005,
+                "front": 1.598,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 25.225,
+                "s": 15.265,
+                "v": 0.0,
+                "front": 1.598,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 35.23,
+                "s": 15.265,
+                "v": 0.0,
+                "front": 1.598,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 38.682,
+                "s": 16.863,
+                "v": 0.895,
+                "front": -0.0,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 45.235,
+                "s": 39.23,
+                "v": 5.117,
+                "front": -22.367,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 48.682,
+                "s": 61.857,
+                "v": 6.107,
+                "front": -44.994,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 1490,
+              "stop_window_lights_on_other_roads": 625
+            },
+            "samples": 35,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 625
+            },
+            "stationary_ego_images": 3,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 1490,
+              "phase_transitions": 5,
+              "stationary_image_bursts": 2,
+              "images": 17,
+              "approach_views": [
+                {
+                  "frame_id": 347,
+                  "sim_t": 11.6132145,
+                  "front_to_line_m": 9.524999999999995,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 378,
+                  "sim_t": 12.6488991,
+                  "front_to_line_m": 6.606999999999996,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 421,
+                  "sim_t": 14.0889645,
+                  "front_to_line_m": 2.9699999999999953,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1325,
+          "footprint_frames": 1490,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 49.855,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 25.69,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-180641-159463\\runs\\180642_lvdengjinxing_r1",
+        "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a"
+      },
+      {
+        "ts": "2026-12-07T18:13:44",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_COMPLETE",
+        "acceptance": {
+          "complete": true,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "CAR",
+                  "x": 15.9,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 15.3022842,
+              "front": 1.5979999999999954,
+              "phase": "GREEN"
+            },
+            "first_clear": {
+              "t": 8.091061,
+              "front": 16.294999999999995,
+              "storage": 27.513,
+              "beyond": [
+                38.27
+              ]
+            },
+            "release": {
+              "t": 35.1006355,
+              "front": 1.5979999999999954,
+              "green_remaining": 10.0,
+              "storage": 27.513,
+              "visible_to": [
+                38.05,
+                39.88
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 35.03397,
+                "phase": "RED",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 211,
+                "height_px": 9,
+                "arm_clearance_m": 3.96,
+                "upper_red_minus_green": 17.5,
+                "lower_green_minus_red": 21.5,
+                "reference_max_change": 1.17,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 38.4859047,
+              "front": -0.0030000000000036664,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": {
+              "t": 48.8249168,
+              "remaining_to_subscene_point": 7.528159469618058,
+              "published_route_end_s": 69.0,
+              "front_s": 69.069
+            },
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 35.70429,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 211,
+              "height_px": 9,
+              "arm_clearance_m": 3.96,
+              "upper_red_minus_green": 17.5,
+              "lower_green_minus_red": 21.5,
+              "reference_max_change": 1.17,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 150,
+              "approach_line": 306,
+              "wait_clear_and_green": 591,
+              "restart": 101,
+              "cross_intersection": 283,
+              "cleared_intersection": 36
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 5.045,
+                "s": 0.0,
+                "v": -0.006,
+                "front": 16.863,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 15.068,
+                "s": 15.214,
+                "v": 0.601,
+                "front": 1.649,
+                "phase": "GREEN",
+                "state": "approach_line",
+                "status": "clear"
+              },
+              {
+                "t": 15.302,
+                "s": 15.265,
+                "v": -0.004,
+                "front": 1.598,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 25.094,
+                "s": 15.265,
+                "v": 0.0,
+                "front": 1.598,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 35.101,
+                "s": 15.265,
+                "v": 0.0,
+                "front": 1.598,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 38.486,
+                "s": 16.866,
+                "v": 1.331,
+                "front": -0.003,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 45.111,
+                "s": 42.261,
+                "v": 6.293,
+                "front": -25.398,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 47.955,
+                "s": 61.853,
+                "v": 6.133,
+                "front": -44.99,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 1467,
+              "stop_window_lights_on_other_roads": 620
+            },
+            "samples": 35,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 620
+            },
+            "stationary_ego_images": 2,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 1467,
+              "phase_transitions": 5,
+              "stationary_image_bursts": 2,
+              "images": 17,
+              "approach_views": [
+                {
+                  "frame_id": 338,
+                  "sim_t": 11.3432531,
+                  "front_to_line_m": 9.995999999999995,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 372,
+                  "sim_t": 12.4832773,
+                  "front_to_line_m": 6.794999999999998,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 420,
+                  "sim_t": 14.0933895,
+                  "front_to_line_m": 2.7869999999999955,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1306,
+          "footprint_frames": 1467,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 49.128,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 25.74,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-180802-596325\\runs\\180804_lvdengjinxing_r1",
+        "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a"
+      },
+      {
+        "ts": "2026-12-07T18:13:44",
+        "score": 210.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "signal25-release",
+        "telemetry_status": "REAL_COMPLETE",
+        "acceptance": {
+          "complete": true,
+          "signal25_release": {
+            "approach": [
+              19.27,
+              "0"
+            ],
+            "lane": [
+              "1",
+              "2"
+            ],
+            "queue": {
+              "t": 0.0,
+              "phase": "GREEN",
+              "front": 16.863,
+              "blockers": [
+                {
+                  "kind": "CAR",
+                  "x": 6.0,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                },
+                {
+                  "kind": "CAR",
+                  "x": 15.9,
+                  "y": -0.08,
+                  "vx": 0.0,
+                  "vy": 0.0
+                }
+              ]
+            },
+            "green_queue_hold": {
+              "t": 0.0,
+              "front": 16.863,
+              "observed_phase": "GREEN"
+            },
+            "stop": {
+              "t": 14.8754368,
+              "front": 1.6139999999999972,
+              "phase": "GREEN"
+            },
+            "first_clear": {
+              "t": 7.62850428,
+              "front": 16.473,
+              "storage": 27.513,
+              "beyond": [
+                38.01
+              ]
+            },
+            "release": {
+              "t": 34.68319,
+              "front": 1.6139999999999972,
+              "green_remaining": 10.0,
+              "storage": 27.513,
+              "visible_to": [
+                38.01,
+                39.88
+              ],
+              "optical": {
+                "light_id": "0",
+                "road_id": "1",
+                "t": 34.5154,
+                "phase": "RED",
+                "centers_px": [
+                  320,
+                  326,
+                  336
+                ],
+                "upper_y_px": 211,
+                "height_px": 9,
+                "arm_clearance_m": 3.96,
+                "upper_red_minus_green": 10.0,
+                "lower_green_minus_red": 14.5,
+                "reference_max_change": 1.0,
+                "camera_id": "0"
+              }
+            },
+            "crossing": {
+              "t": 37.89606,
+              "front": -0.024000000000004462,
+              "phase": "GREEN",
+              "exit": "clear",
+              "certified_prior_command": true
+            },
+            "goal": {
+              "t": 47.6961174,
+              "remaining_to_subscene_point": 7.4911602572632265,
+              "published_route_end_s": 69.0,
+              "front_s": 69.106
+            },
+            "phase_witness": {
+              "light_id": "0",
+              "road_id": "1",
+              "t": 35.0509224,
+              "phase": "GREEN",
+              "centers_px": [
+                320,
+                326,
+                336
+              ],
+              "upper_y_px": 211,
+              "height_px": 9,
+              "arm_clearance_m": 3.96,
+              "upper_red_minus_green": 10.0,
+              "lower_green_minus_red": 14.5,
+              "reference_max_change": 1.0,
+              "camera_id": "0"
+            },
+            "states": {
+              "yield_to_exit_queue": 138,
+              "approach_line": 306,
+              "wait_clear_and_green": 592,
+              "restart": 96,
+              "cross_intersection": 266,
+              "cleared_intersection": 36
+            },
+            "transitions": [
+              {
+                "t": 0.0,
+                "s": 0.0,
+                "v": 0.0,
+                "front": 16.863,
+                "phase": "GREEN",
+                "state": "yield_to_exit_queue",
+                "status": "occupied"
+              },
+              {
+                "t": 4.615,
+                "s": 0.0,
+                "v": 0.008,
+                "front": 16.863,
+                "phase": "RED",
+                "state": "approach_line",
+                "status": "occupied"
+              },
+              {
+                "t": 14.636,
+                "s": 15.211,
+                "v": 0.532,
+                "front": 1.652,
+                "phase": "GREEN",
+                "state": "approach_line",
+                "status": "clear"
+              },
+              {
+                "t": 14.875,
+                "s": 15.249,
+                "v": -0.007,
+                "front": 1.614,
+                "phase": "GREEN",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 24.65,
+                "s": 15.249,
+                "v": 0.0,
+                "front": 1.614,
+                "phase": "RED",
+                "state": "wait_clear_and_green",
+                "status": "clear"
+              },
+              {
+                "t": 34.683,
+                "s": 15.249,
+                "v": 0.0,
+                "front": 1.614,
+                "phase": "GREEN",
+                "state": "restart",
+                "status": "clear"
+              },
+              {
+                "t": 37.896,
+                "s": 16.887,
+                "v": 1.484,
+                "front": -0.024,
+                "phase": "GREEN",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 44.688,
+                "s": 47.114,
+                "v": 7.132,
+                "front": -30.251,
+                "phase": "RED",
+                "state": "cross_intersection",
+                "status": "clear"
+              },
+              {
+                "t": 46.794,
+                "s": 61.718,
+                "v": 6.142,
+                "front": -44.855,
+                "phase": "RED",
+                "state": "cleared_intersection",
+                "status": "coverage_unverified"
+              }
+            ]
+          },
+          "signal25_diagnostics": {
+            "phase_publication_frames": {
+              "lights_on_other_roads": 1434,
+              "stop_window_lights_on_other_roads": 625
+            },
+            "samples": 34,
+            "stationary_camera_frames": {
+              "ego_camera_frames_received": 625
+            },
+            "stationary_ego_images": 0,
+            "first_error": null,
+            "phase_capture": {
+              "directory": "phase_capture",
+              "sdk_frames": 1434,
+              "phase_transitions": 5,
+              "stationary_image_bursts": 2,
+              "images": 18,
+              "approach_views": [
+                {
+                  "frame_id": 327,
+                  "sim_t": 10.9390879,
+                  "front_to_line_m": 9.947999999999993,
+                  "band_m": [
+                    8.0,
+                    10.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 360,
+                  "sim_t": 12.0476589,
+                  "front_to_line_m": 6.826999999999998,
+                  "band_m": [
+                    5.0,
+                    7.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                },
+                {
+                  "frame_id": 407,
+                  "sim_t": 13.6247234,
+                  "front_to_line_m": 2.857999999999997,
+                  "band_m": [
+                    2.2,
+                    3.0
+                  ],
+                  "camera_ids": [
+                    "0"
+                  ]
+                }
+              ],
+              "image_encoding": "PNG preserving decoded public SDK pixels",
+              "original_encoded_bytes_available": false,
+              "authorizes_release": false
+            }
+          },
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 1275,
+          "footprint_frames": 1434,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 47.963,
+        "arrived": true,
+        "a_over_5": 0,
+        "lane": 0,
+        "min_gap": null,
+        "max_kmh": 25.71,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\signal25-research\\20261207-180923-805296\\runs\\180925_lvdengjinxing_r1",
+        "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证"
+    "loss_reason": "无"
   },
   "zuocechedaochaoche": {
     "runs": [

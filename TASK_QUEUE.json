@@ -1,10 +1,9 @@
 {
-  "updated": "2026-12-07T16:46:29",
-  "official_total": 3670.0,
+  "updated": "2026-12-07T18:20:52",
+  "official_total": 3880.0,
   "counts": {
-    "OFFICIAL_SCORED": 25,
-    "REAL_COMPLETE": 1,
-    "REAL_PARTIAL": 1
+    "OFFICIAL_SCORED": 26,
+    "REAL_COMPLETE": 1
   },
   "tasks": [
     {
@@ -255,11 +254,11 @@
       "scene": "lvdengjinxing",
       "name": "绿灯禁行",
       "max": 210,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "152202 车头1.596m保持46.66秒；信号仅绑定出向道路",
-      "evidence": "152202_lvdengjinxing_r1",
-      "extension_review": "与L5对照：1850个近线样本无进向灯直接匹配，出向同相不能确定通行权。"
+      "official": 210.0,
+      "status": "OFFICIAL_SCORED",
+      "verification": "180451 首轮及 180642/180804/180925 同版复验均经参赛者核验为 210 分。绿灯遇堵让行，放行时出口净空、车头绿灯越线。四轮路口内静止、车身相交、禁止标线重叠和差分加速度超限均为 0 帧。冻结 492d7b0。",
+      "evidence": "180925_lvdengjinxing_r1",
+      "extension_review": "原 210959/213132 的道路 ID 匹配失败已复核。三联灯空间投影、红绿灯头配准、出口动态轮廓及可观测距离见 docs/SIGNAL25_VALIDATION.md。"
     },
     {
       "id": "26",
@@ -664,9 +663,15 @@
       "official_score": null
     },
     "25": {
-      "evidence": "logs/runs/140212_lvdengjinxing_r1/summary.json",
-      "status": "REAL_FAILED",
-      "official_score": null
+      "status": "OFFICIAL_SCORED",
+      "official_score": 210,
+      "score_source": "参赛者核验训练结算原图",
+      "evidence": "docs/SIGNAL25_VALIDATION.md",
+      "previous": {
+        "evidence": "logs/runs/140212_lvdengjinxing_r1/summary.json",
+        "status": "REAL_FAILED",
+        "official_score": null
+      }
     }
   },
   "training_ui_confirmations": {
@@ -1377,6 +1382,60 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "105b54b3cd851be60695cbebe2e77d5c3f22120c39b3a7ec5e6139829da20342",
       "participant_reply": "确认平顺版本四轮均为 210 分"
+    },
+    "171801_lvdengjinxing_r1": {
+      "run": "171801_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "4fda6a315122a464a4f07928a93ca3382e730817",
+      "score": 200.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "12622650a8769b03a49c06cbd6ff2707d54c37355d3d7a29456dadaddd1d85d5",
+      "participant_reply": "确认 171801 为 200 分"
+    },
+    "173542_lvdengjinxing_r1": {
+      "run": "173542_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "d44d746136bf9e6515d60828ffb15d88346dc23d",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "5d17d1efe5aa8b8d37dff688e22ddfec9202857f4417e8fab775f06d64e90e93",
+      "participant_reply": "确认 173542 为 210 分"
+    },
+    "180451_lvdengjinxing_r1": {
+      "run": "180451_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "7c4bc6f0f067a6c14ba20910d67ecb34bebd780d2c5a40a11fd571d5d9b6998c",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "180642_lvdengjinxing_r1": {
+      "run": "180642_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "b898a91f690f88f0d6caadced055f2bbd327b221a988d8aa943e26b478e53e8c",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "180804_lvdengjinxing_r1": {
+      "run": "180804_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "af14d06580d0d75ba44739c5ed3c9a1d7e0e18edca53cc58a4db7e4190057448",
+      "participant_reply": "确认四轮均为 210 分"
+    },
+    "180925_lvdengjinxing_r1": {
+      "run": "180925_lvdengjinxing_r1",
+      "scene": "lvdengjinxing",
+      "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+      "score": 210.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "f4210bdcc0833e1daa2c486a780bf2f6566f4de4849b9ff095ff9a5dd548384e",
+      "participant_reply": "确认四轮均为 210 分"
     }
   },
   "sprint_vla": [
@@ -2613,5 +2672,62 @@
       "score_status": "UI显示210，单独留存，未登记人工分"
     },
     "next": "23 驻车五秒独立证据。由公开连续运动报文或官方带起止时间的驻车记录核实。"
+  },
+  "signal25_specialist": {
+    "scene": "lvdengjinxing",
+    "branch": "codex/25-junction-release",
+    "upstream_base": "9e95032",
+    "highest_confirmed_training_score": 210,
+    "historical_training_total": 5460,
+    "base_run": "171801",
+    "base_score": 200,
+    "base_tag": "train-25-base-200-171801",
+    "first_full_score_run": "173542",
+    "first_full_score_tag": "train-25-first-210-173542",
+    "revision": "492d7b05d3f64753759fe9060a0f7ed5ca51612a",
+    "frozen_tag": "train-25-stable-210-180925",
+    "validation_run": "180451",
+    "repeat_runs": [
+      "180642",
+      "180804",
+      "180925"
+    ],
+    "repeat_scores": [
+      210,
+      210,
+      210
+    ],
+    "repeat_raw_abs_over_5": [
+      0,
+      0,
+      0
+    ],
+    "runtime_file_count": 41,
+    "runtime_digest": "1290398060ad24c2c66ed5b9902bdfa376bd641a6ceede53a81e504056489204",
+    "settings_digest": "f7af5a4d5fbae212e54073b5d5123a6e0910090aea7f321654ec0f8548a0bdfe",
+    "full_score_stability": "首轮及其后同一代码、同一参数连续三轮逐图人工核分，四轮均由 SDK 自然结束。",
+    "front_green_remaining_s": [
+      6.75,
+      6.548,
+      6.613,
+      6.787
+    ],
+    "red_stop_gap_m": [
+      1.604,
+      1.598,
+      1.598,
+      1.614
+    ],
+    "task_times_s": [
+      48.77,
+      49.855,
+      49.128,
+      47.963
+    ],
+    "real_runs": 18,
+    "full_size_camera_frames": 1177,
+    "evidence": "docs/SIGNAL25_VALIDATION.md",
+    "raw_local_index": "logs/signal25-research/validation.json",
+    "entry": "tools/run_verified_pass25.py"
   }
 }
