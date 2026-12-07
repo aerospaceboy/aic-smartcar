@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import re
+
 import subprocess
 import unicodedata
 from tempfile import TemporaryDirectory
@@ -15,6 +16,7 @@ import numpy as np
 
 TOTAL = re.compile(r"总分[:：]([0-9]{1,4}\.[0-9]{2})(?![0-9.])")
 WINDOWS_TOTAL = re.compile(r"测试结束[,、]?总[分、]:([0-9]{1,4}\.[0-9]{2})\Z")
+DIGITS = re.compile(r"([0-9]{1,4}\.[0-9]{2})\Z")
 LOG_TOTAL = re.compile(r"总分:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
@@ -30,11 +32,16 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def score_window(path):
+def score_window(path, *, numeric=False):
     im = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
     if im is None or min(im.shape[:2]) < 300:
         raise ValueError("Missing full-size SmartCar settlement window")
     height, width = im.shape[:2]
+    if numeric:
+        area = im[round(height*.519):round(height*.564),round(width*.492):round(width*.570)]
+        gray = cv2.cvtColor(area,cv2.COLOR_BGR2GRAY)
+        enlarged = cv2.resize(gray,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC)
+        return cv2.copyMakeBorder(enlarged,24,24,40,40,cv2.BORDER_CONSTANT,value=0)
     return im[round(height*.415):round(height*.585), round(width*.375):round(width*.625)]
 
 
@@ -52,6 +59,17 @@ def windows_read(crops):
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                             check=True, capture_output=True, timeout=35, encoding="utf8")
     return {row["file"]:row["text"] for row in json.loads(result.stdout)}
+
+
+def native_score(text):
+    clean = compact(text)
+    matches = TOTAL.findall(clean)
+    if len(matches) == 1:
+        return matches[0], "label"
+    match = WINDOWS_TOTAL.fullmatch(clean)
+    if not matches and match:
+        return match.group(1), "label_variant"
+    return None, None
 
 
 def verify(folder, ceiling, engine=None):
@@ -105,21 +123,30 @@ def verify(folder, ceiling, engine=None):
                 dest.write_bytes(cv2.imencode(".png",image)[1].tobytes())
                 crops.append(dest)
             native = windows_read(crops)
+            numeric_crops = []
+            for original in files:
+                if native_score(native.get(original.name,""))[0] is not None:
+                    continue
+                dest = Path(temp)/("digits-"+original.name)
+                dest.write_bytes(cv2.imencode(".png",score_window(original,numeric=True))[1].tobytes())
+                numeric_crops.append(dest)
+            if numeric_crops:
+                native.update(windows_read(numeric_crops))
     except (ImportError, OSError, subprocess.SubprocessError, ValueError) as exc:
         return dict(receipt,status="recognizer_unavailable", error=f"{type(exc).__name__}: {exc}")
     coherent = set()
     agreed = 0
     for row in receipt["windows"]:
         row["windows_ocr_text"] = native.get(row["file"],"")
-        results = TOTAL.findall(compact(row["windows_ocr_text"]))
-        if not results:
-            # WinRT occasionally segments the character after 总 as an enumeration mark.
-            # Require the complete ending title, label, colon and a single numeric field.
-            fallback = WINDOWS_TOTAL.fullmatch(compact(row["windows_ocr_text"]))
-            if fallback:
-                results = [fallback.group(1)]
-                row["windows_ocr_label_variant"] = True
-        row["windows_ocr_score"] = results[0] if len(results)==1 else None
+        value, match_kind = native_score(row["windows_ocr_text"])
+        alternate = native.get("digits-"+row["file"])
+        row["windows_ocr_numeric_text"] = alternate
+        if value is None and alternate and row["end_heading"]:
+            match = DIGITS.fullmatch(compact(alternate))
+            if match:
+                value,match_kind = match.group(1),"fixed_numeric_region"
+        row["windows_ocr_score"] = value
+        row["windows_ocr_match"] = match_kind
         coherent.update(score for score in (row["rapidocr_score"],row["windows_ocr_score"]) if score is not None)
         if row["end_heading"] and row["rapidocr_score"] == row["windows_ocr_score"] and row["rapidocr_score"] is not None:
             agreed += 1
