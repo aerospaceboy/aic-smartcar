@@ -37,7 +37,10 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.traction_trim = 0.0
         self.raw_incline_a = 0.0
         self.torque_relief = 0.0
-        self.trim_brake_armed = self.terminal
+        self.trim_brake_armed = True
+        self.trim_started = None
+        self.trim_pressure = 0.0
+        self.near_stage_end = False
         self.rollback = None
         self.last_chassis = None
         self.longitudinal_m = 0.0
@@ -115,7 +118,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         velocity_error = target - self.filtered_incline_v - 0.12 * self.filtered_incline_a
         self.traction_trim = clip(self.traction_trim + 0.0025 * velocity_error * dt, -0.0034, 0.0038)
         building_motion = self.hill_start is not None and self.high_water_m < 0.095
-        torque_ceiling = 0.0170 if building_motion else min(0.0141, 0.0098 + 0.025 * grade)
+        torque_ceiling = 0.0166 if building_motion else min(0.0141, 0.0098 + 0.025 * grade)
         demand = clip(holding + 0.0041 * velocity_error + self.traction_trim, 0.0, torque_ceiling)
         if building_motion and st.v < 0.16:
             demand = max(demand, min(torque_ceiling, holding + 0.0030))
@@ -134,15 +137,17 @@ class InclineForwardDrive(ContinuousForwardDrive):
         elif st.a < 0.30:
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
 
+        short_trim_zone = self.terminal or building_motion or self.near_stage_end
         if st.a < 0.18:
-            self.trim_brake_armed = self.terminal
-        if (self.trim_brake_armed and st.v >= -0.070
-                and st.a > 1.10 and surge > 4.55 and car.throttle >= 0.009):
-            # A single low-pressure correction covers the actuator delay while
-            # the coast request reaches the wheels. Do not change gear or rearm
-            # until the measured torque transient has subsided.
+            self.trim_brake_armed = True
+        if (short_trim_zone and self.trim_brake_armed and st.v >= -0.070
+                and st.a > 1.10 and surge > 4.15 and car.throttle >= 0.009):
             self.trim_brake_armed = False
-            return 0.0, clip(0.016 + 0.003 * (surge - 4.55), 0.016, 0.026)
+            self.trim_started = st.sim_t
+            self.trim_pressure = clip(0.025 + 0.0028 * (surge - 4.15), 0.025, 0.034)
+        if (self.trim_started is not None and st.sim_t - self.trim_started <= 0.052
+                and st.v >= -0.075 and st.a > 0.68):
+            return 0.0, self.trim_pressure
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
@@ -281,6 +286,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         return self._staging_hold_command(), False
 
     def _track(self, st, segment, pose):
+        if segment.gear == "D" and isinstance(self.forward, InclineForwardDrive):
+            self.forward.near_stage_end = math.dist(pose[:2], segment.end_pose[:2]) < 1.45
         control, at_end = super()._track(st, segment, pose)
         if segment.gear == "D" and self.grade.value > 0.055 and not self.failure and control.brake < 0.12:
             speed = abs(st.v)
