@@ -39,6 +39,42 @@ class SweptParking23:
         self.last_index=0
         self.stopped_time=0.
         self.stop_progress=None
+        self.launch_done=False
+        self.breakaway=None
+        self.previous_acceleration=0.
+        self.damping_until=0.
+        self.torque_rising=False
+        self.service_quiet=None
+
+    def launch(self,st,car,dt):
+        """Meter breakaway and absorb the drive torque which persists after release."""
+        dt=min(.055,dt)
+        if self.breakaway is None and st.v>.012 and st.a>.36:
+            self.breakaway=st.sim_t
+            self.pedal=0.
+        if self.breakaway is None:
+            ceiling=min(.012,.006+.0016*max(0.,st.sim_t-.45))
+            self.pedal=min(ceiling,self.pedal+.048*dt)
+            return self.pedal,0.
+        if st.sim_t-self.breakaway<.19:
+            self.pedal=.0048
+            return 0.,.044 if st.v>.025 and st.a>.3 else 0.
+        if st.a<.25:
+            self.torque_rising=False
+        anticipated=st.a+2.6*max(0.,st.a-self.previous_acceleration)
+        self.previous_acceleration=st.a
+        if not self.torque_rising and st.v<2.25 and (st.a>.65 or anticipated>2.8) and car.throttle>=.004:
+            self.torque_rising=True
+            self.damping_until=st.sim_t+(.15 if st.v<1.3 else .13)
+        if st.sim_t<self.damping_until and st.a>.25:
+            self.pedal=min(self.pedal,.0065)
+            return 0.,.062 if st.v<1.3 else .046
+        if st.a>2.2:
+            self.pedal=max(.002,self.pedal-dt*(.008 if st.a<3.1 else .029))
+        else:
+            self.pedal=min(.014,.0058+.0022*max(0.,st.v),self.pedal+dt*.012)
+        self.launch_done=st.v>=2.55
+        return self.pedal,0.
 
     def event(self,state,st):
         self.state=state
@@ -149,14 +185,27 @@ class SweptParking23:
             return self.stop(st,car,"uncertified service braking clearance")
         if abs(cross)>.32 or abs(heading)>.23:
             return self.stop(st,car,"deviation from certified path")
-        if self.state=="hold":
-            quiet=car.gear==GearMode.PARKING and speed<=.001 and abs(st.a)<=.03
+        if self.state in ("secure","hold"):
+            quiet=speed==0. and st.a==0.
             if margin<0. or yaw_error>math.radians(4):
                 return self.stop(st,car,"whole-body terminal lost")
             self.hold_start=(st.sim_t if self.hold_start is None else self.hold_start) if quiet else None
             held=0. if self.hold_start is None else st.sim_t-self.hold_start
             self.acceptance.update(hold_s=held,complete=held>=5.,footprint_margin_m=margin,
                                    heading_error_deg=math.degrees(yaw_error),position_error_m=st.d_goal)
+            if self.state=="secure":
+                # Isolate drive torque at rest, hold the service brake, and then
+                # engage the parking lock once the neutral feedback is settled.
+                if speed>.012 and car.gear!=GearMode.NEUTRAL:
+                    return self.control(gear,brk=.065,steer=steer)
+                if car.gear==GearMode.NEUTRAL and quiet:
+                    if self.service_quiet is None:self.service_quiet=st.sim_t
+                    if st.sim_t-self.service_quiet>=.30:
+                        self.event("hold",st)
+                else:
+                    self.service_quiet=None
+                if self.state=="secure":
+                    return self.control(GearMode.NEUTRAL,brk=.08)
             return self.control(GearMode.PARKING)
         if self.state=="gear":
             if car.gear!=gear:
@@ -184,8 +233,8 @@ class SweptParking23:
         if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.045:
             if speed>.033:
                 return self.control(gear,brk=.065,steer=steer)
-            self.event("hold",st)
-            return self.control(GearMode.PARKING)
+            self.event("secure",st)
+            return self.control(gear,brk=.065,steer=steer)
         if not final and remaining<max(.035,.12*speed+speed*speed/3.4):
             self.pedal=0.
             self.event("cusp",st)
@@ -198,6 +247,9 @@ class SweptParking23:
         else:
             target=min(cruise,max(.11,math.sqrt(.65*max(0.,remaining-.015))))
         error=target-speed
+        if self.leg==0 and not self.launch_done and target>=2.55:
+            thr,brk=self.launch(st,car,dt)
+            return self.control(gear,thr,brk,steer,target)
         if error<-.10:
             self.pedal=0.
             return self.control(gear,brk=min(.068,.009+.035*(-error)),steer=steer,vtarget=target)
