@@ -255,6 +255,9 @@ class SceneSession:
         if frame_state or hasattr(task, "maneuver"):
             geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
+        if turn_policy and task_key=="huandaoshirushichu":
+            geometry_path = out/"roundabout-sdk-geometry.json"
+            geometry_path.write_text(json.dumps(_sdk_geometry(static),ensure_ascii=False),encoding="utf-8")
         if junction_survey is not None:
             junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
         signal_diag = None
