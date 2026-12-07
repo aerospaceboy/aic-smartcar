@@ -120,7 +120,14 @@ def verify(folder, ceiling, engine=None):
                 matches = [(TOTAL.fullmatch(txt),conf) for txt,conf in hits]
                 scores = [(m.group(1),conf) for m,conf in matches if m and math.isfinite(conf) and conf >= .94]
                 ended = any(txt == "测试结束" and conf >= .92 for txt,conf in hits)
+                rapid_numeric = []
+                if ended and not scores:
+                    cropped_output, _ = engine(score_window(f, numeric=True))
+                    rapid_numeric = [(compact(str(row[1])), float(row[2])) for row in cropped_output or []]
+                    scores = [(txt, conf) for txt, conf in rapid_numeric
+                              if DIGITS.fullmatch(txt) and math.isfinite(conf) and conf >= .94]
                 receipt["windows"].append(dict(file=f.name, sha256=sha(f), rapidocr_lines=hits,
+                                                rapidocr_numeric_lines=rapid_numeric,
                                                 end_heading=ended, rapidocr_score=scores[0][0] if len(scores)==1 else None,
                                                 rapidocr_confidence=scores[0][1] if len(scores)==1 else None))
                 dest = Path(temp)/f.name

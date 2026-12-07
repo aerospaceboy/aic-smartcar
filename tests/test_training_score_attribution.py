@@ -72,3 +72,20 @@ def test_scoped_external_safety_stop_cannot_be_counted(tmp_path):
     assert receipt["status"] == "safety_stopped"
     assert receipt["score"] is None
     assert receipt["safety_stop"]["client_pid"] == 17
+
+def test_rapid_can_use_fixed_decimal_region_after_label_split(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring, "version", lambda name: "test")
+    monkeypatch.setattr(scoring, "score_window",
+                        lambda path, numeric=False: np.zeros((40 if numeric else 60, 90, 3), dtype=np.uint8))
+    monkeypatch.setattr(scoring, "windows_read", lambda files: {path.name: "测试结束 总分:110.00" for path in files})
+
+    def split_reader(image):
+        if image.shape[0] == 40:
+            return [([], "110.00", .99)], None
+        return [([], "测试结束", .99), ([], "总分:1", .99), ([], "110.00", .99)], None
+
+    evidence = scoring.verify(folder, 110, split_reader)
+    assert evidence["joint_frames"] == 3
+    assert evidence["score"] == 110
+    assert all(row["rapidocr_numeric_lines"] == [("110.00", .99)] for row in evidence["windows"])
