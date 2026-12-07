@@ -108,9 +108,14 @@ def main():
                         help="Run independent sustained high-speed cruise trial, e.g. official-30 or nonlinear-25")
     parser.add_argument("--high-speed-route", action="store_true",
                         help="Use verified two-regime high-speed driver through L4 continuous turn")
+    parser.add_argument("--early-straight", action="store_true",
+                        help="Allow a guarded early upshift on the L4 opening straight")
     parser.add_argument("--continue-after-turn", action="store_true",
                         help="Continue into subsequent L4 elements after passing continuous-turn checkpoint")
     args = parser.parse_args()
+    if args.early_straight and (not all((args.clean_turn, args.high_speed_route, args.track_clearance_cap,
+                                        args.verify_preturn_freshness)) or args.high_speed_trial or args.matched_scene):
+        parser.error("--early-straight requires the guarded high-speed L4 route with preturn freshness")
     if args.continue_after_turn and (not args.clean_turn or args.matched_scene or args.high_speed_trial):
         parser.error("--continue-after-turn requires the full --clean-turn route")
     if args.public_grade_scene and any(getattr(args, name) for name in vars(args)
@@ -258,6 +263,8 @@ def main():
             env["AIC_L4_HIGH_SPEED_TRIAL"] = args.high_speed_trial
         if args.high_speed_route:
             env["AIC_L4_HIGH_SPEED_ROUTE"] = "1"
+        if args.early_straight:
+            env["AIC_L4_EARLY_STRAIGHT"] = "1"
         save(attempt / "config.json", {
             "candidate": revision, "source": str(CANDIDATE), "sdk_version": version("metacar"),
             "scene_version": scene_version, "scene_manifest": scene_manifest(scene_dir), "argv": argv,

@@ -17,6 +17,7 @@ from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
+from .l4_opening_straight import OpeningStraight
 from .l4_turn_pause import TurnGuardPause
 from .l4_turn_profile import L4TurnProfile, PLANNED_VELOCITY_MPS, STRAIGHT_TRIAL_VELOCITY_MPS
 from .parking_plan import VehicleFootprint
@@ -220,12 +221,15 @@ class L4CleanTurnTrial(ContinuousTask):
                  rolling_backlog_recovery=False, verify_preturn_freshness=False, straight_speed_trial=False,
                  probe_straight_pedal=False, calibrate_straight_drive=False, pace_low_speed_drive=False,
                  probe_straight_coast=False, calibrate_high_drive=False, probe_drive_transition=False,
-                 high_speed_trial="", high_speed_route=False, continue_after_turn=False):
+                 high_speed_trial="", high_speed_route=False, continue_after_turn=False, early_straight=False):
         super().__init__(path, goal, sp, static=static)
         self.ctrl.lon = ObservedLongitudinal(self.ctrl.lon)
         self.high_speed_trial = HighSpeedCruiseTrial.from_spec(high_speed_trial) if high_speed_trial else None
         self.high_speed_raw_prev = None
         self.route_driver = RouteTwoRegimeDriver() if high_speed_route and self.high_speed_trial is None else None
+        self.opening_straight = None
+        if early_straight and not (self.route_driver and track_clearance_cap and verify_preturn_freshness):
+            raise ValueError("Opening straight requires the guarded high-speed route and preturn freshness")
         self.echo_freshness = ContinuousEchoFreshness() if self.route_driver is not None else None
         self.continue_after_turn = bool(continue_after_turn)
         self.stall_since = None
@@ -317,12 +321,20 @@ class L4CleanTurnTrial(ContinuousTask):
             self.route_trial["refusal"] = str(exc)
         else:
             self.route_trial.update(self.profile.evidence, state="profile_ready", trim_frames=0)
+            if early_straight and self.turn_index == 1 and self.elements[0].name == "车辆直行":
+                opening = ContinuousSkipRetryProbe._locate_route(self.sections, self.elements[0])
+                if opening and opening[1] is raw and 0 <= start - opening[3] <= _GOAL_TOL:
+                    self.opening_straight = OpeningStraight(opening[3], guard, raw, self.geometry[0],
+                                                            self.ctrl.lon.v_cruise)
+                    self.route_trial["opening_straight"] = self.opening_straight.evidence
 
     @property
     def acceptance(self):
         return dict(super().acceptance, l4_clean_turn_trial=self.route_trial)
 
     def _route_speed_command(self, section, s):
+        if self.opening_straight is not None and self.observed_index == 0 and section == 0:
+            return self.opening_straight.speed_command(*super()._route_speed_command(section, s))
         if self.profile is None or self.observed_index != self.turn_index or self.local is None:
             return super()._route_speed_command(section, s)
         planned = self.profile.limit_at(s)
@@ -370,7 +382,8 @@ class L4CleanTurnTrial(ContinuousTask):
             if self.stop_reason == "turn_sdk_frame_stale":
                 self.stop_reason = None
                 self.route_trial["late_frame_latch_released_by_brake_feedback"] = round(st.sim_t, 3)
-        if getattr(self, "echo_freshness", None) is not None and index == self.turn_index:
+        opening = self.opening_straight if index == 0 and self.blocked is None else None
+        if getattr(self, "echo_freshness", None) is not None and (index == self.turn_index or opening is not None):
             echo_sent = self.echo_freshness.confirmed_send_time(car, st.sim_t, now, st=st)
             if echo_sent is not None and self.stop_reason in (None, "turn_sdk_frame_stale"):
                 self.frame_backlog.advance_drift_floor(st.sim_t, echo_sent)
@@ -403,12 +416,19 @@ class L4CleanTurnTrial(ContinuousTask):
                 return self._hold(msg, st, "turn_completed_checkpoint_observed"
                                   if self.turn_index in self.elements_completed else "turn_transition_without_checkpoint")
         if index != self.turn_index:
+            if opening is not None:
+                opening.prepare(msg, st, dt, age, MAX_FRAME_BACKLOG_S)
             out = super().step(msg, st, dt)
             if (self.preturn_freshness is not None and index is not None and index < self.turn_index
                     and self.preturn_freshness.coast_requested(out, car, st, age, now)):
                 self.ctrl.lon.thr = out.vc.throttle = PRETURN_COAST_THROTTLE
                 self.preturn_coast = True
                 out.note += " 入弯前核验踏板反馈"
+            if opening is not None and self.blocked is None:
+                opening.apply(self.route_driver, msg, st, dt, out, probe=self.preturn_coast,
+                              backlog=self.frame_backlog, max_age=MAX_FRAME_BACKLOG_S)
+                self.command_trace.update(opening_target_mps=opening.target, opening_reserve_m=opening.reserve,
+                                          opening_regime=self.route_driver.controller.regime)
             return out
         if self.element_records[index].timeout_observed:
             return self._hold(msg, st, "turn_sdk_timeout")
