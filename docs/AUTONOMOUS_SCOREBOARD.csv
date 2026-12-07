@@ -16,7 +16,7 @@
 15,复杂路况超车,210,210,210.0,210.0,machine_verified_original_ui,b87ebfdf17f344f2850e9e438e386ba29935292c,logs/pass15-research/20261207-201658-263460/runs/201700_fuzalukuangchaoche_r1,train-15-stable-210-152611,历史稳定候选，本轮复测满分
 16,上下坡驻车,210,210.0,200.0,210.0,player_log,0274972b9f4c1bf938556d20ec0f15c63f0109a1,logs/slope16-research/20261207-210109-212326/runs/210110_shangxiapotingche_r1,train-16-service-stable-210-210110,平台稳定满分；严格五秒仍待证
 17,丁字路口通行,210,200.0,210.0,210.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261208-024044-588308/runs/024046_dingzilukoutongxing_r1,train-17-junction-stable-210-024046,平台连续四轮满分；动态冲突另待实测
-18,十字路口通行,210,210.0,,210.0,machine_verified_original_ui,f05cc88d82589ad76a0d181a199dfc0a9d90cf3d,logs/desktop-training/20261208-032601-341402/runs/032602_shizilukoutongxing_r1,,单轮满分；清空路口窗口与稳定性待验
+18,十字路口通行,210,210.0,,210,machine_verified_original_ui,721fc0b9284c96dee9f310ddeba5c26559a6e5c1,logs/desktop-training/20261208-035535-783291/runs/035537_shizilukoutongxing_r1,train-18-signal-stable-210-035828,平台连续四轮满分；车尾清空余量单列
 19,无保护左转,210,200,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 20,有行人右转,210,210,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 21,垂直车道泊车,210,200,200.0,210.0,machine_verified_original_ui,2ce0c20c379e6a6be0a9d4085f96a9b67023322c,logs/park21-research/20261207-221552-108653/runs/221553_chunzhichedaoboche_r1,train-21-service-stable-210-221553,平台连续四轮满分；严格五秒仍待证

@@ -1,0 +1,502 @@
+[
+  {
+    "id": "034902",
+    "archive": "logs/desktop-training/20261208-034900-430933/runs/034902_shizilukoutongxing_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "721fc0b9284c96dee9f310ddeba5c26559a6e5c1",
+    "source_set_sha256": "580b330b7a3713c5891486d821099381bb7da9fdca9253cced0c805b5fe6a3a9",
+    "sdk_event": "platform_end",
+    "scene_manifest": {
+      "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+      "files": 230,
+      "installed_bytes": 430331548
+    },
+    "arguments": [
+      "--scene",
+      "shizilukoutongxing",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "65",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "7.1"
+    ],
+    "environment": {
+      "AIC_SIGNAL18_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 39.583,
+    "acceleration_min": -4.29,
+    "acceleration_max": 2.88,
+    "accel_excess": 0,
+    "max_speed_kmh": 23.1,
+    "observed_overlap": {},
+    "phase_witness": {
+      "light_id": "0",
+      "road_id": "1",
+      "t": 26.2286129,
+      "phase": "GREEN",
+      "centers_px": [
+        320,
+        326,
+        338
+      ],
+      "upper_y_px": 210,
+      "height_px": 10,
+      "arm_clearance_m": 4.19,
+      "upper_red_minus_green": 5.17,
+      "lower_green_minus_red": 17.5,
+      "reference_max_change": 3.33,
+      "camera_id": "0"
+    },
+    "stop": {
+      "t": 12.9783516,
+      "front": 1.1069999999999993,
+      "phase": "GREEN"
+    },
+    "release": {
+      "t": 25.7273426,
+      "front": 1.1069999999999993,
+      "green_remaining": 10.0,
+      "storage": 12.563,
+      "visible_to": [
+        18.62
+      ],
+      "optical": {
+        "light_id": "0",
+        "road_id": "1",
+        "t": 25.526453,
+        "phase": "RED",
+        "centers_px": [
+          320,
+          326,
+          338
+        ],
+        "upper_y_px": 210,
+        "height_px": 10,
+        "arm_clearance_m": 4.19,
+        "upper_red_minus_green": 5.17,
+        "lower_green_minus_red": 17.5,
+        "reference_max_change": 2.58,
+        "camera_id": "0"
+      }
+    },
+    "crossing": {
+      "t": 28.5732212,
+      "front": -0.0010000000000012221,
+      "phase": "GREEN",
+      "exit": "clear",
+      "certified_prior_command": true
+    },
+    "goal": {
+      "t": 39.41572,
+      "remaining_to_subscene_point": 2.5140127286869487,
+      "published_route_end_s": 69.0,
+      "front_s": 69.893
+    },
+    "minimum_observed_occupied_gap_m": 12.705,
+    "stationary_red_line_frames": 299,
+    "rear_clearance": {
+      "t": 36.4385719,
+      "phase": "RED",
+      "rear_m": 52.566,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "first_non_green": {
+      "t": 35.73631,
+      "phase": "RED",
+      "rear_m": 48.163,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "rear_after_first_non_green_s": 0.702,
+    "original_window_sha256": "00eee95ee3adea097a5d417aa316f53bc81fdca7b4d1d7f58ca79163aaf74b48",
+    "decision_stream_sha256": "11a8effe22aea4032e4073ff4646165679fda347c3d623ab89eda3cd1676e7ab",
+    "frame_stream_sha256": "426d0192d58fca9523c2d046cd6bfbd2c2c14a1992b32e0b61b6c3c20b6c1ba3"
+  },
+  {
+    "id": "035315",
+    "archive": "logs/desktop-training/20261208-035314-122220/runs/035315_shizilukoutongxing_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "721fc0b9284c96dee9f310ddeba5c26559a6e5c1",
+    "source_set_sha256": "580b330b7a3713c5891486d821099381bb7da9fdca9253cced0c805b5fe6a3a9",
+    "sdk_event": "platform_end",
+    "scene_manifest": {
+      "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+      "files": 230,
+      "installed_bytes": 430331548
+    },
+    "arguments": [
+      "--scene",
+      "shizilukoutongxing",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "65",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "7.1"
+    ],
+    "environment": {
+      "AIC_SIGNAL18_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 59.239,
+    "acceleration_min": -4.14,
+    "acceleration_max": 3.75,
+    "accel_excess": 0,
+    "max_speed_kmh": 23.85,
+    "observed_overlap": {},
+    "phase_witness": {
+      "light_id": "0",
+      "road_id": "1",
+      "t": 26.2781181,
+      "phase": "GREEN",
+      "centers_px": [
+        320,
+        326,
+        337
+      ],
+      "upper_y_px": 211,
+      "height_px": 9,
+      "arm_clearance_m": 4.19,
+      "upper_red_minus_green": 8.75,
+      "lower_green_minus_red": 16.17,
+      "reference_max_change": 2.0,
+      "camera_id": "0"
+    },
+    "stop": {
+      "t": 13.2597046,
+      "front": 1.100999999999999,
+      "phase": "GREEN"
+    },
+    "release": {
+      "t": 45.69075,
+      "front": 0.6759999999999984,
+      "green_remaining": 10.0,
+      "storage": 12.563,
+      "visible_to": [
+        18.43
+      ],
+      "optical": {
+        "light_id": "0",
+        "road_id": "1",
+        "t": 26.2781181,
+        "phase": "GREEN",
+        "centers_px": [
+          320,
+          326,
+          337
+        ],
+        "upper_y_px": 211,
+        "height_px": 9,
+        "arm_clearance_m": 4.19,
+        "upper_red_minus_green": 8.75,
+        "lower_green_minus_red": 16.17,
+        "reference_max_change": 2.0,
+        "camera_id": "0"
+      }
+    },
+    "crossing": {
+      "t": 48.1677246,
+      "front": -0.027000000000001023,
+      "phase": "GREEN",
+      "exit": "clear",
+      "certified_prior_command": true
+    },
+    "goal": {
+      "t": 59.1052055,
+      "remaining_to_subscene_point": 2.4890128565357,
+      "published_route_end_s": 69.0,
+      "front_s": 69.91799999999999
+    },
+    "minimum_observed_occupied_gap_m": 12.594,
+    "stationary_red_line_frames": 598,
+    "rear_clearance": {
+      "t": 56.12871,
+      "phase": "RED",
+      "rear_m": 52.67100000000001,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "first_non_green": {
+      "t": 55.6939926,
+      "phase": "RED",
+      "rear_m": 50.006,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "rear_after_first_non_green_s": 0.435,
+    "original_window_sha256": "1002247fee7e79446387947dc3286a242ea2cf18a630692ca63016e1262a8063",
+    "decision_stream_sha256": "28b66c5d042af5bf08baf4c61852b9514316dc8b86339393f677b4bd81f2d3bc",
+    "frame_stream_sha256": "e101539549f7386db68ebee7162d8711c8ca4fcb29a01de19c135016af22dfcd"
+  },
+  {
+    "id": "035537",
+    "archive": "logs/desktop-training/20261208-035535-783291/runs/035537_shizilukoutongxing_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "721fc0b9284c96dee9f310ddeba5c26559a6e5c1",
+    "source_set_sha256": "580b330b7a3713c5891486d821099381bb7da9fdca9253cced0c805b5fe6a3a9",
+    "sdk_event": "platform_end",
+    "scene_manifest": {
+      "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+      "files": 230,
+      "installed_bytes": 430331548
+    },
+    "arguments": [
+      "--scene",
+      "shizilukoutongxing",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "65",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "7.1"
+    ],
+    "environment": {
+      "AIC_SIGNAL18_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 39.351,
+    "acceleration_min": -4.38,
+    "acceleration_max": 3.57,
+    "accel_excess": 0,
+    "max_speed_kmh": 23.38,
+    "observed_overlap": {},
+    "phase_witness": {
+      "light_id": "0",
+      "road_id": "1",
+      "t": 26.3397141,
+      "phase": "GREEN",
+      "centers_px": [
+        320,
+        326,
+        337
+      ],
+      "upper_y_px": 210,
+      "height_px": 10,
+      "arm_clearance_m": 4.19,
+      "upper_red_minus_green": 6.83,
+      "lower_green_minus_red": 19.0,
+      "reference_max_change": 2.5,
+      "camera_id": "0"
+    },
+    "stop": {
+      "t": 12.52566,
+      "front": 1.1140000000000008,
+      "phase": "GREEN"
+    },
+    "release": {
+      "t": 25.7390766,
+      "front": 1.1140000000000008,
+      "green_remaining": 10.0,
+      "storage": 12.563,
+      "visible_to": [
+        18.44
+      ],
+      "optical": {
+        "light_id": "0",
+        "road_id": "1",
+        "t": 25.6389675,
+        "phase": "RED",
+        "centers_px": [
+          320,
+          326,
+          338
+        ],
+        "upper_y_px": 210,
+        "height_px": 10,
+        "arm_clearance_m": 4.19,
+        "upper_red_minus_green": 9.5,
+        "lower_green_minus_red": 18.83,
+        "reference_max_change": 2.5,
+        "camera_id": "0"
+      }
+    },
+    "crossing": {
+      "t": 28.5486259,
+      "front": -0.012000000000000455,
+      "phase": "GREEN",
+      "exit": "clear",
+      "certified_prior_command": true
+    },
+    "goal": {
+      "t": 39.1838722,
+      "remaining_to_subscene_point": 2.5870123695104357,
+      "published_route_end_s": 69.0,
+      "front_s": 69.82
+    },
+    "minimum_observed_occupied_gap_m": 12.593,
+    "stationary_red_line_frames": 299,
+    "rear_clearance": {
+      "t": 36.2080879,
+      "phase": "RED",
+      "rear_m": 52.506,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "first_non_green": {
+      "t": 35.7393646,
+      "phase": "RED",
+      "rear_m": 49.604,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "rear_after_first_non_green_s": 0.469,
+    "original_window_sha256": "e2c142c77fb935cf8e230fff999ac125eee920f6cb89da8bfe0ec86b8545d5d6",
+    "decision_stream_sha256": "1ae604089767aaced6e6bda2b774da1c04ee733ef55c4bd410c0e0d8e563e1db",
+    "frame_stream_sha256": "6c0aef52a987bba83dc2a4287c11a4667ecbf729a2c38be436a11a1b517576fb"
+  },
+  {
+    "id": "035828",
+    "archive": "logs/desktop-training/20261208-035827-367482/runs/035828_shizilukoutongxing_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "721fc0b9284c96dee9f310ddeba5c26559a6e5c1",
+    "source_set_sha256": "580b330b7a3713c5891486d821099381bb7da9fdca9253cced0c805b5fe6a3a9",
+    "sdk_event": "platform_end",
+    "scene_manifest": {
+      "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+      "files": 230,
+      "installed_bytes": 430331548
+    },
+    "arguments": [
+      "--scene",
+      "shizilukoutongxing",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "65",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "7.1"
+    ],
+    "environment": {
+      "AIC_SIGNAL18_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 40.341,
+    "acceleration_min": -4.08,
+    "acceleration_max": 3.81,
+    "accel_excess": 0,
+    "max_speed_kmh": 23.0,
+    "observed_overlap": {},
+    "phase_witness": {
+      "light_id": "0",
+      "road_id": "1",
+      "t": 26.0920715,
+      "phase": "GREEN",
+      "centers_px": [
+        320,
+        326,
+        338
+      ],
+      "upper_y_px": 211,
+      "height_px": 9,
+      "arm_clearance_m": 4.19,
+      "upper_red_minus_green": 6.75,
+      "lower_green_minus_red": 19.33,
+      "reference_max_change": 2.33,
+      "camera_id": "0"
+    },
+    "stop": {
+      "t": 12.4445181,
+      "front": 1.1030000000000015,
+      "phase": "GREEN"
+    },
+    "release": {
+      "t": 25.69047,
+      "front": 1.1030000000000015,
+      "green_remaining": 10.0,
+      "storage": 12.563,
+      "visible_to": [
+        18.94
+      ],
+      "optical": {
+        "light_id": "0",
+        "road_id": "1",
+        "t": 25.5568619,
+        "phase": "RED",
+        "centers_px": [
+          320,
+          326,
+          338
+        ],
+        "upper_y_px": 211,
+        "height_px": 9,
+        "arm_clearance_m": 4.19,
+        "upper_red_minus_green": 6.75,
+        "lower_green_minus_red": 19.33,
+        "reference_max_change": 2.33,
+        "camera_id": "0"
+      }
+    },
+    "crossing": {
+      "t": 28.5638218,
+      "front": -0.04299999999999926,
+      "phase": "GREEN",
+      "exit": "clear",
+      "certified_prior_command": true
+    },
+    "goal": {
+      "t": 40.20753,
+      "remaining_to_subscene_point": 2.491012846213363,
+      "published_route_end_s": 69.0,
+      "front_s": 69.916
+    },
+    "minimum_observed_occupied_gap_m": 13.106,
+    "stationary_red_line_frames": 299,
+    "rear_clearance": {
+      "t": 37.2313957,
+      "phase": "RED",
+      "rear_m": 52.663,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "first_non_green": {
+      "t": 35.6902275,
+      "phase": "RED",
+      "rear_m": 43.343,
+      "last_cross_lane_edge_m": 52.495
+    },
+    "rear_after_first_non_green_s": 1.541,
+    "original_window_sha256": "8d28a4eff562418aadaeb65c1089229c24ae7bf99962f90aca5ed2f09baa4415",
+    "decision_stream_sha256": "36bfb9e76d3e4250a44598a41b56dd52be86dae0879985a96a6080122520f4f5",
+    "frame_stream_sha256": "8eaa9c82fbe8d8048a52cd333281d3079bc6c25e7db13d0ab15ed7c629c2a766"
+  }
+]

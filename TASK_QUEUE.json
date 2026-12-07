@@ -2944,12 +2944,12 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "18",
+    "active_scene": "19",
     "deferred_startup_ids": [
       "19",
       "20"
     ],
-    "next_ready_scene": "19",
+    "next_ready_scene": "20",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",
@@ -2987,7 +2987,12 @@
     "junction18_candidate": "f05cc88",
     "junction18_candidate_tag": "train-18-candidate-210-032602",
     "junction18_evidence": "docs/junction18-provisional-evidence.json",
-    "junction18_stability_pending": true,
+    "junction18_stability_pending": false,
+    "junction18_clearance_margin_pending": true,
+    "junction18_stable_revision": "721fc0b",
+    "junction18_stable_tag": "train-18-signal-stable-210-035828",
+    "junction18_stable_evidence": "docs/JUNCTION18_VALIDATION.md",
+    "junction18_shared_regression": "docs/junction18-shared-regression.json",
     "latest_machine_basic_subtotal": 3650,
     "latest_machine_basic_verified": 25
   }
