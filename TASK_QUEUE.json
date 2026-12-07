@@ -2925,6 +2925,10 @@
       "194910": 210,
       "201901": 210
     },
+    "turn07_stable_tag": "train-07-continuous-stable-110-023736",
+    "turn17_stable_tag": "train-17-junction-stable-210-024046",
+    "turn17_conflict_evidence_pending": true,
+    "turn_stable_evidence": "docs/turn07-17-stable-evidence.json",
     "later_stages": [
       "基础题逐题稳定满分",
       "统一源码三轮27题回归",
@@ -2940,13 +2944,13 @@
     "first_pass_sum": 3270,
     "first_pass_single_full": 17,
     "first_pass_report": "docs/BASIC_FIRST_PASS.md",
-    "active_scene": "07",
+    "active_scene": "18",
     "deferred_startup_ids": [
       "18",
       "19",
       "20"
     ],
-    "next_ready_scene": "17",
+    "next_ready_scene": "19",
     "replay27_revision": "e27cc5f169ac4ca8620e44ffde7412e8dd035679",
     "replay27_first_full": "204246",
     "replay27_stable_tag": "train-27-machine-stable-110-204802",

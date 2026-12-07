@@ -30,3 +30,20 @@
 | 17 候选 | [194910](../logs/turn-continuity-research/20261207-194909-259886/runs/194910_dingzilukoutongxing_r1/original-window-2.png) | 210.0 | 22.669 | 0 | 10.01 / 9.67 / 0.17 | 0 | 0.17 | 1.57 | 1.82 | 0 |
 
 四种代表性场景完成对照。候选均由 SDK 自然结束，已观测碰撞和禁止标线重叠为零。05、07 候选的原路线横向误差 RMS 均增加，实测整车标线净距大于 0。08 的弯中舵速 P95 有小幅升高，整段速度波动、差分加加速度和油刹切换下降，新候选比 80 秒冻结版慢约 4 秒，仍在 90 秒内。后续转弯策略优先采用弧长连续跟踪、按曲率预瞄速度及整车边界保护。当前为独立候选，借助分场参数和测试逐步应用。
+
+## 第 07、17 题同版满分复验
+
+两题均使用 `0b94a73`，各题首轮和之后的三轮保持同一参数、场景资源及逐文件源码指纹。八轮均由 SDK 自然结束，原始加速度超限、非必要停驶、禁止标线重叠、观测到的车身相交及超速均为 0。第 07 题冻结 `train-07-continuous-stable-110-023736`。第 17 题冻结 `train-17-junction-stable-210-024046`。[原始遥测、运行参数与结算图指纹](turn07-17-stable-evidence.json)
+
+| 场景 | 结算原图 | 机器核验训练分 | 用时 s | 弯速均值 km/h | 弯速最低 km/h | 整车标线跨帧净距下界 m |
+|---|---|---:|---:|---:|---:|---:|
+| 07 | [195006](../logs/turn-continuity-research/20261207-195004-490424/runs/195006_lianxuzhuanwan_r1/original-window-2.png) | 110 | 48.298 | 11.21 | 8.34 | 0.311 |
+| 07 | [200411](../logs/turn-continuity-research/20261207-200409-837893/runs/200411_lianxuzhuanwan_r1/original-window-2.png) | 110 | 48.802 | 11.22 | 8.37 | 0.310 |
+| 07 | [023614](../logs/turn-continuity-research/20261208-023612-179979/runs/023614_lianxuzhuanwan_r1/original-window-2.png) | 110 | 48.312 | 11.24 | 8.50 | 0.309 |
+| 07 | [023736](../logs/turn-continuity-research/20261208-023734-991337/runs/023736_lianxuzhuanwan_r1/original-window-2.png) | 110 | 48.387 | 11.22 | 8.29 | 0.311 |
+| 17 | [194816](../logs/turn-continuity-research/20261207-194814-769260/runs/194816_dingzilukoutongxing_r1/original-window-2.png) | 210 | 22.443 | 9.23 | 9.04 | 0.206 |
+| 17 | [194910](../logs/turn-continuity-research/20261207-194909-259886/runs/194910_dingzilukoutongxing_r1/original-window-2.png) | 210 | 22.669 | 10.01 | 9.67 | 0.197 |
+| 17 | [201901](../logs/turn-continuity-research/20261207-201859-855910/runs/201901_dingzilukoutongxing_r1/original-window-2.png) | 210 | 22.682 | 9.24 | 9.04 | 0.207 |
+| 17 | [024046](../logs/turn-continuity-research/20261208-024044-588308/runs/024046_dingzilukoutongxing_r1/original-window-2.png) | 210 | 22.736 | 9.38 | 9.15 | 0.207 |
+
+第 17 题公开报文在进出路口前后均报告其他车辆，测得全程最小车辆净距 28.016 米。四轮转弯窗口内未观测到冲突参与者，动态冲突时的让行实测仍待补齐。原先粗略车道偏移计数在圆滑转弯时记为 61–65 帧，按公开禁止标线与整车轮廓复核为零重叠。训练评分按真实平台结算单列。[竞赛规则第 2.17 节](https://www.aicomp.cn/wp-content/uploads/2026/11/附件：AIC·智能驾驶感知与决策仿真专项赛竞赛规则.pdf#page=11)

@@ -5,7 +5,7 @@
 04,车辆紧急停止,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/04/attempt-1/runs/200056_emergencystop_r1,,本轮单次满分
 05,直角转弯,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/05/attempt-1/runs/200150_rightangleturn_r1,,本轮单次满分
 06,U型弯,110,110.0,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/06/attempt-1/runs/200244_uxingwan_r1,,本轮单次满分
-07,连续转弯,110,100.0,110.0,110.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261207-200409-837893/runs/200411_lianxuzhuanwan_r1,,本轮单次满分
+07,连续转弯,110,100.0,110.0,110.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261208-023734-991337/runs/023736_lianxuzhuanwan_r1,train-07-continuous-stable-110-023736,平台连续四轮满分
 08,环形转弯,110,110,110.0,110.0,machine_verified_original_ui,4ed5bb452764acb09c251d9d4c8e069a3b66dcc4,logs/ring08-research/20261207-200533-822597/runs/200535_huanxingzhuanwan_r1,train-08-stable-110-191824,历史稳定候选，本轮复测满分
 09,限速行驶,110,110.0,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/09/attempt-1/runs/200731_xiansuxingshi_r1,,本轮单次满分
 10,匝道行驶,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/10/attempt-1/runs/200834_zadaoxingshi_r1,,本轮单次满分
@@ -15,7 +15,7 @@
 14,左侧车道超车,110,110,110.0,110.0,machine_verified_original_ui,21b6e54ef528964cc0b3236c046e25173e9b889e,logs/pass14-research/20261207-201611-831988/runs/201613_zuocechedaochaoche_r1,train-14-stable-110-144539,历史稳定候选，本轮复测满分
 15,复杂路况超车,210,210,210.0,210.0,machine_verified_original_ui,b87ebfdf17f344f2850e9e438e386ba29935292c,logs/pass15-research/20261207-201658-263460/runs/201700_fuzalukuangchaoche_r1,train-15-stable-210-152611,历史稳定候选，本轮复测满分
 16,上下坡驻车,210,210.0,200.0,210.0,player_log,0274972b9f4c1bf938556d20ec0f15c63f0109a1,logs/slope16-research/20261207-210109-212326/runs/210110_shangxiapotingche_r1,train-16-service-stable-210-210110,平台稳定满分；严格五秒仍待证
-17,丁字路口通行,210,200.0,210.0,210.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261207-201859-855910/runs/201901_dingzilukoutongxing_r1,,本轮单次满分
+17,丁字路口通行,210,200.0,210.0,210.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261208-024044-588308/runs/024046_dingzilukoutongxing_r1,train-17-junction-stable-210-024046,平台连续四轮满分；动态冲突另待实测
 18,十字路口通行,210,210.0,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 19,无保护左转,210,200,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
 20,有行人右转,210,210,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
