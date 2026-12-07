@@ -45,3 +45,13 @@ def test_replan_at_measured_return_pose_preserves_heading_and_rear_gap():
     assert abs(path.at(80.)[0]-task.home)<.55
     assert task._sweep(path,st,s,e,[lead],v,stop,map_check=True,braking=True) is None
     assert task._return_path(st,s,e,[RoadObject(2,2,3.,1.8,0.,0.,2.,1.,True,4.)],lead) is None
+
+
+def test_second_clutch_surge_while_rolling_is_damped():
+    task = TwoRegimePass14.__new__(TwoRegimePass14)
+    task.launch_release, task.release_time, task.launch_pedal = True,.57,.0093
+    task.torque_rising, task.damping_until, task.previous_launch_a = True,1.92,1.366
+    # Live frame preceding the 5.401 m/s² acceleration in run 144423.
+    st = VehicleState(0.,0.,0.,0.,1.678,2.761,0.,0.,78.,2.107)
+    thr,brake = task._launch(st,NS(throttle=.009),1/30)
+    assert thr==0. and 0.<brake<=.065

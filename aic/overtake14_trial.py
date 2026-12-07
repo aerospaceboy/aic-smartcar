@@ -274,7 +274,9 @@ class TwoRegimePass14(OvertakeTask):
                 self.torque_rising = False
             anticipated = st.a+2.6*max(0.,st.a-self.previous_launch_a)
             self.previous_launch_a = st.a
-            if not self.torque_rising and st.v<2.25 and (st.a>.65 or anticipated>2.8) and car.throttle>=.004:
+            second_surge = (st.sim_t >= self.damping_until+.065 and st.a>2.3 and anticipated>3.65)
+            new_surge = not self.torque_rising and (st.a>.65 or anticipated>2.8)
+            if (new_surge or second_surge) and st.v<2.55 and car.throttle>=.004:
                 self.torque_rising = True
                 self.damping_until = st.sim_t+(.15 if st.v<1.3 else .13)
             if st.sim_t<self.damping_until and st.a>.25:
