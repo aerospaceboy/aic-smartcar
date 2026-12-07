@@ -226,7 +226,15 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     def step(self, msg, st, dt, goal):
         self.chassis = st
         control, done = super().step(msg, st, dt, goal)
-        if (self.parked_selection or self.secure_started is not None or
+        terminal_roll = (
+            control is not None and self.plan is not None and self.index == len(self.plan) - 1
+            and not self.failure and not self.marking_stopped
+            and 0.0 <= st.v <= 0.32 and msg.main_vehicle.throttle < 0.012
+            and self.acceptance.get("position_error_m", math.inf) <= 0.174
+            and self.acceptance.get("footprint_margin_m", -1.0) > 0.015
+            and self.acceptance.get("heading_error_deg", math.inf) <= 3.0
+        )
+        if (self.parked_selection or self.secure_started is not None or terminal_roll or
                 (self.note.startswith("park hold") and control is not None)):
             return self._secure_in_slot(msg.main_vehicle, st, control)
         if control is not None and control.gear == GearMode.NEUTRAL and self.plan is None:
@@ -267,7 +275,7 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         if st.sim_t - self.secure_started > 1.8:
             self.failure = "坡道终点未取得平稳的档位交接回执"
         if abs(st.v) > 0.045 and car.gear != GearMode.NEUTRAL:
-            return self._brake(car.gear), False
+            return VehicleControl(gear=car.gear, brake=clip(0.025 + 0.052 * abs(st.v), 0.025, 0.063)), False
         return self._staging_hold_command(), False
 
     def _track(self, st, segment, pose):
@@ -280,7 +288,7 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
                 end = segment.end_pose
                 distance = (end[0] - pose[0]) * math.cos(end[2]) + (end[1] - pose[1]) * math.sin(end[2])
                 predicted = speed + 0.11 * max(0.0, st.a)
-                if 0.0 < distance < 0.52 and 0.14 * predicted + predicted**2 / 3.6 > distance - 0.07:
+                if 0.0 < distance < 0.52 and 0.14 * predicted + predicted**2 / 3.6 > distance + 0.030:
                     control.throttle = 0.0
                     control.brake = max(control.brake, clip(0.02 + 0.035 * speed, 0.02, 0.046))
         return control, at_end
