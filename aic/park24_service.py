@@ -163,7 +163,6 @@ class InclineForwardDrive(ContinuousForwardDrive):
 
 class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     max_lane_offset_m = 0.05
-    adjustment_lengths_m = ((4.25, 0.91), (4.20, 1.05), (4.0, 1.25), (3.5, 1.85))
     # Let the complete swept-route and 33 m budgets adjudicate centimetric
     # variation of the stationary point on the incline.
     max_early_m = 13.25
@@ -175,6 +174,7 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         self.shift_origin = None
         self.neutral_started = None
         self.neutral_quiet = None
+        self.releasing_neutral_since = None
         self.chassis = None
         self.parked_selection = False
         self.secure_started = None
@@ -334,11 +334,19 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.travel_gear = gear
             self.shift_origin = (self.chassis.x, self.chassis.y)
             self.neutral_started = self.neutral_quiet = None
+            self.releasing_neutral_since = None
             terminal = gear == GearMode.DRIVE and self.index + 1 == len(self.plan)
             self.forward = InclineForwardDrive(self.grade, terminal=terminal)
             self.motion = ParkingDrive()
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
-        if control is None and observed == GearMode.NEUTRAL:
+        if control is None and observed == GearMode.NEUTRAL and self.shift_origin is not None:
+            now = self.chassis.sim_t
+            if self.releasing_neutral_since is None:
+                self.releasing_neutral_since = now
+            distance = math.dist(self.shift_origin, (self.chassis.x, self.chassis.y))
+            if distance > 0.075 or now - self.releasing_neutral_since > 1.20:
+                self.failure = "坡道卸载阶段未能确认稳定位置或制动反馈"
+                return VehicleControl(gear=observed, brake=0.14)
             if speed > 0.050:
                 self.note = "坡道换挡：增压保持，等待车身停止"
                 return VehicleControl(gear=observed, brake=0.14)
