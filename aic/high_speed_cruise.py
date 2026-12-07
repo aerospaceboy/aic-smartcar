@@ -156,7 +156,12 @@ class NonlinearHighSpeedController:
                 self.upshift_cmd = 0.034
                 self.last_thr = 0.034
                 return 0.034, 0.0
-            onset = v_mps >= 4.84 or (self.upshift_cmd >= 0.802 and raw_a_mps2 >= 0.58)
+            pulse_cap = (0.810, 0.819, 0.828, self.upshift_ceiling_pedal)[min(3, self.upshift_attempts)]
+            onset = (
+                v_mps >= 4.83
+                or (self.upshift_cmd >= 0.800 and raw_a_mps2 >= 0.48)
+                or (self.pulse_smoothing and self.upshift_attempts < 3 and self.last_thr >= pulse_cap - 1e-6)
+            )
             if onset:
                 self.regime = "settle" if self.pulse_smoothing else "gear2"
                 self.settle_elapsed_s = 0.0
@@ -167,23 +172,23 @@ class NonlinearHighSpeedController:
             if self.upshift_cmd < self.upshift_start_pedal:
                 self.upshift_cmd = min(self.upshift_start_pedal, self.upshift_cmd + 0.65 * dt_c)
             else:
-                self.upshift_cmd = min(self.upshift_ceiling_pedal, self.upshift_cmd + self.upshift_slew_per_s * dt_c)
+                self.upshift_cmd = min(pulse_cap, self.upshift_cmd + 0.030 * dt_c)
             self.last_thr = self.upshift_cmd
             return self.upshift_cmd, 0.0
 
         if self.regime == "settle":
             self.settle_elapsed_s += dt_c
-            if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.10 and raw_a_mps2 <= 3.5 and v_mps >= 4.88):
+            if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.12 and raw_a_mps2 <= 3.0 and v_mps >= 4.88):
                 self.regime = "gear2"
-            elif self.settle_elapsed_s >= 0.36 and v_mps < 4.86:
-                if self.upshift_attempts < 3 and allow_upshift and v_target_mps > 4.92:
+            elif self.settle_elapsed_s >= 0.28 and v_mps < 4.85:
+                if self.upshift_attempts < 4 and allow_upshift and v_target_mps > 4.92:
                     self.regime = "upshift"
-                    self.upshift_cmd = 0.806
-                    self.last_thr = self.upshift_cmd
+                    self.upshift_cmd = (0.804, 0.812, 0.820, 0.822)[min(3, self.upshift_attempts - 1)]
+                    self.last_thr = 0.0
                     return self.upshift_cmd, 0.0
                 self.regime = "gear2"
             else:
-                self.last_thr = 0.0 if self.settle_elapsed_s < 0.07 else self.eq_pedal_g2
+                self.last_thr = 0.0 if self.settle_elapsed_s < 0.11 else self.eq_pedal_g2
                 return self.last_thr, 0.0
 
         # Regime == "gear2": latched across all speeds [0, 33.6 km/h] (K_THR_G2 ~= 18.0)
