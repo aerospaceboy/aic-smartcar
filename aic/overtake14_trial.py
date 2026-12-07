@@ -92,6 +92,7 @@ class TwoRegimePass14(OvertakeTask):
         self.guard = None
         self.min_gap_at_merge = None
         self.return_replans = []
+        self.parallel_entry = None
         self.left_at = self.passed_at = self.returned_at = None
         self.deadline = None
         self.speed_limit = None
@@ -279,6 +280,7 @@ class TwoRegimePass14(OvertakeTask):
             "last_veto":self.last_veto,"local_stop":self.halt_reason,"last_observation":self.trace,
             "freshness_braking":self.frame_pauses,
             "return_replans":self.return_replans,
+            "parallel_entry":self.parallel_entry,
             "public_road_end_m":getattr(self,"road_end",None),"sdk_deadline_s":self.deadline}
         return base
 
@@ -369,6 +371,16 @@ class TwoRegimePass14(OvertakeTask):
                 else:
                     self.last_veto = reason
             if self.phase == "pass":
+                if self.parallel_entry is None and leader.gap <= car.length+st.v*.50:
+                    # Approach the dashed side while abreast. The measured obstacle's
+                    # width and predicted motion determine the parallel passing corridor.
+                    divider = (self.left+self.home)/2
+                    parallel_e = max(divider+.30,leader.offset+leader.half_width+car.width/2+.86)
+                    if e > parallel_e+.15:
+                        stage = LateralPath(s,max(13.,1.7*st.v),e,parallel_e,math.tan(yaw_error))
+                        if self._sweep(stage,st,s,e,traffic,cap,stage.length+3.,map_check=True) is None:
+                            self.plan = stage
+                            self.parallel_entry = {"s_m":round(s,3),"e_m":round(e,3),"target_e_m":round(parallel_e,3)}
                 path = self._return_path(st,s,e,traffic,leader)
                 if path is not None:
                     self.plan = path
@@ -382,8 +394,12 @@ class TwoRegimePass14(OvertakeTask):
         road_room = max(0.,self.road_end-s-hx-.3-.28*max(0.,st.v))
         # A verified return can cross the published original-lane checkpoint in motion.
         # Service braking remains available on the finite public road beyond it.
-        end_room = road_room if self.phase in ("return","finish") else max(0.,remain-1.-.28*max(0.,st.v))
+        end_room = road_room if self.phase in ("pass","return","finish") else max(0.,remain-1.-.28*max(0.,st.v))
         target = min(cap, math.sqrt(2*2.25*min(end_room,road_room)))
+        if self.phase == "pass" and self.parallel_entry and remain < 22.:
+            # Keep enough speed to gain separation, with a feasible entry speed for
+            # the shortened return curve even if today's target has not cleared yet.
+            target = min(target,math.sqrt(6.5**2+2*2.3*max(0.,remain-8.)))
         target = self.plan.preview_speed(s,target)
         if self.phase == "home" and leader is None:
             target = min(target,3.)
