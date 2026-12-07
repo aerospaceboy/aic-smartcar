@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import time
+from collections import deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,6 +11,7 @@ import numpy as np
 from .acceptance import _segment_hits_box
 from .controller import parse_state
 from .geometry import RoutePath
+from .launch_stop import HoldStop
 from .path_tools import AdaptivePurePursuit, PathTools
 from .signal18_release import Junction18Witness
 from .signal25_camera import signal_mount
@@ -41,7 +43,7 @@ class TurnGeometry:
     goal_s: float
 
 
-def connect_left_turn(path, stop_s, road, roads, goal):
+def connect_left_turn(path, stop_s, road, roads, navigation_goal):
     stop = path.point_at(stop_s)
     incoming = heading(path, stop_s - 6.)
     approaches = []
@@ -70,7 +72,7 @@ def connect_left_turn(path, stop_s, road, roads, goal):
             item = ReceivingLane(successor.id, lane.id, lane_path, lane.width)
             if math.cos(yaw - incoming) > .98 and abs(offset) < lane.width / 3.:
                 straight.append(item)
-            if math.sin(yaw - incoming) > .85 and abs(lane_path.project(goal.x, goal.y)[1]) < lane.width / 2.:
+            if math.sin(yaw - incoming) > .85 and abs(lane_path.project(*navigation_goal)[1]) < lane.width / 2.:
                 left.append(item)
     if len(straight) != 1 or len(left) != 1:
         return None
@@ -91,11 +93,11 @@ def connect_left_turn(path, stop_s, road, roads, goal):
     for fraction in np.linspace(0., 1., 81):
         weights = [math.comb(5, i) * fraction**i * (1. - fraction)**(5 - i) for i in range(6)]
         curves.append(tuple(sum(w * p[axis] for w, p in zip(weights, controls)) for axis in (0, 1)))
-    receiving_goal_s = receiving.path.project(goal.x, goal.y)[0]
+    receiving_goal_s = receiving.path.project(*navigation_goal)[0]
     suffix = receiving.path.point_at(receiving_goal_s + 6.)
     updated = RoutePath([path.pts[0], stop, *curves, suffix])
     return TurnGeometry(updated, stop, incoming, straight[0], receiving,
-                        updated.cum[-2], updated.project(goal.x, goal.y)[0])
+                        updated.cum[-2], updated.project(*navigation_goal)[0])
 
 
 class SignalRelease19Task(SignalRelease25Task):
@@ -107,6 +109,7 @@ class SignalRelease19Task(SignalRelease25Task):
     def __init__(self, path, goal, sp, *, static, out):
         super().__init__(path, goal, sp, static=static, out=out)
         self.turn = None
+        self.navigation_goal = static.route[-1].x, static.route[-1].y
         self.tools = PathTools(path)
         self.steer = AdaptivePurePursuit(k_v=1.1, ld_min=3.0, ld_max=6., max_steer_rate=1.2)
         self.path_audit = None
@@ -116,6 +119,9 @@ class SignalRelease19Task(SignalRelease25Task):
         self.goal_distance = math.inf
         self.last_camera = -math.inf
         self.last_packet = None
+        self.last_wall = None
+        self.latency_window = deque()
+        self.service_hold = HoldStop(hold_sec=sp.hold_sec, brake_level=.036)
         self.minimum_gap = None
 
     def frame_state(self, msg, prev):
@@ -125,7 +131,7 @@ class SignalRelease19Task(SignalRelease25Task):
             self._site = self._find_site(st, msg.main_vehicle)
             if self._site is not None:
                 stop_s, road_id = self._site
-                self.turn = connect_left_turn(self.path, stop_s, self._roads[road_id], self._roads, self.goal)
+                self.turn = connect_left_turn(self.path, stop_s, self._roads[road_id], self._roads, self.navigation_goal)
                 if self.turn is not None:
                     self.path = self.ctrl.path = self.turn.path
                     self.tools = PathTools(self.path)
@@ -135,6 +141,18 @@ class SignalRelease19Task(SignalRelease25Task):
                     self.navigation_end_s = self.turn.goal_s
                     st = parse_state(msg, self.path, self.goal, prev)
         return st
+
+    def _update_latency(self, sim_t):
+        wall = time.monotonic()
+        offset = wall - sim_t
+        if self.last_packet is not None and (sim_t - self.last_packet > .20 or wall - self.last_wall > .15):
+            self.signal_since = None
+            self.last_camera = -math.inf
+        self.last_packet, self.last_wall = sim_t, wall
+        self.latency_window.append((sim_t, offset))
+        while self.latency_window[0][0] < sim_t - 2.5:
+            self.latency_window.popleft()
+        self.frame_age = offset - min(o for _, o in self.latency_window)
 
     def _audit_route(self, car):
         # Validate the planned body at <=20 cm intervals on the complete turn.
@@ -215,18 +233,26 @@ class SignalRelease19Task(SignalRelease25Task):
         angle = st.yaw - yaw
         return center - (abs(math.cos(angle)) * car.length + abs(math.sin(angle)) * car.width) / 2.
 
+    def _drive(self, st, dt, v_target):
+        control = super()._drive(st, dt, v_target)
+        if self.launch.ready and .4 < st.v < 3.1:
+            # Keep the smoothed breakaway pedal envelope through the transfer
+            # to the cruise controller while the first ratio is still loaded.
+            cap = .0155 if st.a < 2.15 else max(.006, self.body.throttle - .002)
+            control.throttle = min(control.throttle, cap)
+        return control
+
+    def _service_stop(self, st, dt):
+        control, _ = self.service_hold.step(abs(st.v), dt)
+        return TaskOutput(control)
+
     def step_with_camera(self, msg, st, dt, frames):
         self.body = car = msg.main_vehicle
         if self.turn is None or not self.path_audit["safe"]:
             output = self._wait(st, dt)
             output.note = "19 waiting: no uniquely associated, swept-safe turn geometry"
             return output
-        offset = time.monotonic() - st.sim_t
-        self.clock_floor = offset if self.clock_floor is None else min(offset, self.clock_floor + .0008 * dt)
-        self.frame_age = max(0., offset - self.clock_floor)
-        if self.last_packet is not None and st.sim_t - self.last_packet > .25:
-            self.signal_since = None
-        self.last_packet = st.sim_t
+        self._update_latency(st.sim_t)
         front = self._front(st, car)
         self.signal_context = self._site[1], front
         straight = self.turn.signal_lane
@@ -288,7 +314,7 @@ class SignalRelease19Task(SignalRelease25Task):
             # turn and rear clearance. The SDK alone settles the trial.
             remaining = self.turn.goal_s + .50 - st.s
             target = min(speed, math.sqrt(2 * .9 * max(0., remaining)))
-            output = TaskOutput(self._drive(st, dt, target), v_target=target) if remaining > .15 else self._wait(st, dt)
+            output = TaskOutput(self._drive(st, dt, target), v_target=target) if remaining > .15 else self._service_stop(st, dt)
         else:
             if self.starting:
                 self.starting = False
@@ -296,16 +322,22 @@ class SignalRelease19Task(SignalRelease25Task):
                 self.ctrl.lon.sync_to(st.v)
             self.target_s = self._site[0] - car.length / 2 - self.front_stop_buffer_m
             mode = "approach_line" if self.observed_stop is None else "wait_for_left_gap"
-            output = StopTask.step(self, msg, st, dt) if st.s < self.target_s and self.hold is None and self.observed_stop is None else self._wait(st, dt)
+            if st.s < self.target_s and self.hold is None and self.observed_stop is None:
+                output = StopTask.step(self, msg, st, dt)
+            else:
+                output = self._service_stop(st, dt)
         output.vc.steering = self.steer.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
         output.vc.left_blinker_on = front <= 25. and self.clear is None
         output.done = False
         self.goal_distance = min(self.goal_distance, st.d_goal)
-        if self.clear is not None and st.d_goal <= 1. and self.completed is None:
-            self.completed = {"t": st.sim_t, "distance_m": st.d_goal}
+        navigation_distance = math.dist((st.x, st.y), self.navigation_goal)
+        if self.clear is not None and navigation_distance <= 1.2 and self.completed is None:
+            self.completed = {"t": st.sim_t, "navigation_distance_m": navigation_distance,
+                              "subscene_distance_m": st.d_goal}
         self._record(st, frames, phase, light, {"status": mode, "stopping_blockers": close_blockers,
                                                  "turn_blockers": turn_blockers, "clearance_m": local_gap,
                                                  "turn_clearance_m": turn_gap, "goal_m": st.d_goal,
+                                                 "navigation_goal_m": navigation_distance,
                                                  "e_m": st.e, "steering": output.vc.steering,
                                                  "permission": permission}, front, mode, None)
         output.note = f"19 {mode} left={phase} front={front:.2f} blockers={len(close_blockers)}/{len(turn_blockers)}"
@@ -318,6 +350,7 @@ class SignalRelease19Task(SignalRelease25Task):
             "approach": self._site, "path_audit": self.path_audit,
             "receiving_lane": (self._downstream.road_id, self._downstream.lane_id) if self._downstream else None,
             "route_xy": self.path.pts if self.turn else None,
+            "navigation_goal": self.navigation_goal, "published_subscene_goal": (self.goal.x, self.goal.y),
             "stop": self.observed_stop, "waiting_for_traffic": self.waited_for_traffic,
             "release": self.release, "crossing": self.cross, "rear_clearance": self.clear,
             "goal": self.completed, "closest_goal_m": None if not math.isfinite(self.goal_distance) else self.goal_distance,
