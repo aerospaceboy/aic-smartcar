@@ -1,7 +1,7 @@
 """Independent rolling space/time planner for the published multi-lane passing task."""
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from metacar import DrivingType, GearMode, LineType, VehicleControl
@@ -78,6 +78,45 @@ class DynamicPass15(TwoRegimePass14):
         self.track_samples = []
         self.wait_started = None
         self.speed_goal = 0.
+        self.last_tracks = {}
+        self.occlusion_events = []
+        self.missing_tracks = set()
+
+    def tracked_traffic(self, observed, st, s):
+        """Keep a reachable footprint for traffic leaving the observed field during a merge."""
+        observed_tracks={o.track for o in observed}
+        for obj in observed:
+            self.last_tracks[obj.track]=(st.sim_t,s+obj.gap,obj,float(st.v))
+            self.missing_tracks.discard(obj.track)
+        occupancy=list(observed)
+        for track,(seen,station,obj,ego_v) in list(self.last_tracks.items()):
+            if track in observed_tracks:
+                continue
+            age=max(0.,st.sim_t-seen)
+            separated=(-obj.gap-obj.half_length-self.guard.body.length/2
+                       >safe_following_room(max(0.,obj.speed),ego_v)+.5)
+            if track not in self.missing_tracks:
+                self.occlusion_events.append({"track":track,"t_s":round(st.sim_t,3),"last_s_m":round(station,3),
+                                              "last_gap_m":round(obj.gap,3),"last_speed_mps":round(obj.speed,3),
+                                              "measured_clear_behind":separated})
+                self.missing_tracks.add(track)
+            # A confirmed rear vehicle is no longer a passing target after the
+            # entire ego has rejoined its lane. New live observations still apply.
+            if self._returned and separated and self._pass_seen:
+                del self.last_tracks[track]
+                continue
+            v=max(0.,obj.speed)
+            maximum=max(v,self.speed_limit or 60/3.6)
+            accel=3.0
+            tau=min(age,max(0.,maximum-v)/accel)
+            hi=station+v*tau+.5*accel*tau*tau+maximum*(age-tau)
+            tb=min(age,v/4.)
+            lo=station+v*tb-2*tb*tb
+            occupancy.append(replace(obj,gap=(hi+lo)/2-s,speed=min(maximum,v+accel*age),
+                                     half_length=obj.half_length+(hi-lo)/2+.12,
+                                     half_width=obj.half_width+min(.9,.22*age),
+                                     offset=obj.offset+obj.lateral_speed*age))
+        return occupancy
 
     def _setup(self, st, car):
         problem = super()._setup(st,car)
@@ -318,14 +357,19 @@ class DynamicPass15(TwoRegimePass14):
                or min(o.width,o.length)<=0 for o in msg.obstacles if o.type in PHYSICAL_TYPES):
             return self._hold(msg,st,"invalid_public_obstacle")
         s,e=self._se(st.x,st.y)
-        traffic=self._traffic(msg,_project(self.path,st.x,st.y)[0],st.sim_t)
-        self.track_samples=[vars(o) for o in traffic]
+        observed=self._traffic(msg,_project(self.path,st.x,st.y)[0],st.sim_t)
+        self.track_samples=[vars(o) for o in observed]
         if self._initial_traffic is None:
             self._initial_traffic=self.track_samples
-        if self._review.observe(msg,st,PHYSICAL_TYPES,traffic,[],[]):
+        if self._review.observe(msg,st,PHYSICAL_TYPES,observed,[],[]):
             self._overlap_seen=True
             return self._hold(msg,st,"measured_body_overlap",True)
-        leader=self._track_target(traffic,self.home)
+        leader=self._track_target(observed,self.home)
+        measured_leader=leader
+        traffic=self.tracked_traffic(observed,st,s)
+        if not leader and self._pass_seen and not self._returned:
+            leader=next((o for o in traffic if o.track==self._target_track and
+                         -o.gap-o.half_length-self.guard.body.length/2>safe_following_room(o.speed,st.v)),None)
         if self._target_track and not leader and not self._returned:
             return self._hold(msg,st,"lost_pass_target")
         yaw=math.remainder(st.yaw-self.yaw,2*math.pi)
@@ -351,8 +395,8 @@ class DynamicPass15(TwoRegimePass14):
         if self.passing_lane is not None and lane==self.passing_lane and full and not self._left_seen:
             self.left_at=self._event("pass",st,s,e,leader)
             self._left_seen=True
-        if leader:
-            self.max_lead=max(self.max_lead,-leader.gap)
+        if measured_leader:
+            self.max_lead=max(self.max_lead,-measured_leader.gap)
             if self._left_seen and not self._pass_seen and -leader.gap>=hx+leader.half_length+LANE_GAP_BUFFER_M:
                 self._pass_seen=True
                 self.passed_at={"s_m":round(s,3),"t_s":round(st.sim_t,3),"center_lead_m":round(-leader.gap,3),
@@ -416,7 +460,8 @@ class DynamicPass15(TwoRegimePass14):
                           left_blinker_on=direction>.025,right_blinker_on=direction<-.025)
         self.trace={"phase":self.phase,"s_m":round(s,3),"e_m":round(e,3),"regime":self.driver.regime,
                     "lane":self.lane_ids[lane],"whole_lane":full,"target_track":self._target_track,
-                    "tracks":self.track_samples,"route_valid":self.route is not None,"veto":self.last_veto,
+                    "tracks":self.track_samples,"predicted_tracks":[o.track for o in traffic if o.track in self.missing_tracks],
+                    "route_valid":self.route is not None,"veto":self.last_veto,
                     "speed_target":round(target,3),"heading_rad":round(yaw,4),"age_ms":round(age*1000,1)}
         return TaskOutput(vc,v_target=target,gap=leader.gap if leader else None,speed_limit=self.speed_limit,
                           note=f"pass15={self.phase} lane={self.lane_ids[lane]} valid={bool(self.route)} veto={self.last_veto}")
@@ -424,5 +469,6 @@ class DynamicPass15(TwoRegimePass14):
     def maneuver_evidence(self):
         result=super().maneuver_evidence()
         result["complex_pass"]={"reachable_lanes":list(zip(self.lane_ids,self.centers,self.widths)),
-                                "selected_windows":self.window_events,"target_track":self._target_track}
+                                "selected_windows":self.window_events,"target_track":self._target_track,
+                                "occlusions":self.occlusion_events}
         return result
