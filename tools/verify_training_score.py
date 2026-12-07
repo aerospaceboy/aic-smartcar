@@ -1,0 +1,145 @@
+"""Attribute an archived platform training score to its run using local evidence."""
+import argparse
+import hashlib
+from importlib.metadata import version
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+import unicodedata
+from tempfile import TemporaryDirectory
+
+import cv2
+import numpy as np
+
+TOTAL = re.compile(r"总分[:：]([0-9]{1,4}\.[0-9]{2})(?![0-9.])")
+LOG_TOTAL = re.compile(r"总分:\s*([0-9]+(?:\.[0-9]+)?)")
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def compact(value):
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
+
+
+def score_window(path):
+    im = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+    if im is None or min(im.shape[:2]) < 300:
+        raise ValueError("Missing full-size SmartCar settlement window")
+    height, width = im.shape[:2]
+    return im[round(height*.415):round(height*.585), round(width*.375):round(width*.625)]
+
+
+def rapid_engine():
+    from rapidocr_onnxruntime import RapidOCR
+    return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+
+
+def windows_read(crops):
+    script = Path(__file__).with_name("read_settlement_windows_ocr.ps1").resolve()
+    # Supply paths as literals to Windows PowerShell, which exposes the WinRT OCR runtime.
+    def literal(path):
+        return "'" + str(path).replace("'", "''") + "'"
+    command = "& " + literal(script) + " -Images @(" + ",".join(map(literal, crops)) + ")"
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                            check=True, capture_output=True, timeout=35, encoding="utf8")
+    return {row["file"]:row["text"] for row in json.loads(result.stdout)}
+
+
+def verify(folder, ceiling, engine=None):
+    summary = read(folder/"summary.json")
+    finish = summary.get("settlement") or {}
+    execution_file = folder.parent.parent/"execution.json"
+    execution = read(execution_file) if execution_file.is_file() else {}
+    fingerprints = summary.get("code_file_sha256") or {}
+    receipt = {
+        "run":folder.name, "scene":summary["scene"], "revision":summary.get("code_revision"),
+        "source_file_count":len(fingerprints),
+        "source_set_sha256":hashlib.sha256(json.dumps(fingerprints,sort_keys=True).encode()).hexdigest(),
+        "summary_sha256":sha(folder/"summary.json"), "sdk_event":finish.get("sdk_event"),
+        "local_break":finish.get("local_break"), "operator_stop":execution.get("stop_reason"),
+        "ceiling":ceiling, "score":None, "source":None,
+    }
+    if finish.get("sdk_event") != "platform_end" or finish.get("local_break") or execution.get("stop_reason"):
+        return dict(receipt,status="not_naturally_settled")
+    if not receipt["revision"] or not fingerprints:
+        return dict(receipt,status="missing_source_attribution")
+    log = folder/"Player.log"
+    if log.is_file():
+        totals = LOG_TOTAL.findall(log.read_text(encoding="utf-8", errors="replace"))
+        receipt["player_log_sha256"] = sha(log)
+        if totals:
+            score = float(totals[-1])
+            if (0 <= score <= ceiling and summary.get("official_score") == score
+                    and "Player.log" in str(summary.get("score_source"))):
+                return dict(receipt,status="verified",score=score,source="player_log")
+            return dict(receipt,status="unattributed_log_total", observed_log_total=score)
+    files = sorted(folder.glob("original-window-*.png"))
+    receipt["windows"] = []
+    if len(files) < 2:
+        return dict(receipt,status="insufficient_original_windows")
+    try:
+        engine = engine or rapid_engine()
+        receipt["recognizers"] = ["RapidOCR " + version("rapidocr-onnxruntime"), "Windows.Media.Ocr"]
+        with TemporaryDirectory(prefix="aic-settlement-") as temp:
+            crops = []
+            for f in files:
+                image = score_window(f)
+                output, _ = engine(image)
+                hits = [(compact(str(row[1])),float(row[2])) for row in output or []]
+                matches = [(TOTAL.fullmatch(txt),conf) for txt,conf in hits]
+                scores = [(m.group(1),conf) for m,conf in matches if m and math.isfinite(conf) and conf >= .94]
+                ended = any(txt == "测试结束" and conf >= .92 for txt,conf in hits)
+                receipt["windows"].append(dict(file=f.name, sha256=sha(f), rapidocr_lines=hits,
+                                                end_heading=ended, rapidocr_score=scores[0][0] if len(scores)==1 else None,
+                                                rapidocr_confidence=scores[0][1] if len(scores)==1 else None))
+                dest = Path(temp)/f.name
+                dest.write_bytes(cv2.imencode(".png",image)[1].tobytes())
+                crops.append(dest)
+            native = windows_read(crops)
+    except (ImportError, OSError, subprocess.SubprocessError, ValueError) as exc:
+        return dict(receipt,status="recognizer_unavailable", error=f"{type(exc).__name__}: {exc}")
+    coherent = set()
+    agreed = 0
+    for row in receipt["windows"]:
+        row["windows_ocr_text"] = native.get(row["file"],"")
+        results = TOTAL.findall(compact(row["windows_ocr_text"]))
+        row["windows_ocr_score"] = results[0] if len(results)==1 else None
+        coherent.update(score for score in (row["rapidocr_score"],row["windows_ocr_score"]) if score is not None)
+        if row["end_heading"] and row["rapidocr_score"] == row["windows_ocr_score"] and row["rapidocr_score"] is not None:
+            agreed += 1
+    receipt["joint_frames"] = agreed
+    if len(coherent) == 1 and agreed >= 2:
+        value = float(next(iter(coherent)))
+        if 0 <= value <= ceiling:
+            return dict(receipt,status="verified",score=value,source="machine_verified_original_ui",
+                        confidence_min=min(row["rapidocr_confidence"] for row in receipt["windows"]
+                                           if row["rapidocr_confidence"] is not None))
+    return dict(receipt,status="ui_recognition_pending")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("folders",nargs="+",type=Path)
+    ap.add_argument("--ceiling",required=True,type=float)
+    args=ap.parse_args()
+    reader = None
+    if len(args.folders) > 1:
+        try:
+            reader = rapid_engine()
+        except ImportError:
+            pass
+    for folder in args.folders:
+        receipt = verify(folder,args.ceiling,reader)
+        dest = folder/"auto_score.json"
+        temporary = dest.with_suffix(".tmp")
+        temporary.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+        temporary.replace(dest)
+        print(json.dumps({k:receipt[k] for k in ("run","status","score","source")},ensure_ascii=False))
