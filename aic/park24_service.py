@@ -186,7 +186,10 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         return super()._brake(gear)
 
     def _staging_hold_command(self):
-        return VehicleControl(gear=GearMode.NEUTRAL, brake=0.14)
+        # Keep the pressure transition continuous while the isolated driveline
+        # is still coming to rest. The protective brake paths remain immediate.
+        brake = clip(self.feedback.brake + 0.47 * self.frame_dt, 0.043, 0.14)
+        return VehicleControl(gear=GearMode.NEUTRAL, brake=brake)
 
     def _staging_hold_confirmed(self, car, st):
         return (car.gear == GearMode.NEUTRAL and car.brake >= 0.12
@@ -243,9 +246,9 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
         terminal_roll = (
             control is not None and self.plan is not None and self.index == len(self.plan) - 1
             and not self.failure and not self.marking_stopped
-            and 0.0 <= st.v <= 0.32 and msg.main_vehicle.throttle < 0.012
+            and 0.0 <= st.v <= 0.28
             and self.acceptance.get("position_error_m", math.inf) <= 0.174
-            and self.acceptance.get("footprint_margin_m", -1.0) > 0.015
+            and self.acceptance.get("footprint_margin_m", -1.0) > 0.045
             and self.acceptance.get("heading_error_deg", math.inf) <= 3.0
         )
         if (self.parked_selection or self.secure_started is not None or terminal_roll or
@@ -335,6 +338,14 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.forward = InclineForwardDrive(self.grade, terminal=terminal)
             self.motion = ParkingDrive()
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
+        if control is None and observed == GearMode.NEUTRAL:
+            if speed > 0.050:
+                self.note = "坡道换挡：增压保持，等待车身停止"
+                return VehicleControl(gear=observed, brake=0.14)
+            if self.feedback.brake > 0.067:
+                self.note = "坡道换挡：保持 N 挡并逐步卸至行驶档交接压力"
+                pressure = max(0.060, self.feedback.brake - 0.39 * dt)
+                return VehicleControl(gear=observed, brake=pressure)
         if control is None:
             control = ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
             if control is not None and speed >= 0.09:
