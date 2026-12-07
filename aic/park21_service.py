@@ -119,6 +119,7 @@ class SmoothVerticalManeuver(CheckedLeadParking):
         self.feedback = None
         self.frame_dt = 1.0/30
         self.gear_quiet_at = None
+        self.release_pressure = 0.036
 
     def step(self,msg,st,dt,goal):
         self.feedback = msg.main_vehicle
@@ -137,18 +138,29 @@ class SmoothVerticalManeuver(CheckedLeadParking):
                 command.brake = clip(0.018 + 0.042*abs(st.v),0.022,0.064)
         return command,done
 
-    def _gear_interlock(self,gear,observed,speed,dt):
+    def _gear_interlock(self, gear, observed, speed, dt):
         previous = self.requested_gear
-        control = super()._gear_interlock(gear,observed,speed,dt)
+        control = super()._gear_interlock(gear, observed, speed, dt)
         if control is not None:
             self.gear_quiet_at = None
-            if speed<0.09 and self.feedback.throttle<=0.005:
+            self.release_pressure = 0.036
+            if speed < 0.09 and self.feedback.throttle <= 0.005:
                 control.brake = 0.045
             return control
-        if self.gear_quiet_at is None or previous!=gear:
-            self.gear_quiet_at = time.monotonic()
-        if time.monotonic()-self.gear_quiet_at<0.16:
-            return VehicleControl(gear=gear,brake=0.036)
+
+        now = time.monotonic()
+        if self.gear_quiet_at is None or previous != gear:
+            self.gear_quiet_at = now
+        if now - self.gear_quiet_at < 0.16:
+            return VehicleControl(gear=gear, brake=self.release_pressure)
+        # After the gear is acknowledged, do not release the whole stationary
+        # brake in one physics tick. Start propulsion only after the release.
+        if self.release_pressure > 0.0:
+            if speed > 0.09:
+                self.release_pressure = max(self.release_pressure, 0.036)
+                return VehicleControl(gear=gear, brake=self.release_pressure)
+            self.release_pressure = max(0.0, self.release_pressure - 0.080 * dt)
+            return VehicleControl(gear=gear, brake=self.release_pressure)
         return None
 
     def _track(self,st,segment,pose):
