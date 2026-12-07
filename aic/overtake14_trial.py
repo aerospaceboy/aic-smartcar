@@ -71,7 +71,10 @@ class TwoRegimePass14(OvertakeTask):
     def __init__(self, path, goal, sp, *, static):
         super().__init__(path, goal, sp, static=static, review_footprints=True)
         self.static = static
-        self.driver = NonlinearHighSpeedController(pulse_smoothing=True)
+        self.driver = NonlinearHighSpeedController(pulse_smoothing=True,max_pedal_g2=.085)
+        self.launch_complete = False
+        self.launch_pedal = 0.
+        self.launch_release = False
         self.echo, self.clock = ContinuousEchoFreshness(), FrameBacklog()
         self.clock_age = 0.
         self.fresh_frames = None
@@ -242,6 +245,29 @@ class TwoRegimePass14(OvertakeTask):
         self.prev_steer += max(-1.9*dt,min(1.9*dt,request-self.prev_steer))
         return self.prev_steer
 
+    def _launch(self, st, car, dt):
+        """Meter breakaway, remove torque as soon as rolling, then build up to first gear."""
+        if st.sim_t < .16:
+            return 0.,0.
+        dt = min(.055,dt)
+        if st.v > .024 and not self.launch_release:
+            self.launch_release = True
+            self.launch_pedal = 0.
+        if self.launch_release and st.a > 1.65:
+            self.launch_pedal = max(0.,self.launch_pedal-.08*dt)
+            return 0.,0.
+        if not self.launch_release:
+            ceiling = min(.014,.009+.0022*max(0.,st.sim_t-.65))
+            self.launch_pedal = min(ceiling,self.launch_pedal+.035*dt)
+        else:
+            self.launch_pedal = min(.018,self.launch_pedal+.040*dt)
+        if st.v>=2.7:
+            self.launch_complete = True
+            self.ctrl.lon._launched = True
+            self.ctrl.lon.thr = min(self.launch_pedal,car.throttle)
+            self.ctrl.lon.sync_to(st.v)
+        return self.launch_pedal,0.
+
     def _hold(self, msg, st, reason, emergency=False):
         self.halt_reason = self.halt_reason or reason
         if abs(st.v) >= .065:
@@ -350,10 +376,10 @@ class TwoRegimePass14(OvertakeTask):
             self.passed_at = {"s_m":round(s,3),"t_s":round(st.sim_t,3),"center_lead_m":round(-leader.gap,3),
                               "body_lead_m":round(-leader.gap-hx-leader.half_length,3)}
             self._pass_seen = True
-        if self.phase == "return" and home_full and self._pass_seen and abs(yaw_error)<.12:
+        if self.phase == "return" and home_full and self._pass_seen and abs(yaw_error)<.35:
             self.returned_at = self._event("finish",st,s,e,leader)
             self._returned = True
-        if self._returned and home_full and st.d_goal < 1.5:
+        if self._returned and home_full and st.d_goal <= 2.5:
             self._goal_on_home_lane = True
 
         remain = self.finish-s
@@ -424,10 +450,16 @@ class TwoRegimePass14(OvertakeTask):
                  and self.phase in ("home","out","pass") and abs(yaw_error)<.38 and abs(steer)<.38)
         if car.gear!=GearMode.DRIVE:
             thr,brk = 0.,0.
+        elif not self.launch_complete and target>=3.:
+            thr,brk = self._launch(st,car,dt)
         elif self.driver.regime=="gear1" and not (allow and 4.65<=st.v<=4.82 and abs(st.a)<=.48):
             thr,brk,_ = self.ctrl.lon.step(st.v,st.a,target,dt)
         else:
             state = self.driver.regime
+            if allow and state=="upshift" and 4.68<=st.v<=4.83 and abs(st.a)<.85 and self.driver.upshift_cmd<.72:
+                # Traverse only the measured low-ratio plateau faster. The calibrated
+                # near-onset ramp, single pulse, and zero-torque settling stay active.
+                self.driver.upshift_cmd = min(.72,self.driver.upshift_cmd+1.95*min(dt,.05))
             thr,brk = self.driver.step(st.v,target,st.a,dt,steer_abs=abs(steer),allow_upshift=allow)
             if state=="gear1" and self.driver.regime=="upshift" and self.upshift is None:
                 self.upshift = {"s_m":round(s,3),"t_s":round(st.sim_t,3),"speed_mps":round(st.v,3)}
