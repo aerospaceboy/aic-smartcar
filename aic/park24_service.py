@@ -86,6 +86,10 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.filtered_incline_v = st.v
         if self.free_shift and self.hill_start is None:
             self.hill_start = st.sim_t
+            # The neutral-to-drive selection was unloaded. Apply only enough
+            # hill-start service pressure to cover the remaining torque delay.
+            self.hill_pressure = clip(0.037 + 0.070 * grade, 0.038, 0.055)
+            self.hill_transfer = True
         elif self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
             self.hill_start = st.sim_t
             self.hill_pressure = car.brake
@@ -341,6 +345,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.shift_origin = None
             return ParkingManeuver._gear_interlock(self, gear, observed, speed, dt)
         self.note = "坡道换挡：零推进等待目标档回执"
+        if speed >= 0.090:
+            return VehicleControl(gear=observed, brake=0.085)
         return VehicleControl(gear=gear, brake=0.0)
 
 
