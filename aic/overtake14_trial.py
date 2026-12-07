@@ -98,7 +98,7 @@ class TwoRegimePass14(OvertakeTask):
         self._state_events.append(row)
         return row
 
-    def _sweep(self, plan, st, s, e, traffic, speed, distance, *, map_check):
+    def _sweep(self, plan, st, s, e, traffic, speed, distance, *, map_check, braking=False):
         """Sweep heading-dependent vehicle rectangles, including pose tracking error, in space and time."""
         distance = max(.3,distance)
         steps = math.ceil(distance/.45)
@@ -122,7 +122,12 @@ class TwoRegimePass14(OvertakeTask):
                 pose = replace(st,x=x,y=y,yaw=self.yaw+angle)
                 if not self.guard.legal_footprint(pose):
                     return "hard_line_or_uncertified_lane"
-            if i:
+            if braking:
+                v0 = max(.01, st.v)
+                reaction_distance = .33*v0
+                velocity = math.sqrt(max(0.,v0**2-5.*max(0.,ds-reaction_distance)))
+                t = min(ds/v0,.33) + (v0-velocity)/2.5
+            elif i:
                 old = velocity
                 ds_step = distance/steps
                 if old < speed:
@@ -131,13 +136,18 @@ class TwoRegimePass14(OvertakeTask):
                     velocity = max(speed, math.sqrt(max(0.,old*old-2*2.3*ds_step)))
                 t += 2*ds_step/max(.3,velocity+old)
             for obj in traffic:
-                # A faster vehicle may brake; at the instant of first lateral
-                # intrusion protect also a stationary obstacle at its last known position ahead.
                 lateral_margin = .24 + min(.25,.045*t)
                 if abs(obj.offset+obj.lateral_speed*t-lateral) > obj.half_width+hy+lateral_margin:
                     continue
-                delta = obj.gap + obj.speed*t - ds
-                room = safe_following_room(velocity,obj.speed) if delta >= 0 else safe_following_room(obj.speed,velocity)
+                travel = obj.speed*t
+                if braking and obj.gap>0 and obj.speed>0:
+                    tb = min(t,obj.speed/4.)
+                    travel = obj.speed*tb-2.*tb**2
+                delta = obj.gap + travel - ds
+                if braking and delta>=0:
+                    room = LANE_GAP_BUFFER_M
+                else:
+                    room = safe_following_room(velocity,obj.speed) if delta >= 0 else safe_following_room(obj.speed,velocity)
                 uncertainty = .18+min(.5,.055*t)
                 if abs(delta) < hx + obj.half_length + room + uncertainty:
                     return "dynamic_following_distance"
@@ -251,10 +261,10 @@ class TwoRegimePass14(OvertakeTask):
         remain = self.finish-s
         if leader and st.sim_t-self.last_search >= .09:
             self.last_search = st.sim_t
-            if (self.phase == "home" and self.driver.regime == "gear2" and leader.gap > hx+leader.half_length
+            if (self.phase == "home" and st.v>=2.0 and leader.gap > hx+leader.half_length
                     and abs(leader.offset-self.home)+leader.half_width <= self.graph.lanes[self.home_lane]["width"]/2):
-                path = LateralPath(s, max(18.,2.4*st.v), e,self.left)
-                reason = self._sweep(path,st,s,e,traffic,cap,path.length+2.,map_check=True)
+                path = LateralPath(s+3., max(17.,2.4*st.v), e,self.left)
+                reason = self._sweep(path,st,s,e,traffic,cap,path.length+5.,map_check=True)
                 if reason is None:
                     self.plan = path
                     self._event("out",st,s,e,leader)
@@ -287,12 +297,12 @@ class TwoRegimePass14(OvertakeTask):
             return self._hold(msg,st,"return_not_certified_before_checkpoint")
         # Check the swept path over the reaction and service-braking distance every frame.
         stopping = .33*max(st.v,0.)+max(st.v,0.)**2/(2*2.5)+.55
-        reason = self._sweep(self.plan,st,s,e,traffic,max(.2,min(target,st.v)),stopping,map_check=True)
+        reason = self._sweep(self.plan,st,s,e,traffic,max(.2,min(target,st.v)),stopping,map_check=True,braking=True)
         if reason:
             return self._hold(msg,st,"braking_sweep_"+reason)
         steer = self._steer(st,s,e,min(dt,.06))
         allow = (car.gear==GearMode.DRIVE and car.brake<.01 and self.clock_age<.12 and target>5.55
-                 and self.phase=="home" and abs(yaw_error)<.08 and abs(steer)<.10)
+                 and self.phase in ("home","out","pass") and abs(yaw_error)<.38 and abs(steer)<.38)
         if car.gear!=GearMode.DRIVE:
             thr,brk = 0.,0.
         elif self.driver.regime=="gear1" and not (allow and 4.65<=st.v<=4.82 and abs(st.a)<=.48):
