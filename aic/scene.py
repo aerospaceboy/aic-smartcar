@@ -266,7 +266,12 @@ class SceneSession:
         path = build_path(static, goal)
         task_key = self.task_key or self.scene_key
         pass14 = self.scene_key == task_key == "zuocechedaochaoche" and os.getenv("AIC_PASS14_TWO_REGIME") == "1"
-        if pass14:
+        pass15 = self.scene_key == task_key == "fuzalukuangchaoche" and os.getenv("AIC_PASS15_DYNAMIC") == "1"
+        passing_trial = pass14 or pass15
+        if pass15:
+            from .overtake15_trial import DynamicPass15
+            task = DynamicPass15(path, goal, self.sp, static=static)
+        elif pass14:
             from .overtake14_trial import TwoRegimePass14
             task = TwoRegimePass14(path, goal, self.sp, static=static)
         elif self.l4_clean_turn:
@@ -298,8 +303,8 @@ class SceneSession:
         if frame_state:
             path = task.path
         geometry_path = None
-        if pass14 or frame_state or hasattr(task, "maneuver"):
-            geometry_path = out / ("pass_geometry.json" if pass14 else
+        if passing_trial or frame_state or hasattr(task, "maneuver"):
+            geometry_path = out / ("pass_geometry.json" if passing_trial else
                                    "continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         if junction_survey is not None:
@@ -367,7 +372,7 @@ class SceneSession:
                     api.set_vehicle_control(vc)
                     send_done = time.perf_counter()
                     task.record_control_sent(vc, msg.main_vehicle, st.sim_t, control_sent_at)
-                elif pass14:
+                elif passing_trial:
                     sent_at = time.monotonic()
                     api.set_vehicle_control(vc)
                     task.record_control_sent(vc, msg.main_vehicle, st.sim_t, sent_at)
@@ -394,7 +399,7 @@ class SceneSession:
                     arrived = True
                 if self.l4_clean_turn:
                     screenshot_done = time.perf_counter()
-                elif not pass14:
+                elif not passing_trial:
                     api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
@@ -435,7 +440,7 @@ class SceneSession:
                     "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
-                if pass14:
+                if passing_trial:
                     rows[-1].update(sdk_speed_mps=st.v,raw_acceleration_mps2=st.a,
                                     left_signal=vc.left_blinker_on,right_signal=vc.right_blinker_on,
                                     pass_trace=json.dumps(task.trace,separators=(",", ":")),
