@@ -143,14 +143,21 @@ class InclineForwardDrive(ContinuousForwardDrive):
         short_trim_zone = self.terminal or building_motion or self.near_stage_end
         if st.a < 0.18:
             self.trim_brake_armed = True
-        trigger_speed = -0.12 if self.terminal else -0.070
-        trigger_surge = 3.15 if building_motion else 3.85 if self.terminal else 4.15
+        trigger_speed = -0.12 if self.terminal or building_motion else -0.070
+        trigger_surge = 3.85 if self.terminal else 4.15
         hold_s = 0.068 if self.terminal else 0.052
+        # Re-engagement can start before speed crosses zero. Detect the
+        # forward acceleration reversal while there is still time to brake.
+        climbing_from_roll = building_motion and st.v < 0.0 and st.a > 0.20 and growth > 0.75
+        forecast_peak = st.a > 1.10 and surge > trigger_surge
         if (short_trim_zone and self.trim_brake_armed and st.v >= trigger_speed
-                and st.a > 0.95 and surge > trigger_surge and car.throttle >= 0.009):
+                and (climbing_from_roll or forecast_peak) and car.throttle >= 0.009):
             self.trim_brake_armed = False
             self.trim_started = st.sim_t
-            self.trim_pressure = clip(0.025 + 0.0028 * (surge - trigger_surge), 0.025, 0.034)
+            self.trim_pressure = (
+                0.033 if climbing_from_roll
+                else clip(0.025 + 0.0028 * (surge - trigger_surge), 0.025, 0.034)
+            )
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
@@ -160,9 +167,9 @@ class InclineForwardDrive(ContinuousForwardDrive):
             # Keep the driveline loaded during the short pressure transient
             # so the grade cannot arrest the final uphill seat.
             if target > 0.0 and trigger_speed <= st.v < 0.40 and car.brake < 0.035:
-                pressure = min(0.028, self.trim_pressure) if trimming and st.a > 0.68 else 0.0
+                pressure = self.trim_pressure if trimming and st.a > 0.20 else 0.0
                 return max(traction, min(breakaway_cap, holding + 0.0005)), pressure
-        if trimming and st.v >= trigger_speed and st.a > 0.68:
+        if trimming and st.v >= trigger_speed and st.a > 0.20:
             return 0.0, self.trim_pressure
         return (traction if car.brake < 0.012 else 0.0), 0.0
 
