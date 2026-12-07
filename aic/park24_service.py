@@ -45,6 +45,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.last_chassis = None
         self.longitudinal_m = 0.0
         self.high_water_m = 0.0
+        self.hill_hold_timed_out = False
         self.hill_start = None
         self.hill_pressure = 0.0
         self.hill_torque_since = None
@@ -101,7 +102,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
                     self.hill_torque_since = st.sim_t
                 if st.sim_t - self.hill_torque_since >= 0.13:
                     if self.hill_transfer:
-                        if not self.hill_departure_confirmed and st.v >= 0.085 and st.a > 0.0:
+                        departure_speed = 0.054 if self.terminal else 0.085
+                        if st.v >= departure_speed and st.a > 0.0 and car.brake <= 0.034:
                             self.hill_departure_confirmed = True
                         if not self.hill_departure_confirmed:
                             self.hill_pressure = max(0.021, self.hill_pressure - 0.27 * dt)
@@ -117,7 +119,8 @@ class InclineForwardDrive(ContinuousForwardDrive):
             else:
                 self.hill_torque_since = None
             if st.sim_t - self.hill_start >= 1.24 and self.hill_pressure > 0.0:
-                self.rollback = (st.sim_t, st.v, 0.0)
+                self.hill_hold_timed_out = True
+                self.rollback = (st.sim_t, st.v, lost)
                 return 0.0, 0.12
             self.pedal = torque
             return torque, self.hill_pressure
@@ -425,9 +428,12 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
         self.grade.observe(st, msg.pose_gnss.pos_z)
         self.maneuver.acceptance["observed_grade"] = self.grade.value
         output = super().step(msg, st, dt)
-        rollback = self.approach.rollback or getattr(self.maneuver.forward, "rollback", None)
+        drive = self.approach if self.approach.rollback is not None else self.maneuver.forward
+        rollback = getattr(drive, "rollback", None)
         if rollback is not None:
-            self.maneuver.acceptance["rollback_stop"] = {
+            hold_timeout = drive.hill_hold_timed_out
+            event = "hill_hold_timeout" if hold_timeout else "rollback_stop"
+            self.maneuver.acceptance[event] = {
                 "t_s": rollback[0], "speed_mps": rollback[1], "distance_m": rollback[2],
             }
             output.vc.throttle = 0.0
@@ -435,5 +441,6 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
             if abs(st.v) <= 0.045:
                 output.vc.gear = GearMode.PARKING
             if msg.main_vehicle.gear == GearMode.PARKING and abs(st.v) <= 0.045:
-                output.failure = "坡道持续后溜，已制动并确认 P 挡"
+                output.failure = ("坡道制动交接未确认前进，已制动并确认 P 挡" if hold_timeout
+                                  else "坡道持续后溜，已制动并确认 P 挡")
         return output
