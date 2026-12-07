@@ -32,15 +32,16 @@ def test_ring_departure_absorbs_the_first_clutch_surge_before_pedal_reapplicatio
     departure = RingDeparture()
     car = SimpleNamespace(gear=GearMode.DRIVE, throttle=0.006, brake=0)
     pose = SimpleNamespace(sim_t=0.0, x=0, y=0, yaw=0, a=0.0, v=0.0)
-    assert departure.step(pose, car, 1 / 30) == (0, 0.035)
-    for frame in range(1, 40):
-        pose.sim_t = frame / 30
-        pose.v = (-1) ** frame * 0.055
-        departure.step(pose, car, 1 / 30)
-    assert departure.release_pressure == 0
+    throttle, brake = departure.step(pose, car, 1 / 30)
+    assert throttle > 0 and brake == 0
     pose.v, pose.a = 0.006, 0.12
+    pose.sim_t += 1 / 30
     departure.step(pose, car, 1 / 30)
     pose.sim_t += 1 / 30
     pose.v, pose.a = 0.014, 0.24
     throttle, brake = departure.step(pose, car, 1 / 30)
-    assert throttle == 0 and brake > 0.06
+    assert throttle == 0 and brake > 0.04
+    for frame in range(10, 65):
+        pose.sim_t, pose.v, pose.a = frame / 30, frame / 30, 1.0
+        throttle, brake = departure.step(pose, car, 1 / 30)
+        assert throttle > 0 and brake == 0

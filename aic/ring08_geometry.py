@@ -55,6 +55,11 @@ class RingSpeedProfile:
             span = self.station[i + 1] - self.station[i]
             self.cap[i] = min(self.cap[i], math.sqrt(self.cap[i + 1] ** 2 + 2 * params.a_dec * span))
 
+        # Limit renewed acceleration on the exit of each bend across successive map samples.
+        for i in range(1, len(self.cap)):
+            span = self.station[i] - self.station[i - 1]
+            self.cap[i] = min(self.cap[i], math.sqrt(self.cap[i - 1] ** 2 + 2 * 0.95 * span))
+
     def target(self, s, speed):
         # Allow for actuator and observation latency before the next tighter curve.
         ahead = max(0.0, speed) * 0.28

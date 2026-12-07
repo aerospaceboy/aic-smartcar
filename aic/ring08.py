@@ -9,53 +9,54 @@ from .acceptance import RoadObservations
 from .parking_plan import VehicleFootprint, to_local
 from .ring08_geometry import MarkingClearance, RingSpeedProfile
 from .signal25_power import NonlinearHighSpeedController
-from .signal25_start import RollingStart
 from .tasks import RingTurnTask, TaskOutput, read_speed_limit
 
 
-class RingDeparture(RollingStart):
-    """Settle on the service brake and catch the first measured clutch torque."""
+class RingDeparture:
+    """Meter the initial clutch transient once, then build torque continuously to the low-ratio plateau."""
 
     def __init__(self):
-        super().__init__()
-        self.settled_since = None
-        self.releasing = False
-        self.release_pressure = 0.035
-        self.rest_pose = None
-        self.previous_speed = 0.0
+        self.ready = False
+        self.breakaway = None
+        self.pedal = self.last_speed = self.filtered_accel = 0.0
+        self.start_time = None
+        self.mode = "engage"
 
     def step(self, st, car, dt):
-        previous_speed, self.previous_speed = self.previous_speed, st.v
-        if self.release_pressure > 0.0:
-            if not self.releasing:
-                # Wheel speed alternates sign on the service brake even with a stationary chassis.
-                # Compare physical displacement over the observation window instead.
-                if car.gear != GearMode.DRIVE:
-                    self.rest_pose = None
-                else:
-                    if self.rest_pose is None or math.dist((st.x, st.y), self.rest_pose) > 0.012:
-                        self.rest_pose = (st.x, st.y)
-                        self.settled_since = st.sim_t
-                    elif st.sim_t - self.settled_since >= 0.42:
-                        self.releasing = True
-            if self.releasing:
-                self.release_pressure = max(0.0, self.release_pressure - 0.18 * min(dt, 0.05))
-            return 0.0, self.release_pressure
-        if self.breakaway is None and car.throttle >= 0.003 and previous_speed > 0.004 and st.v > 0.008 and st.a > 0.14:
-            self.breakaway = st.sim_t
-            self.pedal = 0.0
-        throttle, brake = super().step(st, car, dt)
-        if self.breakaway is not None and st.sim_t - self.breakaway < 0.22 and st.a > 0.14:
-            return 0.0, 0.083
-        if st.v < 2.25:
-            if st.a > 0.75 or (car.brake > 0.035 and st.a > 0.45):
-                self.pedal = min(self.pedal, 0.0055)
-                return 0.0, 0.064 if st.v < 1.35 else 0.045
-            if brake > 0.0:
-                return 0.0, min(0.065, 1.30 * brake)
-            self.pedal = min(self.pedal, car.throttle + 0.0007)
-            throttle = min(throttle, self.pedal)
-        return throttle, brake
+        dt = min(0.055, dt)
+        if car.gear != GearMode.DRIVE:
+            return 0.0, 0.0
+        if self.start_time is None:
+            self.start_time = st.sim_t
+        previous_speed, self.last_speed = self.last_speed, st.v
+        old_accel = self.filtered_accel
+        self.filtered_accel += (1 - math.exp(-dt / 0.09)) * (st.a - self.filtered_accel)
+        if self.breakaway is None:
+            if st.v > 0.008 and previous_speed > 0.003 and st.a > 0.12 and car.throttle >= 0.002:
+                self.breakaway = st.sim_t
+                self.pedal = 0.003
+            else:
+                ceiling = min(0.009, 0.0045 + 0.0015 * max(0.0, st.sim_t - self.start_time - 0.40))
+                self.pedal = min(ceiling, self.pedal + 0.024 * dt)
+                return self.pedal, 0.0
+        elapsed = st.sim_t - self.breakaway
+        if elapsed < 0.16:
+            self.mode = "clutch"
+            return 0.0, 0.057 if st.a > 0.12 else 0.0
+
+        self.mode = "build"
+        anticipated = self.filtered_accel + 1.65 * max(0.0, self.filtered_accel - old_accel)
+        # Low-ratio torque builds after the pedal is applied. Ahead of a rising
+        # response taper the existing demand; brake only for an actual surge.
+        if st.a > 3.1 and anticipated > 2.55 and st.v < 2.2:
+            self.pedal = min(self.pedal, 0.004)
+            return 0.0, 0.036
+        desired = 1.45 if st.v < 2.0 else 1.65
+        ceiling = min(0.022, 0.007 + 0.0039 * max(st.v, 0.0))
+        self.pedal += max(-0.021, min(0.014, 0.012 * (desired - anticipated))) * dt
+        self.pedal = min(ceiling, max(0.0028, self.pedal))
+        self.ready = st.v >= 4.65
+        return self.pedal, 0.0
 
 
 class MeasuredRingTurn(RingTurnTask):
@@ -121,7 +122,7 @@ class MeasuredRingTurn(RingTurnTask):
         if frame_age > 0.095:
             brake = 0.032 if 0.12 < st.v < 2.5 and st.a > -0.16 and car.throttle > 0.003 else 0.0
             return 0.0, max(brake, 0.04 if st.v > target + 0.2 else 0)
-        if not self.start.ready and target >= max(0.35, st.v):
+        if not self.start.ready and target >= max(0.35, st.v - 0.08):
             throttle, brake = self.start.step(st, car, dt)
             if self.start.ready:
                 self.ctrl.lon._launched = True
@@ -205,7 +206,7 @@ class MeasuredRingTurn(RingTurnTask):
         self.contacts += gap <= 0
         row = dict(t=st.sim_t, v=st.v, a=st.a, s=st.s, e=st.e, x=st.x, y=st.y, yaw=st.yaw,
                    length=car.length, width=car.width, margin=margin, predicted_margin=predicted, target=target,
-                   phase=self.power.regime if self.start.ready else "breakaway", frame_age=frame_age,
+                   phase=self.power.regime if self.start.ready else self.start.mode, frame_age=frame_age,
                    throttle=throttle, brake=brake, steer=steer, throttle_feedback=car.throttle,
                    brake_feedback=car.brake, limit=self.speed_limit, obstacles=participants,
                    utc_epoch_s=time.time(), velocity_xyz=[msg.pose_gnss.vel_x, msg.pose_gnss.vel_y, msg.pose_gnss.vel_z])
