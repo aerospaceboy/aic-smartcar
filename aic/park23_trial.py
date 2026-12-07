@@ -186,8 +186,22 @@ class SweptParking23:
         self.trace=dict(state=self.state,leg=self.leg,index=closest,along=round(float(remaining),4),lateral=round(cross,4),
                         heading=round(heading,5),road_stop=round(min(10.,road),4),obstacle_stop=round(min(10.,obs),4),
                         slot_margin=round(margin,4),yaw_error=round(yaw_error,5))
-        if road<.073 or obs<.105:
-            return self.stop(st,car,"uncertified service braking clearance")
+        final=self.leg==len(self.legs)-1
+        if self.state=="brake_to_rest" or road<.073 or obs<.105:
+            if not final or remaining>.30 or self.state not in ("drive","brake_to_rest"):
+                return self.stop(st,car,"uncertified service braking clearance")
+            if self.state!="brake_to_rest":
+                self.event("brake_to_rest",st)
+            self.pedal=0.
+            if speed>.012:
+                return self.control(gear,brk=.10,steer=steer)
+            # A service stop may already have parked the complete vehicle.
+            # Verify the stopped body independently before releasing any brake.
+            rest_road,rest_obj=self.space.clearances(np.array([pose]),objects)
+            if margin<.005 or yaw_error>math.radians(3) or rest_road[0]<.073 or rest_obj[0]<.105:
+                return self.stop(st,car,"protective stop ended outside a certified parking pose")
+            self.event("secure",st)
+            return self.control(gear,brk=.08,steer=steer)
         if abs(cross)>.32 or abs(heading)>.23:
             return self.stop(st,car,"deviation from certified path")
         if self.state in ("secure","hold"):
@@ -222,7 +236,6 @@ class SweptParking23:
             if st.sim_t-self.gear_start<.19:
                 return self.control(gear,steer=steer)
             self.event("drive",st)
-        final=self.leg==len(self.legs)-1
         if self.state=="cusp":
             if speed>.027:
                 return self.control(gear,brk=.08,steer=steer)
@@ -261,7 +274,9 @@ class SweptParking23:
                 self.coasting_into_slot=False
             if self.coasting_into_slot or (road<.105+.20*speed and speed>.12):
                 self.pedal=0.
-                decel=min(2.2,speed*speed/(2*max(.025,remaining-.014-.075*speed)))
+                # Leave enough rolling energy to cross the slot mouth. Low
+                # speed rolling loss alone stopped the prior trial 4 cm short.
+                decel=min(2.2,speed*speed/(2*max(.025,remaining+.065-.075*speed)))
                 brake=max(0.,(decel-.23)/28.+.006*(decel+leg.gear*st.a))
                 return self.control(gear,brk=min(.078,brake),steer=steer,vtarget=target)
         error=target-speed
