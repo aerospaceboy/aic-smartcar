@@ -237,13 +237,17 @@ class SceneSession:
         task_key = self.task_key or self.scene_key
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
+        swept23 = self.scene_key == task_key == "yixingchedaoboche" and os.getenv("AIC_PARK23_SWEPT") == "1"
+        if swept23:
+            from .park23_trial import SweptParking23
+            task = SweptParking23(_sdk_geometry(static), goal, out)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)
         if frame_state:
             path = task.path
         geometry_path = None
-        if frame_state or hasattr(task, "maneuver"):
+        if frame_state or hasattr(task, "maneuver") or swept23:
             geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         if junction_survey is not None:
@@ -358,6 +362,12 @@ class SceneSession:
                     "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
+                if swept23:
+                    rows[-1].update(sdk_speed_mps=msg.main_vehicle.speed, raw_acceleration_mps2=st.a,
+                        sdk_time_s=st.sim_t, sdk_x_m=st.x, sdk_y_m=st.y, sdk_yaw=st.yaw,
+                        park23_trace=json.dumps(task.trace,separators=(",",":")),
+                        public_objects=json.dumps([[o.type.name,o.pos_x,o.pos_y,o.ori_z,o.length,o.width,o.vel_x,o.vel_y]
+                                                  for o in msg.obstacles],separators=(",",":")))
 
                 if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":
                     obs = [(o.id, o.type.name, round(o.pos_x, 1), round(o.pos_y, 1),

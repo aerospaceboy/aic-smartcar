@@ -1,0 +1,207 @@
+"""Closed-loop low-speed execution of the complete certified scene-23 slot approach."""
+import math
+from pathlib import Path
+import json
+
+import numpy as np
+from metacar import GearMode, VehicleControl
+
+from .parking_maneuver import NON_SOLID, observed_slot, slot_margin
+from .parking_plan import VehicleFootprint, wrap
+from .park23_space import AXLE_OFFSET, Space, axle_pose, integrate, plan
+from .tasks import TaskOutput
+
+
+def physical_objects(msg):
+    return [(o.pos_x,o.pos_y,-math.radians(o.ori_z),o.length,o.width) for o in msg.obstacles
+            if o.type not in NON_SOLID and o.length>0. and o.width>0.]
+
+
+class SweptParking23:
+    title="23 异形车道整车扫掠泊车候选"
+    manages_completion=True
+
+    def __init__(self,static_geometry,goal,archive):
+        self.geometry=static_geometry
+        self.goal=goal
+        self.archive=Path(archive)
+        self.space=None
+        self.legs=[]
+        self.leg=0
+        self.state="plan"
+        self.acceptance={"complete":False,"events":[]}
+        self.trace={}
+        self.pedal=0.
+        self.hold_start=None
+        self.gear_start=None
+        self.fail_reason=None
+        self.last_steer=0.
+        self.last_index=0
+        self.stopped_time=0.
+        self.stop_progress=None
+
+    def event(self,state,st):
+        self.state=state
+        self.acceptance["events"].append({"state":state,"t":st.sim_t,"x":st.x,"y":st.y,"yaw":st.yaw,"v":st.v})
+
+    def control(self,gear,thr=0.,brk=0.,steer=0.,vtarget=0.):
+        vc=VehicleControl(gear=gear,throttle=thr,brake=brk,steering=steer)
+        return TaskOutput(vc,note=f"park23={self.state} leg={self.leg} {self.fail_reason or ''}",v_target=vtarget,
+                          failure=self.fail_reason if self.state=="parked_failure" else "")
+
+    def stop(self,st,car,reason):
+        if self.fail_reason is None:
+            self.fail_reason=reason
+            self.acceptance["stop"]=dict(reason=reason,t=st.sim_t,x=st.x,y=st.y,yaw=st.yaw,v=st.v,trace=self.trace.copy())
+        self.pedal=0.
+        if abs(st.v)>.045:
+            gear=GearMode.REVERSE if car.gear==GearMode.REVERSE else GearMode.DRIVE
+            return self.control(gear,brk=.10,steer=self.last_steer)
+        if car.gear==GearMode.PARKING:
+            self.state="parked_failure"
+        return self.control(GearMode.PARKING)
+
+    def prepare(self,msg,st,body,objects):
+        slot=observed_slot(msg,self.goal)
+        if slot is None:
+            return False
+        if math.hypot(slot.x-self.goal.x,slot.y-self.goal.y)>max(slot.length,slot.width)/2:
+            raise ValueError("visible slot does not match published checkpoint")
+        self.space=Space(self.geometry,slot,(st.x,st.y,st.yaw),body,objects)
+        self.legs,info=plan(self.space,(st.x,st.y,st.yaw))
+        self.acceptance.update(plan=info,body=[body.length,body.width],slot=vars(slot),initial_objects=objects,
+                               checked_lengths_m=[leg.length for leg in self.legs])
+        self.archive.joinpath("park23-plan.json").write_text(json.dumps({
+            "columns":["arc_length","rear_x","rear_y","yaw","curvature"],"design":info,
+            "legs":[{"gear":l.gear,"samples":np.column_stack((l.station,l.samples)).tolist()} for l in self.legs]
+        }),encoding="utf8")
+        self.event("gear",st)
+        return True
+
+    def stop_corridor(self,pose,speed,gear,k,objects):
+        rear=axle_pose(pose)
+        # Reaction and maximum service braking travel, checked across the
+        # steering feedback/command interval including heading and pose uncertainty.
+        dist=.19*speed+speed**2/3.6
+        ds=np.linspace(0.,dist,1+max(1,math.ceil(dist/.06)))
+        poses=[]
+        for curve in (0.,k):
+            for d in ds:
+                x,y,h=integrate(rear,gear*d,curve)
+                poses.append((x+AXLE_OFFSET*math.cos(h),y+AXLE_OFFSET*math.sin(h),h))
+        road,obs=self.space.clearances(np.array(poses),objects)
+        travel=(ds[1]-ds[0])*(1.+4.1*abs(k))/2.
+        return float(road.min()-travel),float(obs.min()-travel)
+
+    def step(self,msg,st,dt):
+        car=msg.main_vehicle
+        if self.fail_reason:
+            return self.stop(st,car,self.fail_reason)
+        if not all(map(math.isfinite,(st.x,st.y,st.yaw,st.v,st.a,dt,car.length,car.width))) or min(car.length,car.width,dt)<=0:
+            return self.stop(st,car,"invalid measured motion or dimensions")
+        objects=physical_objects(msg)
+        if any(not all(map(math.isfinite,(o.pos_x,o.pos_y,o.vel_x,o.vel_y,o.ori_z,o.length,o.width)))
+               or min(o.length,o.width)<=0 for o in msg.obstacles if o.type not in NON_SOLID):
+            return self.stop(st,car,"uncertified obstacle geometry")
+        if any(math.hypot(o.vel_x,o.vel_y)>.25 and math.hypot(o.pos_x-st.x,o.pos_y-st.y)<14.
+               for o in msg.obstacles if o.type not in NON_SOLID):
+            return self.stop(st,car,"moving traffic within parking corridor")
+        body=VehicleFootprint(car.length,car.width)
+        if self.state=="plan":
+            if abs(st.v)>.05:
+                return self.control(car.gear,brk=.08)
+            try:
+                ready=self.prepare(msg,st,body,objects)
+            except ValueError as exc:
+                return self.stop(st,car,str(exc))
+            if not ready and st.sim_t>2.:
+                return self.stop(st,car,"no published parking slot")
+            return self.control(GearMode.PARKING)
+        if (abs(body.length-self.space.body.length)>.005 or abs(body.width-self.space.body.width)>.005):
+            return self.stop(st,car,"body dimensions changed")
+        pose=(st.x,st.y,st.yaw)
+        rear=axle_pose(pose)
+        leg=self.legs[self.leg]
+        gear=GearMode.DRIVE if leg.gear>0 else GearMode.REVERSE
+        samples=leg.samples
+        closest=self.last_index+int(np.argmin(np.sum((samples[self.last_index:,:2]-rear[:2])**2,axis=1)))
+        self.last_index=closest
+        ref=samples[closest]
+        progress=leg.station[closest]
+        end=leg.samples[-1]
+        along=leg.gear*((end[0]-rear[0])*math.cos(end[2])+(end[1]-rear[1])*math.sin(end[2]))
+        remaining=max(0.,leg.length-progress) if leg.length-progress>.3 else along
+        cross=-(ref[0]-rear[0])*math.sin(ref[2])+(ref[1]-rear[1])*math.cos(ref[2])
+        heading=wrap(ref[2]-st.yaw)
+        curvature=ref[3]+leg.gear*.78*heading+.38*cross
+        mag=abs(curvature)
+        steering=-math.copysign(min(.98,mag/.262 if mag<=.157 else .6+(mag-.157)/.36),curvature)
+        steer=self.last_steer+np.clip(steering-self.last_steer,-2.8*dt,2.8*dt)
+        self.last_steer=float(steer)
+        speed=abs(st.v)
+        road,obs=self.stop_corridor(pose,speed,leg.gear,float(np.clip(curvature,-.31,.31)),objects)
+        margin=slot_margin(self.space.slot,body,pose)
+        yaw_error=abs(wrap(st.yaw-self.acceptance["plan"]["target"][2]))
+        self.trace=dict(state=self.state,leg=self.leg,index=closest,along=round(float(remaining),4),lateral=round(cross,4),
+                        heading=round(heading,5),road_stop=round(min(10.,road),4),obstacle_stop=round(min(10.,obs),4),
+                        slot_margin=round(margin,4),yaw_error=round(yaw_error,5))
+        if road<.073 or obs<.105:
+            return self.stop(st,car,"uncertified service braking clearance")
+        if abs(cross)>.32 or abs(heading)>.23:
+            return self.stop(st,car,"deviation from certified path")
+        if self.state=="hold":
+            quiet=car.gear==GearMode.PARKING and speed<=.001 and abs(st.a)<=.03
+            if margin<0. or yaw_error>math.radians(4):
+                return self.stop(st,car,"whole-body terminal lost")
+            self.hold_start=(st.sim_t if self.hold_start is None else self.hold_start) if quiet else None
+            held=0. if self.hold_start is None else st.sim_t-self.hold_start
+            self.acceptance.update(hold_s=held,complete=held>=5.,footprint_margin_m=margin,
+                                   heading_error_deg=math.degrees(yaw_error),position_error_m=st.d_goal)
+            return self.control(GearMode.PARKING)
+        if self.state=="gear":
+            if car.gear!=gear:
+                self.gear_start=None
+                if speed>.04:
+                    return self.control(car.gear,brk=.075,steer=steer)
+                return self.control(gear,steer=steer)
+            if self.gear_start is None:self.gear_start=st.sim_t
+            if st.sim_t-self.gear_start<.19:
+                return self.control(gear,steer=steer)
+            self.event("drive",st)
+        final=self.leg==len(self.legs)-1
+        if self.state=="cusp":
+            if speed>.027:
+                return self.control(gear,brk=.08,steer=steer)
+            if car.gear!=GearMode.PARKING:
+                return self.control(GearMode.PARKING)
+            self.stopped_time+=dt
+            if self.stopped_time>=.18:
+                self.leg+=1
+                self.last_index=0
+                self.gear_start=None
+                self.event("gear",st)
+            return self.control(GearMode.PARKING)
+        if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.045:
+            if speed>.033:
+                return self.control(gear,brk=.065,steer=steer)
+            self.event("hold",st)
+            return self.control(GearMode.PARKING)
+        if not final and remaining<max(.035,.12*speed+speed*speed/3.4):
+            self.pedal=0.
+            self.event("cusp",st)
+            return self.control(gear,brk=.075,steer=steer)
+        if final and remaining<-.055:
+            return self.stop(st,car,"target exceeded before legal whole-body hold")
+        cruise=2.65 if leg.gear>0 else .77
+        if not final:
+            target=min(cruise,max(.24,math.sqrt(1.6*max(0.,remaining-.04))))
+        else:
+            target=min(cruise,max(.11,math.sqrt(.65*max(0.,remaining-.015))))
+        error=target-speed
+        if error<-.10:
+            self.pedal=0.
+            return self.control(gear,brk=min(.068,.009+.035*(-error)),steer=steer,vtarget=target)
+        goal_pedal=float(np.clip(.0118+(.70*error+.055)/186.,0.,.022))
+        if speed<.06 and error>.08:goal_pedal=max(goal_pedal,.0158)
+        self.pedal+=float(np.clip(goal_pedal-self.pedal,-.11*dt,.048*dt))
+        return self.control(gear,self.pedal,steer=steer,vtarget=target)
