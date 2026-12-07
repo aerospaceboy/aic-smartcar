@@ -81,7 +81,7 @@ class NonlinearHighSpeedController:
         upshift_slew_per_s: float = 0.045,
         eq_pedal_g2: float = 0.022,
         inv_gain_g2: float = 18.0,
-        max_pedal_g2: float = 0.165,
+        max_pedal_g2: float = 0.175,
         brake_deadband_mps: float = 0.28,
         kp_brake: float = 0.075,
         pulse_smoothing: bool = True,
@@ -203,9 +203,9 @@ class NonlinearHighSpeedController:
             self.last_thr = thr
             return thr, 0.0
 
-        a_des = min(1.90, 1.55 * err)
+        a_des = min(2.15, 1.80 * err)
         if err < 2.5 and raw_a_mps2 < 3.2:
-            self.i_trim = max(0.0, min(0.075, self.i_trim + 0.030 * err * dt_c))
+            self.i_trim = max(0.0, min(0.075, self.i_trim + 0.035 * err * dt_c))
 
         ff = self.eq_pedal_g2 + 0.055 * min(1.0, abs(steer_abs))
         thr = ff + self.i_trim + a_des / self.inv_gain_g2
@@ -715,7 +715,7 @@ class RouteTwoRegimeDriver:
         dt_c = min(0.05, max(1e-3, float(raw_dt)))
 
         # Tighter speed tracking when clearance_cap is actively constraining approach to a bend
-        tight_margin = 0.06 if eff_target < 4.60 else 0.20
+        tight_margin = 0.05 if eff_target < 4.20 else 0.18
         if st.v > eff_target + tight_margin:
             self.controller.i_trim = 0.0
             a_req = min(3.4, 0.42 + 1.65 * (st.v - eff_target))

@@ -297,10 +297,10 @@ class L4CleanTurnTrial(ContinuousTask):
         try:
             if self.high_speed_trial is not None:
                 ceiling = self.high_speed_trial.ceiling_mps
+            elif self.route_driver is not None:
+                ceiling = 9.0
             else:
-                ceiling = (STRAIGHT_TRIAL_VELOCITY_MPS
-                           if (straight_speed_trial or self.route_driver is not None)
-                           else PLANNED_VELOCITY_MPS)
+                ceiling = STRAIGHT_TRIAL_VELOCITY_MPS if straight_speed_trial else PLANNED_VELOCITY_MPS
             self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0],
                                          straight_ceiling=ceiling,
                                          high_speed_route=self.route_driver is not None)
@@ -428,7 +428,11 @@ class L4CleanTurnTrial(ContinuousTask):
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
-            self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
+            if self.route_driver is not None:
+                self.clearance_cap = self.profile.guard.approach_speed_cap(
+                    self.local, self.profile.limit_at(st.s), decel_mps2=1.50, reaction_s=.32)
+            else:
+                self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
         now = time.monotonic()
         age = self.frame_backlog.observe(st.sim_t, now)
         self.frame_age_s = age
@@ -469,7 +473,7 @@ class L4CleanTurnTrial(ContinuousTask):
         if out.vc.gear == GearMode.DRIVE:
             out.vc.steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
                                                             st.v, st.yaw, dt, st.x, st.y)
-        if self.track_speed_cap:
+        if self.track_speed_cap and self.route_driver is None:
             self._track_falling_speed_cap(out, st, car, dt)
         if self.rolling_brake is not None:
             self._release_rolling_brake(out, car, dt)

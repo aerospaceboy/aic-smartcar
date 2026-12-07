@@ -128,10 +128,12 @@ class L4TurnProfile:
         ds = np.diff(self.cumulative)
         clearance_from_bend = distance_transform_edt(straight) * float(np.median(ds))
         if high_speed_route:
-            gentle_cap = min(straight_ceiling, 7.60)
-            base_cap = np.where(curvature <= .020, gentle_cap, PLANNED_VELOCITY_MPS)
+            gentle_cap = min(straight_ceiling, 8.20)
+            mid_cap = min(straight_ceiling, 6.80)
+            base_cap = np.where(curvature <= .025, gentle_cap,
+                                np.where(curvature <= .042, mid_cap, PLANNED_VELOCITY_MPS))
             ceilings = np.where(clearance_from_bend >= 5., straight_ceiling, base_cap)
-            comfort_lat = min(params.a_lat_max, 1.28)
+            comfort_lat = min(params.a_lat_max, 1.35)
             a_dec_plan = max(params.a_dec, 1.85)
         else:
             ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)
@@ -189,7 +191,7 @@ class L4TurnProfile:
         return float(np.interp(station, self.station, self.speed))
 
     def braking_preview_at(self, station, speed):
-        horizon = 1.15 if getattr(self, "high_speed_route", False) else .85
+        horizon = .45 if getattr(self, "high_speed_route", False) else .85
         end = min(self.end, station + horizon * speed)
         first = int(np.searchsorted(self.station, station, side="right")) - 1
         last = int(np.searchsorted(self.station, end))
