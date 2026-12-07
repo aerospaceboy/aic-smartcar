@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+import pytest
 
 from tools import verify_training_score as scoring
 
@@ -111,3 +112,25 @@ def test_native_numeric_region_does_not_join_separate_integer_tokens(tmp_path, m
     assert evidence["score"] == 110
     assert evidence["windows"][1]["windows_ocr_numeric_text"] == "1 110 ． 00"
     assert evidence["windows"][1]["windows_ocr_score"] is None
+
+
+@pytest.mark.parametrize(("alternate", "expected_status"), [
+    ("170 · 00", "verified"),
+    ("100 · 00", "ui_recognition_pending"),
+])
+def test_only_out_of_range_crop_read_is_rejected(tmp_path, monkeypatch, alternate, expected_status):
+    folder = run(tmp_path)
+    monkeypatch.setattr(scoring, "version", lambda name: "test")
+    monkeypatch.setattr(scoring, "score_window",
+                        lambda path, **kwargs: np.zeros((40, 90, 3), dtype=np.uint8))
+    monkeypatch.setattr(scoring, "windows_read", lambda paths: {
+        path.name: alternate if path.name.startswith("digits-") else (
+            "测试结束 总允、：110．00" if path.name.endswith("2.png") else "测试结束 总分：110．00"
+        )
+        for path in paths
+    })
+    evidence = scoring.verify(folder, 110, fake_reader)
+    assert evidence["joint_frames"] == 2
+    assert evidence["status"] == expected_status
+    if expected_status == "verified":
+        assert evidence["windows"][1]["windows_ocr_rejected_numeric_score"] == "170.00"

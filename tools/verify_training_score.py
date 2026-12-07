@@ -160,6 +160,9 @@ def verify(folder, ceiling, engine=None):
             if match:
                 value = ".".join(match.groups())
                 match_kind = "fixed_numeric_region"
+                if float(value) > ceiling:
+                    row["windows_ocr_rejected_numeric_score"] = value
+                    value = None
         row["windows_ocr_score"] = value
         row["windows_ocr_match"] = match_kind
         coherent.update(score for score in (row["rapidocr_score"],row["windows_ocr_score"]) if score is not None)
