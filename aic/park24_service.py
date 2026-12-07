@@ -105,12 +105,18 @@ class InclineForwardDrive(ContinuousForwardDrive):
                         departure_speed = 0.054 if self.terminal else 0.085
                         if st.v >= departure_speed and st.a > 0.0 and car.brake <= 0.034:
                             self.hill_departure_confirmed = True
-                        if not self.hill_departure_confirmed:
+                        if self.hill_departure_confirmed:
+                            self.hill_pressure = max(0.0, self.hill_pressure - 0.20 * dt)
+                        elif self.terminal and self.hill_pressure <= 0.028:
+                            # A fixed residual pressure can pin the car at the
+                            # lower reversal. Meter it down with torque present,
+                            # adding pressure back only for measured rollback.
+                            pressure_rate = 0.16 if st.v < -0.045 and st.a <= 0.0 else -0.11
+                            self.hill_pressure = clip(self.hill_pressure + pressure_rate * dt, 0.0, 0.030)
+                        else:
                             self.hill_pressure = max(0.021, self.hill_pressure - 0.27 * dt)
                             if self.hill_pressure <= 0.021 and st.v < -0.045:
                                 self.hill_pressure = min(0.032, self.hill_pressure + 0.25 * dt)
-                        else:
-                            self.hill_pressure = max(0.0, self.hill_pressure - 0.20 * dt)
                     else:
                         self.hill_pressure = max(self.hill_bridge_pressure, self.hill_pressure - 0.26 * dt)
                         if self.hill_pressure <= self.hill_bridge_pressure:
