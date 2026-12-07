@@ -38,7 +38,7 @@ class SweptParking23:
         self.last_steer=0.
         self.last_index=0
         self.stopped_time=0.
-        self.stop_progress=None
+        self.coasting_into_slot=False
         self.launch_done=False
         self.breakaway=None
         self.previous_acceleration=0.
@@ -114,19 +114,23 @@ class SweptParking23:
         self.event("gear",st)
         return True
 
-    def stop_corridor(self,pose,speed,gear,k,objects):
+    def stop_corridor(self,pose,speed,gear,k,feedback,objects):
         rear=axle_pose(pose)
         # Reaction and maximum service braking travel, checked across the
         # steering feedback/command interval including heading and pose uncertainty.
         dist=.19*speed+speed**2/3.6
         ds=np.linspace(0.,dist,1+max(1,math.ceil(dist/.06)))
+        observed=-math.copysign(.262*min(.6,abs(feedback))+.36*max(0.,abs(feedback)-.6),feedback)
+        lower,upper=min(0.,observed,k),max(0.,observed,k)
+        curves=np.linspace(lower,upper,1+max(1,math.ceil((upper-lower)/.12)))
         poses=[]
-        for curve in (0.,k):
+        for curve in curves:
             for d in ds:
                 x,y,h=integrate(rear,gear*d,curve)
                 poses.append((x+AXLE_OFFSET*math.cos(h),y+AXLE_OFFSET*math.sin(h),h))
         road,obs=self.space.clearances(np.array(poses),objects)
-        travel=(ds[1]-ds[0])*(1.+4.1*abs(k))/2.
+        travel=(ds[1]-ds[0])*(1.+4.1*max(abs(lower),abs(upper)))/2.
+        travel+=(curves[1]-curves[0])*(.5*dist*dist+4.1*dist)/2.
         return float(road.min()-travel),float(obs.min()-travel)
 
     def step(self,msg,st,dt):
@@ -163,7 +167,8 @@ class SweptParking23:
         closest=self.last_index+int(np.argmin(np.sum((samples[self.last_index:,:2]-rear[:2])**2,axis=1)))
         self.last_index=closest
         ref=samples[closest]
-        progress=leg.station[closest]
+        tangent_offset=(rear[0]-ref[0])*math.cos(ref[2])+(rear[1]-ref[1])*math.sin(ref[2])
+        progress=leg.station[closest]+leg.gear*tangent_offset
         end=leg.samples[-1]
         along=leg.gear*((end[0]-rear[0])*math.cos(end[2])+(end[1]-rear[1])*math.sin(end[2]))
         remaining=max(0.,leg.length-progress) if leg.length-progress>.3 else along
@@ -175,7 +180,7 @@ class SweptParking23:
         steer=self.last_steer+np.clip(steering-self.last_steer,-2.8*dt,2.8*dt)
         self.last_steer=float(steer)
         speed=abs(st.v)
-        road,obs=self.stop_corridor(pose,speed,leg.gear,float(np.clip(curvature,-.31,.31)),objects)
+        road,obs=self.stop_corridor(pose,speed,leg.gear,float(np.clip(curvature,-.31,.31)),car.steering,objects)
         margin=slot_margin(self.space.slot,body,pose)
         yaw_error=abs(wrap(st.yaw-self.acceptance["plan"]["target"][2]))
         self.trace=dict(state=self.state,leg=self.leg,index=closest,along=round(float(remaining),4),lateral=round(cross,4),
@@ -230,7 +235,7 @@ class SweptParking23:
                 self.gear_start=None
                 self.event("gear",st)
             return self.control(GearMode.PARKING)
-        if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.045:
+        if final and margin>=.007 and yaw_error<math.radians(3) and remaining<=.04:
             if speed>.033:
                 return self.control(gear,brk=.065,steer=steer)
             self.event("secure",st)
@@ -246,6 +251,19 @@ class SweptParking23:
             target=min(cruise,max(.24,math.sqrt(1.6*max(0.,remaining-.04))))
         else:
             target=min(cruise,max(.11,math.sqrt(.65*max(0.,remaining-.015))))
+        if final and remaining<2.0:
+            # Reject a second drive pulse when the observed coast can already
+            # cover the remaining straight. The failed 154902 pulse arrived
+            # after brake demand had risen, consuming the stopping corridor.
+            if speed*speed/(2*.34)>remaining+.06:
+                self.coasting_into_slot=True
+            if speed<.06 and remaining>.025 and margin<.007:
+                self.coasting_into_slot=False
+            if self.coasting_into_slot or (road<.105+.20*speed and speed>.12):
+                self.pedal=0.
+                decel=min(2.2,speed*speed/(2*max(.025,remaining-.014-.075*speed)))
+                brake=max(0.,(decel-.23)/28.+.006*(decel+leg.gear*st.a))
+                return self.control(gear,brk=min(.078,brake),steer=steer,vtarget=target)
         error=target-speed
         if self.leg==0 and not self.launch_done and target>=2.55:
             thr,brk=self.launch(st,car,dt)
