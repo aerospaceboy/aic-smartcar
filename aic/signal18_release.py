@@ -40,7 +40,16 @@ class SignalRelease18Task(SignalRelease25Task):
                 self.upper_confirmed = False
         else:
             self.plateau_above_since = None
-        return super()._drive(st, dt, v_target)
+        command = super()._drive(st, dt, v_target)
+        if (self.starting and self.launch.ready and self.power.regime == "gear1"
+                and self.frame_age <= .075 and v_target > 5.2 and st.v >= 4.20):
+            # Meter the last part of the lower ratio so the vehicle enters
+            # the measured shift band without coasting back from an overshoot.
+            forecast = st.v + .18 * max(0.0, st.a)
+            pedal_ceiling = max(.0085, .0185 - .035 * max(0.0, forecast - 4.55))
+            command.throttle = min(command.throttle, pedal_ceiling)
+            self.ctrl.lon.thr = min(self.ctrl.lon.thr, command.throttle)
+        return command
 
     def step_with_camera(self, msg, st, dt, frames):
         output = super().step_with_camera(msg, st, dt, frames)
