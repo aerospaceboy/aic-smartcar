@@ -3508,10 +3508,200 @@
         "max_kmh": 18.0,
         "end_reason": "脚本时限 45s 到达，任务未验证",
         "dir": "F:\\aic智能驾驶\\logs\\runs\\132201_zuocechedaochaoche_r1"
+      },
+      {
+        "ts": "2026-12-07T14:30:19",
+        "score": 100.0,
+        "score_source": "参赛者人工确认训练结束界面",
+        "tag": "pass14-two-regime",
+        "telemetry_status": "REAL_PARTIAL",
+        "acceptance": {
+          "complete": false,
+          "home_lane": "2",
+          "left_lane": "3",
+          "topology": "confirmed",
+          "lanes": {
+            "home": {
+              "id": "2",
+              "width_m": 3.75,
+              "left_neighbor": "3",
+              "right_neighbor": "-1",
+              "left_border": "DASH_LINE",
+              "right_border": "SIDE_LINE"
+            },
+            "left": {
+              "id": "3",
+              "width_m": 3.75,
+              "left_neighbor": "-1",
+              "right_neighbor": "2",
+              "left_border": "MIDDLE_LINE",
+              "right_border": "DASH_LINE"
+            }
+          },
+          "initial_traffic": [
+            {
+              "id": -344300,
+              "track": 1,
+              "gap": 29.490000000000002,
+              "offset": 0.0,
+              "speed": 0.0,
+              "lateral_speed": 0.0,
+              "half_length": 2.0,
+              "half_width": 0.905,
+              "vehicle": true,
+              "length": 4.0
+            }
+          ],
+          "target_id": -344300,
+          "target_track": 1,
+          "states": [
+            {
+              "phase": "out",
+              "t_s": 1.103,
+              "s_m": 0.291,
+              "e_m": 0.044,
+              "v_mps": 2.019,
+              "gap_m": 32.509
+            },
+            {
+              "phase": "pass",
+              "t_s": 6.182,
+              "s_m": 21.412,
+              "e_m": 3.483,
+              "v_mps": 4.95,
+              "gap_m": 26.628
+            },
+            {
+              "phase": "return",
+              "t_s": 11.532,
+              "s_m": 66.135,
+              "e_m": 2.84,
+              "v_mps": 8.923,
+              "gap_m": -2.075
+            }
+          ],
+          "observed_left_lane": true,
+          "observed_pass_clear": true,
+          "observed_return": false,
+          "observed_home_lane_checkpoint": false,
+          "checkpoint_in_home_lane_extent": true,
+          "missed_checkpoint": false,
+          "first_blocked_maneuver_budget": null,
+          "last_maneuver_budget": null,
+          "observed_overlap": false,
+          "observed_outside_lane_pair": false,
+          "min_projected_clearance_m": 0.239,
+          "stopped_preparation_attempts": 0,
+          "independent_footprint_review": {
+            "source": "sampled_SDK_pose_and_footprint_dimensions_XY_both_participants",
+            "radius_m": 25.0,
+            "frames_with_nearby_published_objects": 182,
+            "frames_with_measurable_footprints": 182,
+            "objects_missing_geometry": 0,
+            "sampled_footprint_overlap_frames": 0,
+            "minimum_signed_clearance_sample": {
+              "t_s": 11.131321,
+              "ego_pose_xy_yaw_rad": [
+                -3.054,
+                -64.613,
+                -1.6247793605590812
+              ],
+              "ego_length_width_m": [
+                4.814,
+                2.18
+              ],
+              "obstacle_track": 1,
+              "sdk_obstacle_id": -344300,
+              "obstacle_type": "CAR",
+              "obstacle_pose_xy_yaw_rad": [
+                -6.0,
+                -64.92,
+                -1.5707963267948966
+              ],
+              "obstacle_length_width_m": [
+                4.0,
+                1.81
+              ],
+              "signed_clearance_m": 0.8235762203870973
+            },
+            "first_sampled_footprint_overlap": null,
+            "first_projected_left_conflict": null,
+            "first_projected_return_conflict": null
+          },
+          "two_regime_pass": {
+            "phase": "return",
+            "upshift": {
+              "s_m": 9.554,
+              "t_s": 3.643,
+              "speed_mps": 4.818
+            },
+            "peak_mps": 9.08,
+            "full_left": {
+              "phase": "pass",
+              "t_s": 6.182,
+              "s_m": 21.412,
+              "e_m": 3.483,
+              "v_mps": 4.95,
+              "gap_m": 26.628
+            },
+            "body_clear": {
+              "s_m": 72.563,
+              "t_s": 12.302,
+              "center_lead_m": 6.203,
+              "body_lead_m": 1.616
+            },
+            "full_return": null,
+            "min_front_body_gap_m_when_laterally_overlapping": 24.394,
+            "min_rear_body_gap_m_when_laterally_overlapping": 0.144,
+            "min_rear_gap_during_merge_m": 0.144,
+            "maximum_center_lead_m": 9.633,
+            "last_veto": "no_certified_right_lane_path",
+            "local_stop": null,
+            "last_observation": {
+              "phase": "return",
+              "regime": "gear2",
+              "s_m": 77.893,
+              "e_m": 0.697,
+              "age_ms": 16.81,
+              "veto": "no_certified_right_lane_path",
+              "lead_mps": 3.0,
+              "front_or_rear_body_m": 5.064,
+              "target_track": 1,
+              "left_full": false,
+              "home_full": true
+            },
+            "freshness_braking": [],
+            "return_replans": [],
+            "parallel_entry": {
+              "s_m": 49.908,
+              "e_m": 3.56,
+              "target_e_m": 2.855
+            },
+            "public_road_end_m": 247.93,
+            "sdk_deadline_s": 30.0
+          },
+          "maneuver_complete": false,
+          "checkpoint_after_maneuver": false,
+          "full_footprint_lane_geometry_available": true,
+          "frames_with_nearby_lane_geometry": 388,
+          "footprint_frames": 388,
+          "full_footprint_line_overlap_frames": {},
+          "first_line_overlap": {},
+          "requires_scenario_evidence": true
+        },
+        "time_s": 12.936,
+        "arrived": false,
+        "a_over_5": 15,
+        "lane": 285,
+        "min_gap": -9.633,
+        "max_kmh": 32.69,
+        "end_reason": "SDK 平台结束事件",
+        "dir": "F:\\aic智能驾驶\\logs\\pass14-research\\20261207-142800-465076\\runs\\142802_zuocechedaochaoche_r1",
+        "revision": "481db92d0a89e47a44d89c48473e837b8f01de99"
       }
     ],
     "status": "",
-    "loss_reason": "场景专用完成条件待验证；加速度超限 162 帧"
+    "loss_reason": "场景专用完成条件待验证；加速度超限 15 帧"
   },
   "fuzalukuangchaoche": {
     "runs": [

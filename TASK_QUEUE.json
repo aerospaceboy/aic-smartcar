@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-05T21:33:25+08:00",
-  "official_total": 3140.0,
+  "updated": "2026-12-07T14:30:19+08:00",
+  "official_total": 3240.0,
   "counts": {
-    "OFFICIAL_SCORED": 22,
-    "REAL_FAILED": 1,
-    "REAL_PARTIAL": 4
+    "OFFICIAL_SCORED": 23,
+    "REAL_COMPLETE": 1,
+    "REAL_PARTIAL": 3
   },
   "tasks": [
     {
@@ -142,10 +142,10 @@
       "scene": "zuocechedaochaoche",
       "name": "左侧车道超车",
       "max": 110,
-      "official": null,
-      "status": "REAL_PARTIAL",
-      "verification": "152732 空间需125.46m仅余53.07m，实测最小车身净距3.147m，未超越或返回",
-      "evidence": "152732_zuocechedaochaoche_r1"
+      "official": 100.0,
+      "status": "OFFICIAL_SCORED",
+      "verification": "142802_zuocechedaochaoche_r1 参赛者人工确认训练结束界面；动作与交通证据见逐轮档案，未判稳定",
+      "evidence": "142802_zuocechedaochaoche_r1"
     },
     {
       "id": "15",
@@ -1190,6 +1190,16 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "001df673e9ca11c5f8d3943167856ce81ac18d64a7fbad21b8241c60b85c78f0",
       "participant_reply": "已核对，三轮分别为80、100、200"
+    },
+    "142802_zuocechedaochaoche_r1": {
+      "run": "142802_zuocechedaochaoche_r1",
+      "scene": "zuocechedaochaoche",
+      "revision": "481db92d0a89e47a44d89c48473e837b8f01de99",
+      "score": 100.0,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "2c84c6a428391ce4f9f0711139a2a7c71ad380bf674759111ed4fa40e2ae9e8e",
+      "participant_reply": "参赛者提供本轮原始界面，测试结束，总分 100.00，并指出加速度过大。",
+      "participant_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
     }
   },
   "sprint_vla": [
@@ -2286,5 +2296,15 @@
     "official_score": null,
     "review": "docs/L4_OPENING_STRAIGHT_REVIEW.md on the candidate branch",
     "reference_and_candidate_metrics": "EXPERIMENT_LOG.jsonl / 20261207-134320"
+  },
+  "pass14_specialist": {
+    "branch": "codex/14-two-regime-pass",
+    "scene": "zuocechedaochaoche",
+    "highest_confirmed_training_score": 100,
+    "historical_training_total": 4820,
+    "frozen_tag": "train-14-base-100-142802",
+    "run": "142802_zuocechedaochaoche_r1",
+    "current_work": "起步与二次接合加速度控制，取得 110 后同版本再实跑三轮",
+    "participant_original_sha256": "98ad77d5baaf97545fba0b5e359d7913a33fb3d26e08bef6b5f875cfad0143ee"
   }
 }
