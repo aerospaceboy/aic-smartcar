@@ -1,0 +1,9 @@
+{
+  "run": "212201_huanxingzhuanwan_r1",
+  "scene": "huanxingzhuanwan",
+  "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+  "score": 110,
+  "source": "参赛者人工确认训练结束界面",
+  "ui_sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26",
+  "participant_reply": "确认两轮均为 110 分"
+}

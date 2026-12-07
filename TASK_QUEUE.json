@@ -1,9 +1,8 @@
 {
-  "updated": "2026-12-07T18:20:52",
-  "official_total": 3880.0,
+  "updated": "2026-12-07T18:38:27",
+  "official_total": 3990.0,
   "counts": {
-    "OFFICIAL_SCORED": 26,
-    "REAL_COMPLETE": 1
+    "OFFICIAL_SCORED": 27
   },
   "tasks": [
     {
@@ -81,10 +80,10 @@
       "scene": "huanxingzhuanwan",
       "name": "环形转弯",
       "max": 110,
-      "official": null,
-      "status": "REAL_COMPLETE",
-      "verification": "平台结束，整车线重叠0，训练结果图100待确认。",
-      "evidence": "211929_huanxingzhuanwan_r1"
+      "official": 110,
+      "status": "OFFICIAL_SCORED",
+      "verification": "5ec458a 同参数五轮均自然结束，历史人工核分为 100、110、100、110、100，其中 212201、212647 满分，五轮整车禁止标线重叠均为 0 帧。稳定性专项进行中。",
+      "evidence": "212647_huanxingzhuanwan_r1"
     },
     {
       "id": "09",
@@ -1436,6 +1435,51 @@
       "source": "参赛者人工确认训练结束界面",
       "ui_sha256": "f4210bdcc0833e1daa2c486a780bf2f6566f4de4849b9ff095ff9a5dd548384e",
       "participant_reply": "确认四轮均为 210 分"
+    },
+    "212201_huanxingzhuanwan_r1": {
+      "run": "212201_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26",
+      "participant_reply": "确认两轮均为 110 分"
+    },
+    "212647_huanxingzhuanwan_r1": {
+      "run": "212647_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 110,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "1f83616064a16f511b995a92d08bcb96d069eb68741eba0ac54318ff7a437446",
+      "participant_reply": "确认两轮均为 110 分"
+    },
+    "211929_huanxingzhuanwan_r1": {
+      "run": "211929_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "fc4ef220b7670fa88a8e3328df3d803739b25a4ab894cc0e765e42a17712de78",
+      "participant_reply": "已通过GitHub核对历史五轮结算原图，分数依次为100、110、100、110、100。其中212201和212647明确显示110分。"
+    },
+    "212430_huanxingzhuanwan_r1": {
+      "run": "212430_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "a27998a90a39188353cefdfcb24bcd43ef10de0c678f0cc944f887b1e6228adf",
+      "participant_reply": "已通过GitHub核对历史五轮结算原图，分数依次为100、110、100、110、100。其中212201和212647明确显示110分。"
+    },
+    "212904_huanxingzhuanwan_r1": {
+      "run": "212904_huanxingzhuanwan_r1",
+      "scene": "huanxingzhuanwan",
+      "revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+      "score": 100,
+      "source": "参赛者人工确认训练结束界面",
+      "ui_sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058",
+      "participant_reply": "已通过GitHub核对历史五轮结算原图，分数依次为100、110、100、110、100。其中212201和212647明确显示110分。"
     }
   },
   "sprint_vla": [
@@ -2256,41 +2300,41 @@
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/211929_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending",
+        "status": "participant_confirmed",
         "sha256": "fc4ef220b7670fa88a8e3328df3d803739b25a4ab894cc0e765e42a17712de78"
       },
       "08_212201": {
         "scene": "08",
         "value_shown": 110,
         "result": "logs/runs/212201_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending",
+        "status": "participant_confirmed",
         "sha256": "e984a9ce02e02399561fd7fc40898c79fd5db849f3ada9a39a5a85995cd02b26"
       },
       "08_212430": {
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/212430_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending",
+        "status": "participant_confirmed",
         "sha256": "a27998a90a39188353cefdfcb24bcd43ef10de0c678f0cc944f887b1e6228adf"
       },
       "08_212647": {
         "scene": "08",
         "value_shown": 110,
         "result": "logs/runs/212647_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending",
+        "status": "participant_confirmed",
         "sha256": "1f83616064a16f511b995a92d08bcb96d069eb68741eba0ac54318ff7a437446"
       },
       "08_212904": {
         "scene": "08",
         "value_shown": 100,
         "result": "logs/runs/212904_huanxingzhuanwan_r1/result.jpg",
-        "status": "participant_confirmation_pending",
+        "status": "participant_confirmed",
         "sha256": "16b6ca1fb2a34a1136f7527908f6d04e219d2ae53399822e18022cfa38d64058"
       }
     },
     "08_repeated_completion": {
       "completed": 5,
-      "platform_score_confirmed": 0,
+      "platform_score_confirmed": 110,
       "raw_ui_sequence": [
         100,
         110,
@@ -2305,7 +2349,14 @@
       ],
       "hard_line_overlap_frames": 0,
       "training_candidate_code": "5ec458a039e68b5093179276a15b13e151eaa172",
-      "generalization": "logs/ring08-generalization-offline.json"
+      "generalization": "logs/ring08-generalization-offline.json",
+      "participant_confirmed_scores": [
+        100,
+        110,
+        100,
+        110,
+        100
+      ]
     },
     "phase": "first_round_finished_available_tests_done",
     "running": false,
@@ -2335,7 +2386,7 @@
       "code": "5ec458a039e68b5093179276a15b13e151eaa172",
       "candidate_args": "--v-cruise 5.1 --a-lat 1.8 --smooth 4.0 --turn-lookahead 8 --k-steer 4.5",
       "original_ui_sha256_verified": 5,
-      "confirmation_status": "participant_confirmation_pending",
+      "confirmation_status": "participant_confirmed_all_five",
       "pending_evidence": "zero_score_sprint.pending_ui"
     },
     "next_when_new_evidence": [
@@ -2729,5 +2780,28 @@
     "evidence": "docs/SIGNAL25_VALIDATION.md",
     "raw_local_index": "logs/signal25-research/validation.json",
     "entry": "tools/run_verified_pass25.py"
+  },
+  "ring08_specialist": {
+    "historical_revision": "5ec458a039e68b5093179276a15b13e151eaa172",
+    "historical_tag": "train-08-historical-110-212647",
+    "historical_runs": [
+      "211929",
+      "212201",
+      "212430",
+      "212647",
+      "212904"
+    ],
+    "historical_scores": [
+      100,
+      110,
+      100,
+      110,
+      100
+    ],
+    "highest_confirmed_training_score": 110,
+    "historical_training_total": 5570,
+    "branch": "codex/08-curvature-speed",
+    "status": "optimizing",
+    "evidence": "docs/RING08_VALIDATION.md"
   }
 }
