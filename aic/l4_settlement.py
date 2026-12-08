@@ -62,8 +62,8 @@ class ConnectedRouteEntry(L3GuardedRecovery):
         # SDK spawn is next to the angled recommendation, not centred on it.
         pose = project_segment(path, st.x, st.y, start, end)
         car = msg.main_vehicle
-        if (pose is not None and .75 < abs(pose[1]) <= 1.50
-                and abs(_angle_difference(st.yaw, pose[2])) <= math.radians(12)
+        if (pose is not None and abs(pose[1]) <= 1.50
+                and abs(_angle_difference(st.yaw, pose[2])) <= math.radians(20)
                 and min(car.length, car.width) > 0
                 and self._entry_lane(task, st, VehicleFootprint(car.length, car.width)) is not None):
             return pose
@@ -338,7 +338,8 @@ class L4Settlement:
         if current.name in PARKING_NAMES:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
             park_sp = replace(sp, v_cruise=min(2.5, sp.v_cruise))
-            if position[0] < lo - .75 or abs(position[1]) > .75 or lane.get("verified_same_direction_dash"):
+            if (position[0] < lo - .75 or abs(position[1]) > .75 or lane.get("verified_same_direction_dash")
+                    or abs(_angle_difference(st.yaw, position[2])) > math.radians(12.)):
                 try:
                     controller = L4ParallelHandoff(route, current.end_point, park_sp, static=task.static,
                                                    active_element=current, guard=guard, msg=msg, st=st,
