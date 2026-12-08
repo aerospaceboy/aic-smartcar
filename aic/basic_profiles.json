@@ -256,7 +256,8 @@
     "env": {
       "AIC_RESULT_AUDIT": "1",
       "AIC_PROGRESS": "1",
-      "AIC_TURN_POLICY": "continuous"
+      "AIC_TURN_POLICY": "continuous",
+      "AIC_U06_PROGRESSIVE_START": "1"
     },
     "scene_version": 5,
     "scene_manifest": {

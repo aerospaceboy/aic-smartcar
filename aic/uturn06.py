@@ -12,8 +12,39 @@ from .continuous_turn_policy import ContinuousTurn, TurnGuide
 from .geometry import RoutePath
 from .params import VEH_LEN, VEH_W
 from .path_tools import PathTools
+from .ring08 import RingDeparture
 from .ring08_geometry import MarkingClearance
 from .tasks import TaskOutput
+
+
+class ProgressiveUTurnDeparture(RingDeparture):
+    """Meter the torque through the two low-speed clutch transients."""
+
+    def step(self, st, car, dt):
+        if self.breakaway is None or st.sim_t - self.breakaway < 0.16 or car.gear != GearMode.DRIVE:
+            return super().step(st, car, dt)
+        self.mode = "progressive"
+        dt = min(dt, 0.055)
+        growth = max(0.0, st.a - self.previous_raw)
+        self.previous_raw = st.a
+        self.filtered_accel += (1.0 - math.exp(-dt / 0.095)) * (st.a - self.filtered_accel)
+        forecast = st.a + 2.5 * growth
+        if st.a >= 3.6 or (st.a >= 2.7 and forecast >= 4.2):
+            self.pedal = 0.0032
+            return 0.0, 0.040
+        if car.brake >= 0.012:
+            return 0.0, 0.0
+        ceiling = min(0.0092, 0.0056 + 0.0010 * max(0.0, st.v))
+        if st.a > 0.20 and forecast > 1.25:
+            # Cut the rising request while feedback still shows an engaged
+            # clutch, avoiding a routine brake/reapply cycle.
+            relief = min(0.0042, 0.0021 * (forecast - 1.10))
+            self.pedal = min(self.pedal, car.throttle) - relief
+        else:
+            rate = max(-0.022, min(0.010, 0.014 * (1.15 - self.filtered_accel)))
+            self.pedal += rate * dt
+        self.pedal = min(ceiling, max(0.0032, self.pedal))
+        return self.pedal, 0.0
 
 
 def centered_guide(path, params, markings):
@@ -53,12 +84,14 @@ def centered_guide(path, params, markings):
 
 
 class EdgeClearUTurn06(ContinuousTurn):
-    def __init__(self, path, goal, sp, *, static, directory):
+    def __init__(self, path, goal, sp, *, static, directory, progressive_start=False):
         markings = MarkingClearance(RoadObservations(static, "uxingwan").lines)
         adjusted, self.route_proof = centered_guide(path, sp, markings)
         self.route_ready = self.route_proof["continuous_margin_lower_m"] >= 0.25
         super().__init__(adjusted if self.route_ready else path, goal, sp, static=static,
                          directory=directory, junction=False)
+        if progressive_start:
+            self.start = ProgressiveUTurnDeparture()
         file = directory / "geometry.json"
         geometry = json.loads(file.read_bytes())
         geometry.update(published_route_xy=path.pts, edge_clearance_plan=self.route_proof)

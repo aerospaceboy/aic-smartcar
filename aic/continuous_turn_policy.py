@@ -367,7 +367,8 @@ class ObservedTurn(MeasuredRingTurn):
         return self.delegate.step(msg, st, dt)
 
 
-def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate, *, lane11_damping=False):
+def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate, *, lane11_damping=False,
+                    uturn_progressive_start=False):
     allowed = {"rightangleturn", "uxingwan", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing",
                "cheliangbiandao", "huandaoshirushichu", "chelianghuiru"}
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
@@ -376,7 +377,8 @@ def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, 
         if scene == "uxingwan":
             from .uturn06 import EdgeClearUTurn06
 
-            selected = EdgeClearUTurn06(path, goal, sp, static=static, directory=directory)
+            selected = EdgeClearUTurn06(path, goal, sp, static=static, directory=directory,
+                                        progressive_start=uturn_progressive_start)
         elif scene == "cheliangbiandao":
             selected = LaneChangeTurn(path,goal,sp,static=static,directory=directory)
             if lane11_damping:
