@@ -10,6 +10,7 @@ from .geometry import RoutePath
 from .l3_recovery import L3GuardedRecovery
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_skip_policy import decide_skip, Refusal
+from .l4_turn_profile import L4TurnProfile
 from .overtake_task import _project, OvertakeTask
 from .path_tools import project_segment
 from .parking_parallel import ParallelPastTask
@@ -37,9 +38,50 @@ def _identity(element):
     return element.name, (element.end_point.x, element.end_point.y)
 
 
+class ConnectedRouteEntry(L3GuardedRecovery):
+    """Verify a short element's SDK preview on its contiguous public successor."""
+
+    def __init__(self):
+        super().__init__()
+        self._following_key = self._following = None
+
+    def _project_entry_prefix(self, task, points, path, lo, hi):
+        limited = super()._project_entry_prefix(task, points, path, lo, hi)
+        if all(p is not None and abs(p[1]) <= .60 for p in limited):
+            return limited
+        index = self.target_index
+        if index is None or not 0 <= index < len(task.elements) - 1 or not points:
+            return limited
+        current, successor = task.elements[index:index + 2]
+        if current.end_point is None or successor.start_point is None or successor.end_point is None:
+            return limited
+        if task._distance(current.end_point.x, current.end_point.y, successor.start_point) > 3.0:
+            return limited
+        key = path, index, lo, hi
+        if key != self._following_key:
+            self._following_key = key
+            self._following = self._locate_route(task.sections, successor)
+        following = self._following
+        if following is None or following[1] is not path or not 0 <= following[2] - hi <= 3.0:
+            return limited
+        samples = points[:20]
+        if any(math.hypot(a.x - b.x, a.y - b.y) > 1.8 for a, b in zip(samples, samples[1:])):
+            return limited
+        extended_hi = min(following[3], lo + 28.0)
+        if extended_hi <= hi:
+            return limited
+        projections = super()._project_entry_prefix(task, samples, path, lo, extended_hi)
+        if (any(p is None for p in projections) or projections[0][0] > hi - 2.0
+                or projections[-1][0] <= hi
+                or min(task._distance(p.x, p.y, current.end_point) for p in samples) > 1.4):
+            return limited
+        return projections
+
+
 class _VerifiedTransition(RouteEpochRecovery):
     def __init__(self):
         super().__init__("lianxu4", ROUTE_EPOCH_MODES[1])
+        self.entry = ConnectedRouteEntry()
         self.readiness = None
         self.stationary_target = ParkedWindow()
 
@@ -104,7 +146,7 @@ class _FinalSkip(ContinuousTerminalSkipProbe):
 
 class L4Settlement:
     def __init__(self, index, reason=None, detail=""):
-        self.entry = L3GuardedRecovery()
+        self.entry = ConnectedRouteEntry()
         self.index = index
         self.refusal = (reason, detail) if reason is not None else None
         self.stop = ParkedWindow()
@@ -244,6 +286,7 @@ class L4Settlement:
         _, path, lo, hi = self.entry.moved_route
         route = RoutePath(_slice(path, lo, hi))
         sp = replace(task.sp, v_cruise=min(MAX_CRUISE_MPS, task.sp.v_cruise))
+        lane_change = None
         if current.name in PARKING_NAMES:
             controller = ParallelPastTask(route, current.end_point, replace(sp, v_cruise=min(2.5, sp.v_cruise)),
                                           static=task.static)
@@ -267,18 +310,33 @@ class L4Settlement:
                 return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
                                     "Even the configured speed ceiling cannot fit the public remaining time")
             first_bad = guard.audit_route(route, st)
+            if first_bad is not None and current.name in LANE_CHANGES:
+                try:
+                    profile = L4TurnProfile((0, route, 0., route.length), st, guard, sp, lambda _: 2.5,
+                                            straight_ceiling=3.2)
+                    first_bad = guard.audit_route(profile.path, st)
+                    if first_bad is None:
+                        route = profile.path
+                        sp = replace(sp, v_cruise=min(3.2, sp.v_cruise), k_steer=6.0)
+                        self.evidence.setdefault("lane_change_profiles", {})[self.index + 1] = profile.evidence
+                except ValueError:
+                    pass
             if first_bad is not None:
                 return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED,
                                     f"Public route fails full-vehicle line or motor-lane coverage at {first_bad:.2f} m")
             if current.name in LANE_CHANGES:
-                start_lane = guard.lane_at(guard.route_pose(route, st, 0))
-                end_lane = guard.lane_at(guard.route_pose(route, st, route.length))
-                if start_lane == end_lane:
+                start = guard.route_pose(route, st, 0)
+                end = guard.route_pose(route, st, route.length)
+                start_lane, end_lane = guard.lane_at(start), guard.lane_at(end)
+                if start_lane is None or end_lane is None or start_lane == end_lane:
                     return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The public checkpoints do not verify a lane change")
+                if current.name == "车辆变道":
+                    lane_change = _LaneChangeTraffic(task.static, guard, start, end, end_lane, sp)
             controller = ROAD_TASKS[current.name](route, current.end_point, sp)
         else:
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
-        self.active = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time))
+        self.active = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time),
+                                    lane_change=lane_change)
         return self._park(msg, st, "controller_armed", "New element verified; transfer with zero throttle")
 
     def _natural_entry(self, api, task, msg, st, now):
@@ -352,9 +410,26 @@ class L4Settlement:
         return replace(action, done=False)
 
 
+class _LaneChangeTraffic:
+    def __init__(self, static, guard, start, end, end_lane, params):
+        _, _, self.half_width, target, _ = next(lane for lane in guard.lanes if lane[:2] == end_lane)
+        self.traffic = OvertakeTask(target, None, params, static=static)
+        self.body = guard.body
+        side = (end.y - start.y) * math.cos(start.yaw) - (end.x - start.x) * math.sin(start.yaw)
+        self.left = side > 0
+
+    def clear(self, msg, local):
+        station, _, _ = _project(self.traffic.path, local.x, local.y)
+        traffic = self.traffic._traffic(msg, station, local.sim_t)
+        clear, _, _ = self.traffic._lane_conflicts(
+            traffic, 0., local.v, self.body.length / 2, max(self.body.width / 2, self.half_width), 3.0)
+        return clear
+
+
 class _ElementDrive:
-    def __init__(self, controller, guard, now, sim_t, raw):
+    def __init__(self, controller, guard, now, sim_t, raw, *, lane_change=None):
         self.controller, self.guard = controller, guard
+        self.lane_change = lane_change
         self.drive_at = now
         self.last_clock, self.last_sim = raw, sim_t
         self.last_position = None
@@ -433,10 +508,18 @@ class _ElementDrive:
             control = VehicleControl(gear=car.gear, brake=.13)
             # A moving conflict is not itself a settled failure or a skip trigger.
             return TaskOutput(control, note="Braking for a conflict in the stopping envelope"), None
+        change = self.lane_change
+        if change is not None and not change.clear(msg, local):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13, left_blinker_on=change.left,
+                                             right_blinker_on=not change.left),
+                              note="Waiting for a clear receiving lane"), None
         if stalled:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="No progress in a bounded guarded attempt"), Refusal.STALLED
         self.started = True
         out = self.controller.step(msg, local, dt)
+        if change is not None:
+            out.vc.left_blinker_on = change.left
+            out.vc.right_blinker_on = not change.left
         if out.vc.throttle > 0 and car.gear != GearMode.DRIVE:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Drive feedback missing under power"), None
         if out.vc.gear == GearMode.PARKING and abs(st.v) >= .06:

@@ -153,6 +153,9 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
                     candidates.append({"road": road.id, "lane": lane.id, "min_border_clearance_m": round(min(gaps), 3)})
         return candidates[0] if len(candidates) == 1 else None
 
+    def _project_entry_prefix(self, task, points, path, lo, hi):
+        return [project_segment(path, p.x, p.y, max(0.0, lo - .50), hi) for p in points[:20]]
+
     def _entry_geometry(self, task, msg, st):
         element = task.elements[self.target_index]
         if self.moved_route is None or not self._matches(element, msg.scene_status):
@@ -166,7 +169,7 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
         points = msg.trajectory
         if len(points) < 3 or math.hypot(points[0].x - st.x, points[0].y - st.y) > 3.0:
             return None, "动态SDK轨迹仍缺失或尚在上一元素"
-        projections = [project_segment(path, p.x, p.y, max(0.0, lo - .50), hi) for p in points[:20]]
+        projections = self._project_entry_prefix(task, points, path, lo, hi)
         if (any(p is None or abs(p[1]) > .60 for p in projections) or
                 any(b[0] < a[0] - .05 for a, b in zip(projections, projections[1:])) or
                 projections[-1][0] - projections[0][0] < 2.0):

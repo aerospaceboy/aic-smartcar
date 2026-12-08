@@ -16,10 +16,10 @@ def _point(x, y=0):
     return Data(x=x, y=y, z=0)
 
 
-def _fixture(*, parking_start=61):
+def _fixture(*, parking_start=61, road_end=60):
     elements = [
         Data(name="十字路口通行", start_point=_point(0), end_point=_point(29)),
-        Data(name="匝道行驶", start_point=_point(30), end_point=_point(60)),
+        Data(name="匝道行驶", start_point=_point(30), end_point=_point(road_end)),
         Data(name="平行车道泊车", start_point=_point(parking_start), end_point=_point(94)),
     ]
     border = lambda y: Data(type=LineType.SIDE_LINE, path_points=[_point(-5, y), _point(110, y)])
@@ -165,6 +165,21 @@ def test_stationary_refusal_does_not_unlock_an_unverified_trajectory():
     assert calls == ["skip", "skip"]
     assert recovery.active is None
     assert recovery.evidence["stationary_refusals"][0]["element"] == 2
+
+
+def test_short_element_accepts_only_a_preview_on_the_connected_successor():
+    recovery, _, calls, step = _fixture(road_end=42, parking_start=43)
+    _skip_and_reenter(recovery, calls, step)
+    assert calls == ["skip"]
+
+    recovery, _, calls, step = _fixture(road_end=42, parking_start=47)
+    for i in range(7):
+        step(i * .08, 0, 15.0 + i * .08, 10)
+    step(.56, 1, 0., 10)
+    for i in range(1, 18):
+        out = step(.56 + i * .08, 1, i * .08, 30.)
+        assert out.vc.throttle == 0
+    assert recovery.active is None and calls == ["skip"]
 
 
 def test_position_discontinuity_brakes_before_a_stationary_refusal():
