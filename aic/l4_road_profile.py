@@ -153,6 +153,8 @@ class L4RoadProfileDrive(TurnTask):
         self.plateau_since = None
         self.plateau_rearmed = False
         self.last_steering = 0.0
+        self.launch_pedal = 0.
+        self.launch_complete = False
 
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.freshness.record(control, car, sim_t, sent_at)
@@ -201,6 +203,12 @@ class L4RoadProfileDrive(TurnTask):
         throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
         output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, steering=steer, throttle=throttle, brake=brake),
                             v_target=speed)
+        if not self.launch_complete:
+            self.launch_complete = st.v >= .45
+            if not self.launch_complete:
+                self._launch(msg, st, speed, dt, output)
+                return output
+            self.ctrl.lon.sync_to(st.v)
         self._verify_plateau(st, car, speed)
         if abs(st.e) > .25 or not profile.start + .75 <= station <= profile.end - 5.0:
             throttle, brake = self.power.step_unguarded(msg, st, car, output, dt)
@@ -214,3 +222,17 @@ class L4RoadProfileDrive(TurnTask):
         profile.evidence["power"] = self.power.summary_dict()
         output.note = f"L4 road profile target={speed:.2f} clearance={clearance:.2f} ratio={self.power.controller.regime}"
         return output
+
+    def _launch(self, msg, st, target, dt, output):
+        car = msg.main_vehicle
+        if car.gear != GearMode.DRIVE or car.brake >= .015 or target < .35:
+            self.launch_pedal = 0.
+        elif st.a > .8:
+            self.launch_pedal = max(.0, self.launch_pedal - .015)
+        else:
+            # Expand only after observing a low response to the lighter pedal.
+            cap = .052 if st.v < .06 else .025
+            self.launch_pedal = min(cap, self.launch_pedal + .030 * min(dt, .05))
+        output.vc.throttle = self.launch_pedal
+        output.vc.brake = 0.0
+        output.note = f"L4 road verified low-speed launch, pedal={self.launch_pedal:.3f}"

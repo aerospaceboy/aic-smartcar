@@ -247,6 +247,11 @@ class SignalRelease25Task(SignalWait25Task):
             fresh = st.sim_t-self.optics.last_assembly <= .55
             can_launch = bool(self.observed_stop and permitted and valid_exit and (self.starting or self.frame_age<=.075) and
                               light.straight_remaining_time > required_time and (self.starting or fresh))
+            if light is not None and phase == "GREEN":
+                obs["green_gate"] = {"remaining_s": round(light.straight_remaining_time, 3),
+                                     "required_s": round(required_time, 3), "allowed": can_launch,
+                                     "phase_verified": permitted, "exit_verified": valid_exit,
+                                     "motion_fresh": self.frame_age <= .075, "assembly_fresh": fresh}
             if can_launch:
                 if not self.starting:
                     self.hold = None

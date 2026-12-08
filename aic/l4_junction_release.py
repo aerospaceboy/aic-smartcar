@@ -208,6 +208,12 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         current = release.pending[0] if release.pending is not None else {}
         if "optical_depth_witness" in current:
             self.evidence.setdefault("first_optical_exit_witness", {"sim_t": local.sim_t, **current["optical_depth_witness"]})
+        gate = current.get("green_gate")
+        if gate is not None and gate["remaining_s"] > gate["required_s"]:
+            gates = self.evidence.setdefault("green_launch_samples", [])
+            if not gates or gates[-1]["t"] != current["t"]:
+                gates.append({"t": current["t"], **gate})
+                del gates[:-40]
         report = release.acceptance["signal18_release"]
         self.evidence.update(junction_release=report, last_release_sample=current,
                              junction_crossing_authorized=bool(report["crossing"] and

@@ -63,7 +63,8 @@ class L4ParallelHandoff(ParallelPastTask):
         self.active_element = active_element
         self.maneuver = _L4ParkingManeuver()
         self.forward = ContinuousForwardDrive()
-        self.entry_path, self.entry_lane, self.entry_left, self.entry_guard = self._build_entry(guard, msg, st, source)
+        self.entry_path, self.entry_lane, self.entry_left, self.entry_guard, self.entry_target = self._build_entry(
+            guard, msg, st, source)
         self.entry_tools = PathTools(self.entry_path, sp.smooth_window)
         self.entry_active = True
         self.maneuver.acceptance["entry_plan"] = {
@@ -123,8 +124,15 @@ class L4ParallelHandoff(ParallelPastTask):
                 except ValueError:
                     continue
                 if marking.evidence["road_lane_ids"][0] == [road.id, lane_id]:
-                    return candidate, (road.id, lane_id), left_signal, lane_guard
+                    return candidate, (road.id, lane_id), left_signal, lane_guard, receiving
         raise ValueError("没有通过扫掠检查的相邻泊车接近车道")
+
+    def approaching_receiving_lane(self, st):
+        station = self.entry_path.project(st.x, st.y)[0]
+        horizon = 3.0 * max(.35, st.v) + self.entry_guard.body.length / 2
+        future = self.entry_path.point_at(station + horizon)
+        offset = abs(self.entry_target.project(*future)[1])
+        return offset <= self.entry_guard.body.width / 2 + 2.2
 
     def step(self, msg, st, dt):
         if self.entry_active:

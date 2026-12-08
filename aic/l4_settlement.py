@@ -514,6 +514,7 @@ class _ElementDrive:
         self.completed = False
         self.posted_speed = math.inf
         self.stopped_for_geometry_since = None
+        self.parking_wait_since = None
 
     def step(self, msg, st, now):
         car = msg.main_vehicle
@@ -562,8 +563,15 @@ class _ElementDrive:
                 station = approach.project(st.x, st.y)[0]
                 if not safety_guard.can_stop(msg, replace(local, s=station), approach, max(st.v, .35)):
                     return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Parking approach is obstructed"), None
-                if entry and self.lane_change is not None and not self.lane_change.clear(msg, local):
-                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="Waiting for clear parking approach"), None
+                if (entry and self.lane_change is not None and self.controller.approaching_receiving_lane(local)
+                        and not self.lane_change.clear(msg, local)):
+                    hold = TaskOutput(VehicleControl(gear=car.gear, brake=.06), note="Waiting for clear parking approach")
+                    if self.parking_wait_since is None or abs(local.v) > .10:
+                        self.parking_wait_since = local.sim_t
+                    elif local.sim_t - self.parking_wait_since >= 16.0:
+                        return hold, Refusal.PARKING_FAILED
+                    return hold, None
+                self.parking_wait_since = None
             return out, None
         if not self.started and car.gear != GearMode.DRIVE:
             if now - self.drive_at >= 2.0:
