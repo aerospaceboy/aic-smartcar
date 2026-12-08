@@ -17,10 +17,13 @@ def arguments():
     parser.add_argument("--scene-id", action="append", choices=tuple(f"{n:02}" for n in range(1, 28)))
     parser.add_argument("--launcher-pid", type=int)
     parser.add_argument("--launcher-exe", type=Path)
+    parser.add_argument("--survey-merge", action="store_true", help="Archive public merge geometry while parked")
     parser.add_argument("--authorized-training", action="store_true", required=True)
     args = parser.parse_args()
     if (args.launcher_pid is None) != (args.launcher_exe is None):
         parser.error("Supply both official launcher PID and executable")
+    if args.survey_merge and (args.scene_id or args.launcher_pid is not None):
+        parser.error("The parked merge survey selects its own scene and SDK launcher")
     return args
 
 
@@ -78,6 +81,11 @@ def main():
     profiles = read(profile_path)
     if [item["id"] for item in profiles] != [f"{n:02}" for n in range(1, 28)]:
         raise ValueError("The unified profile list must contain all 27 scenes in order")
+    if args.survey_merge:
+        scene = profiles[25]["scene"]
+        attempt = root / "logs" / "basic-unified" / revision[:12] / "merge-survey" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        argv = ["--scene", scene, "--rounds", "1", "--no-record", "--timeout", "6", "--settlement-wait", "2"]
+        return supervise(args, scene, argv, {}, "basic-unified", runtime, attempt_dir=attempt, survey_seconds=2.0)
     directory = root / "logs" / "basic-unified" / revision[:12] / f"round-{args.round}"
     directory.mkdir(parents=True, exist_ok=True)
     checkpoint = directory / "checkpoint.json"

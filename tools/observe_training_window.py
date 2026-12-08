@@ -185,8 +185,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
         )
 
     if survey_seconds is not None:
-        if desktop is None:
-            raise ValueError("The stationary survey is scoped to official desktop launches")
+        if desktop is None and (scene_key != "chelianghuiru" or not 0 < survey_seconds <= 3):
+            raise ValueError("An SDK-launched survey is limited to three stationary seconds in the merge scene")
         tools_path = str(Path(__file__).resolve().parent)
         child_code = child_code.replace(
             "raise SystemExit(run_scene.main())",
