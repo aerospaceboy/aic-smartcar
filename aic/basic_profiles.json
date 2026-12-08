@@ -64,7 +64,7 @@
       "--scene",
       "stop",
       "--task",
-      "stop-service-02",
+      "stop-service-02-continuous",
       "--rounds",
       "1",
       "--no-record",

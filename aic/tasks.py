@@ -576,6 +576,10 @@ def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParam
         from .stop02_service import ServiceStop02Task
 
         return ServiceStop02Task(path, goal, sp)
+    if key == "stop-service-02-continuous":
+        from .stop02_service import ContinuousPowerStop02Task
+
+        return ContinuousPowerStop02Task(path, goal, sp)
     if key == "park-marking-audit":
         return MarkingAuditParkTask(path, goal, sp, static=static)
     if key == "park-marking-stationary":

@@ -94,3 +94,18 @@ class ServiceStop02Task(StopTask):
                                     "longest_strict_stationary_s": self.longest_strict,
                                     "longest_park_feedback_s": self.longest_park,
                                     "required_stationary_s": self.sp.hold_sec}}
+
+
+class ContinuousPowerStop02Task(ServiceStop02Task):
+    """Keep a single torque controller from first motion to the final approach."""
+
+    def __init__(self, path, goal, sp):
+        super().__init__(path, goal, sp)
+        from .park21_service import ContinuousForwardDrive
+
+        self.approach = ContinuousForwardDrive()
+
+    def _drive(self, st, dt, v_target):
+        throttle, brake = self.approach.step(st, self.body, dt, v_target)
+        steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+        return VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steering)
