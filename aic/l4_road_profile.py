@@ -29,7 +29,7 @@ PROFILED_ROADS = frozenset({"匝道行驶", "辅路驶入、驶出"})
 class LinkedRoadEnvelope(ForwardEnvelope):
     """Check the published route between explicit directed road links."""
 
-    def __init__(self, static, body, path, state):
+    def __init__(self, static, body, path, state, *, alignment_overlap=False):
         super().__init__(static, body)
         self.connections = []
         self.link_coverage = []
@@ -55,6 +55,9 @@ class LinkedRoadEnvelope(ForwardEnvelope):
                       min(p[1] for p in overlap.pts), max(p[1] for p in overlap.pts))
             width = min(widths[source], widths[target])
             self.connections.append((overlap, width, bounds, source, target))
+            if not alignment_overlap:
+                self.link_coverage.append((overlap, width, bounds, overlap.length / 2., source, target))
+                continue
             # A turning chassis can reach the end of the gap before it aligns
             # with the receiving lane. Check the adjacent route samples on
             # both sides where the same lane and hard-line clearance hold.
@@ -199,10 +202,10 @@ def _side_road_body_reference(static, profile, state, alignments):
 
 
 def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
-                       body_reference=None, side_link_geometry=False):
+                       body_reference=None, side_link_geometry=False, alignment_overlap=False):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
-    guard = LinkedRoadEnvelope(static, body, adjusted, state)
+    guard = LinkedRoadEnvelope(static, body, adjusted, state, alignment_overlap=alignment_overlap)
     profile = L4TurnProfile((0, adjusted, 0., adjusted.length), state, guard, params, lambda _: 4.8,
                             straight_ceiling=straight_ceiling, high_speed_route=True)
     alignments = []
