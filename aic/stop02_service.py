@@ -96,16 +96,23 @@ class ServiceStop02Task(StopTask):
                                     "required_stationary_s": self.sp.hold_sec}}
 
 
-class ContinuousPowerStop02Task(ServiceStop02Task):
-    """Keep a single torque controller from first motion to the final approach."""
+class MeteredLaunchStop02Task(ServiceStop02Task):
+    """Use the low-torque ring start and retain the validated stopping envelope."""
 
     def __init__(self, path, goal, sp):
         super().__init__(path, goal, sp)
-        from .park21_service import ContinuousForwardDrive
+        from .ring08 import RingDeparture
 
-        self.approach = ContinuousForwardDrive()
+        self.departure = RingDeparture()
 
     def _drive(self, st, dt, v_target):
-        throttle, brake = self.approach.step(st, self.body, dt, v_target)
+        if self.departure.ready:
+            return StopTask._drive(self, st, dt, v_target)
+        throttle, brake = self.departure.step(st, self.body, dt)
+        if st.v >= 2.15 and abs(st.a) < 1.6 and self.body.brake < 0.012:
+            self.departure.ready = True
+            self.ctrl.lon._launched = True
+            self.ctrl.lon.sync_to(st.v)
+            self.ctrl.lon.thr = min(throttle, self.body.throttle)
         steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
         return VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steering)

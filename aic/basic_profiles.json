@@ -64,7 +64,7 @@
       "--scene",
       "stop",
       "--task",
-      "stop-service-02-continuous",
+      "stop-service-02-metered",
       "--rounds",
       "1",
       "--no-record",
@@ -1151,11 +1151,16 @@
       "--tag",
       "unified25-26",
       "--launch-mode",
-      "pulse"
+      "pulse",
+      "--v-cruise",
+      "3.2",
+      "--a-lat",
+      "1.2"
     ],
     "env": {
       "AIC_RESULT_AUDIT": "1",
-      "AIC_PROGRESS": "1"
+      "AIC_PROGRESS": "1",
+      "AIC_TURN_POLICY": "continuous"
     },
     "scene_version": 4,
     "scene_manifest": {

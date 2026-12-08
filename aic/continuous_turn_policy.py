@@ -368,12 +368,16 @@ class ObservedTurn(MeasuredRingTurn):
 
 
 def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate):
-    allowed = {"rightangleturn", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing", "cheliangbiandao", "huandaoshirushichu"}
+    allowed = {"rightangleturn", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing", "cheliangbiandao", "huandaoshirushichu", "chelianghuiru"}
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
         raise ValueError("Unsupported turning comparison")
     if policy == "continuous":
         if scene == "cheliangbiandao":
             selected = LaneChangeTurn(path,goal,sp,static=static,directory=directory)
+        elif scene == "chelianghuiru":
+            from .merge26 import SafeMerge26
+
+            selected = SafeMerge26(path, goal, sp, static=static, directory=directory)
         else:
             selected = ContinuousTurn(path,goal,sp,static=static,directory=directory,
                                       junction=scene == "dingzilukoutongxing")
