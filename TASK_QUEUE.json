@@ -8,12 +8,13 @@
     "updated": "2026-12-09",
     "current_scene": "L4",
     "verified_machine_best": 1160.0,
-    "verified_machine_best_run": "044120_lianxu4_r1",
-    "verified_machine_best_tag": "train-l4-1160-044120",
+    "verified_machine_best_run": "054154_lianxu4_r1",
+    "verified_machine_best_tag": "train-l4-1160-054154",
+    "same_score_predecessor_tag": "train-l4-1160-044120",
     "verified_machine_baseline": {"run": "183458_lianxu4_r1", "score": 530.0, "tag": "train-l4-baseline-530-183458"},
     "single_original_observation": {"run": "003552_lianxu4_r1", "score": 540.0},
-    "candidate": "9d50245",
-    "focus": "复验1160分同版，验证第6项连续车辆超越、第3项环岛和第9项窄连接，补第12项整车入位",
+    "candidate": "5736469",
+    "focus": "验证第3项环岛降速、接续第9项辅路，并定位第6项失联车辆的可观测条件",
     "handoff": "docs/L4_UNATTENDED_PROGRESS.md"
   },
   "tasks": [
