@@ -611,6 +611,8 @@ class _ElementDrive:
         self.last_frame_wall = now
         path = self.controller.path
         s, e, yaw = _project(path, *pose)
+        if hasattr(path, "vehicle_heading_at"):
+            yaw = path.vehicle_heading_at(s)
         local = replace(st, s=s, e=e, d_goal=math.hypot(st.x - self.controller.goal.x, st.y - self.controller.goal.y))
         if (car.length, car.width) != (self.guard.body.length, self.guard.body.width):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Vehicle footprint changed after handoff"), None
