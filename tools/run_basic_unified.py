@@ -20,6 +20,8 @@ def arguments():
     parser.add_argument("--launcher-exe", type=Path)
     parser.add_argument("--survey-merge", action="store_true", help="Archive public merge geometry while parked")
     parser.add_argument("--recheck-pending", action="store_true", help="Recheck archived results without launching training")
+    parser.add_argument("--retry-startup", action="store_true",
+                        help="Retry a single previously unstarted scene in the same round")
     parser.add_argument("--authorized-training", action="store_true", required=True)
     args = parser.parse_args()
     if (args.launcher_pid is None) != (args.launcher_exe is None):
@@ -28,6 +30,8 @@ def arguments():
         parser.error("The parked merge survey selects its own scene and SDK launcher")
     if args.recheck_pending and (args.survey_merge or args.launcher_pid is not None):
         parser.error("An archived score recheck cannot launch a scene")
+    if args.retry_startup and (len(args.scene_id or ()) != 1 or args.survey_merge or args.recheck_pending):
+        parser.error("A startup retry requires selecting exactly one live scene")
     return args
 
 
@@ -143,11 +147,21 @@ def run_round(args, root, runtime, revision, profiles, profile_path, directory):
                 receipt = record["receipt"]
                 print(sid, receipt.get("status"), receipt.get("score"), record.get("forbidden_overlap"), flush=True)
             continue
-        if sid in state["scenes"]:
+        record = state["scenes"].get(sid)
+        if record and not args.retry_startup:
             continue
         if profile["mode"] == "official_desktop" and (args.launcher_pid is None or len(selected) != 1):
             print(f"Scene {sid} requires selecting its official training launch", flush=True)
             return 0
+        if record:
+            attempt = (root / record["attempt"]).resolve(strict=True)
+            if (not attempt.is_relative_to(directory / sid) or record.get("run")
+                    or (attempt / "client.json").exists() or (attempt / "handshake.json").exists()
+                    or read(attempt / "execution.json").get("stop_reason") != "startup_watchdog"):
+                raise ValueError("Only an archived startup watchdog without a simulator handoff can be retried")
+            state.setdefault("unstarted_attempts", {}).setdefault(sid, []).append(record)
+            del state["scenes"][sid]
+            write(checkpoint, state)
         status, record = run_profile(args, root, runtime, directory, revision, profile)
         if status == 130:
             return status
