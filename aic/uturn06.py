@@ -24,8 +24,11 @@ class ProgressiveUTurnDeparture(RingDeparture):
         super().__init__()
         self.settled_frames = 0
         self.progressive = False
+        self.loaded_at = -math.inf
 
     def step(self, st, car, dt):
+        if car.gear == GearMode.DRIVE and car.throttle >= 0.0055:
+            self.loaded_at = st.sim_t
         if not self.progressive or car.gear != GearMode.DRIVE:
             throttle, brake = super().step(st, car, dt)
             # The initial clutch may load a second time even after the first
@@ -41,7 +44,11 @@ class ProgressiveUTurnDeparture(RingDeparture):
         self.previous_raw = st.a
         self.filtered_accel += (1.0 - math.exp(-dt / 0.095)) * (st.a - self.filtered_accel)
         forecast = st.a + 2.5 * growth
-        if st.a >= 3.6 or (st.a >= 0.90 and forecast >= 2.6):
+        loaded = st.sim_t - self.loaded_at <= 0.14
+        # The early warning still applies during torque buildup. Once the
+        # drivetrain has unloaded, require a renewed surge before braking again.
+        if (st.a >= 3.6 or (st.a >= 2.05 and forecast >= 3.75)
+                or (loaded and st.a >= 0.90 and forecast >= 2.6)):
             self.pedal = 0.0032
             return 0.0, 0.040 if st.a >= 2.7 else 0.032
         if car.brake >= 0.012:
@@ -53,7 +60,7 @@ class ProgressiveUTurnDeparture(RingDeparture):
             relief = min(0.0042, 0.0021 * (forecast - 1.10))
             self.pedal = min(self.pedal, car.throttle) - relief
         else:
-            rise_rate = 0.006 if st.v < 2.10 else 0.010
+            rise_rate = min(0.010, 0.006 + 0.0067 * max(0.0, st.v - 1.50))
             rate = max(-0.022, min(rise_rate, 0.014 * (1.15 - self.filtered_accel)))
             self.pedal += rate * dt
         self.pedal = min(ceiling, max(0.0032, self.pedal))
