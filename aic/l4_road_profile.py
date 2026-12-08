@@ -216,6 +216,15 @@ class L4RoadProfileDrive(TurnTask):
     def __init__(self, profile, goal, sp):
         super().__init__(profile.path, goal, sp)
         self.profile = profile
+        curved_pairs = {(tuple(item["source"]), tuple(item["receiver"]))
+                        for item in profile.evidence.get("roundabout_connectors", ())}
+        curved_pairs.update((tuple(item["source"]), tuple(item["target"]))
+                            for item in profile.evidence.get("tight_link_alignments", ()))
+        self.link_steering_spans = []
+        for connection, _, _, source, target in profile.guard.connections:
+            if (source, target) in curved_pairs:
+                begin, end = (profile.path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
+                self.link_steering_spans.append((begin - 8., end + 4.0))
         self.power = RouteTwoRegimeDriver()
         self.freshness = ContinuousEchoFreshness()
         self.backlog = FrameBacklog()
@@ -267,7 +276,7 @@ class L4RoadProfileDrive(TurnTask):
         preview = profile.braking_preview_at(station, max(0., st.v))
         clearance = profile.guard.approach_speed_cap(st, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32)
         speed = min(preview, clearance, self.ctrl.taper_speed(st.d_goal))
-        steer = self.pp2.steering(self.path, profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
+        steer = self._steering(st, dt)
         self.last_steering = steer
         throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
         output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, steering=steer, throttle=throttle, brake=brake),
@@ -291,6 +300,24 @@ class L4RoadProfileDrive(TurnTask):
         profile.evidence["power"] = self.power.summary_dict()
         output.note = f"L4 road profile target={speed:.2f} clearance={clearance:.2f} ratio={self.power.controller.regime}"
         return output
+
+    def _steering(self, st, dt):
+        pursuit = self.pp2.steering(self.path, self.profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
+        region = next(((a, b) for a, b in self.link_steering_spans if a <= st.s <= b), None)
+        if region is None:
+            return pursuit
+        begin, end = region
+        tangent = self.profile.guard.route_pose(self.path, st, st.s + 1.0).yaw
+        heading = tangent - math.atan2(st.e, 2.9)
+        error = _angle_difference(heading, st.yaw)
+        # Low-speed chassis response measured near these links was about
+        # 0.25 inverse metres per unit of normalized steering.
+        feed = max(-1., min(1., -error / (.25 * .9)))
+        blend = min(1., (st.s - begin) / 2., (end - st.s) / 2.)
+        request = blend * feed + (1. - blend) * pursuit
+        limit = 2.5 * dt
+        self.pp2.prev_steer = self.last_steering + max(-limit, min(limit, request - self.last_steering))
+        return self.pp2.prev_steer
 
     def _launch(self, msg, st, target, dt, output):
         car = msg.main_vehicle

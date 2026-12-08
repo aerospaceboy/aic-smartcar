@@ -45,6 +45,7 @@ class L4DynamicOvertake(DynamicPass15):
         self.public_route = route
         self.group_search_index = 0
         self.first_target = None
+        self.sensor_evidence = None
 
     def _setup(self, st, car):
         graph = self.graph
@@ -166,8 +167,22 @@ class L4DynamicOvertake(DynamicPass15):
         stopping_distance = .33 * target + target**2 / 5. + .55
         return target if self.guard.straight_sweep_clear(st, stopping_distance) else base
 
+    def step(self, msg, st, dt):
+        if self.sensor_evidence is None:
+            self.sensor_evidence = {
+                name: [camera.model_dump(include={"id", "position", "orientation", "fov"}, mode="json")
+                       for camera in getattr(msg.sensor, name)]
+                for name in ("ego_rgb_cams", "v2x_cams")
+            }
+            self.sensor_evidence["initial_vehicle_metadata"] = [
+                {"id": obj.id, "xy_m": [obj.pos_x, obj.pos_y], "details": obj.extra_info}
+                for obj in msg.obstacles if obj.type.name in {"CAR", "TRUCK", "BUS"}
+            ]
+        return super().step(msg, st, dt)
+
     def maneuver_evidence(self):
         details = super().maneuver_evidence()
         details["published_lane_seam"] = self.published_seam
         details["initial_passing_target"] = self.first_target
+        details["sensor_geometry"] = self.sensor_evidence
         return details
