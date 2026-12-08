@@ -373,7 +373,11 @@ def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, 
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
         raise ValueError("Unsupported turning comparison")
     if policy == "continuous":
-        if scene == "cheliangbiandao":
+        if scene == "uxingwan":
+            from .uturn06 import EdgeClearUTurn06
+
+            selected = EdgeClearUTurn06(path, goal, sp, static=static, directory=directory)
+        elif scene == "cheliangbiandao":
             selected = LaneChangeTurn(path,goal,sp,static=static,directory=directory)
         elif scene == "chelianghuiru":
             from .merge26 import SafeMerge26

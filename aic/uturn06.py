@@ -1,0 +1,78 @@
+"""Keep a continuously tracked U-turn clear of its published road edge."""
+from dataclasses import replace
+import json
+import math
+
+from metacar import GearMode, VehicleControl
+import numpy as np
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, minimum_filter1d
+
+from .acceptance import RoadObservations
+from .continuous_turn_policy import ContinuousTurn, TurnGuide
+from .geometry import RoutePath
+from .params import VEH_LEN, VEH_W
+from .path_tools import PathTools
+from .ring08_geometry import MarkingClearance
+from .tasks import TaskOutput
+
+
+def centered_guide(path, params, markings):
+    def clearance(point, yaw):
+        return min(markings.at(*point, yaw + error, VEH_LEN, VEH_W) for error in (-0.065, 0, 0.065))
+
+    original = TurnGuide(path, PathTools(path, smooth_window=params.smooth_window), params)
+    positions = original.line(original.station)
+    tangent = original.line(original.station, 1)
+    heading = np.arctan2(tangent[:, 1], tangent[:, 0])
+    normal = np.column_stack((-np.sin(heading), np.cos(heading)))
+    offsets = (0, 0.18, -0.18, 0.34, -0.34, 0.51, -0.51, 0.60, -0.60)
+    offsets_needed = []
+    for point, yaw, lateral in zip(positions, heading, normal):
+        if clearance(point, yaw) >= 0.58:
+            offsets_needed.append(0.0)
+            continue
+        gaps = [(shift, clearance(point + shift * lateral, yaw)) for shift in offsets[1:]]
+        offsets_needed.append(next((shift for shift, gap in gaps if gap >= 0.58), max(gaps, key=lambda row: row[1])[0]))
+    spacing = original.station[1]
+    window = max(1, round(3.5 / spacing))
+    wider = np.maximum(maximum_filter1d(offsets_needed, window), 0.0)
+    wider += np.minimum(minimum_filter1d(offsets_needed, window), 0.0)
+    move = gaussian_filter1d(wider, 1.1 / spacing, mode="nearest")
+    move *= np.clip(np.minimum(original.station, original.station[-1] - original.station) / 4.0, 0, 1)
+    adjusted = RoutePath((positions + move[:, None] * normal).tolist())
+    guide = TurnGuide(adjusted, PathTools(adjusted, smooth_window=params.smooth_window), params)
+    station = np.linspace(0, adjusted.length, math.ceil(adjusted.length / 0.06) + 1)
+    xy = guide.line(station)
+    tangent = guide.line(station, 1)
+    heading = np.unwrap(np.arctan2(tangent[:, 1], tangent[:, 0]))
+    gaps = np.array([clearance(point, yaw) for point, yaw in zip(xy, heading)])
+    sweep = np.linalg.norm(np.diff(xy, axis=0), axis=1) + math.hypot(VEH_LEN, VEH_W) * np.abs(np.diff(heading)) / 2.0
+    reserve = float(np.min(np.minimum(gaps[:-1], gaps[1:]) - sweep / 2.0)) - 0.08
+    proof = {"continuous_margin_lower_m": reserve, "maximum_lateral_shift_m": float(np.max(np.abs(move)))}
+    return adjusted, proof
+
+
+class EdgeClearUTurn06(ContinuousTurn):
+    def __init__(self, path, goal, sp, *, static, directory):
+        markings = MarkingClearance(RoadObservations(static, "uxingwan").lines)
+        adjusted, self.route_proof = centered_guide(path, sp, markings)
+        self.route_ready = self.route_proof["continuous_margin_lower_m"] >= 0.25
+        super().__init__(adjusted if self.route_ready else path, goal, sp, static=static,
+                         directory=directory, junction=False)
+        file = directory / "geometry.json"
+        geometry = json.loads(file.read_bytes())
+        geometry.update(published_route_xy=path.pts, edge_clearance_plan=self.route_proof)
+        file.write_text(json.dumps(geometry), encoding="utf8")
+
+    def step(self, msg, st, dt):
+        body = msg.main_vehicle
+        if not self.route_ready or not (0 < body.length <= VEH_LEN + 0.01 and 0 < body.width <= VEH_W + 0.01):
+            stationary = abs(st.v) <= 0.05
+            gear = GearMode.PARKING if stationary else body.gear
+            return TaskOutput(VehicleControl(gear=gear, brake=0.25),
+                              failure="U-turn swept clearance unverified" if stationary else "")
+        station, error, _ = self.path.project(st.x, st.y)
+        return super().step(msg, replace(st, s=station, e=error), dt)
+
+    def finish_evidence(self):
+        return {**super().finish_evidence(), "route_sweep": self.route_proof}
