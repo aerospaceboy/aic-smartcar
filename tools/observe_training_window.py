@@ -181,7 +181,8 @@ if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
     return {"process_exit": result.stdout.strip(), "controller_stopped": child.poll() is not None}
 
 
-def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None, desktop=None, survey_seconds=None):
+def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None,
+              desktop=None, survey_seconds=None, hard_wall_s=325):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -309,7 +310,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                                 startup_window = name
                         except OSError:
                             pass
-                    if (elapsed > 85 and not handshake.exists()) or elapsed > 325:
+                    if (elapsed > 85 and not handshake.exists()) or elapsed > hard_wall_s:
                         stop = "startup_watchdog" if not handshake.exists() else "wall_watchdog"
                         break
                     if esc.client_pid and len(departure_views) < 2 and handshake.exists():
