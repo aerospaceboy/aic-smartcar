@@ -7,13 +7,13 @@
   "l4_unattended_campaign": {
     "updated": "2026-12-09",
     "current_scene": "L4",
-    "verified_machine_best": 840.0,
-    "verified_machine_best_run": "033434_lianxu4_r1",
-    "verified_machine_best_tag": "train-l4-840-033434",
+    "verified_machine_best": 1160.0,
+    "verified_machine_best_run": "044120_lianxu4_r1",
+    "verified_machine_best_tag": "train-l4-1160-044120",
     "verified_machine_baseline": {"run": "183458_lianxu4_r1", "score": 530.0, "tag": "train-l4-baseline-530-183458"},
     "single_original_observation": {"run": "003552_lianxu4_r1", "score": 540.0},
-    "candidate": "623d644",
-    "focus": "保持第5项合法放行，验证第6项复杂超车、第9项辅路报文恢复、第11项切出和第12项泊车",
+    "candidate": "9d50245",
+    "focus": "复验1160分同版，验证第6项连续车辆超越、第3项环岛和第9项窄连接，补第12项整车入位",
     "handoff": "docs/L4_UNATTENDED_PROGRESS.md"
   },
   "tasks": [
