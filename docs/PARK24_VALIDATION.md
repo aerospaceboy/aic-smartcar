@@ -36,3 +36,17 @@ python tools/run_park24_research.py --main-repo "F:/aic智能驾驶" --revision 
 | 16 | [022649](../logs/park24-shared-regression/20261208-022648-851272/runs/022649_shangxiapotingche_r1/original-window-2.png) | 210 | 36.522 | 0 |
 | 21 | [022952](../logs/park21-research/20261208-022951-111340/runs/022952_chunzhichedaoboche_r1/original-window-2.png) | 210 | 88.217 | 1 |
 | 22 | [023153](../logs/park22-research/20261208-023152-486671/runs/023153_pingxingchedaoboche_r1/original-window-2.png) | 210 | 117.927 | 1 |
+
+## 统一候选 1fdc25a 恢复实测
+
+同一源码和启动参数下，三轮均自然结算 210 分。场景资源 V3、源码集、场景参数及原图指纹均已核对。各轮整车入位，禁止标线及已观测车身重叠均为零。
+
+| 结算原图 | 核验分 | 用时 s | 入位余量 m | 差分超限帧 | P 挡公开回执 s |
+|---|---:|---:|---:|---:|---:|
+| [162915](../logs/basic-unified/1fdc25a8a4da/round-1/24/20261208-162913-928458/runs/162915_xiepoboche_r1/original-window-2.png) | 210 | 171.532 | 0.099 | 0 | 3.709 |
+| [163338](../logs/basic-unified/1fdc25a8a4da/round-2/24/20261208-163336-858473/runs/163338_xiepoboche_r1/original-window-2.png) | 210 | 171.280 | 0.102 | 1 | 3.354 |
+| [163754](../logs/basic-unified/1fdc25a8a4da/round-3/24/20261208-163753-248413/runs/163754_xiepoboche_r1/original-window-2.png) | 210 | 169.297 | 0.098 | 0 | 3.765 |
+
+第二轮在末段上坡调整观察到一帧 +5.011 m/s²，平台仍结算满分。D 挡阶段可观测到最多约 0.021 米短暂回退，三轮均未触发持续后溜停车。各轮均未遇到新增制动保持的触发条件，该逻辑已有离线重放证据。五秒驻车仍缺独立观测。
+
+同一提交的关联回归 01、02、16 分别为 110、110、210，采用共用泊车实现的 21、22 均为 210。21 有一帧差分超限。上次中断的第 25 题随后补跑获得 210，绿灯拥堵停车，出口净空且绿灯时越线。各轮的原图及指纹见实验记录。
