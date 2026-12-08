@@ -147,12 +147,12 @@ def _align_tight_link(path, link, state, guard, smooth_window):
     return (path, None) if best is None else best[1:]
 
 
-def build_road_profile(static, body, route, state, params):
+def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state)
     profile = L4TurnProfile((0, adjusted, 0., adjusted.length), state, guard, params, lambda _: 4.8,
-                            straight_ceiling=9.0, high_speed_route=True)
+                            straight_ceiling=straight_ceiling, high_speed_route=True)
     alignments = []
     for connection, _, _, source, target in guard.connections:
         if connection.length >= 6.0:

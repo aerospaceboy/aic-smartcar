@@ -301,8 +301,10 @@ class SceneSession:
             junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
         if self.l4_clean_turn and getattr(recovery, "mode", None) == "guarded-l4-settlement-research":
             from .l4_road_profile import prepare_road_profiles
+            from .l4_roundabout_handoff import prepare_roundabout_profile
 
             task.later_road_profiles = prepare_road_profiles(task)
+            task.roundabout_profile = prepare_roundabout_profile(task)
         signal_diag = None
         if self.signal25_diagnostics:
             from .signal_diagnostics_25 import Signal25Diagnostics

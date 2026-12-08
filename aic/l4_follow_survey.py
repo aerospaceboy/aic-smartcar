@@ -12,7 +12,8 @@ from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_junction_release import L4JunctionRelease
-from .l4_settlement import L4_SETTLEMENT_RESEARCH, L4Settlement
+from .l4_roundabout_handoff import L4RoundaboutDrive
+from .l4_settlement import L4_SETTLEMENT_RESEARCH, ConnectedRouteEntry, L4Settlement, _ElementDrive
 from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .overtake_task import OvertakeTask, TERMINAL_BUFFER_M
@@ -58,6 +59,9 @@ class L4FollowSurvey:
         self.follow = None
         self.natural_ring_stop = None
         self.natural_ring_brk = 0.0
+        self.ring_drive = self.ring_index = self.follow_entry = None
+        self.ring_fault = None
+        self.natural_follow_stop = ParkedWindow()
         self.capture_config = None
         self.archived_junction_state = None
         self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
@@ -93,6 +97,8 @@ class L4FollowSurvey:
     def record_live_control(self, control, car, sim_t, sent_at):
         if self.follow is not None and self.follow.settlement is not None:
             self.follow.settlement.record_live_control(control, car, sim_t, sent_at)
+        elif self.ring_drive is not None:
+            self.ring_drive.controller.record_control_sent(control, car, sim_t, sent_at)
 
     def record_control_sent(self):
         if self.follow is None:
@@ -134,6 +140,9 @@ class L4FollowSurvey:
                     self.archived_junction_state = key
             return out
 
+        if self.ring_drive is not None:
+            return self._roundabout_step(task, msg, st, now, sdk_running)
+
         obs = task.observed_index
         # The full candidate must earn this checkpoint before recovery may own the car.
         if (getattr(task, "continue_after_turn", False)
@@ -157,6 +166,12 @@ class L4FollowSurvey:
             self.natural_ring_stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), float(msg.scene_status.used_time))
             if not self.natural_ring_stop.ready(.30, 5):
                 return TaskOutput(park_vc, note="连续转弯自然过点，等待环岛入口P挡稳定反馈")
+            profile = getattr(task, "roundabout_profile", None)
+            if profile is not None:
+                if not isinstance(profile, str) and self._arm_roundabout(task, msg, st, now, obs, profile):
+                    return TaskOutput(park_vc, note="环岛整车走廊已核验，准备进入环岛")
+                self.evidence["roundabout_profile_refusal"] = (profile if isinstance(profile, str)
+                                                               else "实测环岛入场位姿或路线前缀未核验")
             ring_route = self.ring._locate_route(task.sections, task.elements[obs])
             if ring_route is not None:
                 body = VehicleFootprint(car.length, car.width)
@@ -219,6 +234,97 @@ class L4FollowSurvey:
         self.follow = _FollowEpoch(body, corridor, section, self.mode, self.capture_config)
         self.evidence["follow_handoff"] = self.follow.evidence
         return TaskOutput(out.vc, note="环岛通道拒绝已留证，重新等待当前元素的真实驻车反馈")
+
+    def _arm_roundabout(self, task, msg, st, now, index, profile):
+        car = msg.main_vehicle
+        raw = float(msg.scene_status.used_time)
+        available = float(msg.scene_status.time_limit) - raw
+        entry = ConnectedRouteEntry()
+        entry.target_index = index
+        section = entry._locate_route(task.sections, task.elements[index])
+        prefix = RouteEpochRecovery._prefix(msg)
+        if (section is None or not prefix or (car.length, car.width) != (profile.guard.body.length, profile.guard.body.width)
+                or not math.isfinite(available) or profile.evidence["planned_time_s"] + 12. >= available):
+            return False
+        station, offset, heading = profile.path.project(st.x, st.y)
+        if (station > 9. or abs(offset) > .55 or abs(_angle_difference(st.yaw, heading)) > math.radians(8.)
+                or not profile.guard.legal_footprint(st)):
+            return False
+        begin = profile.path.project(*prefix[0][:2])[0]
+        end = profile.path.project(*prefix[-1][:2])[0]
+        if (math.dist(prefix[0][:2], (st.x, st.y)) > 3. or end < begin + 2.
+                or any(math.dist(profile.path.point_at(profile.path.project(*xy[:2])[0]), xy[:2]) > .6 for xy in prefix)):
+            return False
+        self.ring_index = index
+        drive = L4RoundaboutDrive(profile, task.elements[index].end_point, task.sp)
+        self.ring_drive = _ElementDrive(drive, profile.guard, now, st.sim_t, raw)
+        self.evidence["roundabout_route"] = profile.evidence
+        return True
+
+    def _roundabout_step(self, task, msg, st, now, sdk_running):
+        ring, following = task.elements[self.ring_index:self.ring_index + 2]
+        raw = float(msg.scene_status.used_time)
+        if self.ring_fault:
+            control = self.ring._safe_control(msg, st)
+            self.natural_follow_stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+            return TaskOutput(control, note=self.ring_fault,
+                              failure=self.ring_fault if self.natural_follow_stop.ready(.25, 5) else "")
+        if sdk_running and self.ring._matches(ring, msg.scene_status):
+            if float(msg.scene_status.time_limit) - raw <= 6.5 + max(0., st.v) / 1.2:
+                out = TaskOutput(self.ring._safe_control(msg, st), note="The remaining roundabout drive exceeds the SDK time")
+                refusal = Refusal.EXCEEDS_TIME
+            else:
+                out, refusal = self.ring_drive.step(msg, st, now)
+            if refusal is None:
+                if not out.failure:
+                    return replace(out, done=False)
+                self.ring_fault = out.failure
+                return replace(out, failure="", done=False)
+            section = self.ring._locate_route(task.sections, following)
+            body = self.ring_drive.guard.body
+            corridor = self._follow_corridor(task, body, section)
+            if corridor is None:
+                return TaskOutput(self.ring._safe_control(msg, st), failure=out.note)
+            self.evidence["ring_refusal"] = {"pose": self.ring._pose(st, msg), "basis": out.note}
+            self.follow = _FollowEpoch(body, corridor, section, self.mode, self.capture_config, allow_retry=True)
+            self.evidence["follow_handoff"] = self.follow.evidence
+            self.ring_drive = None
+            return TaskOutput(self.ring._safe_control(msg, st), note=out.note)
+        if not sdk_running or not self.ring._matches(following, msg.scene_status):
+            return TaskOutput(self.ring._safe_control(msg, st), failure="SDK roundabout or following identity lost")
+
+        control = self.ring._safe_control(msg, st)
+        if self.follow_entry is None:
+            self.follow_entry = now
+            self.evidence["roundabout_natural_advance"] = self.ring._pose(st, msg)
+        self.natural_follow_stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if now - self.follow_entry > 6.:
+            return TaskOutput(control, failure="Following lane could not be verified after the roundabout")
+        if not self.natural_follow_stop.ready(.30, 5):
+            return TaskOutput(control, note="环岛自然过点，等待后继跟车驻车确认")
+        entry = ConnectedRouteEntry()
+        entry.target_index = self.ring_index + 1
+        section = entry._locate_route(task.sections, following)
+        body = self.ring_drive.guard.body
+        if section is None:
+            return TaskOutput(control, note="等待公开跟车路线")
+        identity, path, lo, hi = section
+        lead = max(0., lo - 2.5)
+        extended = identity, path, lead, hi
+        corridor = self._follow_corridor(task, body, extended)
+        if corridor is None:
+            return TaskOutput(control, note="环岛出口与后继跟车车道的重叠未核验")
+        entry.moved_route = extended
+        readiness, detail = entry._entry_geometry(task, msg, st)
+        if readiness is None:
+            return TaskOutput(control, note=detail)
+        entry._rebase(task, st, readiness[0])
+        self.follow = _FollowEpoch(body, corridor, section, self.mode, self.capture_config, allow_retry=True)
+        self.follow.target_route, self.follow.target_index = extended, entry.target_index
+        self.follow.evidence.update(parked_route_epoch_verified=True, verified_entry_lane=readiness[1])
+        self.evidence["follow_handoff"] = self.follow.evidence
+        self.ring_drive = None
+        return self.follow._handoff_verified_entry(task, msg, st, control, readiness, now)
 
     def _follow_corridor(self, task, body, section):
         if section is None:

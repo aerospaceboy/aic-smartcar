@@ -1,0 +1,155 @@
+"""Build a continuous L4 roundabout path from public directed-road geometry."""
+
+from dataclasses import replace
+from itertools import groupby
+import math
+
+from metacar import GearMode, VehicleControl
+import numpy as np
+from scipy.interpolate import CubicHermiteSpline
+
+from .continuous import _slice
+from .continuous_recovery import ContinuousSkipRetryProbe
+from .controller import VehicleState
+from .geometry import RoutePath
+from .l4_forward_envelope import ForwardEnvelope
+from .l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope, build_road_profile
+from .parking_maneuver import NON_SOLID
+from .params import VEH_LEN, VEH_W
+from .parking_plan import VehicleFootprint
+from .tasks import TaskOutput
+
+
+def _smooth_link(path, guard, state, begin, end):
+    best = None
+    for padding in (1.25, 2.5, 4., 6.):
+        lo, hi = begin - padding, end + padding
+        if lo <= 0. or hi >= path.length:
+            continue
+        start, finish = (guard.route_pose(path, state, s) for s in (lo, hi))
+        chord = math.hypot(finish.x - start.x, finish.y - start.y)
+        for gain in (1.30, 1.10, .90, .65):
+            slopes = [(gain * chord * math.cos(p.yaw), gain * chord * math.sin(p.yaw)) for p in (start, finish)]
+            curve = CubicHermiteSpline([0., 1.], [(start.x, start.y), (finish.x, finish.y)], slopes)
+            candidate = RoutePath(curve(np.linspace(0., 1., math.ceil((hi - lo) / .16) + 1)).tolist())
+            shift = max(abs(path.project(*point)[1]) for point in candidate.pts)
+            if shift > 1.8 or (best is not None and shift >= best[0]):
+                continue
+            if all(guard._clear_lines(guard.route_pose(candidate, state, s), guard.line_car) for s in candidate.cum):
+                best = shift, lo, hi, candidate
+    return best
+
+
+def _ring_route(static, body, path, state):
+    baseline = ForwardEnvelope(static, body)
+    linked = LinkedRoadEnvelope(static, body, path, state)
+    roads = {road.id: road for road in static.roads}
+    stations = np.linspace(0., path.length, math.ceil(path.length / .25) + 1)
+    poses = [(s, baseline.route_pose(path, state, s)) for s in stations]
+    groups = [list(group) for _, group in groupby(poses, key=lambda item: baseline.lane_at(item[1]))]
+    cursor = 0.
+    points, changes = [], []
+    for incoming, gap, outgoing in zip(groups, groups[1:], groups[2:]):
+        before, after = incoming[-1], outgoing[0]
+        source, target = baseline.lane_at(before[1]), baseline.lane_at(after[1])
+        if (baseline.lane_at(gap[0][1]) is not None or source is None or target is None
+                or source[0] == target[0] or all(linked.legal_footprint(pose) for _, pose in gap)):
+            continue
+        if (target[0] not in roads[source[0]].successor_ids or source[0] not in roads[target[0]].predecessor_ids
+                or after[0] - before[0] > 18.):
+            raise ValueError("Roundabout connector lacks reciprocal public road geometry")
+        candidate = _smooth_link(path, baseline, state, before[0], after[0])
+        if candidate is None or candidate[1] < cursor:
+            raise ValueError("No smooth roundabout connector passed the hard-line sweep")
+        shift, lo, hi, curve = candidate
+        points.extend([*_slice(path, cursor, lo), *curve.pts[1:-1]])
+        changes.append({"source": source, "receiver": target, "start_m": round(float(lo), 3), "end_m": round(float(hi), 3),
+                        "route_deviation_m": round(shift, 3)})
+        cursor = hi
+    points.extend(_slice(path, cursor, path.length))
+    checked = RoutePath(points)
+    if LinkedRoadEnvelope(static, body, checked, state).audit_route(checked, state) is not None:
+        raise ValueError("Roundabout center path failed the full-vehicle road coverage check")
+    return checked, changes
+
+
+def prepare_roundabout_profile(task):
+    ring = next((element for element in task.elements if element.name == "环岛驶入、驶出"), None)
+    section = ContinuousSkipRetryProbe._locate_route(task.sections, ring) if ring is not None else None
+    if section is None:
+        return "Roundabout checkpoints do not define a unique public section"
+    _, path, lo, hi = section
+    state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
+    body = VehicleFootprint(VEH_LEN, VEH_W)
+    # Preserve the short, directed overlap needed when the preceding bend ends
+    # before the SDK spawn point and the vehicle brakes in the new element.
+    route = RoutePath(_slice(path, max(0., lo - 3.0), hi))
+    try:
+        route, connectors = _ring_route(task.static, body, route, state)
+        profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=5.3)
+    except ValueError as error:
+        return str(error)
+    profile.evidence["roundabout_connectors"] = connectors
+    return profile
+
+
+class L4RoundaboutDrive(L4RoadProfileDrive):
+    """Yield on the approach to each join while the common rollout checks stopping room."""
+
+    def __init__(self, profile, goal, params):
+        super().__init__(profile, goal, replace(params, v_cruise=profile.straight_ceiling, k_steer=6.0))
+        self.joins = []
+        for connection, _, _, source, target in profile.guard.connections:
+            begin, end = (profile.path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
+            conflict_path = RoutePath(_slice(profile.path, begin, min(profile.path.length, end + 6.)))
+            self.joins.append((begin, end, conflict_path, source, target))
+        self.clear_since = None
+        self.active_join = None
+
+    def _yield_conflict(self, msg, st, join):
+        begin, end, conflict_path, _, _ = join
+        horizon = min(18., 1.5 + (max(0., end - st.s) + self.profile.guard.body.length) / 2.)
+        for obj in msg.obstacles:
+            if obj.type in NON_SOLID:
+                continue
+            values = (obj.pos_x, obj.pos_y, obj.vel_x, obj.vel_y, obj.length, obj.width)
+            if not all(map(math.isfinite, values)) or min(obj.length, obj.width) <= 0.:
+                return {"id": obj.id, "reason": "invalid_public_obstacle_geometry"}
+            x, y, vx, vy, length, width = values
+            object_radius = math.hypot(length, width) / 2.
+            ego_radius = math.hypot(self.profile.guard.body.length, self.profile.guard.body.width) / 2.
+            if math.hypot(x - st.x, y - st.y) > 30. + horizon * math.hypot(vx, vy):
+                continue
+            for t in np.linspace(0., horizon, math.ceil(horizon / .25) + 1):
+                point = (x + vx * t, y + vy * t)
+                station = conflict_path.project(*point)[0]
+                gap = math.dist(point, conflict_path.point_at(station))
+                if gap < ego_radius + object_radius + .6 + min(2., t * .20):
+                    return {"id": obj.id, "reason": "occupied_roundabout_yield_window", "arrival_s": round(float(t), 3),
+                            "gap_m": round(gap, 3), "join_m": round(begin, 3)}
+        return None
+
+    def step(self, msg, st, dt):
+        output = super().step(msg, st, dt)
+        join = next((item for item in self.joins if item[0] - 16. <= st.s <= item[1] + .5), None)
+        if join is None:
+            self.active_join = self.clear_since = None
+            return output
+        if self.active_join != join[0]:
+            self.active_join, self.clear_since = join[0], None
+        conflict = self._yield_conflict(msg, st, join)
+        if conflict is not None:
+            self.clear_since = None
+            self.profile.evidence["last_roundabout_conflict"] = {**conflict, "sim_t": st.sim_t}
+        elif output.note.startswith("Road telemetry age"):
+            self.clear_since = None
+            return output
+        elif self.clear_since is None:
+            self.clear_since = st.sim_t
+        if self.clear_since is not None and st.sim_t - self.clear_since >= .35:
+            return output
+        room = join[0] - st.s - self.profile.guard.body.length / 2. - .45
+        if room > .70 * max(0., st.v) + st.v**2 / 2.4 + 1.5:
+            return output
+        control = VehicleControl(gear=msg.main_vehicle.gear, brake=max(.065, output.vc.brake), steering=output.vc.steering)
+        return TaskOutput(control, note="Yielding before a roundabout connection until the traffic window is clear")
