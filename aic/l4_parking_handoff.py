@@ -55,6 +55,9 @@ class _ConnectedParallelRoad(ParallelRoad):
 
 class _L4ParkingManeuver(SmoothParallelManeuver):
     adjustment_depths = (1.85, 1.60, 1.40, 1.20)
+    # The simulator ended the first 1160-point run with the body 4 cm
+    # outside the local slot margin. Retain more room for tracking error.
+    max_lane_offset_m = .06
 
 
 class L4ParallelHandoff(ParallelPastTask):
