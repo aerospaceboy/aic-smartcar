@@ -1,0 +1,104 @@
+"""Scene 03 follow candidate using observed distance and a stop reserve."""
+from __future__ import annotations
+
+import math
+
+from metacar import GearMode, VehicleControl
+
+from .stop02_service import Stop02Start
+from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
+
+
+class Follow03Tracker:
+    """Conserve the last observed forward position if the lead leaves sensor range."""
+
+    def __init__(self):
+        self.mode = "无前车"
+        self.observed = None
+        self.length = None
+        self.minimum = None
+        self.minimum_unobserved = None
+        self.observed_frames = 0
+        self.unobserved_frames = 0
+
+    def update(self, msg, path, s_self):
+        pose = msg.pose_gnss
+        _, _, heading = path.project(pose.pos_x, pose.pos_y)
+        def ahead(x, y):
+            return (x - pose.pos_x) * math.cos(heading) + (y - pose.pos_y) * math.sin(heading)
+
+        found = find_leader(msg, path, s_self)
+        if found is not None:
+            _, speed, lead = found
+            gap = ahead(lead.pos_x, lead.pos_y)
+            self.observed = lead.pos_x, lead.pos_y
+            self.length = lead.length
+            self.minimum = gap if self.minimum is None else min(gap, self.minimum)
+            self.observed_frames += 1
+            self.mode = "观测"
+            return gap, speed
+        self.unobserved_frames += 1
+        if self.observed is None:
+            self.mode = "无前车"
+            return None
+        gap = ahead(*self.observed)
+        self.minimum_unobserved = gap if self.minimum_unobserved is None else min(gap, self.minimum_unobserved)
+        self.mode = "前车失联，保留最后位置"
+        return gap, 0.
+
+
+class Follow03ServiceTask(FollowTask):
+    title = "03 车辆跟随 · 平顺起步与制动空间"
+
+    def __init__(self, path, goal, sp):
+        super().__init__(path, goal, sp)
+        self.tracker = Follow03Tracker()
+        self.departure = Stop02Start()
+        self.body = None
+
+    def _drive(self, st, dt, target):
+        if self.departure.ready:
+            return super()._drive(st, dt, target)
+        steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+        if target < max(.35, st.v - .08):
+            brake = min(.080, .032 + .045 * max(0., st.v - target))
+            return VehicleControl(gear=GearMode.DRIVE, brake=brake, steering=steering)
+        throttle, brake = self.departure.step(st, self.body, dt)
+        if self.departure.ready:
+            self.ctrl.lon._launched = True
+            self.ctrl.lon.sync_to(st.v)
+            self.ctrl.lon.thr = min(throttle, self.body.throttle)
+        return VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steering)
+
+    def step(self, msg, st, dt):
+        self.body = msg.main_vehicle
+        speed_limit = read_speed_limit(msg)
+        if speed_limit is not None:
+            self.speed_limit = speed_limit
+        target = min(self.ctrl.taper_speed(st.d_goal), self.speed_limit or 60. / 3.6)
+        lead = self.tracker.update(msg, self.path, st.s)
+        if lead is None:
+            target = min(target, 2.4)
+            gap = None
+        else:
+            gap, lead_speed = lead
+            body_spacing = (self.body.length + max(0., self.tracker.length)) / 2. + 1.2
+            distance_to_reserve = gap - max(self.sp.gap_min, body_spacing)
+            available_gap = distance_to_reserve - .45 * max(0., st.v)
+            follow = lead_speed + self.k_gap * (gap - self.sp.gap_target - self.margin)
+            braking_speed = math.sqrt(2. * 1.4 * max(0., available_gap))
+            target = max(0., min(target, follow, braking_speed))
+            if available_gap <= 0. and st.v > .10:
+                steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+                return TaskOutput(self.ctrl.brake_cmd(.18, steering), gap=gap,
+                                  note="前车制动余量不足", speed_limit=self.speed_limit)
+        return TaskOutput(self._drive(st, dt, target), v_target=target, gap=gap,
+                          note=self.tracker.mode, speed_limit=self.speed_limit)
+
+    @property
+    def acceptance(self):
+        return {"follow03_service": {"observed_frames": self.tracker.observed_frames,
+                                     "unobserved_frames": self.tracker.unobserved_frames,
+                                     "minimum_observed_forward_gap_m": self.tracker.minimum,
+                                     "minimum_unobserved_conservative_gap_m": self.tracker.minimum_unobserved,
+                                     "required_center_gap_m": self.sp.gap_min}}

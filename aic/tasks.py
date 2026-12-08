@@ -568,6 +568,10 @@ REGISTRY: dict[str, type[TaskBase]] = {
 
 def build_task(key: str, path: RoutePath, goal: Vector3 | None, sp: P.SceneParams, *, static=None) -> TaskBase:
     """未注册的场景先按直行任务跑（保证全部场景可运行，广度优先拿基础分）。"""
+    if key == "follow-service-03":
+        from .follow03_service import Follow03ServiceTask
+
+        return Follow03ServiceTask(path, goal, sp)
     if key == "stop-service-02":
         from .stop02_service import ServiceStop02Task
 
