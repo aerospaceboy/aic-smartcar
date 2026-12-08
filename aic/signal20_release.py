@@ -5,6 +5,7 @@ import math
 from collections import defaultdict
 
 from .geometry import RoutePath
+from .path_tools import AdaptivePurePursuit
 from .signal19_release import SignalRelease19Task
 from .signal25_exit import overlap_interval
 
@@ -19,10 +20,14 @@ class SignalRelease20Task(SignalRelease19Task):
     def __init__(self, path, goal, sp, *, static, out):
         super().__init__(RoutePath.from_route(static.route), goal, sp, static=static, out=out)
         self.ctrl.lon.v_cruise = min(sp.v_cruise, 3.2)
+        self.steer = AdaptivePurePursuit(k_v=.72, ld_min=2.05, ld_max=4.5, max_steer_rate=1.2)
         self.crosswalk = None
         self.unresolved = set()
         self.first_occupied = self.last_occupied = self.pedestrian_clear = None
         self.closest_pedestrian = None
+
+    def _curve_speed(self, st):
+        return self.tools.speed_for_curvature(st.s, self.limit, .92, 8.)
 
     def frame_state(self, msg, prev):
         st = super().frame_state(msg, prev)
@@ -71,7 +76,10 @@ class SignalRelease20Task(SignalRelease19Task):
                 if self.closest_pedestrian is None or distance < self.closest_pedestrian["center_gap_m"]:
                     self.closest_pedestrian = {"t": st.sim_t, "center_gap_m": distance,
                                                "position": [obj.pos_x, obj.pos_y], "speed_mps": st.v}
-            if in_crosswalk:
+            # A track that was positively observed outside the crossing does
+            # not become a new entrant solely as its last sample ages. The
+            # main stopping corridor still checks aged tracks with inflation.
+            if in_crosswalk and (age <= .001 or obj.id in self.unresolved):
                 self.unresolved.add(obj.id)
                 occupied.append({"kind": obj.type.name, "id": obj.id, "position": [obj.pos_x, obj.pos_y],
                                  "velocity": [track.vx, track.vy]})

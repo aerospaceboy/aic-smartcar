@@ -136,6 +136,9 @@ class SignalRelease19Task(SignalRelease25Task):
     def _additional_crossing_blockers(self, msg, st):
         return []
 
+    def _curve_speed(self, st):
+        return self.tools.speed_for_curvature(st.s, self.limit, 1.35, 6.)
+
     def frame_state(self, msg, prev):
         st = parse_state(msg, self.path, self.goal, prev)
         if not self._site_checked and msg.main_vehicle.length > 0. and msg.main_vehicle.width > 0.:
@@ -289,7 +292,7 @@ class SignalRelease19Task(SignalRelease25Task):
         limit = read_speed_limit(msg)
         if limit is not None:
             self.limit = min(self.limit, limit)
-        speed = self.tools.speed_for_curvature(st.s, self.limit, 1.35, 6.)
+        speed = self._curve_speed(st)
         close_blockers, local_gap = self._clearance(msg, st, speed, reserve_turn=False)
         if local_gap is not None:
             self.minimum_gap = local_gap if self.minimum_gap is None else min(local_gap, self.minimum_gap)
