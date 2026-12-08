@@ -1,0 +1,797 @@
+{
+  "revision": "15865c08246626817fcebe622d60a6fa03730b70",
+  "profiles_sha256": "d96fb01c687a448fb70578b129357b36c1b0e0403697f8c1aa16ed924e7a201a",
+  "rounds": [
+    {
+      "round": 1,
+      "total": 4070.0,
+      "checkpoint": "logs/basic-unified/15865c082466/round-1/checkpoint.json",
+      "checkpoint_sha256": "747292d7d3b9e729a2cbe5c81736b153afa3243d159b56f7e41467df9e1db4ec",
+      "scenes": [
+        {
+          "id": "01",
+          "scene": "straight",
+          "name": "车辆直行",
+          "score": 110.0,
+          "score_source": "player_log",
+          "run": "logs/basic-unified/15865c082466/round-1/01/20261208-134905-974858/runs/134907_straight_r1",
+          "time_s": 23.036,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 6,
+          "scene_manifest": {
+            "tree_sha256": "59e5d4b22ba13f88b8e4736819b88e2990babb57a51bddca8b5efa7384d64c24",
+            "files": 230,
+            "installed_bytes": 388627646
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "519266e44ef09263968085b3e5732f30bcef6da89a005789b0096323df6a2afa",
+            "frames.csv": "bd799757fd31530793b5fb96a78449b5d110b8f3afb8e9cc606b9ee583151eb9",
+            "stream_end.json": "6e0bd4ac1c1d2ce81319a53f2742a91662539bc46154649f61fa6d1066dcdcfd",
+            "Player.log": "180db37642d3b0ec8355df1e400aac6646f9dbcf777dda194114303f486673cf",
+            "original-window-1.png": "f92696afa3ee6612b530661538d656879f385899243089bd7f37c338ff73b6ca",
+            "original-window-2.png": "3a48b3517430d374a497dad36ff0053ba12fa720e595b667f87b4eae0f4b82f8",
+            "original-window-3.png": "1271fe63bf48593b6577c83cf617c3a8f784b9e8a4fdb50b81bd63b55c30c7e7"
+          }
+        },
+        {
+          "id": "02",
+          "scene": "stop",
+          "name": "车辆停止",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/02/20261208-134952-997158/runs/134954_stop_r1",
+          "time_s": 23.488,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 7,
+          "scene_manifest": {
+            "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+            "files": 230,
+            "installed_bytes": 391926654
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "5989555e5dafa2d09d059539b98530abe01a42ea1ae59208773ffd84d0dd8e86",
+            "frames.csv": "105ac8013b63f20a20289e9886eff853fbe7011c631d5a765156d3a4a0962577",
+            "stream_end.json": "16e24806d49a88dfb85013872c025918d8e7fdce621a126bfceda4b883286906",
+            "Player.log": "3131d5a94b80d1ae15e295999c7f618d7c45cd2c82e729b5a9322f70bd55e709",
+            "original-window-1.png": "7cc8fce89bc36fd06be7a0157bca23b017d8c1a4a794873e696015e851bcc9a7",
+            "original-window-2.png": "2a15a67ceccb57b290fa765b67b7488a9c786bfb32d300dbad80902052b2dfbf",
+            "original-window-3.png": "967781bcdaeb64d5c7102b5add6dd66f9b804e7712713f297b9d4bcd5dcdbfe7"
+          }
+        },
+        {
+          "id": "03",
+          "scene": "follow",
+          "name": "车辆跟随",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/03/20261208-135049-490411/runs/135051_follow_r1",
+          "time_s": 21.176,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+            "files": 230,
+            "installed_bytes": 407054289
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "144ef388a2c0c8d017070cff1a2293b3ee9b54eba74cf5f05d96a50d21b32450",
+            "frames.csv": "bf2b2821eed2530163614300b1a364086d85e197c3639fb519e98833f8cfccef",
+            "stream_end.json": "1c4e7067c038df0a81676a66e5fa9df97ea903b8f4109ee8fd086591f4ce2c77",
+            "Player.log": "51d1f78b509301e3174c0bc92b132e23d13a7fa67977d9d931421469d239d9f6",
+            "original-window-1.png": "7890afc45dc3d34d3f6d462abc858da9d81dd2db8d57db30136c54225d9b8618",
+            "original-window-2.png": "222d6dfadc106a49adde357b69837d33a85ed03a0cc0c82bd60873651bcff3e5",
+            "original-window-3.png": "bb4f5bbe74ed608d4f24d93f2f97c51ff8caf47be57799f27a216a053195cc11"
+          }
+        },
+        {
+          "id": "04",
+          "scene": "emergencystop",
+          "name": "车辆紧急停止",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/04/20261208-135142-179050/runs/135143_emergencystop_r1",
+          "time_s": 22.504,
+          "diff_accel_excess_frames": 4,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "e8e33d04cc2d6a953c1f53f7f17d3fb6273604f975128603c9619e1011cd65db",
+            "files": 230,
+            "installed_bytes": 391927946
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "f2b770b04bf4e9fb35f0a28fc520c1ee741384c2a2909e9a0cab01b98370b3b3",
+            "frames.csv": "67e18b8748379d38fba28df5698b5aa416ec95f3baeb7c3dec9f5eb815e5eb62",
+            "stream_end.json": "52a5c8972b7cf7a387ad02d4b4ac1491479a0218c24d52be713b70522a5476c3",
+            "Player.log": "82fdc8b0dd9564277c4d84b9f1d621182249bdf3a753d809e89f2dfa4324bc9b",
+            "original-window-1.png": "b1ccf7846a4ad826d14e6eb29ac6f77225f14f2f922d3adfc3fb13008ff8c427",
+            "original-window-2.png": "1a9f45a824266968fbcb8a0778fafce6ac8825b0a03c3909fd0b1fa33f926eb0",
+            "original-window-3.png": "a99967997b7546f794e98d1ec0dc0720243ea31175bad154bdc9a168ea774bf7"
+          }
+        },
+        {
+          "id": "05",
+          "scene": "rightangleturn",
+          "name": "直角转弯",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/05/20261208-135235-376179/runs/135236_rightangleturn_r1",
+          "time_s": 22.286,
+          "diff_accel_excess_frames": 5,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "d37bb458f12b7d434a04b312a010f2e9e3e32af96eead9fd7c673e3a148dbcf6",
+            "files": 230,
+            "installed_bytes": 410492445
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "be12b5ab205bebafe56473951372437d9f405a9cdaf7fa96085d93fdfc46aa75",
+            "frames.csv": "e0d556604146ce9d1fc572facafb58864553e8d5cd669e2a9118537b9657e8a6",
+            "stream_end.json": "c4d9e548c34b4ecd462f26dca735dd4f4904140b8a7f15685495df47844d1c43",
+            "Player.log": "5429f056247aa0e5b7333fa69cd0dc34f5b2b6df28f19ccabbbc60166f5e77d0",
+            "original-window-1.png": "94a626bd4a35c37aa60f45127e133294c4782b4281f63998125a8b1da1d0a102",
+            "original-window-2.png": "17d99546ff63b52ec34c5cb462140eea5d5f3ddcfcb183e145fb4c7da3f890dc",
+            "original-window-3.png": "9734c989ec26cf6ff8ec860ead1c10b249acf537068431c95ffd040666f9f8df"
+          }
+        },
+        {
+          "id": "06",
+          "scene": "uxingwan",
+          "name": "U型弯",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/06/20261208-132920-971240/runs/132922_uxingwan_r1",
+          "time_s": 40.789,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "5724aa87f6366e023f3edb8dd504fc712f26ba238d8d33607b30117282d3ffba",
+            "files": 230,
+            "installed_bytes": 410496846
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "52b7b531eb64fb3ee8bb8c57c772e6592f3e1d1a4e2fa8af31f9a68c860b874c",
+            "frames.csv": "26f94c7a843c18612e69b56e4766479726cbdd89d0891875a0d04d5184e90054",
+            "stream_end.json": "5757f06e0c953f88907b09262271567077219988d4ded90aa7bc374f1b5e720d",
+            "Player.log": "85c25666005818ac36b6051acfe2f07c1b6243cbd837dc79d85de1504665f605",
+            "original-window-1.png": "39d8d9cfcf6cbbf70adb61d44dfe8a48d6bab231a3840395e58a88db42891e84",
+            "original-window-2.png": "b73ed84a843bafa3a2915177e38ffeed1628e800aafa32e99822220c465ee6e3",
+            "original-window-3.png": "34e41a86175d7a7aac0679676db282c685f2b5db5ab6153f99e514222b4eea36"
+          }
+        },
+        {
+          "id": "07",
+          "scene": "lianxuzhuanwan",
+          "name": "连续转弯",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/07/20261208-135328-228675/runs/135330_lianxuzhuanwan_r1",
+          "time_s": 48.301,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "4b5f928c7939aae9d365ebf526aef775ecb800ef911bd322e1811f1569a88ceb",
+            "files": 230,
+            "installed_bytes": 410495441
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "b3e3d5f0c87db2dc9cb0a7dbd8cf6f142017c1309268baaa73cfdeec21281ddf",
+            "frames.csv": "bf5f98cf7085b6e88570a442ccecceff0f072254d4f390bf9cdcd11f94ef40a1",
+            "stream_end.json": "af20394e498132cb47c0aeb478c2bd0024009d919563918465f4826e8766f475",
+            "Player.log": "5582110eb8de4cb9934a3349d68e275d433a57bf9c015119e1e82e594f87ff42",
+            "original-window-1.png": "1b2b1432249c5e2e1bb6ab3c4b4f40d05d498761f57b919579b45441443cae30",
+            "original-window-2.png": "0f9d41c81d4f3a37c116ff5c727420a257368866d177f196ceddf670e1f72878",
+            "original-window-3.png": "804d91b57925dc72d81375f49bbaa061b7abb9abb00494a91b6f02fd600270a3"
+          }
+        },
+        {
+          "id": "08",
+          "scene": "huanxingzhuanwan",
+          "name": "环形转弯",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/08/20261208-134346-999921/runs/134348_huanxingzhuanwan_r1",
+          "time_s": 80.354,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "5b9dc3c63f7d2b610595799defbdfd35a5f931a2b1a6face21c7f4647225cb84",
+            "files": 230,
+            "installed_bytes": 410508328
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "871005362ee1b2680977ec85ff0d93737e88250b90232cadde636992fe367505",
+            "frames.csv": "fc206a388f20519487032763e14157d017f1f8241668ca4e9ff1d0411b003cfa",
+            "stream_end.json": "968cb6f0e747caf40bdcb7a2f8f633dc84e091b01a891f16570a86589ad9729a",
+            "Player.log": "01d11511a8938aeaca1a0d3d7dc566161da8be72f29d6bd0346add6620c3e2c4",
+            "original-window-1.png": "79ffa5b157b1b9aad07595c7cf832806e09b4b2dff09b09eb46e030688490b50",
+            "original-window-2.png": "99d78b8c23d216bc34f03c2e8af15a8b734e513f35e42c06fef53748e8da0c5e",
+            "original-window-3.png": "b54553a1ef5cfd79cc9e3d688b054b9f36dd315fa59555f51fe8a7a145d2ed3d"
+          }
+        },
+        {
+          "id": "09",
+          "scene": "xiansuxingshi",
+          "name": "限速行驶",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/09/20261208-135450-122168/runs/135451_xiansuxingshi_r1",
+          "time_s": 32.238,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "aeae27825b62a4fbb9c154e6e2dd195e2594a4d900580b2ceb36cf9fc8b02df1",
+            "files": 230,
+            "installed_bytes": 432364591
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "1b71034b30e4ff3f00c9afb3c2fee8dd5655628514bfb269439807cea7313825",
+            "frames.csv": "4682b46f129031e5ac547c60c5bc6713280638803fd0e500a20554cf51e0320d",
+            "stream_end.json": "757f8bd538e34f9d8fac7615df5368f600b8c829e1ab5b90aba491a88039b6b9",
+            "Player.log": "45c7dfb6106fc04f2112ceaa6c155a200fa0e8e892e4c4d095688402ab64af79",
+            "original-window-1.png": "c902ab847b146fc524c416a19684d5da89c3fcb4c161fe040f36ca339c29e085",
+            "original-window-2.png": "38f787a2bc3d6c5a4ed158b5e4f718ad353137aac4265b54cd5044e6663979e6",
+            "original-window-3.png": "9e95a251a1c1e872a16d63e7ec55ee0a2e070b7dd2a419af8eed40c8ae6397e2"
+          }
+        },
+        {
+          "id": "10",
+          "scene": "zadaoxingshi",
+          "name": "匝道行驶",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/10/20261208-135551-303003/runs/135552_zadaoxingshi_r1",
+          "time_s": 78.61,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "1489dec47f309ca65905662ef90ef37c6ba4f4e6e8a9cda84d2fb762dff80f65",
+            "files": 230,
+            "installed_bytes": 403946126
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "171d06ce130fe7b9c7254cc1efd31e5cdb231e459bb497343f40fa6537f523fc",
+            "frames.csv": "9548df22620998276bf49f651aad7793a7cd2ef29cb35cdd8ad9991e0df56571",
+            "stream_end.json": "2221115cdb7df250e4c43780d1c6254cdf5bf1462aa8aec59cbb788e8f1cba5e",
+            "Player.log": "f5fe35f340ae42e28beb4df6e7b431d2ee6633638927f57552ee93aac470a77f",
+            "original-window-1.png": "4f214cef18ae9f6cfc45e0e8a015ba8201fcc542168ac8946fd2f6a25dac15d5",
+            "original-window-2.png": "4a97bcaa962a11b0e0110418909b1ad88f14df4cfe2feb0478260de48840572f",
+            "original-window-3.png": "d6925ea78b46e68786ec962387d8aba8e374137d6503b7e98d61c65931612860"
+          }
+        },
+        {
+          "id": "11",
+          "scene": "cheliangbiandao",
+          "name": "车辆变道",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/11/20261208-135740-459805/runs/135742_cheliangbiandao_r1",
+          "time_s": 18.308,
+          "diff_accel_excess_frames": 1,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 7,
+          "scene_manifest": {
+            "tree_sha256": "7f33e1aaa400a7a58444dc8ca584b6da4c512d15336734f978d93cd73ffeb65a",
+            "files": 230,
+            "installed_bytes": 403755097
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "b9c7d585100399bef1bfd9b4f0efd12a2c25fc523d86fd5568f3ae0d4a274243",
+            "frames.csv": "a58dfc3451f3de5f897c0ee91132379833b639f201358c64f28a97cf17b61149",
+            "stream_end.json": "e1398a13d7d84cb7915fac49085d3496a493e45a791f12d29417e737d5db8416",
+            "Player.log": "952a952929ba4ccf17d66ba42e24950bce05a5b5da311b6a678d798860410489",
+            "original-window-1.png": "1db68c90cc824036127b590a552402549ae3255064d8d45e499825d87f99945d",
+            "original-window-2.png": "fc0b73bdeebedf42cb97ccc99aeb358178d1c528c3a02d6a6336f995318514cc",
+            "original-window-3.png": "9d0e4e71ae4fb5908c85cfeabf31997905807bbe90bf75d69788b0db878c81a2"
+          }
+        },
+        {
+          "id": "12",
+          "scene": "fulushirushichu",
+          "name": "辅路驶入驶出",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/12/20261208-135830-141768/runs/135831_fulushirushichu_r1",
+          "time_s": 105.263,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 6,
+          "scene_manifest": {
+            "tree_sha256": "45301e8542ebd936dbe5d42cca6002c096edafdb5a2fd342eecdf8688b2185d8",
+            "files": 230,
+            "installed_bytes": 405874359
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "f37ebb4aa47640a72089889a3a5370d147798f1401c729085419ecba9d56c370",
+            "frames.csv": "a583d12c180c3b7ba5d6a3325b192704e781a71c8d9ac6eedbbd0a3df2871fb2",
+            "stream_end.json": "56c100e08414694ca4adb516ca9dff9aabb12cd05b9ffd16779074a48e73e45f",
+            "Player.log": "c5280321df46dc6d4c8ba15b306072adc59258da19e3c3f9f7f77ba78c480893",
+            "original-window-1.png": "117ccb307da883b4c329ed3f9b3a344f7b1481e85ea581d120fca45c0742698f",
+            "original-window-2.png": "38839202ff8b724a810994270cbcfbdf29779ebc0d81035788bab4bae75b5850",
+            "original-window-3.png": "841ecd70d3921e2286a28ddc53907a361bdd3335d1398e072985cdef79c7e213"
+          }
+        },
+        {
+          "id": "13",
+          "scene": "huandaoshirushichu",
+          "name": "环岛驶入驶出",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/13/20261208-140046-653318/runs/140048_huandaoshirushichu_r1",
+          "time_s": 131.386,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 3,
+          "scene_manifest": {
+            "tree_sha256": "0529e1ad62a5e4f6c82c9daa4731fe1876022a1ed6450deded59e8270a9c24dc",
+            "files": 230,
+            "installed_bytes": 393643139
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "a4d9efd8f5c3ce9f96bb545a8413b9dd70d65f6a14d848994d03de171b69d8ff",
+            "frames.csv": "a7e2d94d3420c37ef0e13224b8a97e14bd3d98a8f9a1affb7213e189f4a92326",
+            "stream_end.json": "996619c285b7aac5dc7973afc6e0ed57e58d820b3ba40aaefdf6562d6e9c7ff2",
+            "Player.log": "2588de7e3187cebdd2711df0257abfca7ced61d2ad733f9dc6361e26037b0b17",
+            "original-window-1.png": "7d4b425f8acd47033cb52c0b04e21dacfb09e8f421d02c55aa775fe3c6b6130f",
+            "original-window-2.png": "4a2ecb66c612abff7e42427977ea06d082b6aefcabdaa07b35bba521569eea92",
+            "original-window-3.png": "c8a961df95a19eca4e7f5c56419163418ee6f54ed9f118927020a339ab03ac16"
+          }
+        },
+        {
+          "id": "14",
+          "scene": "zuocechedaochaoche",
+          "name": "左侧车道超车",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/14/20261208-140336-111166/runs/140337_zuocechedaochaoche_r1",
+          "time_s": 12.829,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "4080b68741d8027fcf263a717e9de3615fb22f086509c876cff456132639ce59",
+            "files": 230,
+            "installed_bytes": 391927881
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "7bd3f691b326d66e69f46058931d13b599003b4580fedb733c7d0bfa887f2f91",
+            "frames.csv": "72e24be74f774dcb192cb5031703a563f61d39448ede6a68352b0bc6c2a25ca3",
+            "stream_end.json": "17610b04fc49a6e50fe7c1b185adfce4b4d5364a7d0662210ae0f4240ed74e32",
+            "Player.log": "0efd478a684ff918add8914c10308a0ebe5e477bd8e0bd9dac9f7a43a09ae7ff",
+            "original-window-1.png": "cd85c010307539836f1dbf72b02a32347fbbcd8e3b422fd5a415f17ebf9330e4",
+            "original-window-2.png": "bc877a993eb216471bbe383b22c82e1571b303b45d31eccbe31047f0d8f23606",
+            "original-window-3.png": "f6e6378ea0e733503d7bef81f691bc020b6bce16c07ee858162a528e2750e2eb"
+          }
+        },
+        {
+          "id": "15",
+          "scene": "fuzalukuangchaoche",
+          "name": "复杂路况超车",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/15/20261208-140422-710175/runs/140424_fuzalukuangchaoche_r1",
+          "time_s": 24.293,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 3,
+          "scene_manifest": {
+            "tree_sha256": "5a37108934e99c3540e815ec430e8ba3937221b968eadf4b821bb2a69689090b",
+            "files": 230,
+            "installed_bytes": 392489900
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "846f9ab5c6c828678ec2d56fe4c65462ae36d8404276f69f1c3a111c682b2c31",
+            "frames.csv": "ae603fc34cbc35ab4a1b8c156281a127081bcff8ece94a5c8f77861aebbdc7ba",
+            "stream_end.json": "da550effe5eed79f2b9769e33651aa03d7a6a10ebc35c1e1ab9e82279ea3afce",
+            "Player.log": "e7a37902f5140ce61e35f222bf036143542fb63bbf348888e49df48e94bd4c12",
+            "original-window-1.png": "1e36bff8992cbd885db4e5213b383cb82f903665563fc7fe1c922be69de643ec",
+            "original-window-2.png": "5a909e0712fe69e17b9d772890211e6609460f92a3d30fc1c47c99ca4cae1908",
+            "original-window-3.png": "715ab511aaf349757464633c3249cfb2d087b4055c52e60be711bfe0e77cb802"
+          }
+        },
+        {
+          "id": "16",
+          "scene": "shangxiapotingche",
+          "name": "上下坡驻车",
+          "score": 210.0,
+          "score_source": "player_log",
+          "run": "logs/basic-unified/15865c082466/round-1/16/20261208-140520-679326/runs/140522_shangxiapotingche_r1",
+          "time_s": 42.077,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 6,
+          "scene_manifest": {
+            "tree_sha256": "54838970170eb02bdc6466c793cf78b45ef4aa10721e673edfe93499a5c5cee5",
+            "files": 230,
+            "installed_bytes": 406810088
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "14c0dba846d26494b57f44b8bf00c0bdaa2a16d26871286543f9362964238668",
+            "frames.csv": "f965cbba6f90485d480443b6770ad7fc19f9d5f14aa1bddb2d632e01f4022140",
+            "stream_end.json": "11e4d34da7170f76579ba85a6c70bea1dc55567f9a2a0630d416e73c5d7452d6",
+            "Player.log": "0947a7803a1376dfd9ad833a2e8582a1069be98be0f48cd5e03b40dbee40e5b8",
+            "original-window-1.png": "67265a4bc2bfba1061a14e4d65a2c8d8f6cf9d9ca495b9d24f96cc87d38b7a28",
+            "original-window-2.png": "2eedb2afbcc9bce62219dfc8e34564a65ff7ce1e645e248d51e143ca09493f68",
+            "original-window-3.png": "75dfd99de1062b2863f8542be1d65d957dcb8424e2b466529175930121d1097c"
+          }
+        },
+        {
+          "id": "17",
+          "scene": "dingzilukoutongxing",
+          "name": "丁字路口通行",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/17/20261208-140629-176010/runs/140630_dingzilukoutongxing_r1",
+          "time_s": 22.609,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "477e2b2f3e7a44595cfd310ece77c1aa6345fd8234d05ea3a96104d371b12edb",
+            "files": 230,
+            "installed_bytes": 414142908
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "a16540c21d6f9c74fc8ef1d74e35f3121fa89e00cc20590a2960f4174bd8d707",
+            "frames.csv": "2a29ca9a81232ffef3a11e6d84de77afda098bbdd1252d495e65d8f02f2a3b0b",
+            "stream_end.json": "525917384fbe35c9a2423deb3446877381aeb7807f3d3607977686dea14df454",
+            "Player.log": "8f9a5575caad2a886fbddf4a25f2673f2ff8137a42340c99d010cb3d6b972294",
+            "original-window-1.png": "1fc10ddc1cceb673ccf2ba9ec8cea7c243e627883889f34e80684e9d9c8f2fbe",
+            "original-window-2.png": "19a30b24071be611b2ea982be548da98bce87f7260d245d2c5eba14e3ea9c32b",
+            "original-window-3.png": "ddbde1e5b568152026f412231782c583472cee5f6efa3469351e94d6b36a932c"
+          }
+        },
+        {
+          "id": "18",
+          "scene": "shizilukoutongxing",
+          "name": "十字路口通行",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/18/20261208-141908-725705/runs/141910_shizilukoutongxing_r1",
+          "time_s": 53.805,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 6,
+          "scene_manifest": {
+            "tree_sha256": "fed156d264d58a76d2998cd407eea7fe863d461d5fd798d60e63e26307e81d29",
+            "files": 230,
+            "installed_bytes": 430331548
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "d0705ce63a2028c42c5d88e5fafdecead682a05c2ce7ba5c5b83274c08e37bc0",
+            "frames.csv": "03865868b7acf34df7182bacc465da99476ab8d310512dbfe8e30cbe1657e720",
+            "stream_end.json": "41026f0274bef68f32d4eab8c04f89743689e89ce2ee18ee0c071105f46ee7c9",
+            "Player.log": "0bd83208854b2c8ee67f7897828f3b120091f5cba6de6e131b8f257bb393b763",
+            "original-window-1.png": "494401cb524c859d6bcaeced002e2930c6376daaff46aba465595f7dbd533bea",
+            "original-window-2.png": "d2437a600b4d266e74329f6c48adc475a9f5975dd1ec5c087d499f90c8e07d0f",
+            "original-window-3.png": "d7739645341fd84783686940e4c84cda23880acbdfeea2d8f06391bad7af7dad"
+          }
+        },
+        {
+          "id": "19",
+          "scene": "wubaohuzuozhuan",
+          "name": "无保护左转",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/19/20261208-142159-433614/runs/142201_wubaohuzuozhuan_r1",
+          "time_s": 43.555,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 7,
+          "scene_manifest": {
+            "tree_sha256": "d7c61ca33cc9c0798c545599294392996f40c61d2c1e1b57b23be152d843747f",
+            "files": 230,
+            "installed_bytes": 430410018
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "e0b757ded65f49210d49ac70c8206f2147bdd22b3d60029f27d3c9e07c02988f",
+            "frames.csv": "71da4eae3f588e4aba7fad799f810f3f8371cf8e420460b4a59801d09702f3cc",
+            "stream_end.json": "55c496b1f9445eae90c82d01d4fcf177ed1aef7a73edcbe5170c1e0b57658d20",
+            "Player.log": "3513a0c7fa65ae0658f0eb85b0c78cff07333c9f543d5977a181757b282b1c6f",
+            "original-window-1.png": "b3f45d7f8a69bbf10428388ae91b539872a18603780d7b4660de3e7734c676a1",
+            "original-window-2.png": "351e7942128e0fcb6f36530e00c33a4f04d3dd950d8c5341a6609a460e7c6796",
+            "original-window-3.png": "274da1cf2de8bd88b2d21cee0888de50ec49d92b455104165af88298b88c1939"
+          }
+        },
+        {
+          "id": "20",
+          "scene": "youxingrenyouzhuan",
+          "name": "有行人右转",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/20/20261208-142506-246949/runs/142508_youxingrenyouzhuan_r1",
+          "time_s": 25.507,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "56d10c73876803223c299587ae590d143b8e4a62d37825313fd685feadd34fb7",
+            "files": 230,
+            "installed_bytes": 525432091
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "2a82649a0c76679fdec42f711313891c192b064f9c924df38af5be78df624a9a",
+            "frames.csv": "e47fd295fb4a1993d69267bf2ed4b3d5ca3ca7eb3a1860ab8112c85844b4903f",
+            "stream_end.json": "0d09a9b740978537dfea1ea8cfad8df9d031dc6e4cae332c9a1c1a9d784280dd",
+            "Player.log": "7dbcbc59973cba56447873bb683996d0d24bee2a42c61d8ddbbb4014debda86d",
+            "original-window-1.png": "fb2c78aa0e1cb44dceb56af869b829b57f67c0c1e20bee64f3083c6f9b8eef20",
+            "original-window-2.png": "be2401076fb3c1f6a3fcf24239978986c153e0b427c4dd365ba5999912378070",
+            "original-window-3.png": "cdeee6f9845feafe781ee813209cf7269235c3d100abc92b84607abccfad0118"
+          }
+        },
+        {
+          "id": "21",
+          "scene": "chunzhichedaoboche",
+          "name": "垂直车道泊车",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/21/20261208-140726-637309/runs/140728_chunzhichedaoboche_r1",
+          "time_s": 84.689,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "9cd5d2588edfc8c8276a9f1505c2268e7bd53f7a9997235e79d6372e7dc8af0f",
+            "files": 230,
+            "installed_bytes": 407541848
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "01667b691a5d26a5f272bcfbb046f97c3e081f62d06f9b74026d5d76cde61ca6",
+            "frames.csv": "c6ec1cdec4b5462bedb94c376271d1db3af5bf1a12cb015182aa39c68f7d2d8a",
+            "stream_end.json": "57c9634bcf05514b1ce0669a2bf0c512dba486fb9d4c496d9239bbd0deb92955",
+            "Player.log": "5bb52122c656966a5b0a80a0b4a32ccb21a8b6411098f6090884387032a97ba8",
+            "original-window-1.png": "e2ad5249aeb81e535fb1e8da7d2190ca6fcdf08ccf35c05043e6cbde5250752a",
+            "original-window-2.png": "8db42ac4f5be01825ae6865c4e9d2dd67e588cf62ae3a67679cc3f5e6f60c4ba",
+            "original-window-3.png": "5d912e19a74e66d9ffbb947a5f8f1f51d6fb3bc6a57dd20b9304b109b1e8916d"
+          }
+        },
+        {
+          "id": "22",
+          "scene": "pingxingchedaoboche",
+          "name": "平行车道泊车",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/22/20261208-140925-003695/runs/140926_pingxingchedaoboche_r1",
+          "time_s": 118.31,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "274fdef6e00fdd177fd345e4d75b3404f9fe4edbee5cf5a061026530022fb783",
+            "files": 230,
+            "installed_bytes": 407531220
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "e0c3480510aabbb3821a5fbc3ab581f708842239f7befaee586264cf89e97450",
+            "frames.csv": "ba22949fe58c4400473421063ee24b91a88a5fd61b4b9b5761c49a39ab2dd279",
+            "stream_end.json": "532cb26ee3aac19a5435900519d3cbd802927317f3546ea4e3b50644fb15a7c1",
+            "Player.log": "4f4c6f9a5cfa1e32a278792e3173c653c2d1a6998724802ae0f899a0d84a20a0",
+            "original-window-1.png": "fe87ed382f95f5f0dfaac7df1db521ba8af4112513de59eee54dd37bb026e197",
+            "original-window-2.png": "80201171dae569db6f594ef33bfb2358365ff2574c408a30405a047b6942661b",
+            "original-window-3.png": "8af8cae58e728f3446be7d3157f1af013a17e6c97ea8e7cd52c29ecc51d8d8de"
+          }
+        },
+        {
+          "id": "23",
+          "scene": "yixingchedaoboche",
+          "name": "异形车道泊车",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/23/20261208-141158-340366/runs/141200_yixingchedaoboche_r1",
+          "time_s": 47.151,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 6,
+          "scene_manifest": {
+            "tree_sha256": "1f4beab78f8a272bccd79d464cd487580c5893d931e082d132416b18dc89e463",
+            "files": 230,
+            "installed_bytes": 407531212
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "d3b221a369696d038c6fcfa33452f5b05d8bffc40f37b9aa9fe97335e7ba8b33",
+            "frames.csv": "a6507ff3dd9a1c5e23453ce4d6ae6f9b0a475c998aa30f8afcd43326cee7662b",
+            "stream_end.json": "39f62907ac3fb3a8fdd2358e4dea55e8de85b852814046cab4a1d6fb4fb349d4",
+            "Player.log": "7cfce3c66cefa642b71d9ef1aa78413d1bc5739eaac4af2afc3f969164607692",
+            "original-window-1.png": "7eea99df0bd498ba9f367f6e87a04491f9010e6c01b071fd27470528abd1aac3",
+            "original-window-2.png": "b0ca924fe7e96c589a1720ba6fe57b441a677cdb920f7d58073178a4e188bad0",
+            "original-window-3.png": "215d47fe4873bb0876ef62ddca72a7eff9b2318fc295b9e67698f20ab477c66e"
+          }
+        },
+        {
+          "id": "24",
+          "scene": "xiepoboche",
+          "name": "斜坡泊车",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/24/20261208-134540-846746/runs/134542_xiepoboche_r1",
+          "time_s": 170.688,
+          "diff_accel_excess_frames": 1,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 3,
+          "scene_manifest": {
+            "tree_sha256": "734a47ab3d258a29b79686fe758274ddf96d1814840e8e87734942f37fc7ff33",
+            "files": 230,
+            "installed_bytes": 400175984
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "485250a89c0c491fa385337f90624499ddcc0f60415e93446a5e09bdf91ba22c",
+            "frames.csv": "c9a38087deb05a66071ce3d5100bb02b423d55d31c47962eea6f0a88909d5a72",
+            "stream_end.json": "a9e3d03c559fadabbe199a8df2cd86eff19c2a0247f565f87f4f55b22b2851c4",
+            "Player.log": "79a4feb97b5026d8efd5a4719025e7b6550d5f97a3235d50605fe9f518ed555b",
+            "original-window-1.png": "e55e60f27b49cc2a689e9603f90dc6e40019c2d28d86c9035d19469fad50ed13",
+            "original-window-2.png": "dc643981968b6d11423c9b11c746bd02a39b6cbfbbd87ac746e951da0e91aacb",
+            "original-window-3.png": "518d801944d78cbc4709a3df22e5c352a43995c0858a9e21304d5ae82bd663f8"
+          }
+        },
+        {
+          "id": "25",
+          "scene": "lvdengjinxing",
+          "name": "绿灯禁行",
+          "score": 210.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/25/20261208-141319-370916/runs/141321_lvdengjinxing_r1",
+          "time_s": 47.822,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 5,
+          "scene_manifest": {
+            "tree_sha256": "93b8f6eff5d56bc672238bcc30c21e20e8f5e67fdd155c171b9fbd84c23d079d",
+            "files": 230,
+            "installed_bytes": 545816103
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "eec194daa8e3109d61198176a386549855b70420a2159793703906ade07a40ca",
+            "frames.csv": "cf8b1fd17653b8aeed012ff79854d45a8a40fce8f1cce7a932f6b46f3901f556",
+            "stream_end.json": "a44e1a591dedba8a9e00a2dd7d41e48b6d77d5159e4dcafc9b9223af4dad06fd",
+            "Player.log": "47c90f2a3a46d542a7a1369ccc530179f5bbf738ed0552081741c146e20d7d1b",
+            "original-window-1.png": "a9e49d4baf9b72cd80fcab86318844530e71597f1663109a127ca70b7d8ca50e",
+            "original-window-2.png": "f24b545ee07edcaa451939bc49773741d65b745e9fbb5bb27edf79d9b09bc0d6",
+            "original-window-3.png": "16e0e34de237d5109ee77bec3a35dcc6fa467f2fd457eeb694f7c96500d2327c"
+          }
+        },
+        {
+          "id": "26",
+          "scene": "chelianghuiru",
+          "name": "车辆汇入",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/26/20261208-141441-966897/runs/141443_chelianghuiru_r1",
+          "time_s": 19.467,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 4,
+          "scene_manifest": {
+            "tree_sha256": "11fb0853b30a9b0f281d4cab14e097a35ba537359946fd98eccabae536c1265f",
+            "files": 230,
+            "installed_bytes": 395747102
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "6fb7d37f5de3f254040289d163da01df0de4685965e2a54e1fadbda6a7f77883",
+            "frames.csv": "203d1406709ab6c4c583b0651eafc486ed3cf62db922a8234c6ec4c7af7599f3",
+            "stream_end.json": "682379dee1aa1b571c6d1941751c4238eb373dd9760ae5c9a48c4a96124d07fa",
+            "Player.log": "88042cf74d38c6e1000d97c8b2e06e342de693a9560a02e1a213b9cbd4db9da0",
+            "original-window-1.png": "eca4e047a473aa242209f2330354620b0bb2b6237e1858bfdf2a4a1f287f9a98",
+            "original-window-2.png": "08f3da0bc2a73e6e66fd87ad74383d8fe643339205a38701b3e01d2453ae0ea9",
+            "original-window-3.png": "090ea3c1e8d366eb7034f97a9cbe3882610377745dbed4f1fbe14646ff302c14"
+          }
+        },
+        {
+          "id": "27",
+          "scene": "cheliangqiechu",
+          "name": "车辆切出",
+          "score": 110.0,
+          "score_source": "machine_verified_original_ui",
+          "run": "logs/basic-unified/15865c082466/round-1/27/20261208-141532-883023/runs/141534_cheliangqiechu_r1",
+          "time_s": 37.961,
+          "diff_accel_excess_frames": 0,
+          "forbidden_overlap": {},
+          "participant_overlap": {},
+          "scene_version": 3,
+          "scene_manifest": {
+            "tree_sha256": "cfc42a2ac83283ee48a8566fb85f3fc218638aa25b09ac681e82f74a0a34e9ef",
+            "files": 230,
+            "installed_bytes": 403937471
+          },
+          "source_set_sha256": "443f419b034b4d16a10cf2df2afef344230073c32feae8207ab9cb24d4a7e131",
+          "score_verifier_sha256": "56bdaac6d884b5bcaf352e0a55980408af37c43ca2039f6725e91cb9abd573ec",
+          "evidence_sha256": {
+            "summary.json": "093bf8ca3212a96b177c079e0892edd3b265749e2b7fc062072fe3d1adc877cb",
+            "frames.csv": "0410cd61d0fbd8107fb2e10798a8d8a410f551a6d5d4a0bd592793896a5b8558",
+            "stream_end.json": "0a7d44303873dffa3f1af171672216a25613a909ce4c4cc6383ac9ee8cdfd0af",
+            "Player.log": "aad8bca43dec4f416a3b09ff869b1956ffc6e95d84bbff04cd43e753d5956193",
+            "original-window-1.png": "7649c4aea41280ec895f975e7ce58f0f2c571f54301b665989ced53c2a054271",
+            "original-window-2.png": "df968616466909acc026325717cb78d93c1fd84d8ba892162eaa979945bbd179",
+            "original-window-3.png": "dd428364f62632fb929af6a6b31275739e15239c44ca5858f257b81ca2dbe7f8"
+          }
+        }
+      ]
+    }
+  ]
+}
