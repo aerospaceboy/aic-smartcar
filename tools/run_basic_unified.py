@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
+import msvcrt
 from pathlib import Path
 
 from observe_training_window import supervise
@@ -18,12 +19,15 @@ def arguments():
     parser.add_argument("--launcher-pid", type=int)
     parser.add_argument("--launcher-exe", type=Path)
     parser.add_argument("--survey-merge", action="store_true", help="Archive public merge geometry while parked")
+    parser.add_argument("--recheck-pending", action="store_true", help="Recheck archived results without launching training")
     parser.add_argument("--authorized-training", action="store_true", required=True)
     args = parser.parse_args()
     if (args.launcher_pid is None) != (args.launcher_exe is None):
         parser.error("Supply both official launcher PID and executable")
     if args.survey_merge and (args.scene_id or args.launcher_pid is not None):
         parser.error("The parked merge survey selects its own scene and SDK launcher")
+    if args.recheck_pending and (args.survey_merge or args.launcher_pid is not None):
+        parser.error("An archived score recheck cannot launch a scene")
     return args
 
 
@@ -94,6 +98,34 @@ def main():
         return supervise(args, scene, argv, {}, "basic-unified", runtime, attempt_dir=attempt, survey_seconds=2.0)
     directory = root / "logs" / "basic-unified" / revision[:12] / f"round-{args.round}"
     directory.mkdir(parents=True, exist_ok=True)
+    with (directory / "round.lock").open("a+b") as lock:
+        lock.seek(0)
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        return run_round(args, root, runtime, revision, profiles, profile_path, directory)
+
+
+def recheck_pending(root, directory, revision, profile, record):
+    if not record or "run" not in record:
+        return False
+    previous = record.get("receipt", {})
+    if previous.get("status") not in {"ui_recognition_pending", "recognizer_unavailable", "verifier_error"}:
+        return False
+    run = (root / record["run"]).resolve(strict=True)
+    if not run.is_relative_to(directory / profile["id"]):
+        raise ValueError("Archived result does not belong to this scene and round")
+    summary_path = run / "summary.json"
+    summary = read(summary_path)
+    if (summary["code_revision"] != revision or summary["scene"] != profile["scene"]
+            or (previous.get("summary_sha256") and digest(summary_path) != previous["summary_sha256"])):
+        raise ValueError("Archived result no longer matches its source evidence")
+    old_receipt = run / "auto_score.first_pending.json"
+    if not old_receipt.is_file():
+        write(old_receipt, previous)
+    record["receipt"] = score_folder(run, profile["ceiling"])
+    return True
+
+
+def run_round(args, root, runtime, revision, profiles, profile_path, directory):
     checkpoint = directory / "checkpoint.json"
     binding = {"revision": revision, "profiles_sha256": digest(profile_path), "round": args.round}
     state = read(checkpoint) if checkpoint.is_file() else {**binding, "scenes": {}}
@@ -102,7 +134,16 @@ def main():
     selected = set(args.scene_id or [])
     for profile in profiles:
         sid = profile["id"]
-        if (selected and sid not in selected) or sid in state["scenes"]:
+        if selected and sid not in selected:
+            continue
+        if args.recheck_pending:
+            record = state["scenes"].get(sid)
+            if recheck_pending(root, directory, revision, profile, record):
+                write(checkpoint, state)
+                receipt = record["receipt"]
+                print(sid, receipt.get("status"), receipt.get("score"), record.get("forbidden_overlap"), flush=True)
+            continue
+        if sid in state["scenes"]:
             continue
         if profile["mode"] == "official_desktop" and (args.launcher_pid is None or len(selected) != 1):
             print(f"Scene {sid} requires selecting its official training launch", flush=True)

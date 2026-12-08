@@ -73,6 +73,10 @@ def native_score(text):
     return None, None
 
 
+def native_digits(text):
+    return WINDOWS_DIGITS.fullmatch(unicodedata.normalize("NFKC", text).strip()) if text else None
+
+
 def verify(folder, ceiling, engine=None):
     summary = read(folder/"summary.json")
     finish = summary.get("settlement") or {}
@@ -85,7 +89,7 @@ def verify(folder, ceiling, engine=None):
         "source_set_sha256":hashlib.sha256(json.dumps(fingerprints,sort_keys=True).encode()).hexdigest(),
         "summary_sha256":sha(folder/"summary.json"), "sdk_event":finish.get("sdk_event"),
         "local_break":finish.get("local_break"), "operator_stop":execution.get("stop_reason"),
-        "ceiling":ceiling, "score":None, "source":None,
+        "ceiling":ceiling, "score":None, "source":None, "verifier_sha256":sha(Path(__file__)),
     }
     safety_stop = execution_file.with_name("safety-stop.json")
     if safety_stop.is_file():
@@ -144,6 +148,19 @@ def verify(folder, ceiling, engine=None):
                 numeric_crops.append(dest)
             if numeric_crops:
                 native.update(windows_read(numeric_crops))
+            contrast_crops = []
+            for digits in numeric_crops:
+                if native_digits(native.get(digits.name)):
+                    continue
+                # A bright score glyph survives this fixed grayscale mask. It
+                # suppresses objects behind the translucent settlement panel.
+                gray = cv2.imdecode(np.frombuffer(digits.read_bytes(), np.uint8), cv2.IMREAD_GRAYSCALE)
+                contrast = cv2.threshold(gray, 185, 255, cv2.THRESH_BINARY)[1]
+                dest = digits.with_name("contrast-" + digits.name)
+                dest.write_bytes(cv2.imencode(".png", contrast)[1].tobytes())
+                contrast_crops.append(dest)
+            if contrast_crops:
+                native.update(windows_read(contrast_crops))
     except (ImportError, OSError, subprocess.SubprocessError, ValueError) as exc:
         return dict(receipt,status="recognizer_unavailable", error=f"{type(exc).__name__}: {exc}")
     coherent = set()
@@ -153,13 +170,17 @@ def verify(folder, ceiling, engine=None):
         value, match_kind = native_score(row["windows_ocr_text"])
         alternate = native.get("digits-"+row["file"])
         row["windows_ocr_numeric_text"] = alternate
-        if value is None and alternate and row["end_heading"]:
+        contrast = native.get("contrast-digits-" + row["file"])
+        row["windows_ocr_contrast_text"] = contrast
+        if value is None and row["end_heading"]:
             # Preserve boundaries between numeric OCR tokens. A separate
             # leading digit may be a fragment of the adjacent score label.
-            match = WINDOWS_DIGITS.fullmatch(unicodedata.normalize("NFKC", alternate).strip())
+            match = native_digits(alternate)
+            method = "fixed_numeric_region" if match else "contrast_numeric_region"
+            match = match or native_digits(contrast)
             if match:
                 value = ".".join(match.groups())
-                match_kind = "fixed_numeric_region"
+                match_kind = method
                 if float(value) > ceiling:
                     row["windows_ocr_rejected_numeric_score"] = value
                     value = None
