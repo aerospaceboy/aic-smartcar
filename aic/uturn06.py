@@ -41,7 +41,7 @@ class ProgressiveUTurnDeparture(RingDeparture):
         self.previous_raw = st.a
         self.filtered_accel += (1.0 - math.exp(-dt / 0.095)) * (st.a - self.filtered_accel)
         forecast = st.a + 2.5 * growth
-        if st.a >= 3.6 or (st.a >= 1.70 and forecast >= 4.6):
+        if st.a >= 3.6 or (st.a >= 0.90 and forecast >= 2.6):
             self.pedal = 0.0032
             return 0.0, 0.040 if st.a >= 2.7 else 0.032
         if car.brake >= 0.012:
@@ -53,7 +53,8 @@ class ProgressiveUTurnDeparture(RingDeparture):
             relief = min(0.0042, 0.0021 * (forecast - 1.10))
             self.pedal = min(self.pedal, car.throttle) - relief
         else:
-            rate = max(-0.022, min(0.010, 0.014 * (1.15 - self.filtered_accel)))
+            rise_rate = 0.006 if st.v < 2.10 else 0.010
+            rate = max(-0.022, min(rise_rate, 0.014 * (1.15 - self.filtered_accel)))
             self.pedal += rate * dt
         self.pedal = min(ceiling, max(0.0032, self.pedal))
         return self.pedal, 0.0
