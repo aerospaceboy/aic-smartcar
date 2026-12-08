@@ -32,6 +32,7 @@ class LinkedRoadEnvelope(ForwardEnvelope):
     def __init__(self, static, body, path, state):
         super().__init__(static, body)
         self.connections = []
+        self.link_coverage = []
         roads = {road.id: road for road in static.roads}
         widths = {(road, lane): half for road, lane, half, _, _ in self.lanes}
         stations = np.linspace(0., path.length, math.ceil(path.length / .25) + 1)
@@ -52,20 +53,38 @@ class LinkedRoadEnvelope(ForwardEnvelope):
             overlap = _Path(_slice(path, stations[start - 1], stations[end + 1]))
             bounds = (min(p[0] for p in overlap.pts), max(p[0] for p in overlap.pts),
                       min(p[1] for p in overlap.pts), max(p[1] for p in overlap.pts))
-            self.connections.append((overlap, min(widths[source], widths[target]), bounds, source, target))
+            width = min(widths[source], widths[target])
+            self.connections.append((overlap, width, bounds, source, target))
+            # A turning chassis can reach the end of the gap before it aligns
+            # with the receiving lane. Check the adjacent route samples on
+            # both sides where the same lane and hard-line clearance hold.
+            first, last = start - 1, end + 1
+            while (first > 0 and lanes[first - 1] == source
+                   and stations[start - 1] - stations[first - 1] <= body.length / 2.
+                   and self._clear_lines(poses[first - 1], self.line_car)):
+                first -= 1
+            while (last + 1 < len(lanes) and lanes[last + 1] == target
+                   and stations[last + 1] - stations[end + 1] <= body.length / 2.
+                   and self._clear_lines(poses[last + 1], self.line_car)):
+                last += 1
+            coverage = _Path(_slice(path, stations[first], stations[last]))
+            bounds = (min(p[0] for p in coverage.pts), max(p[0] for p in coverage.pts),
+                      min(p[1] for p in coverage.pts), max(p[1] for p in coverage.pts))
+            split = coverage.project(*overlap.point_at(overlap.length / 2.))[0]
+            self.link_coverage.append((coverage, width, bounds, split, source, target))
 
     def lane_at(self, st, candidates=None):
         lane = super().lane_at(st, candidates)
         if lane is not None:
             return lane
-        for path, width, (x0, x1, y0, y1), source, target in self.connections:
+        for path, width, (x0, x1, y0, y1), split, source, target in self.link_coverage:
             if not (x0 - width <= st.x <= x1 + width and y0 - width <= st.y <= y1 + width):
                 continue
             station, offset, yaw = path.project(st.x, st.y)
             error = _angle_difference(st.yaw, yaw)
             extent = (self.body.width * abs(math.cos(error)) + self.body.length * abs(math.sin(error))) / 2
             if 0. < station < path.length and abs(error) <= math.radians(18) and abs(offset) + extent + LINE_MARGIN_M <= width:
-                return source if station < path.length / 2 else target
+                return source if station < split else target
         return None
 
 
