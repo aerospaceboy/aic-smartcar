@@ -40,6 +40,7 @@ class RightTurnStart(RollingStart):
     def __init__(self):
         super().__init__()
         self.following = False
+        self.damp_until = -math.inf
 
     def step(self, st, car, dt):
         if self.following and car.gear != GearMode.DRIVE:
@@ -51,14 +52,19 @@ class RightTurnStart(RollingStart):
                 self.previous_a = st.a
             return command
         dt = min(.055, dt)
-        if st.a > 2.20 or st.a + max(0., st.a - self.previous_a) > 2.7:
-            self.pedal = max(.004, min(self.pedal, car.throttle) - .025 * dt)
-        elif st.a < 1.35:
-            self.pedal = min(.014, max(.006, self.pedal) + .013 * dt)
+        anticipated = st.a + 2.9 * max(0., st.a - self.previous_a)
         self.previous_a = st.a
         self.ready = st.v >= 2.25
-        if st.a > 3.20 and car.throttle > .004:
-            return 0., .032
+        if anticipated > 2.35 and car.throttle >= .007:
+            self.damp_until = st.sim_t + .10
+        if st.sim_t < self.damp_until:
+            self.pedal = .007
+            return 0., .030 if st.a > .45 else 0.
+        cap = .0117 + .00065 * max(0., st.v - .70)
+        if st.a > 1.75:
+            self.pedal = max(.005, min(self.pedal, car.throttle) - .020 * dt)
+        elif st.a < 1.10:
+            self.pedal = min(cap, max(.006, self.pedal) + .011 * dt)
         return self.pedal, 0.
 
 
