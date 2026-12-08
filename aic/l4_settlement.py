@@ -15,6 +15,7 @@ from .l4_road_profile import L4RoadProfileDrive
 from .l4_skip_policy import decide_skip, Refusal
 from .l4_turn_profile import L4TurnProfile
 from .overtake_task import _project
+from .park21_service import ContinuousForwardDrive
 from .path_tools import project_segment
 from .parking_parallel import ParallelPastTask
 from .parking_plan import VehicleFootprint
@@ -410,7 +411,8 @@ class L4Settlement:
                     return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The public checkpoints do not verify a lane change")
                 if current.name == "车辆变道":
                     lane_change = _LaneChangeTraffic(task.static, guard, start, end, end_lane, sp)
-            controller = ROAD_TASKS[current.name](route, current.end_point, sp)
+            driving = _CutoutTurn if current.name == "车辆切出" else ROAD_TASKS[current.name]
+            controller = driving(route, current.end_point, sp)
         else:
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
         self.active = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time),
@@ -488,6 +490,20 @@ class L4Settlement:
         self.evidence["state"] = "holding_after_controller" if action.done else "executing_element"
         # Only the SDK may end the whole continuous scenario.
         return replace(action, done=False)
+
+
+class _CutoutTurn(TurnTask):
+    """Use measured continuous torque after the stationary L4 handoff."""
+
+    def __init__(self, path, goal, sp):
+        super().__init__(path, goal, sp)
+        self.drive = ContinuousForwardDrive()
+
+    def step(self, msg, st, dt):
+        out = super().step(msg, st, dt)
+        out.v_target = min(out.v_target, 3.6)
+        out.vc.throttle, out.vc.brake = self.drive.step(st, msg.main_vehicle, dt, out.v_target)
+        return out
 
 
 class _LaneChangeTraffic:
@@ -580,7 +596,9 @@ class _ElementDrive:
                     if (conflict["kind"] == "invalid_obstacle_geometry"
                             or (conflict.get("prediction_s") == 0.0 and conflict.get("clearance_m", 0.) < 0.)):
                         return TaskOutput(control, failure="Invalid geometry or measured contact in parking approach"), None
-                    if self.stopped_for_geometry_since is None or abs(st.v) > .06:
+                    stationary = (abs(st.v) <= .10 and car.brake >= .03 and car.throttle <= .002
+                                  and previous_position is not None and math.dist(previous_position, pose) < .015)
+                    if self.stopped_for_geometry_since is None or not stationary:
                         self.stopped_for_geometry_since = st.sim_t
                     elif st.sim_t - self.stopped_for_geometry_since >= 4.:
                         return TaskOutput(control, note="Parked at a persistent parking approach conflict"), Refusal.PARKING_FAILED

@@ -65,7 +65,7 @@ class L4ParallelHandoff(ParallelPastTask):
         self.forward = ContinuousForwardDrive()
         (self.entry_path, self.entry_stop_path, self.entry_lane, self.entry_left,
          self.entry_guard, self.entry_target) = self._build_entry(guard, msg, st, source)
-        self.entry_tools = PathTools(self.entry_path, sp.smooth_window)
+        self.entry_tools = PathTools(self.entry_stop_path, sp.smooth_window)
         self.entry_active = True
         self.maneuver.acceptance["entry_plan"] = {
             "source": source, "approach_lane": self.entry_lane, "length_m": self.entry_path.length,
@@ -120,18 +120,18 @@ class L4ParallelHandoff(ParallelPastTask):
                        for pose in poses for obj in obstacles):
                     continue
                 end = poses[-1]
-                receiving_s = receiving.project(end.x, end.y)[0]
-                tail = min(receiving.length, receiving_s + 3.0)
-                if tail - receiving_s < 2.5:
-                    continue
-                extension = _slice(receiving, receiving_s + .25, tail)
-                if lane_guard.audit_route(RoutePath([candidate.pts[-1], *extension]), st) is not None:
-                    continue
                 try:
                     marking = self._bind_marking((end.x, end.y, end.yaw), guard.body)
                 except ValueError:
                     continue
                 if marking.evidence["road_lane_ids"][0] == [road.id, lane_id]:
+                    receiving_s = marking.path.project(end.x, end.y)[0]
+                    tail = min(marking.path.length, receiving_s + 7.0)
+                    if tail - receiving_s < 6.0:
+                        continue
+                    extension = _slice(marking.path, receiving_s + .25, tail)
+                    if lane_guard.audit_route(RoutePath([candidate.pts[-1], *extension]), st) is not None:
+                        continue
                     stop_path = RoutePath([*candidate.pts, *extension])
                     return candidate, stop_path, (road.id, lane_id), left_signal, lane_guard, receiving
         raise ValueError("没有通过扫掠检查的相邻泊车接近车道")
@@ -145,13 +145,20 @@ class L4ParallelHandoff(ParallelPastTask):
 
     def step(self, msg, st, dt):
         if self.entry_active:
-            s, error, heading = self.entry_path.project(st.x, st.y)
+            s, error, heading = self.entry_stop_path.project(st.x, st.y)
             self.entry_active = (s < self.entry_path.length - .60 or abs(error) > .40
-                                 or abs(_angle_difference(st.yaw, heading)) > math.radians(5))
+                                 or abs(_angle_difference(st.yaw, heading)) > math.radians(8))
             if self.entry_active:
+                if s > self.entry_path.length + 2.8:
+                    self.maneuver.acceptance.setdefault("transfer_alignment_stop", {
+                        "sim_t": st.sim_t, "error_m": error, "heading_error_rad": _angle_difference(st.yaw, heading),
+                    })
+                    control = VehicleControl(gear=GearMode.DRIVE, brake=.08, steering=self.pp2.prev_steer)
+                    return TaskOutput(control, note="Parking transfer could not align within the checked distance",
+                                      failure="Parking transfer alignment unverified" if abs(st.v) < .10 else "")
                 target = min(1.60, .95 + .16 * max(0., self.entry_path.length - s))
                 throttle, brake = self.forward.step(st, msg.main_vehicle, dt, target)
-                steering = self.pp2.steering(self.entry_path, self.entry_tools, s, st.v, st.yaw, dt, st.x, st.y)
+                steering = self.pp2.steering(self.entry_stop_path, self.entry_tools, s, st.v, st.yaw, dt, st.x, st.y)
                 control = VehicleControl(gear=GearMode.DRIVE, throttle=throttle, brake=brake, steering=steering,
                                          left_blinker_on=self.entry_left, right_blinker_on=not self.entry_left)
                 return TaskOutput(control, v_target=target, note="Checked transfer to the parallel parking approach lane")
