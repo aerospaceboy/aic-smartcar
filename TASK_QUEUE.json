@@ -10,11 +10,13 @@
     "verified_machine_best": 1170.0,
     "verified_machine_best_run": "060558_lianxu4_r1",
     "verified_machine_best_tag": "train-l4-1170-060558",
+    "same_revision_confirmations": ["060558_lianxu4_r1", "064051_lianxu4_r1"],
     "previous_machine_best_tags": ["train-l4-1160-054154", "train-l4-1160-044120"],
     "verified_machine_baseline": {"run": "183458_lianxu4_r1", "score": 530.0, "tag": "train-l4-baseline-530-183458"},
     "single_original_observation": {"run": "003552_lianxu4_r1", "score": 540.0},
-    "candidate": "c6a4919",
-    "focus": "复测第3和第9项转向提前量，并核对第6项可用的公开传感器",
+    "candidate": "8f6b655",
+    "next_candidate": "59e39c0",
+    "focus": "验证第3和第9项后轴轨迹，保留第6项失联车保护并补齐同版复验",
     "handoff": "docs/L4_UNATTENDED_PROGRESS.md"
   },
   "tasks": [
