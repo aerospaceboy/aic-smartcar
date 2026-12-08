@@ -180,6 +180,11 @@ class HeadWitness:
                     return im
         return None
 
+    def _phase_contrast(self, delta, samples):
+        top_delta, bottom_delta = delta[1]
+        controls = float(np.max(np.abs(delta[[0, 2]])))
+        return min(top_delta, -bottom_delta) >= max(5., controls + 1.5)
+
     def _compare(self,light,camera_id,t,xs,y,h,value,underside):
         phase = light.straight_state.name
         key = (xs,y,h,light.left_state.name,light.right_state.name)
@@ -191,7 +196,7 @@ class HeadWitness:
         red, green = (np.median([v for _, v in by_phase[k]], axis=0) for k in ('RED', 'GREEN'))
         top_delta, bottom_delta = (red-green)[1]
         controls = float(np.max(np.abs((red-green)[[0, 2]])))
-        if min(top_delta, -bottom_delta) < max(5., controls + 1.5):
+        if not self._phase_contrast(red - green, by_phase):
             return False
         current, other = (green, red) if phase == 'GREEN' else (red, green)
         if np.linalg.norm(value[1]-current[1]) + 2.0 >= np.linalg.norm(value[1]-other[1]):
