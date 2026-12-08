@@ -14,6 +14,7 @@ from .controller import VehicleState
 from .geometry import RoutePath
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope, build_road_profile
+from .park21_service import ContinuousForwardDrive
 from .parking_maneuver import NON_SOLID
 from .params import VEH_LEN, VEH_W
 from .parking_plan import VehicleFootprint
@@ -86,7 +87,8 @@ def prepare_roundabout_profile(task):
     route = RoutePath(_slice(path, max(0., lo - 3.0), hi))
     try:
         route, connectors = _ring_route(task.static, body, route, state)
-        profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=5.3)
+        profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=5.3,
+                                     curved_link_speed=1.15)
     except ValueError as error:
         return str(error)
     profile.evidence["roundabout_connectors"] = connectors
@@ -105,6 +107,7 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
             self.joins.append((begin, end, conflict_path, source, target))
         self.clear_since = None
         self.active_join = None
+        self.connector_drive = None
 
     def _yield_conflict(self, msg, st, join):
         begin, end, conflict_path, _, _ = join
@@ -131,9 +134,10 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
 
     def step(self, msg, st, dt):
         output = super().step(msg, st, dt)
-        join = next((item for item in self.joins if item[0] - 16. <= st.s <= item[1] + .5), None)
+        join = next((item for item in self.joins if item[0] - 16. <= st.s <= item[1] + 5.), None)
         if join is None:
             self.active_join = self.clear_since = None
+            self.connector_drive = None
             return output
         if self.active_join != join[0]:
             self.active_join, self.clear_since = join[0], None
@@ -147,6 +151,14 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
         elif self.clear_since is None:
             self.clear_since = st.sim_t
         if self.clear_since is not None and st.sim_t - self.clear_since >= .35:
+            if .35 <= output.v_target <= 1.55:
+                if self.connector_drive is None:
+                    self.connector_drive = ContinuousForwardDrive()
+                throttle, brake = self.connector_drive.step(st, msg.main_vehicle, dt, output.v_target)
+                output.vc.brake = max(output.vc.brake, brake)
+                output.vc.throttle = throttle if output.vc.brake == 0. else 0.
+            else:
+                self.connector_drive = None
             return output
         room = join[0] - st.s - self.profile.guard.body.length / 2. - .45
         if room > .70 * max(0., st.v) + st.v**2 / 2.4 + 1.5:

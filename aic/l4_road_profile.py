@@ -147,7 +147,7 @@ def _align_tight_link(path, link, state, guard, smooth_window):
     return (path, None) if best is None else best[1:]
 
 
-def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0):
+def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state)
@@ -176,8 +176,10 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
         tight = connection.length < 6.0
         bend = profile.geometry.max_curvature_ahead(begin - 3.0, connection.length + 6.0) > .065
         padding = 4.0 if tight and bend else 1.2 if tight else 0.
-        within = (profile.station >= begin - padding) & (profile.station <= end + padding)
         cap = 1.65 if tight and bend else 2.8 if tight else 4.8
+        if bend and curved_link_speed is not None:
+            padding, cap = 6.0, curved_link_speed
+        within = (profile.station >= begin - padding) & (profile.station <= end + padding)
         profile.speed[within] = np.minimum(profile.speed[within], cap)
     ds = np.diff(profile.cumulative)
     squares = profile.speed**2
