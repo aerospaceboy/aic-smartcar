@@ -46,6 +46,7 @@ class L4DynamicOvertake(DynamicPass15):
         self.group_search_index = 0
         self.first_target = None
         self.sensor_evidence = None
+        self.pose_timing_evidence = []
 
     def _setup(self, st, car):
         graph = self.graph
@@ -185,4 +186,5 @@ class L4DynamicOvertake(DynamicPass15):
         details["published_lane_seam"] = self.published_seam
         details["initial_passing_target"] = self.first_target
         details["sensor_geometry"] = self.sensor_evidence
+        details["sdk_pose_timing"] = self.pose_timing_evidence
         return details
