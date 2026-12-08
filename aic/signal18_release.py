@@ -32,10 +32,18 @@ class Junction18Witness(HeadWitness):
         return bool(np.all(separation >= [1.5, 8.]))
 
 
+class StraightCrossingWitness(Junction18Witness):
+    def _lamp_centers(self, centers):
+        # A dark housing is only a few pixels wide. Allow one pixel of
+        # horizontal registration error, using the same shift for all three
+        # heads and separate red/green sample histories for each alignment.
+        return (centers, tuple(x + 1 for x in centers), tuple(x - 1 for x in centers))
+
+
 class SignalRelease18Task(SignalRelease25Task):
     scene_number = "18"
     title = "18 十字路口通行 · 灯态确认与出口净空"
-    witness_type = Junction18Witness
+    witness_type = StraightCrossingWitness
     front_stop_buffer_m = 1.0
 
     def __init__(self, *args, **kwargs):

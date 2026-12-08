@@ -104,6 +104,9 @@ class HeadWitness:
         self.stationary_since = None
         self.references = {}
 
+    def _lamp_centers(self, centers):
+        return (centers,)
+
     def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
         if light is None:
             return None
@@ -175,9 +178,15 @@ class HeadWitness:
                     continue
                 self.last_assembly = st.sim_t
                 tile = max(1,round(h/5))
-                value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)] for x in xs])
-                if self._compare(light,cam.id,st.sim_t,xs,y,h,value,underside):
-                    return im
+                for centers in self._lamp_centers(xs):
+                    if min(centers) < 1 or max(centers) >= gray.shape[1] - 1:
+                        continue
+                    value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)]
+                                      for x in centers])
+                    if self._compare(light, cam.id, st.sim_t, centers, y, h, value, underside, assembly=xs):
+                        if centers != xs:
+                            self.proof["assembly_centers_px"] = xs
+                        return im
         return None
 
     def _phase_contrast(self, delta, samples):
@@ -185,9 +194,9 @@ class HeadWitness:
         controls = float(np.max(np.abs(delta[[0, 2]])))
         return min(top_delta, -bottom_delta) >= max(5., controls + 1.5)
 
-    def _compare(self,light,camera_id,t,xs,y,h,value,underside):
+    def _compare(self, light, camera_id, t, xs, y, h, value, underside, *, assembly):
         phase = light.straight_state.name
-        key = (xs,y,h,light.left_state.name,light.right_state.name)
+        key = (assembly, xs, y, h, light.left_state.name, light.right_state.name)
         by_phase = self.samples.setdefault(key,{})
         by_phase.setdefault(phase,deque(maxlen=12)).append((t,value))
         if not all(len(by_phase.get(k, ())) >= 3 and by_phase[k][-1][0] - by_phase[k][0][0] > .24
