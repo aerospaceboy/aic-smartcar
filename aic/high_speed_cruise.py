@@ -12,6 +12,8 @@ from collections import deque
 import copy
 import math
 
+from metacar import GearMode
+
 from .longitudinal import LongitudinalController
 from .official_feedback_trial import example_pedals, straight_reserve
 
@@ -122,12 +124,14 @@ class NonlinearHighSpeedController:
         *,
         steer_abs: float = 0.0,
         allow_upshift: bool = True,
+        detect_downshift: bool = True,
     ) -> tuple[float, float]:
         dt_c = min(0.05, max(1e-3, float(dt)))
         err = v_target_mps - v_mps
 
         # Detect if transmission ever returned to Gear 1 (K_THR ~= 186 vs Gear 2's ~18)
-        if self.regime == "gear2" and v_mps < 4.40 and 0.015 < self.last_thr < 0.055 and raw_a_mps2 > 3.8:
+        if (detect_downshift and self.regime == "gear2" and v_mps < 4.40
+                and 0.015 < self.last_thr < 0.055 and raw_a_mps2 > 3.8):
             self.reset()
 
         # Once above Gear-1 ceiling (4.784 m/s), transmission is physically in Gear 2 and latches there in DRIVE
@@ -628,6 +632,10 @@ class RouteTwoRegimeDriver:
         self.brk_cmd = 0.0
         self.upshift_entries = 0
         self.gear2_frames = 0
+        self.gear2_confirmed = False
+        self.gear2_samples = 0
+        self.restart_pedal = 0.0
+        self.restart_accel = 0.0
         self.comfort_over_5_frames = 0
         self.raw_a_min = 0.0
         self.raw_a_max = 0.0
@@ -648,12 +656,13 @@ class RouteTwoRegimeDriver:
             "regime": self.controller.regime,
             "upshift_entries": self.upshift_entries,
             "gear2_frames": self.gear2_frames,
+            "gear2_confirmed": self.gear2_confirmed,
             "comfort_over_5_frames": self.comfort_over_5_frames,
             "raw_a_range_mps2": [round(self.raw_a_min, 3), round(self.raw_a_max, 3)],
             "exceedances": self.exceedances,
         }
 
-    def _observe_raw_a(self, msg, st, dt: float) -> tuple[float, float]:
+    def _observe_raw_a(self, msg, st, car, dt: float) -> tuple[float, float]:
         clock = float(msg.scene_status.used_time)
         old = self._prev_clock_v
         self._prev_clock_v = (clock, st.v)
@@ -671,13 +680,43 @@ class RouteTwoRegimeDriver:
                     "raw_a_mps2": round(raw_a, 3),
                     "regime": self.controller.regime,
                 })
+        if not self.gear2_confirmed:
+            if car.gear == GearMode.DRIVE and st.v >= 5.05 and 0.0 < raw_dt <= 0.10 and abs(raw_a) <= 4.5:
+                self.gear2_samples += 1
+                if self.gear2_samples >= 3:
+                    self.gear2_confirmed = True
+            else:
+                self.gear2_samples = 0
+        if self.gear2_confirmed:
+            self.controller.regime = "gear2"
         return raw_dt, raw_a
+
+    def reset_restart(self):
+        self.restart_pedal = self.restart_accel = 0.0
+        self.controller.last_thr = self.controller.i_trim = 0.0
+        self._prev_clock_v = None
+
+    def metered_restart(self, st, car, target, steering, brake, dt):
+        growth = max(0.0, st.a - self.restart_accel)
+        self.restart_accel = st.a
+        if brake > 0.0 or car.brake >= .015 or target <= st.v:
+            self.restart_pedal = 0.0
+        elif st.a > 1.45 or st.a + 1.5 * growth > 2.0:
+            self.restart_pedal = min(self.restart_pedal, .014)
+        else:
+            if self.gear2_confirmed:
+                ceiling = min(.058, .022 + .055 * abs(steering) + .018 * (target - st.v))
+            else:
+                ceiling = .023
+            self.restart_pedal = min(ceiling, self.restart_pedal + .055 * min(.05, dt))
+        self.controller.last_thr = self.restart_pedal
+        return self.restart_pedal
 
     def step_unguarded(self, msg, st, car, out, dt: float) -> tuple[float, float]:
         """Maintain smooth Gear-2 drive across baseline-speed unguarded intervals without upshifting."""
         from metacar import GearMode
 
-        raw_dt, raw_a = self._observe_raw_a(msg, st, dt)
+        raw_dt, raw_a = self._observe_raw_a(msg, st, car, dt)
         if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
             self.reset_on_non_drive()
             return out.vc.throttle, out.vc.brake
@@ -701,6 +740,7 @@ class RouteTwoRegimeDriver:
             dt_c,
             steer_abs=abs(float(getattr(out.vc, "steering", 0.0))),
             allow_upshift=False,
+            detect_downshift=not self.gear2_confirmed,
         )
         self.gear2_frames += 1
         if brk > 0.0:
@@ -710,7 +750,7 @@ class RouteTwoRegimeDriver:
     def step(self, msg, st, local, car, out, *, upcoming_target: float, geometry, dt: float) -> tuple[float, float]:
         from metacar import GearMode
 
-        raw_dt, raw_a = self._observe_raw_a(msg, st, dt)
+        raw_dt, raw_a = self._observe_raw_a(msg, st, car, dt)
         if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
             self.reset_on_non_drive()
             return out.vc.throttle, out.vc.brake
@@ -739,6 +779,10 @@ class RouteTwoRegimeDriver:
             and geometry.max_curvature_ahead(local.s, 13.0) <= 0.013
         )
 
+        if car.brake >= .015:
+            self.controller.last_thr = 0.0
+            return 0.0, out.vc.brake
+
         prev_regime = self.controller.regime
         if prev_regime == "gear1" and not upshift_safe:
             if out.vc.brake > 0.0:
@@ -752,6 +796,7 @@ class RouteTwoRegimeDriver:
             dt_c,
             steer_abs=abs(float(getattr(out.vc, "steering", 0.0))),
             allow_upshift=upshift_safe,
+            detect_downshift=not self.gear2_confirmed,
         )
         if prev_regime != "upshift" and self.controller.regime == "upshift":
             self.upshift_entries += 1

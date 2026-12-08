@@ -227,3 +227,35 @@ def test_continuous_echo_freshness_anchors_clock_drift_only_on_causal_echo():
     # Stale echo (>85ms) is rejected
     ef.record(N(gear=GearMode.DRIVE, throttle=0.0, brake=0.068), N(gear=GearMode.DRIVE, throttle=0.0, brake=0.0), 101.0, 201.0)
     assert ef.confirmed_send_time(N(gear=GearMode.DRIVE, throttle=0.0, brake=0.068), 101.033, 201.120) is None
+
+
+
+def test_confirmed_route_ratio_survives_restart_and_acceleration_spike():
+    from metacar import GearMode
+    from aic.high_speed_cruise import RouteTwoRegimeDriver
+
+    driver = RouteTwoRegimeDriver()
+    car = N(gear=GearMode.DRIVE, throttle=0.035, brake=0.0)
+    msg = N(scene_status=N(used_time=40.0))
+    st = N(v=6.0, a=0.0, s=420.0)
+    line = N(max_curvature_ahead=lambda *args: 0.001)
+    out = N(vc=N(gear=GearMode.DRIVE, throttle=.017, brake=0.0), v_target=8.0, gap=None)
+    local = N(s=420.0, e=.04)
+    for _ in range(4):
+        msg.scene_status.used_time += 1 / 30
+        driver.step(msg, st, local, car, out, upcoming_target=8.0, geometry=line, dt=1 / 30)
+    assert driver.gear2_confirmed
+
+    driver.reset_restart()
+    st.v = .05
+    for _ in range(20):
+        pedal = driver.metered_restart(st, car, 1.35, .1, 0.0, 1 / 30)
+    assert .02 < pedal < .058
+    st.a = 4.3
+    assert driver.metered_restart(st, car, 1.35, .1, 0.0, 1 / 30) <= .014
+
+    driver.controller.last_thr = .043
+    msg.scene_status.used_time += 1 / 30
+    pedal, _ = driver.step(msg, st, local, car, out, upcoming_target=8.0, geometry=line, dt=1 / 30)
+    assert pedal == 0.0
+    assert driver.controller.regime == "gear2" and driver.upshift_entries == 0

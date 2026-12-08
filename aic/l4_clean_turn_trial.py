@@ -32,6 +32,7 @@ MAX_FRAME_BACKLOG_S = .16
 FRESH_FRAME_BACKLOG_S = .09
 TURN_TRACKING_STEER_GAIN = 6.0
 RESTART_SPEED_MPS = 1.2
+RESTART_CREEP_TARGET_MPS = 1.35
 RESTART_STEER_LIMIT = .35
 PRETURN_COAST_THROTTLE = .014
 PRETURN_AGE_WARNING_S = .10
@@ -460,7 +461,8 @@ class L4CleanTurnTrial(ContinuousTask):
         self.local = self.profile.state_on_profile(st) if guarded else None
         # Check a longer swept stopping corridor during a Park-to-Drive restart.
         rearming = self.restart_progress is not None or self.guard_pause is not None
-        probe_speed = max(RESTART_SPEED_MPS if rearming else .35, st.v)
+        restart_speed_cap = RESTART_CREEP_TARGET_MPS if self.route_driver is not None else RESTART_SPEED_MPS
+        probe_speed = max(restart_speed_cap if rearming else .35, st.v)
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
                     self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
         if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
@@ -537,6 +539,8 @@ class L4CleanTurnTrial(ContinuousTask):
             out.vc.brake = brk
             if self.low_speed_pacing is not None and self.route_driver.controller.regime == "gear1":
                 self._pace_low_speed_drive(st, car, out)
+            if out.vc.gear == car.gear == GearMode.DRIVE and age <= FRESH_FRAME_BACKLOG_S:
+                self.last_clear_turn_command = (now, st.s, out.vc.steering)
             self.command_trace.update(
                 route_driver_regime=self.route_driver.controller.regime,
                 route_driver_upcoming_mps=round(upcoming, 3),
@@ -852,12 +856,15 @@ class L4CleanTurnTrial(ContinuousTask):
         if out.vc.gear != GearMode.DRIVE or msg.main_vehicle.gear != GearMode.DRIVE:
             return self._hold(msg, st, "turn_restart_drive_feedback_lost")
         if out.vc.brake == 0.:
-            if getattr(self, "route_driver", None) is not None and self.route_driver.controller.regime == "gear2":
-                out.vc.throttle = max(out.vc.throttle, .085 if st.v < .8 else .055)
             steer = self.restart_pp.steering(self.profile.path, self.profile.geometry, local.s, st.v,
                                              st.yaw, dt, st.x, st.y)
             out.vc.steering = _restart_steering(steer)
             out.note = "驻车恢复后低速导向"
+        if getattr(self, "route_driver", None) is not None:
+            target = min(RESTART_CREEP_TARGET_MPS, out.v_target, self.profile.braking_preview_at(st.s, st.v))
+            out.vc.throttle = self.route_driver.metered_restart(
+                st, msg.main_vehicle, target, out.vc.steering, out.vc.brake, dt)
+            self.command_trace.update(turn_restart_target_mps=target, turn_restart_pedal=out.vc.throttle)
         self.restart_pp.prev_steer = out.vc.steering
         self.experimental_pp.prev_steer = out.vc.steering
         if st.s - start >= .45 and st.v >= RESTART_SPEED_MPS:
@@ -865,7 +872,8 @@ class L4CleanTurnTrial(ContinuousTask):
         return out
 
     def _brake_stale_frame(self, msg, st, age):
-        terminal = self.backlog_recovery.reject(age, time.monotonic())
+        now = time.monotonic()
+        terminal = self.backlog_recovery.reject(age, now)
         if terminal:
             self.stop_reason = "turn_sdk_frame_stale"
         self.route_trial["state"] = self.stop_reason or "braking_for_sdk_backlog"
@@ -894,7 +902,19 @@ class L4CleanTurnTrial(ContinuousTask):
         # Old speed samples are not a basis for shifting gears or resuming.
         gear = msg.main_vehicle.gear
         stale_brk = .068 if getattr(self, "route_driver", None) is not None else .13
-        return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=stale_brk), note="遥测积压，保持当前档位安全制动")
+        steering = 0.0
+        clear = getattr(self, "last_clear_turn_command", None)
+        if (not terminal and gear == GearMode.DRIVE and .16 < age <= .30 and clear is not None
+                and 0.0 <= now - clear[0] <= .30
+                and 0.0 <= st.s - clear[1] <= max(.30, st.v * .30)):
+            # The preceding fresh frame verified the swept stopping corridor.
+            # Still withhold throttle. Briefly preserve the checked steering
+            # and start service braking without requesting a gear change.
+            stale_brk = .058
+            steering = clear[2]
+            self.route_trial["brief_backlog_brake_frames"] = self.route_trial.get("brief_backlog_brake_frames", 0) + 1
+        return TaskOutput(VehicleControl(gear=gear, throttle=0., brake=stale_brk, steering=steering),
+                          note="遥测积压，保持当前档位安全制动")
 
     def _step_guard_pause(self, msg, st, conflict):
         self.trim = 0.
@@ -926,6 +946,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self.rearmed_station = st.s
             self.guard_pause = None
             self.ctrl.lon.reset()
+            if getattr(self, "route_driver", None) is not None:
+                self.route_driver.reset_restart()
             self.experimental_pp.reset()
             self.restart_pp.reset()
             self.restart_progress = st.s, st.s, st.sim_t
