@@ -368,7 +368,8 @@ class ObservedTurn(MeasuredRingTurn):
 
 
 def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate):
-    allowed = {"rightangleturn", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing", "cheliangbiandao", "huandaoshirushichu", "chelianghuiru"}
+    allowed = {"rightangleturn", "uxingwan", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing",
+               "cheliangbiandao", "huandaoshirushichu", "chelianghuiru"}
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
         raise ValueError("Unsupported turning comparison")
     if policy == "continuous":
