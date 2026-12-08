@@ -17,19 +17,19 @@ class Stop02Start(RightTurnStart):
         throttle, brake = super().step(st, car, dt)
         forecast = st.a + 2.8 * max(0., st.a - self.last_accel)
         self.last_accel = st.a
-        if car.gear != GearMode.DRIVE or st.v < .19:
+        if car.gear != GearMode.DRIVE or st.v < .025:
             self.damping = False
-        elif forecast > 2.2 and not self.ready:
+        elif forecast > 1.15 and st.a > .32 and not self.ready:
             self.damping = True
-        elif st.a <= .45:
+        elif st.a <= .22:
             self.damping = False
         if self.damping:
             # Brake feedback alone can arrive while the delayed positive
             # acceleration is still building. Use the measured response to
             # decide when to release torque damping.
             self.ready = False
-            self.pedal = min(.007, self.pedal)
-            level = .043 * min(1., max(0., (st.v - .12) / .33))
+            self.pedal = min(.0065, self.pedal)
+            level = .058 if st.v < .9 else .050
             return 0., max(brake, level)
         return throttle, brake
 
