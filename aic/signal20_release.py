@@ -4,10 +4,62 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
+from metacar import GearMode
+
 from .geometry import RoutePath
-from .path_tools import AdaptivePurePursuit
 from .signal19_release import SignalRelease19Task
 from .signal25_exit import overlap_interval
+from .signal25_start import RollingStart
+
+
+class RightTurnSteering:
+    """Feed forward centerline curvature and close the pose error loop."""
+
+    def __init__(self):
+        self.last = 0.
+
+    def steering(self, path, tools, s, v, yaw, dt, x, y):
+        px, py = path.point_at(s)
+        yaw_ref = tools.heading_at(s)
+        lateral = -(x - px) * math.sin(yaw_ref) + (y - py) * math.cos(yaw_ref)
+        desired = yaw_ref - math.atan2(.9 * lateral, max(1.5, v + .7))
+        heading_error = math.atan2(math.sin(desired - yaw), math.cos(desired - yaw))
+        feedforward = tools.curvature_at(s + .12 * max(0., v))
+        curvature = feedforward + heading_error / max(1.8, .65 * v + .80)
+        # Measured in the v5 GUI runs at driving speed. Preserve saturation
+        # and the steering slew limit used on the concurrent-motion candidate.
+        requested = max(-1., min(1., -curvature / .235))
+        step = 1.2 * dt
+        self.last += max(-step, min(step, requested - self.last))
+        return self.last
+
+
+class RightTurnStart(RollingStart):
+    """Keep breakaway damping, then ramp against measured acceleration."""
+
+    def __init__(self):
+        super().__init__()
+        self.following = False
+
+    def step(self, st, car, dt):
+        if self.following and car.gear != GearMode.DRIVE:
+            self.__init__()
+        if not self.following:
+            command = super().step(st, car, dt)
+            if self.breakaway is not None and st.v >= .52:
+                self.following = True
+                self.previous_a = st.a
+            return command
+        dt = min(.055, dt)
+        if st.a > 2.20 or st.a + max(0., st.a - self.previous_a) > 2.7:
+            self.pedal = max(.004, min(self.pedal, car.throttle) - .025 * dt)
+        elif st.a < 1.35:
+            self.pedal = min(.014, max(.006, self.pedal) + .013 * dt)
+        self.previous_a = st.a
+        self.ready = st.v >= 2.25
+        if st.a > 3.20 and car.throttle > .004:
+            return 0., .032
+        return self.pedal, 0.
 
 
 class SignalRelease20Task(SignalRelease19Task):
@@ -20,7 +72,8 @@ class SignalRelease20Task(SignalRelease19Task):
     def __init__(self, path, goal, sp, *, static, out):
         super().__init__(RoutePath.from_route(static.route), goal, sp, static=static, out=out)
         self.ctrl.lon.v_cruise = min(sp.v_cruise, 3.2)
-        self.steer = AdaptivePurePursuit(k_v=.72, ld_min=2.05, ld_max=4.5, max_steer_rate=1.2)
+        self.steer = RightTurnSteering()
+        self.launch = self._new_launch()
         self.crosswalk = None
         self.unresolved = set()
         self.first_occupied = self.last_occupied = self.pedestrian_clear = None
@@ -28,6 +81,9 @@ class SignalRelease20Task(SignalRelease19Task):
 
     def _curve_speed(self, st):
         return self.tools.speed_for_curvature(st.s, self.limit, .92, 8.)
+
+    def _new_launch(self):
+        return RightTurnStart()
 
     def frame_state(self, msg, prev):
         st = super().frame_state(msg, prev)

@@ -139,6 +139,9 @@ class SignalRelease19Task(SignalRelease25Task):
     def _curve_speed(self, st):
         return self.tools.speed_for_curvature(st.s, self.limit, 1.35, 6.)
 
+    def _new_launch(self):
+        return RollingStart()
+
     def frame_state(self, msg, prev):
         st = parse_state(msg, self.path, self.goal, prev)
         if not self._site_checked and msg.main_vehicle.length > 0. and msg.main_vehicle.width > 0.:
@@ -317,7 +320,7 @@ class SignalRelease19Task(SignalRelease25Task):
         if eligible and self.cross is None and not self.starting:
             self.starting = True
             self.hold = None
-            self.launch = RollingStart()
+            self.launch = self._new_launch()
             self.ctrl.lon.reset()
             self.release = {"t": st.sim_t, "front_m": front, f"{self.movement}_remaining_s": green_remaining,
                             "turn_clearance_m": turn_gap, "light_id": light.id, "light_road": light.road_id}
