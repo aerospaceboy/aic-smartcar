@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 from metacar import GearMode, VehicleControl
 
-from .continuous import _angle_difference
+from .continuous import _angle_difference, _slice
+from .geometry import RoutePath
 from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .signal18_release import SignalRelease18Task
@@ -79,6 +80,11 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.release_task._downstream = probe._downstream
         try:
             self.crossing_guard = _ProtectedCrossing(task.static, self.body, self.release_task)
+            crossing = RoutePath(_slice(probe.path, probe._site[0] - self.body.length,
+                                        self.crossing_guard.mouth_s + self.body.length))
+            bad_station = self.crossing_guard.audit_route(crossing, st)
+            if bad_station is not None:
+                raise ValueError(f"直行连接中整车标线检查未通过，局部 {bad_station:.2f} 米")
         except ValueError as error:
             self.evidence["crossing_geometry_refusal"] = str(error)
             self.release_task = None
@@ -138,6 +144,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         conflict = guard.first_stop_conflict(self._obstacle_message(msg, local), local, release.path, max(local.v, .35))
         if conflict is not None:
             self.evidence["stopping_guard"] = conflict
+            release.cross_permitted = False
             output = TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="L4 路口整车制动保护")
         if self.entry._stopped(msg, st) and output.vc.gear == GearMode.PARKING:
             if self.stationary_sdk_since is None:

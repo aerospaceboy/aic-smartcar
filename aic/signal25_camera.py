@@ -104,6 +104,9 @@ class HeadWitness:
         self.stationary_since = None
         self.references = {}
 
+    def _lamp_centers(self, centers):
+        return (centers,)
+
     def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
         if light is None:
             return None
@@ -175,9 +178,15 @@ class HeadWitness:
                     continue
                 self.last_assembly = st.sim_t
                 tile = max(1,round(h/5))
-                value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)] for x in xs])
-                if self._compare(light,cam.id,st.sim_t,xs,y,h,value,underside):
-                    return im
+                for centers in self._lamp_centers(xs):
+                    if min(centers) < 1 or max(centers) >= gray.shape[1] - 1:
+                        continue
+                    value = np.array([[gray[j:j+tile,x-1:x+2].mean() for j in (y,y+h-tile-1)]
+                                      for x in centers])
+                    if self._compare(light, cam.id, st.sim_t, centers, y, h, value, underside, assembly=xs):
+                        if centers != xs:
+                            self.proof["assembly_centers_px"] = xs
+                        return im
         return None
 
     def _phase_contrast(self, delta, samples):
@@ -185,9 +194,9 @@ class HeadWitness:
         controls = float(np.max(np.abs(delta[[0, 2]])))
         return min(top_delta, -bottom_delta) >= max(5., controls + 1.5)
 
-    def _compare(self,light,camera_id,t,xs,y,h,value,underside):
+    def _compare(self, light, camera_id, t, xs, y, h, value, underside, *, assembly):
         phase = light.straight_state.name
-        key = (xs,y,h,light.left_state.name,light.right_state.name)
+        key = (assembly, xs, y, h, light.left_state.name, light.right_state.name)
         by_phase = self.samples.setdefault(key,{})
         by_phase.setdefault(phase,deque(maxlen=12)).append((t,value))
         if not all(len(by_phase.get(k, ())) >= 3 and by_phase[k][-1][0] - by_phase[k][0][0] > .24
@@ -208,3 +217,33 @@ class HeadWitness:
                           upper_red_minus_green=round(top_delta, 2), lower_green_minus_red=round(-bottom_delta, 2),
                           reference_max_change=round(controls, 2), camera_id=camera_id)
         return True
+
+
+class RegisteredPhaseWitness(HeadWitness):
+    search_neighbor_centers = True
+
+    def _lamp_centers(self, centers):
+        # A dark housing is only a few pixels wide. Allow one pixel of
+        # horizontal registration error, using the same shift for all three
+        # heads and separate red/green sample histories for each alignment.
+        if not self.search_neighbor_centers:
+            return super()._lamp_centers(centers)
+        return (centers, tuple(x + 1 for x in centers), tuple(x - 1 for x in centers))
+
+    def _phase_contrast(self, delta, samples):
+        if super()._phase_contrast(delta, samples):
+            return True
+        red, green = samples["RED"], samples["GREEN"]
+        if any(len(bank) < 8 or bank[-1][0] - bank[0][0] < .55 for bank in (red, green)):
+            return False
+        # A neighbouring head's lower tile can vary independently of the
+        # centre red tile. Compare controls at matching heights and also
+        # require separated distributions across the stopped camera frames.
+        side_change = np.max(np.abs(delta[[0, 2]]), axis=0)
+        sign = np.array([1., -1.])
+        if np.any(sign * delta[1] < np.maximum([3.5, 10.], side_change + 1.5)):
+            return False
+        red_center = np.array([values[1] * sign for _, values in red])
+        green_center = np.array([values[1] * sign for _, values in green])
+        separation = np.percentile(red_center, 25, axis=0) - np.percentile(green_center, 75, axis=0)
+        return bool(np.all(separation >= [1.5, 8.]))
