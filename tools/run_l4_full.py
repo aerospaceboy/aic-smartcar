@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
+import shutil
 import sys
 
 from observe_training_window import supervise
@@ -32,6 +33,8 @@ def main():
     parser.add_argument("--early-straight", action="store_true")
     args = parser.parse_args()
     root = args.main_repo.resolve(strict=True)
+    if args.authorized_training and shutil.disk_usage(root).free < 15 * 1024**3:
+        raise RuntimeError("Insufficient space for original L4 training evidence")
     sys.path.append(str(root / "tools"))
     from unified_regression_queue import scene_manifest, scene_registry
 
@@ -46,7 +49,7 @@ def main():
     attempt = root / "logs" / "l4-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     controls = CONTROLS | ({"AIC_L4_EARLY_STRAIGHT": "1"} if args.early_straight else {})
     result = supervise(args, SCENE, argv, controls, "l4-settlement-research", runtime,
-                       attempt_dir=attempt, hard_wall_s=2 * TIMEOUT_S + 120)
+                       attempt_dir=attempt, hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.0)
     if not args.authorized_training or result == 130:
         return result
     runs = list(attempt.glob("runs/*/summary.json"))

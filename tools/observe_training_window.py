@@ -182,7 +182,7 @@ if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
 
 
 def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None,
-              desktop=None, survey_seconds=None, hard_wall_s=325):
+              desktop=None, survey_seconds=None, hard_wall_s=325, terminal_ack_s=None):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -279,6 +279,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
         settlement_views = []
         departure_views = []
         startup_window = None
+        terminal_wait_window = None
         sdk_client_close = None
         next_startup_capture = 25.0
         with monitor as esc, (attempt/"launcher.log").open("wb") as log:
@@ -325,6 +326,18 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                                                     "utc_epoch_s": time.time()})
                             save(attempt / "departure-windows.json", departure_views)
                     stream = next(attempt.glob("runs/*/stream_end.json"),None)
+                    if terminal_ack_s is not None and stream is None:
+                        request = next(attempt.glob("runs/*/terminal_recovery_request.json"), None)
+                        if request is not None and time.time() - request.stat().st_mtime >= terminal_ack_s:
+                            if esc.client_pid:
+                                target = request.parent / "terminal-wait-window.png"
+                                try:
+                                    if capture_client(esc.client_pid, target):
+                                        terminal_wait_window = target.name
+                                except OSError:
+                                    pass
+                            stop = "terminal_ack_watchdog"
+                            break
                     if stream and esc.client_pid:
                         ended = ended or time.monotonic()
                         if len(shots)<3 and time.monotonic()-ended >= (1.2,3.,6.)[len(shots)]:
@@ -369,6 +382,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                     stop_client(attempt,child,scene)
         archive_incomplete_player_log(attempt)
         result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots,"settlement_windows":settlement_views,"startup_window":startup_window}
+        if terminal_wait_window is not None:
+            result["terminal_wait_window"] = terminal_wait_window
         if sdk_client_close is not None:
             result["sdk_client_close"] = sdk_client_close
         save(attempt/"execution.json",result)
