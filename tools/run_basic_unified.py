@@ -31,6 +31,10 @@ def run_profile(args, root, runtime, directory, revision, profile):
     from unified_regression_queue import scene_registry
 
     sid, scene = profile["id"], profile["scene"]
+    if (git(runtime, "rev-parse", "HEAD") != revision
+            or git(runtime, "rev-parse", "--abbrev-ref", "HEAD") != "HEAD"
+            or git(runtime, "status", "--porcelain", "--", "aic", "run_scene.py", "tools")):
+        raise ValueError(f"Scene {sid} runtime no longer matches its pinned commit")
     _, version = scene_registry({"scene": scene})
     if profile["scene_version"] is not None and version != profile["scene_version"]:
         raise ValueError(f"Scene {sid} resource version changed: {version}")
@@ -55,6 +59,8 @@ def run_profile(args, root, runtime, directory, revision, profile):
         raise ValueError(f"Scene {sid} ran unexpected code or scene")
     receipt = score_folder(run, profile["ceiling"])
     config = read(attempt_dir / "config.json")
+    if config["candidate"] != revision or config["argv"] != argv:
+        raise ValueError(f"Scene {sid} launch evidence differs from the pinned profile")
     acceptance = summary["acceptance"]
     evidence.update({
         "run": run.relative_to(root).as_posix(), "receipt": receipt,
@@ -76,7 +82,7 @@ def main():
     root = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(root / "tools"))
     revision = git(root, "rev-parse", args.revision + "^{commit}")
-    runtime = checkout(root, revision)
+    runtime = checkout(root, revision, pinned=True)
     profile_path = runtime / "aic/basic_profiles.json"
     profiles = read(profile_path)
     if [item["id"] for item in profiles] != [f"{n:02}" for n in range(1, 28)]:

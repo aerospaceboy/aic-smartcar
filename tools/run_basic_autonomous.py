@@ -40,20 +40,22 @@ def git(root, *args):
     return subprocess.check_output(["git","-C",str(root),*args],encoding="utf8").strip()
 
 
-def checkout(root, revision):
+def checkout(root, revision, *, pinned=False):
+    target = root.parent / (("aic-unified-runtime-" + revision[:12]) if pinned else ("aic-baseline-" + revision[:10]))
     listing = git(root, "worktree", "list", "--porcelain", "-z")
     for entry in listing.split("\0\0"):
         fields = dict(line.split(" ",1) for line in entry.split("\0") if " " in line)
         if fields.get("HEAD") == revision:
             tree = Path(fields["worktree"])
+            if pinned and (tree != target or "detached" not in entry.split("\0")):
+                continue
             if tree.is_dir() and (tree/"run_scene.py").exists() and not git(
                     tree, "status", "--porcelain", "--", "aic","run_scene.py","tools"):
                 return tree
-    tree = root.parent/("aic-baseline-"+revision[:10])
-    git(root,"worktree","add","--detach","--no-checkout",str(tree),revision)
-    git(tree,"sparse-checkout","set","--cone","aic","tools")
-    git(tree,"checkout","--detach",revision)
-    return tree
+    git(root,"worktree","add","--detach","--no-checkout",str(target),revision)
+    git(target,"sparse-checkout","set","--cone","aic","tools")
+    git(target,"checkout","--detach",revision)
+    return target
 
 
 def matches(runtime, expected):
