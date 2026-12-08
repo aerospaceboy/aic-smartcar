@@ -7,6 +7,7 @@ from metacar import GearMode, VehicleControl
 
 from .acceptance import RoadObservations
 from .parking_plan import VehicleFootprint, to_local
+from .passing_feedback import ContinuousEchoFreshness
 from .ring08_geometry import MarkingClearance, RingSpeedProfile, traffic_station
 from .signal25_power import NonlinearHighSpeedController
 from .tasks import RingTurnTask, TaskOutput, read_speed_limit
@@ -77,7 +78,7 @@ class RingDeparture:
 
 
 class MeasuredRingTurn(RingTurnTask):
-    def __init__(self, path, goal, sp, *, static, directory):
+    def __init__(self, path, goal, sp, *, static, directory, causal_clock=False):
         super().__init__(path, goal, sp)
         self.profile = RingSpeedProfile(path, self.tools, sp)
         road = RoadObservations(static, self.key)
@@ -85,6 +86,9 @@ class MeasuredRingTurn(RingTurnTask):
         self.start = RingDeparture()
         self.power = NonlinearHighSpeedController(max_pedal_g2=0.053)
         self.clock_floor = self.plateau_since = self.shift_probe = self.unresponsive_since = None
+        self.echo_clock = ContinuousEchoFreshness() if causal_clock else None
+        self.echo_reanchors = 0
+        self.stale_since = None
         self.upper_confirmed = False
         self.prior_pose = None
         self.speed_limit = 60 / 3.6
@@ -143,6 +147,10 @@ class MeasuredRingTurn(RingTurnTask):
             return 0.0, 0.24 if st.v > 0.08 else 0.13
         if frame_age > 0.095:
             brake = 0.032 if 0.12 < st.v < 2.5 and st.a > -0.16 and car.throttle > 0.003 else 0.0
+            if self.echo_clock is not None and st.sim_t - self.stale_since >= 0.12:
+                # Keep propulsion cut and establish an observable brake hold
+                # while the data is unconfirmed. An echo must still bound its age.
+                brake = max(brake, 0.054)
             return 0.0, max(brake, 0.04 if st.v > target + 0.2 else 0)
         if not self.start.ready and target >= max(0.35, st.v - 0.08):
             throttle, brake = self.start.step(st, car, dt)
@@ -206,9 +214,19 @@ class MeasuredRingTurn(RingTurnTask):
     def step(self, msg, st, dt):
         car = msg.main_vehicle
         body = VehicleFootprint(car.length, car.width)
-        offset = time.monotonic() - st.sim_t
+        now = time.monotonic()
+        offset = now - st.sim_t
         self.clock_floor = offset if self.clock_floor is None else min(offset, self.clock_floor + 0.0008 * dt)
+        if self.echo_clock is not None:
+            sent_at = self.echo_clock.confirmed_send_time(car, st.sim_t, now, st=st)
+            if sent_at is not None and sent_at - st.sim_t > self.clock_floor:
+                self.clock_floor = sent_at - st.sim_t
+                self.echo_reanchors += 1
         frame_age = max(0.0, offset - self.clock_floor)
+        if frame_age <= 0.095:
+            self.stale_since = None
+        elif self.stale_since is None:
+            self.stale_since = st.sim_t
         sign = read_speed_limit(msg)
         if sign is not None:
             self.speed_limit = min(60 / 3.6, sign)
@@ -249,4 +267,10 @@ class MeasuredRingTurn(RingTurnTask):
 
     def finish_evidence(self):
         self.trace.close()
-        return dict(min_prohibited_clearance_m=self.min_margin, contact_frames=self.contacts)
+        proof = dict(min_prohibited_clearance_m=self.min_margin, contact_frames=self.contacts)
+        if self.echo_clock is not None:
+            proof["causal_clock_reanchors"] = self.echo_reanchors
+        return proof
+
+    def record_control_sent(self, control, car, sim_t, sent_at):
+        self.echo_clock.record(control, car, sim_t, sent_at)

@@ -238,14 +238,16 @@ class SceneSession:
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
         profile_evidence = None
-        passing_trial = swept23 = False
+        passing_trial = swept23 = ring_echo = False
         if expected_scene is None:
             ring_candidate = self.scene_key == task_key == "huanxingzhuanwan" and os.getenv("AIC_RING08_CANDIDATE") == "1"
             turn_policy = os.getenv("AIC_TURN_POLICY")
             if ring_candidate:
                 from .ring08 import MeasuredRingTurn
 
-                task = MeasuredRingTurn(path, goal, self.sp, static=static, directory=out / "ring08")
+                ring_echo = os.getenv("AIC_RING08_CAUSAL_CLOCK") == "1"
+                task = MeasuredRingTurn(path, goal, self.sp, static=static, directory=out / "ring08",
+                                        causal_clock=ring_echo)
                 profile_evidence = "ring08"
             elif turn_policy:
                 from .continuous_turn_policy import supervised_turn
@@ -372,7 +374,7 @@ class SceneSession:
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
                     out_t = recovery.step(api, task, msg, st, out_t, now=time.monotonic(), sdk_running=sdk_running)
                 vc = out_t.vc
-                if passing_trial:
+                if passing_trial or ring_echo:
                     sent_at = time.monotonic()
                     api.set_vehicle_control(vc)
                     task.record_control_sent(vc, msg.main_vehicle, st.sim_t, sent_at)
@@ -395,7 +397,7 @@ class SceneSession:
                 if not manages_completion and st.d_goal <= 0.25 and abs(st.v) < 0.05:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
-                if not passing_trial:
+                if not (passing_trial or ring_echo):
                     api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()

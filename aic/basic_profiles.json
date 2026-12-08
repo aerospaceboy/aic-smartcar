@@ -354,6 +354,7 @@
     ],
     "env": {
       "AIC_RING08_CANDIDATE": "1",
+      "AIC_RING08_CAUSAL_CLOCK": "1",
       "AIC_RESULT_AUDIT": "1",
       "AIC_PROGRESS": "1"
     },
