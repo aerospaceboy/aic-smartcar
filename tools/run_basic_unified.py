@@ -58,6 +58,8 @@ def run_profile(args, root, runtime, directory, revision, profile):
     status = supervise(args, scene, argv, profile["env"], "basic-unified", runtime,
                        attempt_dir=attempt_dir, desktop=desktop)
     evidence = {"attempt": attempt_dir.relative_to(root).as_posix(), "exit_code": status}
+    if status == 130:
+        return status, evidence
     runs = list((attempt_dir / "runs").glob("*_r1"))
     if len(runs) != 1 or not (runs[0] / "summary.json").is_file():
         return status, evidence
@@ -164,6 +166,8 @@ def run_round(args, root, runtime, revision, profiles, profile_path, directory):
             write(checkpoint, state)
         status, record = run_profile(args, root, runtime, directory, revision, profile)
         if status == 130:
+            state.setdefault("operator_stops", {}).setdefault(sid, []).append(record)
+            write(checkpoint, state)
             return status
         state["scenes"][sid] = record
         write(checkpoint, state)

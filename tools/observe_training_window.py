@@ -137,6 +137,50 @@ def scene_escape_monitor(base, foreground_pid):
     return SceneEscape()
 
 
+def stop_sdk_on_escape(child, scene_dir):
+    # End command streaming first, including when the scene has no window yet.
+    if child.poll() is None:
+        child.terminate()
+    try:
+        child.wait(timeout=8)
+    except subprocess.TimeoutExpired:
+        pass
+
+    identity = {"parent_pid": child.pid, "executable": str((scene_dir / "SmartCar.exe").resolve())}
+    command = r'''
+$ErrorActionPreference = 'Stop'
+[Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$expected = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$owned = @(Get-CimInstance Win32_Process -Filter "Name='SmartCar.exe' AND ParentProcessId=$($expected.parent_pid)" |
+    Where-Object { $_.ExecutablePath -eq $expected.executable })
+if ($owned.Count -eq 0) { 'no_owned_client'; exit 0 }
+if ($owned.Count -ne 1) { 'ambiguous_client'; exit 0 }
+$client = Get-Process -Id $owned[0].ProcessId -ErrorAction SilentlyContinue
+if (-not $client) { 'natural_or_already_closed'; exit 0 }
+if ([math]::Abs(($client.StartTime - $owned[0].CreationDate).TotalMilliseconds) -gt 2) {
+    'client_identity_changed'; exit 0
+}
+$deadline = [DateTime]::UtcNow.AddSeconds(15)
+do {
+    if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
+    $client.Refresh()
+    if ($client.CloseMainWindow()) {
+        if ($client.WaitForExit(12000)) { 'gentle_window_close'; exit 0 }
+        break
+    }
+    Start-Sleep -Milliseconds 150
+} while ([DateTime]::UtcNow -lt $deadline)
+if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
+'sdk_client_still_running'
+'''
+    result = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+        input=json.dumps(identity), capture_output=True, encoding="utf-8", timeout=32,
+        check=True, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    return {"process_exit": result.stdout.strip(), "controller_stopped": child.poll() is not None}
+
+
 def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None, desktop=None, survey_seconds=None):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
@@ -234,6 +278,7 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
         settlement_views = []
         departure_views = []
         startup_window = None
+        sdk_client_close = None
         next_startup_capture = 25.0
         with monitor as esc, (attempt/"launcher.log").open("wb") as log:
             child = subprocess.Popen(child_argv(row,live=True,attempt=str(attempt),scene_root=str(scene.parent)),
@@ -298,6 +343,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                                 stop = "desktop_close_failed"
                                 break
                     time.sleep(.12)
+                if stop is None and esc.check() is not None:
+                    stop = "operator_escape"
             finally:
                 if attached is not None:
                     if attached.client is None and (attempt/"listening.json").is_file():
@@ -311,10 +358,18 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                         except subprocess.TimeoutExpired:
                             child.terminate()
                             child.wait(8)
+                elif stop == "operator_escape":
+                    try:
+                        sdk_client_close = stop_sdk_on_escape(child, scene)
+                    except (OSError, subprocess.SubprocessError) as exc:
+                        sdk_client_close = {"process_exit": "cleanup_error", "error": str(exc),
+                                            "controller_stopped": child.poll() is not None}
                 elif child.poll() is None:
                     stop_client(attempt,child,scene)
         archive_incomplete_player_log(attempt)
         result = {"exit_code":child.poll(),"stop_reason":stop,"escape_event":esc.escape,"original_windows":shots,"settlement_windows":settlement_views,"startup_window":startup_window}
+        if sdk_client_close is not None:
+            result["sdk_client_close"] = sdk_client_close
         save(attempt/"execution.json",result)
         print(json.dumps(result),flush=True)
         return 130 if stop=="operator_escape" else child.returncode or int(stop is not None)
