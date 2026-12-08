@@ -252,6 +252,10 @@ class SceneSession:
             from .signal19_release import SignalRelease19Task
 
             signal_release = task = SignalRelease19Task(path, goal, self.sp, static=static, out=out)
+        elif self.scene_key == task_key == "youxingrenyouzhuan" and os.getenv("AIC_SIGNAL20_RELEASE") == "1":
+            from .signal20_release import SignalRelease20Task
+
+            signal_release = task = SignalRelease20Task(path, goal, self.sp, static=static, out=out)
         frame_state = getattr(task, "frame_state", None)
         overtake = hasattr(task, "maneuver_evidence")
         manages_completion = bool(getattr(task, "manages_completion", False) or overtake or frame_state)

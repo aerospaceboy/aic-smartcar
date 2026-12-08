@@ -43,7 +43,7 @@ class TurnGeometry:
     goal_s: float
 
 
-def connect_left_turn(path, stop_s, road, roads, navigation_goal):
+def connect_turn(path, stop_s, road, roads, navigation_goal, *, direction=1, keep_guidance=False):
     stop = path.point_at(stop_s)
     incoming = heading(path, stop_s - 6.)
     approaches = []
@@ -57,7 +57,7 @@ def connect_left_turn(path, stop_s, road, roads, navigation_goal):
     if len(approaches) != 1:
         return None
     stop, incoming = approaches[0]
-    straight, left = [], []
+    straight, turns = [], []
     for successor in roads.values():
         if successor.id not in road.successor_ids or successor.driving_type.name != "MOTOR_VEHICLE_ALLOWED":
             continue
@@ -72,13 +72,19 @@ def connect_left_turn(path, stop_s, road, roads, navigation_goal):
             item = ReceivingLane(successor.id, lane.id, lane_path, lane.width)
             if math.cos(yaw - incoming) > .98 and abs(offset) < lane.width / 3.:
                 straight.append(item)
-            if math.sin(yaw - incoming) > .85 and abs(lane_path.project(*navigation_goal)[1]) < lane.width / 2.:
-                left.append(item)
-    if len(straight) != 1 or len(left) != 1:
+            if direction * math.sin(yaw - incoming) > .85 and abs(lane_path.project(*navigation_goal)[1]) < lane.width / 2.:
+                turns.append(item)
+    if len(straight) != 1 or len(turns) != 1:
         return None
-    receiving = left[0]
+    receiving = turns[0]
     mouth = receiving.path.pts[0]
     outgoing = heading(receiving.path, 1.)
+    if keep_guidance:
+        terminal_s = receiving.path.project(*navigation_goal)[0]
+        extension = receiving.path.point_at(terminal_s + 6.)
+        guide = RoutePath([*path.pts, extension])
+        return TurnGeometry(guide, stop, incoming, straight[0], receiving,
+                            guide.project(*mouth)[0], guide.project(*navigation_goal)[0])
     # The successive first/last three knots are collinear so the connector
     # meets both lane centerlines with continuous tangent and curvature.
     start = advance(stop, incoming, 1.2)
@@ -105,6 +111,9 @@ class SignalRelease19Task(SignalRelease25Task):
     title = "19 无保护左转 · 对向让行与连续转弯"
     witness_type = Junction18Witness
     front_stop_buffer_m = 1.45
+    movement = "left"
+    movement_direction = 1
+    keep_guidance = False
 
     def __init__(self, path, goal, sp, *, static, out):
         super().__init__(path, goal, sp, static=static, out=out)
@@ -124,6 +133,9 @@ class SignalRelease19Task(SignalRelease25Task):
         self.service_hold = HoldStop(hold_sec=sp.hold_sec, brake_level=.036)
         self.minimum_gap = None
 
+    def _additional_crossing_blockers(self, msg, st):
+        return []
+
     def frame_state(self, msg, prev):
         st = parse_state(msg, self.path, self.goal, prev)
         if not self._site_checked and msg.main_vehicle.length > 0. and msg.main_vehicle.width > 0.:
@@ -131,7 +143,8 @@ class SignalRelease19Task(SignalRelease25Task):
             self._site = self._find_site(st, msg.main_vehicle)
             if self._site is not None:
                 stop_s, road_id = self._site
-                self.turn = connect_left_turn(self.path, stop_s, self._roads[road_id], self._roads, self.navigation_goal)
+                self.turn = connect_turn(self.path, stop_s, self._roads[road_id], self._roads, self.navigation_goal,
+                                         direction=self.movement_direction, keep_guidance=self.keep_guidance)
                 if self.turn is not None:
                     self.path = self.ctrl.path = self.turn.path
                     self.tools = PathTools(self.path)
@@ -257,7 +270,7 @@ class SignalRelease19Task(SignalRelease25Task):
         self.signal_context = self._site[1], front
         straight = self.turn.signal_lane
         light, mast = signal_mount(msg, straight, *straight.path.pts[0], heading(straight.path, 1.))
-        phase = light.left_state.name if light is not None else "UNVERIFIED"
+        phase = getattr(light, f"{self.movement}_state").name if light is not None else "UNVERIFIED"
         identity = (light.id, light.road_id, phase) if light is not None else None
         if identity != self.last_signal or self.signal_since is None:
             self.last_signal, self.signal_since = identity, st.sim_t
@@ -272,6 +285,7 @@ class SignalRelease19Task(SignalRelease25Task):
             self.optics.observe(msg, st, frames, light, mast, landing.pts[0], landing.point_at(7.),
                                 (0., 1.), car.width / 2 + .20)
         self.traffic.update(msg.obstacles, st.sim_t)
+        crossing_blockers = self._additional_crossing_blockers(msg, st)
         limit = read_speed_limit(msg)
         if limit is not None:
             self.limit = min(self.limit, limit)
@@ -282,15 +296,17 @@ class SignalRelease19Task(SignalRelease25Task):
         turn_blockers, turn_gap = [], None
         if self.cross is None and front <= 3.:
             turn_blockers, turn_gap = self._clearance(msg, st, speed, reserve_turn=True)
+            turn_blockers.extend(crossing_blockers)
         if 0. <= front <= 3. and st.v < .025 and self.observed_stop is None:
-            self.observed_stop = {"t": st.sim_t, "front_m": front, "left_phase": phase}
+            self.observed_stop = {"t": st.sim_t, "front_m": front, f"{self.movement}_phase": phase}
         signal_available = phase == "GREEN" and st.sim_t - self.signal_since >= .35
         entry_eta = max(0., front) / max(st.v, .55) + (.95 if not self.starting and st.v < .30 else .55)
-        permission = (signal_available and light.left_remaining_time > entry_eta
+        green_remaining = getattr(light, f"{self.movement}_remaining_time") if light is not None else 0.
+        permission = (signal_available and green_remaining > entry_eta
                       and st.sim_t - self.last_camera < .60 and self.frame_age < .12)
         eligible = bool(permission and self.observed_stop and not turn_blockers and not close_blockers)
         if self.cross is None and front < 0.:
-            self.cross = {"t": st.sim_t, "left_phase": phase, "front_m": front,
+            self.cross = {"t": st.sim_t, f"{self.movement}_phase": phase, "front_m": front,
                           "certified_prior_command": self.cross_permitted, "fresh_gap": not turn_blockers}
         if self.cross is None and signal_available and turn_blockers and self.observed_stop and not self.waited_for_traffic:
             self.waited_for_traffic = {"t": st.sim_t, "blockers": turn_blockers}
@@ -300,7 +316,7 @@ class SignalRelease19Task(SignalRelease25Task):
             self.hold = None
             self.launch = RollingStart()
             self.ctrl.lon.reset()
-            self.release = {"t": st.sim_t, "front_m": front, "left_remaining_s": light.left_remaining_time,
+            self.release = {"t": st.sim_t, "front_m": front, f"{self.movement}_remaining_s": green_remaining,
                             "turn_clearance_m": turn_gap, "light_id": light.id, "light_road": light.road_id}
         if close_blockers or (self.cross is not None and abs(st.e) > .78):
             mode, output = "brake_for_live_hazard", self._wait(st, dt)
@@ -321,13 +337,13 @@ class SignalRelease19Task(SignalRelease25Task):
                 self.hold = None
                 self.ctrl.lon.sync_to(st.v)
             self.target_s = self._site[0] - car.length / 2 - self.front_stop_buffer_m
-            mode = "approach_line" if self.observed_stop is None else "wait_for_left_gap"
+            mode = "approach_line" if self.observed_stop is None else f"wait_for_{self.movement}_gap"
             if st.s < self.target_s and self.hold is None and self.observed_stop is None:
                 output = StopTask.step(self, msg, st, dt)
             else:
                 output = self._service_stop(st, dt)
         output.vc.steering = self.steer.steering(self.path, self.tools, st.s, st.v, st.yaw, dt, st.x, st.y)
-        output.vc.left_blinker_on = front <= 25. and self.clear is None
+        setattr(output.vc, f"{self.movement}_blinker_on", front <= 25. and self.clear is None)
         output.done = False
         self.goal_distance = min(self.goal_distance, st.d_goal)
         navigation_distance = math.dist((st.x, st.y), self.navigation_goal)
@@ -336,17 +352,18 @@ class SignalRelease19Task(SignalRelease25Task):
                               "subscene_distance_m": st.d_goal}
         self._record(st, frames, phase, light, {"status": mode, "stopping_blockers": close_blockers,
                                                  "turn_blockers": turn_blockers, "clearance_m": local_gap,
+                                                 "crosswalk_blockers": crossing_blockers,
                                                  "turn_clearance_m": turn_gap, "goal_m": st.d_goal,
                                                  "navigation_goal_m": navigation_distance,
                                                  "e_m": st.e, "steering": output.vc.steering,
                                                  "permission": permission}, front, mode, None)
-        output.note = f"19 {mode} left={phase} front={front:.2f} blockers={len(close_blockers)}/{len(turn_blockers)}"
+        output.note = f"{self.scene_number} {mode} {self.movement}={phase} front={front:.2f} blockers={len(close_blockers)}/{len(turn_blockers)}"
         return output
 
     @property
     def acceptance(self):
-        correct_entry = self.cross and self.cross["certified_prior_command"] and self.cross["left_phase"] == "GREEN"
-        return {"complete": bool(correct_entry and self.completed), "signal19_release": {
+        correct_entry = self.cross and self.cross["certified_prior_command"] and self.cross[f"{self.movement}_phase"] == "GREEN"
+        return {"complete": bool(correct_entry and self.completed), f"signal{self.scene_number}_release": {
             "approach": self._site, "path_audit": self.path_audit,
             "receiving_lane": (self._downstream.road_id, self._downstream.lane_id) if self._downstream else None,
             "route_xy": self.path.pts if self.turn else None,
