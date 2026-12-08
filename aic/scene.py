@@ -238,7 +238,7 @@ class SceneSession:
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
         profile_evidence = None
-        passing_trial = swept23 = ring_echo = False
+        passing_trial = swept23 = ring_echo = parking24_echo = False
         if expected_scene is None:
             ring_candidate = self.scene_key == task_key == "huanxingzhuanwan" and os.getenv("AIC_RING08_CANDIDATE") == "1"
             turn_policy = os.getenv("AIC_TURN_POLICY")
@@ -287,8 +287,10 @@ class SceneSession:
             elif (self.scene_key, task_key) == ("xiepoboche", "park-slope-parallel-adjust") and os.getenv("AIC_PARK24") == "1":
                 from .park24_service import SmoothSlopeParkingTask
 
+                parking24_echo = os.getenv("AIC_PARK24_FRESH_HOLD") == "1"
                 task = SmoothSlopeParkingTask(path, goal, self.sp, static=static, directory=out,
-                                              meter_terminal_release=os.getenv("AIC_PARK24_TERMINAL_METER") == "1")
+                                              meter_terminal_release=os.getenv("AIC_PARK24_TERMINAL_METER") == "1",
+                                              hold_stale_incline=parking24_echo)
         signal_release = None
         if (self.scene_key, task_key) == ("lvdengjinxing", "signal-wait-25") and os.getenv("AIC_SIGNAL25_RELEASE") == "1":
             from .signal25_release import SignalRelease25Task
@@ -398,7 +400,10 @@ class SceneSession:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
                 if not (passing_trial or ring_echo):
+                    sent_at = time.monotonic() if parking24_echo else None
                     api.set_vehicle_control(vc)
+                    if parking24_echo:
+                        task.record_control_sent(vc, msg.main_vehicle, st.sim_t, sent_at)
                 if recovery is not None:
                     recovery.record_control_sent()
                 if junction_survey is not None:

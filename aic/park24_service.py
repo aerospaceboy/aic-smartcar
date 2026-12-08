@@ -7,6 +7,7 @@ from .park21_service import ContinuousForwardDrive, ParkingDrive, clip
 from .park22_service import SmoothParallelManeuver, SmoothParallelTask
 from .parking_maneuver import ParkingManeuver, _axle_pose
 from .parking_parallel import SlopeParallelPastTask
+from .passing_feedback import ContinuousEchoFreshness
 
 
 class ParkingGrade:
@@ -57,6 +58,14 @@ class InclineForwardDrive(ContinuousForwardDrive):
     def launch_limits(self):
         return 0.0089, 0.0046
 
+    def begin_hill_hold(self, st, car):
+        self.hill_start = st.sim_t
+        self.hill_pressure = car.brake
+        self.hill_bridge_pressure = min(0.066, car.brake)
+        self.hill_torque_since = None
+        self.hill_transfer = False
+        self.hill_departure_confirmed = False
+
     def step(self, st, car, dt, target):
         grade = self.grade.value
         if self.rollback is not None:
@@ -90,9 +99,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
             self.filtered_incline_a = st.a
             self.filtered_incline_v = st.v
         if self.hill_start is None and car.brake >= 0.048 and abs(st.v) <= 0.055:
-            self.hill_start = st.sim_t
-            self.hill_pressure = car.brake
-            self.hill_bridge_pressure = min(0.066, car.brake)
+            self.begin_hill_hold(st, car)
         if self.hill_start is not None and self.hill_pressure > 0.0:
             # Keep the ordinary shift bridge and finish the service release
             # using measured forward motion instead of brake position alone.
@@ -433,11 +440,68 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
     approach_cruise = 0.84
     trace_filename = "park24-motion.jsonl"
 
-    def __init__(self, path, goal, sp, *, static, directory, meter_terminal_release=False):
+    def __init__(self, path, goal, sp, *, static, directory,
+                 meter_terminal_release=False, hold_stale_incline=False):
         super().__init__(path, goal, sp, static=static, directory=directory)
         self.grade = ParkingGrade()
         self.approach = InclineForwardDrive(self.grade)
         self.maneuver = SmoothSlopeParkingManeuver(self.grade, meter_terminal_release=meter_terminal_release)
+        self.hold_stale_incline = hold_stale_incline
+        self.stale_hold_drive = None
+        self.stale_hold_confirmed_at = None
+        self.echo_clock = ContinuousEchoFreshness() if hold_stale_incline else None
+        self.echo_reanchors = 0
+
+    def record_control_sent(self, control, car, sim_t, sent_at):
+        self.echo_clock.record(control, car, sim_t, sent_at)
+
+    def _measure_frame_age(self, st, car, dt, now):
+        age = super()._measure_frame_age(st, car, dt, now)
+        if self.echo_clock is None:
+            return age
+        sent_at = self.echo_clock.confirmed_send_time(car, st.sim_t, now, st=st)
+        if sent_at is not None and sent_at - st.sim_t > self.clock_floor:
+            self.clock_floor = sent_at - st.sim_t
+            self.echo_reanchors += 1
+            self.maneuver.acceptance["causal_frame_age_reanchors"] = self.echo_reanchors
+            return now - sent_at
+        return age
+
+    def _limit_stale_control(self, st, car, out, age):
+        vc = out.vc
+        requested_propulsion = vc.throttle > 0.0
+        super()._limit_stale_control(st, car, out, age)
+        if not self.hold_stale_incline:
+            return
+        drive = self.approach if out.note == "park SDK lane-center approach" else self.maneuver.forward
+        if (out.failure or vc.gear != GearMode.DRIVE or car.gear != GearMode.DRIVE or vc.brake >= 0.12
+                or not isinstance(drive, InclineForwardDrive) or drive.rollback is not None):
+            self.stale_hold_drive = None
+            self.stale_hold_confirmed_at = None
+            return
+        if self.stale_hold_drive is not drive:
+            self.stale_hold_drive = None
+            self.stale_hold_confirmed_at = None
+            if (self.grade.value < 0.055 or abs(st.v) > 0.40
+                    or age <= self.stale_frame_age_s or not requested_propulsion):
+                return
+            self.stale_hold_drive = drive
+
+        # Removing all drive near zero speed on an incline needs a service hold.
+        # Release only through the existing brake-to-drive handoff.
+        vc.throttle = 0.0
+        vc.brake = max(vc.brake, 0.060)
+        out.note += " | incline hold during stale SDK feedback"
+        confirmed = (age <= 0.085 and car.brake >= 0.048 and car.throttle <= 0.002
+                     and abs(st.v) <= 0.055 and abs(st.a) <= 0.55)
+        if not confirmed:
+            self.stale_hold_confirmed_at = None
+        elif self.stale_hold_confirmed_at is None:
+            self.stale_hold_confirmed_at = st.sim_t
+        elif st.sim_t - self.stale_hold_confirmed_at >= 0.030:
+            drive.begin_hill_hold(st, car)
+            self.stale_hold_drive = None
+            self.stale_hold_confirmed_at = None
 
     def step(self, msg, st, dt):
         self.grade.observe(st, msg.pose_gnss.pos_z)

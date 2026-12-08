@@ -209,6 +209,7 @@ class SmoothVerticalTask(MarkingPastParkTask):
     title = "21 垂直泊车连续低速控制"
     approach_cruise = 1.49
     trace_filename = "park21-motion.jsonl"
+    stale_frame_age_s = 0.13
 
     def __init__(self,path,goal,sp,*,static,directory):
         super().__init__(path,goal,sp,static=static)
@@ -217,13 +218,23 @@ class SmoothVerticalTask(MarkingPastParkTask):
         self.clock_floor = None
         self.trace = (directory/self.trace_filename).open("w",encoding="utf8",buffering=32768)
 
+    def _limit_stale_control(self, st, car, out, age):
+        vc = out.vc
+        if age > self.stale_frame_age_s and vc.throttle > 0 and vc.gear in (GearMode.DRIVE, GearMode.REVERSE):
+            vc.throttle = 0.0
+            vc.brake = max(vc.brake, 0.032 if abs(st.v) > 0.4 else 0.0)
+
+    def _measure_frame_age(self, st, car, dt, now):
+        offset = now - st.sim_t
+        self.clock_floor = offset if self.clock_floor is None else min(offset, self.clock_floor + 0.001 * dt)
+        return max(0.0, offset - self.clock_floor)
+
     def step(self,msg,st,dt):
-        offset = time.monotonic()-st.sim_t
+        now = time.monotonic()
         dt = min(0.06,dt)
-        self.clock_floor = offset if self.clock_floor is None else min(offset,self.clock_floor+0.001*dt)
-        age = max(0.0,offset-self.clock_floor)
-        out=super().step(msg,st,dt)
         car=msg.main_vehicle
+        age = self._measure_frame_age(st, car, dt, now)
+        out=super().step(msg,st,dt)
         vc=out.vc
         if out.note=="park SDK lane-center approach" and not out.failure:
             lane = self.maneuver.marking.path
@@ -234,9 +245,7 @@ class SmoothVerticalTask(MarkingPastParkTask):
             approach_cap = min(curvature_cap, max(0.65, math.sqrt(1.18 * max(0.0, staging_remaining - 0.4))))
             out.v_target = approach_cap
             vc.throttle, vc.brake = self.approach.step(st, car, dt, approach_cap)
-        if age>0.13 and vc.throttle>0 and vc.gear in (GearMode.DRIVE,GearMode.REVERSE):
-            vc.throttle = 0.0
-            vc.brake = max(vc.brake,0.032 if abs(st.v)>0.4 else 0.0)
+        self._limit_stale_control(st, car, out, age)
         self.trace.write(json.dumps(dict(t=st.sim_t,x=st.x,y=st.y,z=msg.pose_gnss.pos_z,yaw=st.yaw,
                                          v=st.v,a=st.a,s=st.s,error=st.e,note=out.note,target=out.v_target,
                                          vel_xyz=[msg.pose_gnss.vel_x,msg.pose_gnss.vel_y,msg.pose_gnss.vel_z],

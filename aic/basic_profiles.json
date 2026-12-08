@@ -1077,6 +1077,7 @@
     "env": {
       "AIC_PARK24": "1",
       "AIC_PARK24_TERMINAL_METER": "1",
+      "AIC_PARK24_FRESH_HOLD": "1",
       "AIC_RESULT_AUDIT": "1",
       "AIC_PROGRESS": "1"
     },
