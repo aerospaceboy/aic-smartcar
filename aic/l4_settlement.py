@@ -9,11 +9,12 @@ from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminal
 from .geometry import RoutePath
 from .l3_recovery import L3GuardedRecovery
 from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_overtake_handoff import L4DynamicOvertake
 from .l4_parking_handoff import L4ParallelHandoff
 from .l4_road_profile import L4RoadProfileDrive
 from .l4_skip_policy import decide_skip, Refusal
 from .l4_turn_profile import L4TurnProfile
-from .overtake_task import _project, OvertakeTask
+from .overtake_task import _project
 from .path_tools import project_segment
 from .parking_parallel import ParallelPastTask
 from .parking_plan import VehicleFootprint
@@ -33,6 +34,7 @@ LANE_CHANGES = {"车辆变道", "车辆切出"}
 PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
 OVERLAP_ENTRY_NAMES = PARKING_NAMES | {"车辆切出", "车辆紧急停止"}
 MAX_CRUISE_MPS = 4.8
+PASSING_CRUISE_MPS = 8.7
 
 
 def _identity(element):
@@ -207,7 +209,7 @@ class L4Settlement:
                 self.evidence["terminal_skip_frame_send_completed"] = True
 
     def record_live_control(self, control, car, sim_t, sent_at):
-        if self.active is not None and isinstance(self.active.controller, L4RoadProfileDrive):
+        if self.active is not None and isinstance(self.active.controller, (L4RoadProfileDrive, L4DynamicOvertake)):
             self.active.controller.record_control_sent(control, car, sim_t, sent_at)
 
     def record_stream_end(self, event):
@@ -350,15 +352,16 @@ class L4Settlement:
             controller.active_element = current
             task.parking_tasks[self.index] = controller
         elif current.name == "复杂路况超车":
-            controller = OvertakeTask(route, current.end_point, sp, static=task.static, review_footprints=True)
-            controller._lanes(replace(st, s=route.project(st.x, st.y)[0]))
-            evidence = controller.maneuver_evidence()
-            if evidence["topology"] != "confirmed" or not evidence["checkpoint_in_home_lane_extent"]:
-                return self._refuse(msg, st, Refusal.OVERTAKE_UNBOUND,
-                                    "The overtake controller cannot verify the checkpoint on its published home lane")
-            # A continuous-task trial needs a swept envelope for the complete
-            # maneuver before reusing this adapter beyond the straight trials.
-            return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No verified continuous overtaking corridor")
+            try:
+                controller = L4DynamicOvertake(route, current.end_point, replace(task.sp, v_cruise=PASSING_CRUISE_MPS),
+                                               static=task.static)
+                problem = controller._setup(st, msg.main_vehicle)
+            except ValueError as error:
+                problem = str(error)
+            if problem:
+                return self._refuse(msg, st, Refusal.OVERTAKE_UNBOUND, problem)
+            guard = controller.guard
+            self.evidence["overtake"] = controller.maneuver_evidence()
         elif self.index in getattr(task, "later_road_profiles", {}):
             profile = task.later_road_profiles[self.index]
             if isinstance(profile, str):
@@ -474,6 +477,8 @@ class L4Settlement:
         if self.active is None:
             return self._natural_entry(api, task, msg, st, now)
         action, refusal = self.active.step(msg, st, now)
+        if isinstance(self.active.controller, L4DynamicOvertake):
+            self.evidence["overtake"] = self.active.controller.maneuver_evidence()
         if refusal is not None:
             return self._refuse(msg, st, refusal, action.note)
         if action.failure:
@@ -598,6 +603,8 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), note="Await Drive feedback"), None
         if not self.started and (abs(st.v) >= .06 or car.throttle > .002 or car.brake < .02):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Initial Drive feedback is not stationary"), None
+        if isinstance(self.controller, L4DynamicOvertake):
+            return self._passing_step(msg, local, dt, raw)
         cap = self.controller.ctrl.lon.v_cruise
         posted = read_speed_limit(msg)
         if posted is not None:
@@ -659,4 +666,30 @@ class _ElementDrive:
         if out.vc.gear == GearMode.PARKING and abs(st.v) >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="Brake before requesting Park"), None
         self.completed = out.done
+        return out, None
+
+    def _passing_step(self, msg, st, dt, raw):
+        car = msg.main_vehicle
+        controller = self.controller
+        posted = read_speed_limit(msg)
+        if posted is not None:
+            self.posted_speed = min(self.posted_speed, posted)
+        if st.v > min(self.posted_speed + .10, controller.sp.v_cruise + .70):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Passing speed guard triggered"), None
+        if car.gear != GearMode.DRIVE and abs(st.v) >= .065:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while passing"), None
+
+        self.started = True
+        remaining = float(msg.scene_status.time_limit) - raw
+        stopping_time = max(0., st.v) / 1.2
+        if not controller.halt_reason and remaining <= 6.5 + stopping_time and not controller._goal_on_home_lane:
+            out = controller._hold(msg, st, "insufficient_time_to_finish_passing")
+        else:
+            out = controller.step(msg, st, dt)
+        if out.failure == "awaiting_platform_after_goal" and controller._goal_on_home_lane:
+            self.completed = True
+            return replace(out, failure="", done=True), None
+        if out.failure in {"no_return_before_checkpoint", "insufficient_time_to_finish_passing",
+                           "lost_pass_target"} or out.failure.startswith("braking_sweep_"):
+            return replace(out, failure=""), Refusal.ROUTE_UNVERIFIED
         return out, None
