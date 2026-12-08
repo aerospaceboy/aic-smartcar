@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--main-repo", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--authorized-training", action="store_true")
+    parser.add_argument("--early-straight", action="store_true")
     args = parser.parse_args()
     root = args.main_repo.resolve(strict=True)
     sys.path.append(str(root / "tools"))
@@ -44,7 +45,8 @@ def main():
             "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "18",
             "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l4-full-settlement"]
     attempt = root / "logs" / "l4-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    result = supervise(args, SCENE, argv, CONTROLS, "l4-settlement-research", runtime,
+    controls = CONTROLS | ({"AIC_L4_EARLY_STRAIGHT": "1"} if args.early_straight else {})
+    result = supervise(args, SCENE, argv, controls, "l4-settlement-research", runtime,
                        attempt_dir=attempt, hard_wall_s=2 * TIMEOUT_S + 120)
     if not args.authorized_training or result == 130:
         return result
