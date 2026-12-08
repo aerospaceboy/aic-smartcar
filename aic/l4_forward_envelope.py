@@ -176,8 +176,11 @@ class ForwardEnvelope:
 
     @staticmethod
     def route_pose(path, st, s):
-        a, b = path.point_at(s - .25), path.point_at(s + .25)
         x, y = path.point_at(s)
+        orientation = getattr(path, "vehicle_heading_at", None)
+        if orientation is not None:
+            return replace(st, x=x, y=y, yaw=orientation(s))
+        a, b = path.point_at(s - .25), path.point_at(s + .25)
         return replace(st, x=x, y=y, yaw=math.atan2(b[1] - a[1], b[0] - a[0]))
 
     def audit_route(self, path, st):

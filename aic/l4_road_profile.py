@@ -147,7 +147,8 @@ def _align_tight_link(path, link, state, guard, smooth_window):
     return (path, None) if best is None else best[1:]
 
 
-def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None):
+def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
+                       body_reference=None):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state)
@@ -161,7 +162,9 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
         if evidence is not None:
             alignments.append({**evidence, "source": source, "target": target})
             profile.path = path
-    if alignments:
+    if body_reference is not None:
+        profile.path = body_reference([adjusted.point_at(s) for s in profile.station])
+    if alignments or body_reference is not None:
         profile.evidence["tight_link_alignments"] = alignments
         profile.geometry = PathTools(profile.path, params.smooth_window)
         profile.cumulative = np.asarray(profile.path.cum)
@@ -307,12 +310,13 @@ class L4RoadProfileDrive(TurnTask):
         if region is None:
             return pursuit
         begin, end = region
-        tangent = self.profile.guard.route_pose(self.path, st, st.s + 1.0).yaw
-        heading = tangent - math.atan2(st.e, 2.9)
-        error = _angle_difference(heading, st.yaw)
-        # Low-speed chassis response measured near these links was about
-        # 0.25 inverse metres per unit of normalized steering.
-        feed = max(-1., min(1., -error / (.25 * .9)))
+        if hasattr(self.path, "rear_axle_steering"):
+            feed = self.path.rear_axle_steering(st)
+        else:
+            tangent = self.profile.guard.route_pose(self.path, st, st.s + 1.0).yaw
+            heading = tangent - math.atan2(st.e, 2.9)
+            error = _angle_difference(heading, st.yaw)
+            feed = max(-1., min(1., -error / (.25 * .9)))
         blend = min(1., (st.s - begin) / 2., (end - st.s) / 2.)
         request = blend * feed + (1. - blend) * pursuit
         limit = 2.5 * dt
