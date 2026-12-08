@@ -515,6 +515,7 @@ class _ElementDrive:
         self.posted_speed = math.inf
         self.stopped_for_geometry_since = None
         self.parking_wait_since = None
+        self.parking_steering = 0.
 
     def step(self, msg, st, now):
         car = msg.main_vehicle
@@ -547,6 +548,10 @@ class _ElementDrive:
         if isinstance(self.controller, ParallelPastTask):
             self.started = True
             entry = isinstance(self.controller, L4ParallelHandoff) and self.controller.entry_active
+            if math.isfinite(msg.scene_status.time_limit) and raw >= msg.scene_status.time_limit - 7.0:
+                return (TaskOutput(VehicleControl(gear=car.gear, brake=.13),
+                                   note="Insufficient time for the remaining parking maneuver"),
+                        Refusal.PARKING_FAILED)
             out = self.controller.step(msg, local, dt)
             self.completed = out.done
             if out.failure:
@@ -558,11 +563,24 @@ class _ElementDrive:
                                       note="Await Drive feedback for parking approach"), None
                 if maneuver.marking is None and not entry:
                     return TaskOutput(out.vc, failure="Parking approach geometry is missing"), None
-                approach = self.controller.entry_path if entry else maneuver.marking.path
+                approach = self.controller.entry_stop_path if entry else maneuver.marking.path
                 safety_guard = self.controller.entry_guard if entry else self.guard
                 station = approach.project(st.x, st.y)[0]
-                if not safety_guard.can_stop(msg, replace(local, s=station), approach, max(st.v, .35)):
-                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Parking approach is obstructed"), None
+                conflict = safety_guard.first_stop_conflict(msg, replace(local, s=station), approach, max(st.v, .35))
+                if conflict is not None:
+                    maneuver.acceptance.setdefault("first_approach_conflict", {
+                        **conflict, "sim_t": st.sim_t, "entry_transfer": entry,
+                    })
+                    control = VehicleControl(gear=car.gear, brake=.13, steering=self.parking_steering)
+                    if (conflict["kind"] == "invalid_obstacle_geometry"
+                            or (conflict.get("prediction_s") == 0.0 and conflict.get("clearance_m", 0.) < 0.)):
+                        return TaskOutput(control, failure="Invalid geometry or measured contact in parking approach"), None
+                    if self.stopped_for_geometry_since is None or abs(st.v) > .06:
+                        self.stopped_for_geometry_since = st.sim_t
+                    elif st.sim_t - self.stopped_for_geometry_since >= 4.:
+                        return TaskOutput(control, note="Parked at a persistent parking approach conflict"), Refusal.PARKING_FAILED
+                    return TaskOutput(control, note="Braking for a conflict in the parking approach"), None
+                self.stopped_for_geometry_since = None
                 if (entry and self.lane_change is not None and self.controller.approaching_receiving_lane(local)
                         and not self.lane_change.clear(msg, local)):
                     hold = TaskOutput(VehicleControl(gear=car.gear, brake=.06), note="Waiting for clear parking approach")
@@ -572,6 +590,7 @@ class _ElementDrive:
                         return hold, Refusal.PARKING_FAILED
                     return hold, None
                 self.parking_wait_since = None
+                self.parking_steering = out.vc.steering
             return out, None
         if not self.started and car.gear != GearMode.DRIVE:
             if now - self.drive_at >= 2.0:

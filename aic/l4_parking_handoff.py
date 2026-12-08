@@ -6,7 +6,7 @@ from metacar import GearMode, VehicleControl
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 
-from .continuous import _angle_difference
+from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .l4_forward_envelope import MarkedLaneChangeEnvelope
 from .park21_service import ContinuousForwardDrive
@@ -63,13 +63,14 @@ class L4ParallelHandoff(ParallelPastTask):
         self.active_element = active_element
         self.maneuver = _L4ParkingManeuver()
         self.forward = ContinuousForwardDrive()
-        self.entry_path, self.entry_lane, self.entry_left, self.entry_guard, self.entry_target = self._build_entry(
-            guard, msg, st, source)
+        (self.entry_path, self.entry_stop_path, self.entry_lane, self.entry_left,
+         self.entry_guard, self.entry_target) = self._build_entry(guard, msg, st, source)
         self.entry_tools = PathTools(self.entry_path, sp.smooth_window)
         self.entry_active = True
         self.maneuver.acceptance["entry_plan"] = {
             "source": source, "approach_lane": self.entry_lane, "length_m": self.entry_path.length,
             "route_xy": self.entry_path.pts,
+            "forward_check_m": self.entry_stop_path.length - self.entry_path.length,
         }
 
     def _bind_marking(self, pose, body):
@@ -119,12 +120,20 @@ class L4ParallelHandoff(ParallelPastTask):
                        for pose in poses for obj in obstacles):
                     continue
                 end = poses[-1]
+                receiving_s = receiving.project(end.x, end.y)[0]
+                tail = min(receiving.length, receiving_s + 3.0)
+                if tail - receiving_s < 2.5:
+                    continue
+                extension = _slice(receiving, receiving_s + .25, tail)
+                if lane_guard.audit_route(RoutePath([candidate.pts[-1], *extension]), st) is not None:
+                    continue
                 try:
                     marking = self._bind_marking((end.x, end.y, end.yaw), guard.body)
                 except ValueError:
                     continue
                 if marking.evidence["road_lane_ids"][0] == [road.id, lane_id]:
-                    return candidate, (road.id, lane_id), left_signal, lane_guard, receiving
+                    stop_path = RoutePath([*candidate.pts, *extension])
+                    return candidate, stop_path, (road.id, lane_id), left_signal, lane_guard, receiving
         raise ValueError("没有通过扫掠检查的相邻泊车接近车道")
 
     def approaching_receiving_lane(self, st):

@@ -66,7 +66,7 @@ class _ContinuousExitTraffic(ExitTraffic):
     def evaluate(self, msg, st, origin, yaw, line, lane_width, speed, mast, optics):
         result = super().evaluate(msg, st, origin, yaw, line, lane_width, speed, mast, optics)
         if (result["status"] != "coverage_unverified" or mast is None or not optics.established
-                or st.sim_t - optics.road_view > .18 or abs(st.e) > .45):
+                or st.sim_t - optics.road_view > .55 or abs(st.e) > .45):
             return result
         c, s = math.cos(yaw), math.sin(yaw)
         for track in self.tracks:
@@ -83,7 +83,7 @@ class _ContinuousExitTraffic(ExitTraffic):
                 self.last_depth = car.id, track.x, track.y, st.sim_t, observed
             elif self.last_depth is not None:
                 oid, x, y, previous, proof = self.last_depth
-                if (car.id == oid and st.sim_t - previous <= .60
+                if (car.id == oid and st.sim_t - previous <= .55
                         and math.hypot(track.x - x, track.y - y) <= .50):
                     observed = proof
             if observed is not None:
