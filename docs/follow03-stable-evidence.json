@@ -1,0 +1,259 @@
+[
+  {
+    "id": "093126",
+    "run": "093126_follow_r1",
+    "archive": "logs/follow03-research/20261208-093123-968666/runs/093126_follow_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "89cf76b4430b0c3ce01e5a62d7c04fc5efb0871b",
+    "source_set_sha256": "6a9f870cf6ccccb74e88acb94243369f15fb5fc07febf55694575a66b344251b",
+    "scene_version": 4,
+    "scene_manifest": {
+      "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+      "files": 230,
+      "installed_bytes": 407054289
+    },
+    "arguments": [
+      "--scene",
+      "follow",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "follow03-service",
+      "--launch-mode",
+      "pulse",
+      "--task",
+      "follow-service-03"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 20.978,
+    "acceleration_min": -2.37,
+    "acceleration_max": 5.97,
+    "acceleration_excess": 1,
+    "excess_samples": [
+      {
+        "sim_t": "1.405",
+        "v": "0.884",
+        "a": "5.972",
+        "thr": "0.0",
+        "brk": "0.058",
+        "gear_feedback": "DRIVE"
+      }
+    ],
+    "minimum_distance_to_goal_m": 2.01,
+    "full_footprint_overlap": {},
+    "leader_observations": {
+      "observed_frames": 628,
+      "leader_lane_id": "3",
+      "observed_beyond_navigation_end_frames": 476,
+      "unobserved_frames": 0,
+      "minimum_observed_forward_gap_m": 21.939999999999998,
+      "minimum_unobserved_conservative_gap_m": null,
+      "required_center_gap_m": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "1e9f75de9d76f777fa36e7d05279ea867745ee4787416015092dfe5ace96f6a1",
+      "frames.csv": "b56b46b45c03f6b7691e40a39143e08ce85c5a51fbc0c21b4c236dce41cfc57c",
+      "original-window-1.png": "a0d5c1f2e95f8fb6d153bdaa36d591a0629c1014a4c63c8bb8cc33883b3280d2",
+      "original-window-2.png": "94faaa81a50d2925a08dcde88e613ec60ea1a0e18b464ba0bf45a4c4e39e42f7",
+      "original-window-3.png": "bbf6e9be1f0a1d7df609ab53dd9c145088a257ecd6c704348813bea396b9fd69",
+      "Player.log": "f536fee6681f98332dd47c6ddb3d4eb3d41b35e775e78be8de13411e3b0a08b5",
+      "summary.json": "ad8fd735fa7fb313d05d68e85c2147989f389ec2a867c5e7f4c222ada62a567a"
+    }
+  },
+  {
+    "id": "093356",
+    "run": "093356_follow_r1",
+    "archive": "logs/follow03-research/20261208-093353-946623/runs/093356_follow_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "89cf76b4430b0c3ce01e5a62d7c04fc5efb0871b",
+    "source_set_sha256": "6a9f870cf6ccccb74e88acb94243369f15fb5fc07febf55694575a66b344251b",
+    "scene_version": 4,
+    "scene_manifest": {
+      "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+      "files": 230,
+      "installed_bytes": 407054289
+    },
+    "arguments": [
+      "--scene",
+      "follow",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "follow03-service",
+      "--launch-mode",
+      "pulse",
+      "--task",
+      "follow-service-03"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 21.459,
+    "acceleration_min": -2.13,
+    "acceleration_max": 4.44,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 1.91,
+    "full_footprint_overlap": {},
+    "leader_observations": {
+      "observed_frames": 642,
+      "leader_lane_id": "3",
+      "observed_beyond_navigation_end_frames": 502,
+      "unobserved_frames": 0,
+      "minimum_observed_forward_gap_m": 21.843000000000004,
+      "minimum_unobserved_conservative_gap_m": null,
+      "required_center_gap_m": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "424ac5ceecfc96661b8c35e9b78df2a37e5f55c278cb89952f0294347c604116",
+      "frames.csv": "add291a33cef06572177ae240b6e2d10535e63ac692d062c760adeed55b36722",
+      "original-window-1.png": "fb06ebd1f4112f4ea94e51f08607db1ea964834d193b9fd62754cbbf9fe6c2c0",
+      "original-window-2.png": "b23da5525e718e86a10196e5469d8543068afd75846cc4619f3ef08ddf328be8",
+      "original-window-3.png": "824af0365fe9f53a5c8c377958325397b907efd77bd4d9fc09441da2ff155666",
+      "Player.log": "06bedde7d578f64c9793038f6f91712fb2195ca3cc2ea931874eefac83f2ab60",
+      "summary.json": "cf50680c1110a89467536251ba833fda48ecd533ef3c76d9330eb8ff0ddd0836"
+    }
+  },
+  {
+    "id": "093450",
+    "run": "093450_follow_r1",
+    "archive": "logs/follow03-research/20261208-093448-588425/runs/093450_follow_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "89cf76b4430b0c3ce01e5a62d7c04fc5efb0871b",
+    "source_set_sha256": "6a9f870cf6ccccb74e88acb94243369f15fb5fc07febf55694575a66b344251b",
+    "scene_version": 4,
+    "scene_manifest": {
+      "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+      "files": 230,
+      "installed_bytes": 407054289
+    },
+    "arguments": [
+      "--scene",
+      "follow",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "follow03-service",
+      "--launch-mode",
+      "pulse",
+      "--task",
+      "follow-service-03"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 20.963,
+    "acceleration_min": -2.28,
+    "acceleration_max": 4.3,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 2.07,
+    "full_footprint_overlap": {},
+    "leader_observations": {
+      "observed_frames": 628,
+      "leader_lane_id": "3",
+      "observed_beyond_navigation_end_frames": 473,
+      "unobserved_frames": 0,
+      "minimum_observed_forward_gap_m": 21.866,
+      "minimum_unobserved_conservative_gap_m": null,
+      "required_center_gap_m": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "415b57cc892ad4d7c9bb91b2d9009f4887ac48240bc8c0e1e2b68deb47031aa6",
+      "frames.csv": "0dd2b16378826d8d698cbe0e11cd355d745b6f01e035dc6849ec203cdd9b3b1a",
+      "original-window-1.png": "4e67e0f2f1549b69a58edb4df5685be384c3c67ee64a7086d6a9c6148dbc21a9",
+      "original-window-2.png": "cbb7bba9694c393bbade2e64eb8bbc551196224092aecaebb7469b6221a20f48",
+      "original-window-3.png": "826561f676b3b967b5bcc5fdef076e0c493592cb124ef112369cece746b669b7",
+      "Player.log": "e16a9defc28e8d9d1f2d85d3507a42f7ba74b388a68410144071948375855787",
+      "summary.json": "8a35ce20f8b7c0d8707148c54b6bf5a6118d58c84c66dd1f899b3011661b60a9"
+    }
+  },
+  {
+    "id": "093543",
+    "run": "093543_follow_r1",
+    "archive": "logs/follow03-research/20261208-093541-578386/runs/093543_follow_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "89cf76b4430b0c3ce01e5a62d7c04fc5efb0871b",
+    "source_set_sha256": "6a9f870cf6ccccb74e88acb94243369f15fb5fc07febf55694575a66b344251b",
+    "scene_version": 4,
+    "scene_manifest": {
+      "tree_sha256": "9ebee5e79bde08231219c3a27881087df28fcbe17dd3d1b256fc78dfd275eb7d",
+      "files": 230,
+      "installed_bytes": 407054289
+    },
+    "arguments": [
+      "--scene",
+      "follow",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "follow03-service",
+      "--launch-mode",
+      "pulse",
+      "--task",
+      "follow-service-03"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 21.628,
+    "acceleration_min": -2.88,
+    "acceleration_max": 4.29,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 2.18,
+    "full_footprint_overlap": {},
+    "leader_observations": {
+      "observed_frames": 648,
+      "leader_lane_id": "3",
+      "observed_beyond_navigation_end_frames": 493,
+      "unobserved_frames": 0,
+      "minimum_observed_forward_gap_m": 21.991,
+      "minimum_unobserved_conservative_gap_m": null,
+      "required_center_gap_m": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "16dd3d75734fff8fa29ad776c5d3a27194ead34bf9bb5c8cf3db2210e2240d5c",
+      "frames.csv": "ed2b092d23dd043470d748de5bb8c64934d6ab39552d72682efe5a24d9e364f1",
+      "original-window-1.png": "37768723a86436b2d4bec5a8161a43b6bbc96ad2cbb6dcd1349bc7eb611fc12a",
+      "original-window-2.png": "8c60917cdb6d19a7a559caf66d45e3a38ade9c0f022ea3cae6ee8b40dccc5bff",
+      "original-window-3.png": "a7d7fe066fb6ad55a6e39854cd9e3650e85196f5eab20eac27141089524a6bff",
+      "Player.log": "09112de1e25fe67d583b188bf29582afef68f8b64b3dc55eaf0a8b88e0b4510d",
+      "summary.json": "1462c382d5c1cd17ac79d03efac8865cf2607d3fa85cc9eb603bfde844f2cb23"
+    }
+  }
+]

@@ -1,7 +1,7 @@
 ﻿编号,场景,满分,历史确认最高,首轮自动核验,本轮机器核验最佳,本轮最佳来源,本轮最佳候选,本轮最佳归档,冻结标签,复验状态
 01,车辆直行,110,110.0,110.0,110.0,player_log,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/01/attempt-1/runs/195338_straight_r1,,本轮单次满分
 02,车辆停止,110,110,110.0,110.0,machine_verified_original_ui,e2ef4bcc18737e62df686e22935ac16aa8b6726d,logs/stop02-research/20261208-090859-497125/runs/090900_stop_r1,train-02-stop-stable-110-090900,平台连续四轮满分；五秒独立驻车待证
-03,车辆跟随,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/03/attempt-1/runs/200006_follow_r1,,本轮单次满分
+03,车辆跟随,110,110,110.0,110.0,machine_verified_original_ui,89cf76b4430b0c3ce01e5a62d7c04fc5efb0871b,logs/follow03-research/20261208-093541-578386/runs/093543_follow_r1,train-03-follow-stable-110-093543,平台连续四轮满分；全程公开前车可跟踪
 04,车辆紧急停止,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/04/attempt-1/runs/200056_emergencystop_r1,,本轮单次满分
 05,直角转弯,110,110,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/05/attempt-1/runs/200150_rightangleturn_r1,,本轮单次满分
 06,U型弯,110,110.0,110.0,110.0,machine_verified_original_ui,5ec458a039e68b5093179276a15b13e151eaa172,logs/autonomous-basic/first-pass/06/attempt-1/runs/200244_uxingwan_r1,,本轮单次满分
