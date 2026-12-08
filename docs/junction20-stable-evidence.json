@@ -1,0 +1,786 @@
+[
+  {
+    "id": "082601",
+    "archive": "logs/desktop-training/20261208-082600-317690/runs/082601_youxingrenyouzhuan_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "a2c9f4f7c1e83a4dab33914b4f625d73b0d3617c",
+    "source_set_sha256": "2d9511127dcdf22c6172a9b0202b4b5374c5bd9eb164756a274f58fa7eaf9c1d",
+    "sdk_event": "platform_end",
+    "scene_version": 5,
+    "scene_manifest": {
+      "tree_sha256": "56d10c73876803223c299587ae590d143b8e4a62d37825313fd685feadd34fb7",
+      "files": 230,
+      "installed_bytes": 525432091
+    },
+    "arguments": [
+      "--scene",
+      "youxingrenyouzhuan",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "3.8"
+    ],
+    "environment": {
+      "AIC_SIGNAL20_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 25.78,
+    "acceleration_min": -2.19,
+    "acceleration_max": 4.7,
+    "accel_excess_5_mps2": 0,
+    "raw_frames_beyond_3_5_mps2": 3,
+    "forbidden_line_overlap": {},
+    "observed_traffic_overlap": {},
+    "observed_closest": {
+      "PEDESTRIAN": {
+        "sim_t": 7.869157,
+        "id": -3035604,
+        "center_gap_m": 14.968,
+        "position_xy": [
+          6.78,
+          18.14
+        ],
+        "ego_speed_mps": 2.56,
+        "footprint_clearance_m": 11.92
+      }
+    },
+    "path_audit": {
+      "safe": true,
+      "margin_m": 0.3
+    },
+    "receiving_lane": [
+      "3",
+      "6"
+    ],
+    "time_to_first_0_1m_s": 2.276,
+    "pedestrian": {
+      "crosswalk_lateral_m": [
+        -2.38,
+        13.620000000000001
+      ],
+      "first_occupied": {
+        "t": 0.0,
+        "speed_mps": 0.0,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              -4.13,
+              18.14
+            ],
+            "velocity": [
+              1.445055,
+              0.0
+            ]
+          }
+        ]
+      },
+      "last_occupied": {
+        "t": 9.84671,
+        "speed_mps": 0.027,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              9.53,
+              18.14
+            ],
+            "velocity": [
+              1.4134100068358006,
+              0.0
+            ]
+          }
+        ]
+      },
+      "confirmed_clear": {
+        "t": 9.881953,
+        "speed_mps": -0.024,
+        "observed_actors": [
+          -3035604
+        ]
+      },
+      "closest": {
+        "t": 8.136075,
+        "center_gap_m": 14.92873484257792,
+        "position": [
+          7.15,
+          18.14
+        ],
+        "speed_mps": 2.289
+      }
+    },
+    "minimum_pedestrian_center_distance_during_run_m": 14.92873484257792,
+    "stop": {
+      "t": 9.881953,
+      "front_m": 1.4989999999999988,
+      "right_phase": "GREEN"
+    },
+    "release": {
+      "t": 9.881953,
+      "front_m": 1.4989999999999988,
+      "right_remaining_s": 5.374135,
+      "turn_clearance_m": 2.206,
+      "light_id": "0",
+      "light_road": "1"
+    },
+    "crossing": {
+      "t": 13.328187,
+      "right_phase": "GREEN",
+      "front_m": -0.036000000000001364,
+      "certified_prior_command": true,
+      "fresh_gap": true
+    },
+    "rear_clearance": {
+      "t": 23.1653919,
+      "rear_beyond_receiver_m": 0.023128044878163223
+    },
+    "goal": {
+      "t": 25.7468967,
+      "navigation_distance_m": 1.1420039404485391,
+      "subscene_distance_m": 1.6343172886560287
+    },
+    "minimum_conservative_clearance_m": 1.663,
+    "observed_wait_for_moving_conflict": null,
+    "turn_speed_min_mps": 1.61,
+    "turn_speed_mean_mps": 2.862,
+    "turn_speed_sd_mps": 0.575,
+    "active_steering_speed_min_mps": 2.509,
+    "active_steering_speed_mean_mps": 3.096,
+    "turn_lateral_error_max_m": 0.599,
+    "turn_max_steer_command_rate_per_s": 1.218,
+    "turn_stopped_frames": 0,
+    "settlement_windows": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "00ba61cc942583c3f2d90cc6e76132b33afdc435492f08304be663fc5c6078a0"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "34f6092bf0cf5d771bc97248df8b7fb846d104da7e68152a4284f53497e3ca3a"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "21bb68ef649e5dda0b3774a7613e4637edb3e0ed54bc6af9fd87cfb58607da1b"
+      }
+    ],
+    "sha256": {
+      "auto_score.json": "1c39ae63e0c9b2d1515fbc977ed986586ff50a83e1267f417fedd8fc3788f8e1",
+      "summary.json": "b980f1cd8f6bcb51bd0f7203f79a0e989959a3a3c0cf379db95ea2ace8b7e0b1",
+      "frames.csv": "9cee99de4cb803205552adbddf150617f89d48993e5f8d8ba09ec7951c9893b3",
+      "Player.log": "85347e6eaa5fd49b196303a0661862dddb3650fe32d0431df6a2fbb4c8dc1361",
+      "signal20_release/decisions.jsonl": "242edfc0f503d1590854453a8f8750edf2c529e78fcfbe128829e8ba7b5e2ecc",
+      "signal20_release/camera/images.jsonl": "eadfe3203107b731cec70a28c0f8d8475edba98884d6eb3e9e0e50f67fcd58b0"
+    }
+  },
+  {
+    "id": "082833",
+    "archive": "logs/desktop-training/20261208-082831-550055/runs/082833_youxingrenyouzhuan_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "a2c9f4f7c1e83a4dab33914b4f625d73b0d3617c",
+    "source_set_sha256": "2d9511127dcdf22c6172a9b0202b4b5374c5bd9eb164756a274f58fa7eaf9c1d",
+    "sdk_event": "platform_end",
+    "scene_version": 5,
+    "scene_manifest": {
+      "tree_sha256": "56d10c73876803223c299587ae590d143b8e4a62d37825313fd685feadd34fb7",
+      "files": 230,
+      "installed_bytes": 525432091
+    },
+    "arguments": [
+      "--scene",
+      "youxingrenyouzhuan",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "3.8"
+    ],
+    "environment": {
+      "AIC_SIGNAL20_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 25.788,
+    "acceleration_min": -2.22,
+    "acceleration_max": 4.89,
+    "accel_excess_5_mps2": 0,
+    "raw_frames_beyond_3_5_mps2": 2,
+    "forbidden_line_overlap": {},
+    "observed_traffic_overlap": {},
+    "observed_closest": {
+      "PEDESTRIAN": {
+        "sim_t": 7.90946436,
+        "id": -3035604,
+        "center_gap_m": 14.926,
+        "position_xy": [
+          6.78,
+          18.14
+        ],
+        "ego_speed_mps": 2.528,
+        "footprint_clearance_m": 11.884
+      }
+    },
+    "path_audit": {
+      "safe": true,
+      "margin_m": 0.3
+    },
+    "receiving_lane": [
+      "3",
+      "6"
+    ],
+    "time_to_first_0_1m_s": 2.112,
+    "pedestrian": {
+      "crosswalk_lateral_m": [
+        -2.38,
+        13.620000000000001
+      ],
+      "first_occupied": {
+        "t": 0.0,
+        "speed_mps": 0.0,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              -4.18,
+              18.14
+            ],
+            "velocity": [
+              1.35192871,
+              0.0
+            ]
+          }
+        ]
+      },
+      "last_occupied": {
+        "t": 9.885462,
+        "speed_mps": -0.017,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              9.53,
+              18.14
+            ],
+            "velocity": [
+              1.4494100773841154,
+              0.0
+            ]
+          }
+        ]
+      },
+      "confirmed_clear": {
+        "t": 9.918796,
+        "speed_mps": -0.003,
+        "observed_actors": [
+          -3035604
+        ]
+      },
+      "closest": {
+        "t": 8.143464,
+        "center_gap_m": 14.89079517688696,
+        "position": [
+          7.1,
+          18.14
+        ],
+        "speed_mps": 2.275
+      }
+    },
+    "minimum_pedestrian_center_distance_during_run_m": 14.89079517688696,
+    "stop": {
+      "t": 9.885462,
+      "front_m": 1.504999999999999,
+      "right_phase": "GREEN"
+    },
+    "release": {
+      "t": 9.918796,
+      "front_m": 1.504999999999999,
+      "right_remaining_s": 5.379269,
+      "turn_clearance_m": 2.206,
+      "light_id": "0",
+      "light_road": "1"
+    },
+    "crossing": {
+      "t": 13.3492346,
+      "right_phase": "GREEN",
+      "front_m": -0.036000000000001364,
+      "certified_prior_command": true,
+      "fresh_gap": true
+    },
+    "rear_clearance": {
+      "t": 23.1404839,
+      "rear_beyond_receiver_m": 0.014108302990180732
+    },
+    "goal": {
+      "t": 25.720787,
+      "navigation_distance_m": 1.133003971749433,
+      "subscene_distance_m": 1.6253301203140216
+    },
+    "minimum_conservative_clearance_m": 1.663,
+    "observed_wait_for_moving_conflict": {
+      "t": 9.885462,
+      "blockers": [
+        {
+          "kind": "PEDESTRIAN",
+          "id": -3035604,
+          "position": [
+            9.53,
+            18.14
+          ],
+          "velocity": [
+            1.4494100773841154,
+            0.0
+          ]
+        }
+      ]
+    },
+    "turn_speed_min_mps": 1.58,
+    "turn_speed_mean_mps": 2.874,
+    "turn_speed_sd_mps": 0.563,
+    "active_steering_speed_min_mps": 2.488,
+    "active_steering_speed_mean_mps": 3.091,
+    "turn_lateral_error_max_m": 0.599,
+    "turn_max_steer_command_rate_per_s": 1.212,
+    "turn_stopped_frames": 0,
+    "settlement_windows": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "22e3a56f75d1ca47772a8f29c36551628bca778a1c44d63e2b214aa8228e3315"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "e9721aa55914e24d3900a1ec9c8cb2199d55c34330f9f1a94cba6fff2c8f5375"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "c5fdffc61dca2c2bc883f36ed6b74d40922921747328cb4c2bcbf3c4b3503671"
+      }
+    ],
+    "sha256": {
+      "auto_score.json": "e4ee94382b1e07cdec36ccb4b2af41c8295f6aafd0c529fe555968cb5729a189",
+      "summary.json": "8d11d426f4c98969cff41f9b27991bfdcc3e39442b99eb5d160f97fb0443a98c",
+      "frames.csv": "f91fffb8feeb0e6b20982623179642ac20f26247d0d1f82615426bb63b960740",
+      "Player.log": "62c0629ac8781384300a77b8414e0ece42d1884f535b3b57ac7bd208734584a9",
+      "signal20_release/decisions.jsonl": "e0bd220efe6041fdea67a298c7dffc2f3bb8870f4297f6cabfbd4cf50aa35975",
+      "signal20_release/camera/images.jsonl": "fece3e3663a46a7603053ea537d3a9da2889e69a2c71932f61827bb3f1482c6c"
+    }
+  },
+  {
+    "id": "083039",
+    "archive": "logs/desktop-training/20261208-083037-795480/runs/083039_youxingrenyouzhuan_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "a2c9f4f7c1e83a4dab33914b4f625d73b0d3617c",
+    "source_set_sha256": "2d9511127dcdf22c6172a9b0202b4b5374c5bd9eb164756a274f58fa7eaf9c1d",
+    "sdk_event": "platform_end",
+    "scene_version": 5,
+    "scene_manifest": {
+      "tree_sha256": "56d10c73876803223c299587ae590d143b8e4a62d37825313fd685feadd34fb7",
+      "files": 230,
+      "installed_bytes": 525432091
+    },
+    "arguments": [
+      "--scene",
+      "youxingrenyouzhuan",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "3.8"
+    ],
+    "environment": {
+      "AIC_SIGNAL20_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 25.896,
+    "acceleration_min": -2.19,
+    "acceleration_max": 4.14,
+    "accel_excess_5_mps2": 0,
+    "raw_frames_beyond_3_5_mps2": 1,
+    "forbidden_line_overlap": {},
+    "observed_traffic_overlap": {},
+    "observed_closest": {
+      "PEDESTRIAN": {
+        "sim_t": 8.134643,
+        "id": -3035604,
+        "center_gap_m": 14.936,
+        "position_xy": [
+          6.93,
+          18.14
+        ],
+        "ego_speed_mps": 2.458,
+        "footprint_clearance_m": 11.918
+      }
+    },
+    "path_audit": {
+      "safe": true,
+      "margin_m": 0.3
+    },
+    "receiving_lane": [
+      "3",
+      "6"
+    ],
+    "time_to_first_0_1m_s": 2.108,
+    "pedestrian": {
+      "crosswalk_lateral_m": [
+        -2.38,
+        13.620000000000001
+      ],
+      "first_occupied": {
+        "t": 0.0,
+        "speed_mps": 0.0,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              -4.33,
+              18.14
+            ],
+            "velocity": [
+              1.34782791,
+              0.0
+            ]
+          }
+        ]
+      },
+      "last_occupied": {
+        "t": 9.972283,
+        "speed_mps": 0.057,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              9.48,
+              18.14
+            ],
+            "velocity": [
+              1.359405126496937,
+              0.0
+            ]
+          }
+        ]
+      },
+      "confirmed_clear": {
+        "t": 10.0064735,
+        "speed_mps": 0.002,
+        "observed_actors": [
+          -3035604
+        ]
+      },
+      "closest": {
+        "t": 8.301446,
+        "center_gap_m": 14.92916943436573,
+        "position": [
+          7.17,
+          18.14
+        ],
+        "speed_mps": 2.269
+      }
+    },
+    "minimum_pedestrian_center_distance_during_run_m": 14.92916943436573,
+    "stop": {
+      "t": 10.0064735,
+      "front_m": 1.504999999999999,
+      "right_phase": "GREEN"
+    },
+    "release": {
+      "t": 10.0064735,
+      "front_m": 1.504999999999999,
+      "right_remaining_s": 5.41559649,
+      "turn_clearance_m": 2.206,
+      "light_id": "0",
+      "light_road": "1"
+    },
+    "crossing": {
+      "t": 13.4163265,
+      "right_phase": "GREEN",
+      "front_m": -0.01899999999999835,
+      "certified_prior_command": true,
+      "fresh_gap": true
+    },
+    "rear_clearance": {
+      "t": 23.2547817,
+      "rear_beyond_receiver_m": 0.021128146900750266
+    },
+    "goal": {
+      "t": 25.8295364,
+      "navigation_distance_m": 1.1560069203945056,
+      "subscene_distance_m": 1.6482451274006518
+    },
+    "minimum_conservative_clearance_m": 1.664,
+    "observed_wait_for_moving_conflict": null,
+    "turn_speed_min_mps": 1.659,
+    "turn_speed_mean_mps": 2.863,
+    "turn_speed_sd_mps": 0.568,
+    "active_steering_speed_min_mps": 2.508,
+    "active_steering_speed_mean_mps": 3.089,
+    "turn_lateral_error_max_m": 0.592,
+    "turn_max_steer_command_rate_per_s": 1.212,
+    "turn_stopped_frames": 0,
+    "settlement_windows": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "8386af4cf8ffce224c789c3b1a25395d2ec0f59317b8d7fd49d3530f4b554175"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "feda952b55e7d84a3e58846ef8036a4f557de01c7059382554b530af788ac49f"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "e653f3c6697087b72c42e87cfbf330f6f864cbc1141a0fde49b0059e388effee"
+      }
+    ],
+    "sha256": {
+      "auto_score.json": "84a73e3a5ed879960392213bff162a0cc4798470bd7f3ccb49f74a0f5f6c702f",
+      "summary.json": "55146436e005e126050983ac9a9e4ba4c94a646b5557b97304fdeb8d7586cafd",
+      "frames.csv": "ed0a33532fed1e58afca9dc1bb560c2050dcaed0eda3ecc04a748a8b1f23087b",
+      "Player.log": "f1b16ca1696e18799511549e0938eed1783ff94faaac9cbaad06fa6da90a959e",
+      "signal20_release/decisions.jsonl": "4c361f24aa9cbdd5c135b5cbb3aed3755233ef17227d3eb9551185935bbaa93d",
+      "signal20_release/camera/images.jsonl": "0d47dbd4d19ad86199687de694f00ffd5b6188e2e85995a53171c5b48e6fd5c0"
+    }
+  },
+  {
+    "id": "083245",
+    "archive": "logs/desktop-training/20261208-083244-302557/runs/083245_youxingrenyouzhuan_r1",
+    "score": 210.0,
+    "source": "machine_verified_original_ui",
+    "revision": "a2c9f4f7c1e83a4dab33914b4f625d73b0d3617c",
+    "source_set_sha256": "2d9511127dcdf22c6172a9b0202b4b5374c5bd9eb164756a274f58fa7eaf9c1d",
+    "sdk_event": "platform_end",
+    "scene_version": 5,
+    "scene_manifest": {
+      "tree_sha256": "56d10c73876803223c299587ae590d143b8e4a62d37825313fd685feadd34fb7",
+      "files": 230,
+      "installed_bytes": 525432091
+    },
+    "arguments": [
+      "--scene",
+      "youxingrenyouzhuan",
+      "--tag",
+      "sprint-audit",
+      "--no-record",
+      "--settlement-wait",
+      "10",
+      "--timeout",
+      "60",
+      "--no-launch",
+      "--launch-mode",
+      "plain",
+      "--launch-throttle",
+      "0.014",
+      "--v-cruise",
+      "3.8"
+    ],
+    "environment": {
+      "AIC_SIGNAL20_RELEASE": "1",
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "sdk_version": "0.4.0",
+    "time_s": 25.499,
+    "acceleration_min": -2.22,
+    "acceleration_max": 5.04,
+    "accel_excess_5_mps2": 1,
+    "raw_frames_beyond_3_5_mps2": 7,
+    "forbidden_line_overlap": {},
+    "observed_traffic_overlap": {},
+    "observed_closest": {
+      "PEDESTRIAN": {
+        "sim_t": 7.99718857,
+        "id": -3035604,
+        "center_gap_m": 14.881,
+        "position_xy": [
+          6.85,
+          18.14
+        ],
+        "ego_speed_mps": 2.454,
+        "footprint_clearance_m": 11.857
+      }
+    },
+    "path_audit": {
+      "safe": true,
+      "margin_m": 0.3
+    },
+    "receiving_lane": [
+      "3",
+      "6"
+    ],
+    "time_to_first_0_1m_s": 2.11,
+    "pedestrian": {
+      "crosswalk_lateral_m": [
+        -2.38,
+        13.620000000000001
+      ],
+      "first_occupied": {
+        "t": 0.0,
+        "speed_mps": 0.0,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              -4.24,
+              18.14
+            ],
+            "velocity": [
+              1.337719,
+              0.0
+            ]
+          }
+        ]
+      },
+      "last_occupied": {
+        "t": 9.902252,
+        "speed_mps": -0.021,
+        "targets": [
+          {
+            "kind": "PEDESTRIAN",
+            "id": -3035604,
+            "position": [
+              9.5,
+              18.14
+            ],
+            "velocity": [
+              1.4258787025345054,
+              0.0
+            ]
+          }
+        ]
+      },
+      "confirmed_clear": {
+        "t": 9.935733,
+        "speed_mps": -0.003,
+        "observed_actors": [
+          -3035604
+        ]
+      },
+      "closest": {
+        "t": 8.197472,
+        "center_gap_m": 14.868006053267532,
+        "position": [
+          7.13,
+          18.14
+        ],
+        "speed_mps": 2.228
+      }
+    },
+    "minimum_pedestrian_center_distance_during_run_m": 14.868006053267532,
+    "stop": {
+      "t": 9.902252,
+      "front_m": 1.5010000000000012,
+      "right_phase": "GREEN"
+    },
+    "release": {
+      "t": 9.935733,
+      "front_m": 1.5010000000000012,
+      "right_remaining_s": 5.41613865,
+      "turn_clearance_m": 2.206,
+      "light_id": "0",
+      "light_road": "1"
+    },
+    "crossing": {
+      "t": 13.1870775,
+      "right_phase": "GREEN",
+      "front_m": -0.036999999999999034,
+      "certified_prior_command": true,
+      "fresh_gap": true
+    },
+    "rear_clearance": {
+      "t": 22.9230843,
+      "rear_beyond_receiver_m": 0.1256229691250894
+    },
+    "goal": {
+      "t": 25.4652576,
+      "navigation_distance_m": 1.1480069686199605,
+      "subscene_distance_m": 1.6402560775683759
+    },
+    "minimum_conservative_clearance_m": 1.664,
+    "observed_wait_for_moving_conflict": {
+      "t": 9.902252,
+      "blockers": [
+        {
+          "kind": "PEDESTRIAN",
+          "id": -3035604,
+          "position": [
+            9.5,
+            18.14
+          ],
+          "velocity": [
+            1.4258787025345054,
+            0.0
+          ]
+        }
+      ]
+    },
+    "turn_speed_min_mps": 1.676,
+    "turn_speed_mean_mps": 2.904,
+    "turn_speed_sd_mps": 0.527,
+    "active_steering_speed_min_mps": 2.5,
+    "active_steering_speed_mean_mps": 3.092,
+    "turn_lateral_error_max_m": 0.59,
+    "turn_max_steer_command_rate_per_s": 1.212,
+    "turn_stopped_frames": 0,
+    "settlement_windows": [
+      {
+        "file": "original-window-1.png",
+        "sha256": "fbcb49ac2af73daec1b46942fd1b50bb214fe6a3bf33dd6500e2e0689919dfcc"
+      },
+      {
+        "file": "original-window-2.png",
+        "sha256": "720581179b6b78db3119297b2006f2bf374de033ffe044a5d095bf3fc104214e"
+      },
+      {
+        "file": "original-window-3.png",
+        "sha256": "3561e8e2be319d8106ec7f29d0b13ce9ffe87efd446d659e57ddd43e5fafe60a"
+      }
+    ],
+    "sha256": {
+      "auto_score.json": "795efc318a9b7db8380f764cba06bc38996abe60408cf5e7e6e41c968e367828",
+      "summary.json": "d840c40a8742efbb51c0c2842a5801aec52fed116c4446ffac622db16ce52b0e",
+      "frames.csv": "6c86235eb3236d869be8a6ea4ab54bf2d9b1ad7a6bb4e374cba573873509c30a",
+      "Player.log": "d0c1f396c93adc0e45954dd7f20b0ff1ceef7875c646e66281725d78c3335128",
+      "signal20_release/decisions.jsonl": "9f03731180813414c6018b89b191abf058873e9b5bb7aa0d1f711ac49b26ce09",
+      "signal20_release/camera/images.jsonl": "bc1cf35e34d00ea427b2957a8cd13f8f32fed3569666336ca308f5333b300ac1"
+    }
+  }
+]

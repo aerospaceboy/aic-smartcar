@@ -18,7 +18,7 @@
 17,丁字路口通行,210,200.0,210.0,210.0,machine_verified_original_ui,0b94a73140ba8a3eba2b8715b61a88b856423efe,logs/turn-continuity-research/20261208-024044-588308/runs/024046_dingzilukoutongxing_r1,train-17-junction-stable-210-024046,平台连续四轮满分；动态冲突另待实测
 18,十字路口通行,210,210.0,,210,machine_verified_original_ui,721fc0b9284c96dee9f310ddeba5c26559a6e5c1,logs/desktop-training/20261208-035535-783291/runs/035537_shizilukoutongxing_r1,train-18-signal-stable-210-035828,平台连续四轮满分；车尾清空余量单列
 19,无保护左转,210,200,,210,machine_verified_original_ui,28389d2c1554f565d20e32272ac90340d7dcb765,logs/desktop-training/20261208-073445-485592/runs/073447_wubaohuzuozhuan_r1,train-19-left-stable-210-073447,平台连续四轮满分；动态冲突让行待独立实测
-20,有行人右转,210,210,,,,5ec458a039e68b5093179276a15b13e151eaa172,,,启动未接入
+20,有行人右转,210,210,,210,machine_verified_original_ui,a2c9f4f7c1e83a4dab33914b4f625d73b0d3617c,logs/desktop-training/20261208-083244-302557/runs/083245_youxingrenyouzhuan_r1,train-20-right-stable-210-083245,平台连续四轮满分；最后一轮 SDK 差分超限 1 帧
 21,垂直车道泊车,210,200,200.0,210.0,machine_verified_original_ui,2ce0c20c379e6a6be0a9d4085f96a9b67023322c,logs/park21-research/20261207-221552-108653/runs/221553_chunzhichedaoboche_r1,train-21-service-stable-210-221553,平台连续四轮满分；严格五秒仍待证
 22,平行车道泊车,210,200,200.0,210.0,machine_verified_original_ui,5c77a62dd43cf1932a4a0b831bc9139bab56e4c1,logs/park22-research/20261207-224555-708951/runs/224556_pingxingchedaoboche_r1,train-22-service-stable-210-224556,平台连续四轮满分；严格五秒仍待证
 23,异形车道泊车,210,210,210.0,210.0,machine_verified_original_ui,54efb00dae7304295a25ba900975c3fdbb86789d,logs/park23-research/20261207-203344-317234/runs/203346_yixingchedaoboche_r1,train-23-smooth-210-163756,历史稳定候选，本轮复测满分；严格五秒仍待证

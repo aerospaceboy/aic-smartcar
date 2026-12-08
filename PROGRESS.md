@@ -2,6 +2,10 @@
 
 以下历史快照保留供核对。当前计分以 SCOREBOARD.csv、TASK_QUEUE.json 和逐轮摘要为准。
 
+## 2026-12-08 有行人右转新版稳定满分
+
+第 20 题冻结 `a2c9f4f`，四轮机器核验 210。基础驾驶 27 道题均取得各自候选的本轮满分，最佳小计 4070 分。[第 20 题实测](docs/JUNCTION20_VALIDATION.md) · [机器核验台账](docs/AUTONOMOUS_SCOREBOARD.csv)
+
 ## 2026-12-08 无保护左转新版稳定满分
 
 第 19 题版本 7 已恢复官方 SDK 接入，独立候选 `28389d2` 四轮自然结束并核验 210，冻结 `train-19-left-stable-210-073447`。当前逐题机器核验最佳为 26 道基础题、3860 分。[验收记录](docs/JUNCTION19_VALIDATION.md) · [本轮机器核验台账](docs/AUTONOMOUS_SCOREBOARD.csv)
