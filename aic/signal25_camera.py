@@ -217,3 +217,33 @@ class HeadWitness:
                           upper_red_minus_green=round(top_delta, 2), lower_green_minus_red=round(-bottom_delta, 2),
                           reference_max_change=round(controls, 2), camera_id=camera_id)
         return True
+
+
+class RegisteredPhaseWitness(HeadWitness):
+    search_neighbor_centers = True
+
+    def _lamp_centers(self, centers):
+        # A dark housing is only a few pixels wide. Allow one pixel of
+        # horizontal registration error, using the same shift for all three
+        # heads and separate red/green sample histories for each alignment.
+        if not self.search_neighbor_centers:
+            return super()._lamp_centers(centers)
+        return (centers, tuple(x + 1 for x in centers), tuple(x - 1 for x in centers))
+
+    def _phase_contrast(self, delta, samples):
+        if super()._phase_contrast(delta, samples):
+            return True
+        red, green = samples["RED"], samples["GREEN"]
+        if any(len(bank) < 8 or bank[-1][0] - bank[0][0] < .55 for bank in (red, green)):
+            return False
+        # A neighbouring head's lower tile can vary independently of the
+        # centre red tile. Compare controls at matching heights and also
+        # require separated distributions across the stopped camera frames.
+        side_change = np.max(np.abs(delta[[0, 2]]), axis=0)
+        sign = np.array([1., -1.])
+        if np.any(sign * delta[1] < np.maximum([3.5, 10.], side_change + 1.5)):
+            return False
+        red_center = np.array([values[1] * sign for _, values in red])
+        green_center = np.array([values[1] * sign for _, values in green])
+        separation = np.percentile(red_center, 25, axis=0) - np.percentile(green_center, 75, axis=0)
+        return bool(np.all(separation >= [1.5, 8.]))

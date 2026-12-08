@@ -7,7 +7,7 @@ from collections import Counter
 
 from metacar import GearMode, VehicleControl
 
-from .signal25_camera import HeadWitness, signal_mount
+from .signal25_camera import RegisteredPhaseWitness, signal_mount
 from .signal25_exit import ExitTraffic
 from .signal25_power import NonlinearHighSpeedController
 from .signal25_recording import JunctionRecording
@@ -18,7 +18,7 @@ from .tasks import StopTask, TaskOutput, read_speed_limit
 
 class SignalRelease25Task(SignalWait25Task):
     scene_number = "25"
-    witness_type = HeadWitness
+    witness_type = RegisteredPhaseWitness
     front_stop_buffer_m = FRONT_STOP_BUFFER_M
     title = "25 绿灯禁行 · 直行灯视觉复核和出口储车核验"
 
