@@ -103,10 +103,10 @@ class _FinalSkip(ContinuousTerminalSkipProbe):
 
 
 class L4Settlement:
-    def __init__(self, index, reason, detail):
+    def __init__(self, index, reason=None, detail=""):
         self.entry = L3GuardedRecovery()
         self.index = index
-        self.refusal = reason, detail
+        self.refusal = (reason, detail) if reason is not None else None
         self.stop = ParkedWindow()
         self.pending = None
         self.sent_for = set()

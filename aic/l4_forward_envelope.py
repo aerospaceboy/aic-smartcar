@@ -51,7 +51,7 @@ class _LaneProjection:
 
 
 class ForwardEnvelope:
-    def __init__(self, static, body):
+    def __init__(self, static, body, *, permitted_stop_roads=()):
         self.body = body
         self.lines = RoadObservations(static, "lianxu4")
         self.line_car = SimpleNamespace(length=body.length + 2 * LINE_MARGIN_M,
@@ -60,7 +60,8 @@ class ForwardEnvelope:
         self._lane_projections = []
         self.stop_lines = []
         for road in static.roads:
-            self.stop_lines.extend(_lines(getattr(road, "stop_line", ())))
+            if road.id not in permitted_stop_roads:
+                self.stop_lines.extend(_lines(getattr(road, "stop_line", ())))
             if road.driving_type.name != "MOTOR_VEHICLE_ALLOWED":
                 continue
             for lane in road.lanes:

@@ -336,6 +336,7 @@ class SceneSession:
         recovery_request_archived = False
         terminal_request_archived = False
         previous_frame_done = time.perf_counter() if self.l4_clean_turn else 0.
+        receive_camera = getattr(recovery, "receive_camera", None)
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
@@ -352,6 +353,8 @@ class SceneSession:
                 out_t: TaskOutput = (TaskOutput(VehicleControl(gear=GearMode.PARKING))
                                      if recovery is not None and recovery.owns_control else task.step(msg, st, dt))
                 if recovery is not None:
+                    if receive_camera is not None:
+                        receive_camera(frames)
                     sdk_running = (end_evidence.reason is None and (proc is None or proc.poll() is None) and
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
                     out_t = recovery.step(api, task, msg, st, out_t, now=time.monotonic(), sdk_running=sdk_running)

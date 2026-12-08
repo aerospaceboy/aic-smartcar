@@ -11,6 +11,7 @@ from metacar import GearMode, VehicleControl
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .high_speed_cruise import RegimeAdaptiveLongitudinal
+from .l4_junction_release import L4JunctionRelease
 from .l4_settlement import L4_SETTLEMENT_RESEARCH, L4Settlement
 from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
@@ -32,6 +33,12 @@ _JUNCTION_MODES = {L4_FOLLOW_REUSE_JUNCTION, L4_SETTLEMENT_RESEARCH}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
 _ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
+
+
+def _junction_for_mode(mode):
+    if mode == L4_SETTLEMENT_RESEARCH:
+        return L4JunctionRelease()
+    return L5GuardedJunctionSurvey(wide_signal_view=os.environ.get("AIC_L4_WIDE_SIGNAL_VIEW") == "1")
 
 
 def _samples(path, lo, hi, maximum_step):
@@ -76,8 +83,12 @@ class L4FollowSurvey:
         self.capture_config = (folder, geometry, save_image)
 
     def observe_camera(self, msg, frames):
-        if self.follow is not None and self.follow.junction is not None:
+        if self.follow is not None and self.follow.junction is not None and self.follow.settlement is None:
             self.follow.junction.observe_camera(msg, frames)
+
+    def receive_camera(self, frames):
+        if self.follow is not None and isinstance(self.follow.junction, L4JunctionRelease) and self.follow.settlement is None:
+            self.follow.junction.receive_camera(frames)
 
     def record_control_sent(self):
         if self.follow is None:
@@ -385,16 +396,28 @@ class _FollowEpoch(RouteEpochRecovery):
         junction = self.junction
         if junction.signal is not None:
             local = junction._state(st)
-            blocker = self.junction_conflict_probe
-            traffic = blocker._traffic(msg, local.s, st.sim_t)
-            speed = max(abs(st.v), junction.signal.ctrl.lon.v_cruise)
-            clear, _, ids = blocker._lane_conflicts(
-                traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
-            if not clear:
-                junction.evidence.setdefault("dynamic_approach_conflict", {"pose": self._pose(st, msg), "tracks": ids})
-                output = junction._hold_after_refusal(task, msg, st, now, "后继接近制动窗口有动态冲突")
-                self.evidence["state"] = junction.evidence["state"]
-                return output
+            if isinstance(junction, L4JunctionRelease):
+                next_index = junction.target_index + 1
+                if (sdk_running and next_index < len(task.elements) and task.observed_index == next_index
+                        and self._matches(task.elements[next_index], msg.scene_status)
+                        and junction.evidence["junction_crossing_authorized"]
+                        and junction.release_task.rear_clearance is not None
+                        and junction.last_state.d_goal <= 2.5):
+                    self.settlement = L4Settlement(next_index)
+                    self.settlement.natural_source_pose = junction.last_state.x, junction.last_state.y
+                    self.evidence["settlement"] = self.settlement.evidence
+                    return self._settle(api, task, msg, st, now=now, sdk_running=sdk_running)
+            if not isinstance(junction, L4JunctionRelease) or not junction.in_release_zone(local):
+                blocker = self.junction_conflict_probe
+                traffic = blocker._traffic(msg, local.s, st.sim_t)
+                speed = max(abs(st.v), junction.signal.ctrl.lon.v_cruise)
+                clear, _, ids = blocker._lane_conflicts(
+                    traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
+                if not clear:
+                    junction.evidence.setdefault("dynamic_approach_conflict", {"pose": self._pose(st, msg), "tracks": ids})
+                    output = junction._hold_after_refusal(task, msg, st, now, "后继接近制动窗口有动态冲突")
+                    self.evidence["state"] = junction.evidence["state"]
+                    return output
             output = junction.step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
             if (self.mode == L4_SETTLEMENT_RESEARCH and output.failure and sdk_running
                     and junction.evidence["state"] == "junction_parked_after_refusal"
@@ -466,8 +489,7 @@ class _FollowEpoch(RouteEpochRecovery):
                         and self.capture_config is not None):
                     section = self._natural_successor_section(task, successor)
                     if section is not None:
-                        self.junction = L5GuardedJunctionSurvey(
-                            wide_signal_view=os.environ.get("AIC_L4_WIDE_SIGNAL_VIEW") == "1")
+                        self.junction = _junction_for_mode(self.mode)
                         self.junction.target_index = self.junction.entry.target_index = next_index
                         self.junction.target_route = self.junction.entry.moved_route = section
                         self.junction.configure_capture(*self.capture_config)
