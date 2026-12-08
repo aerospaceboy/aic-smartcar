@@ -15,7 +15,8 @@ from .tasks import RingTurnTask, TaskOutput, read_speed_limit
 class RingDeparture:
     """Meter the initial clutch transient once, then build torque continuously to the low-ratio plateau."""
 
-    def __init__(self):
+    def __init__(self, damping_speed_mps=1.65):
+        self.damping_speed_mps = damping_speed_mps
         self.ready = False
         self.breakaway = None
         self.pedal = self.last_speed = self.filtered_accel = 0.0
@@ -56,7 +57,7 @@ class RingDeparture:
         # once and release it as soon as the delayed torque has subsided.
         if st.a < 0.22:
             self.torque_armed = True
-        if (self.torque_armed and st.v < 1.65 and car.throttle >= 0.004
+        if (self.torque_armed and st.v < self.damping_speed_mps and car.throttle >= 0.004
                 and st.a > 0.34 and st.a + 2.4 * raw_growth > 0.95):
             self.torque_armed = False
             self.damping_until = st.sim_t + 0.125

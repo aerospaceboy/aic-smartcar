@@ -251,7 +251,8 @@ class SceneSession:
                 from .continuous_turn_policy import supervised_turn
 
                 task = supervised_turn(self.scene_key, task_key, turn_policy, path, goal, self.sp,
-                                       static, out / "turn", task)
+                                       static, out / "turn", task,
+                                       lane11_damping=os.getenv("AIC_LANE11_START_DAMPING") == "1")
                 profile_evidence = "turn_policy"
             elif self.scene_key == task_key == "zuocechedaochaoche" and os.getenv("AIC_PASS14_TWO_REGIME") == "1":
                 from .overtake14_trial import TwoRegimePass14

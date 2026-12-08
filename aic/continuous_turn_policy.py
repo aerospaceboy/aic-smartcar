@@ -6,7 +6,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 
-from .ring08 import MeasuredRingTurn
+from .ring08 import MeasuredRingTurn, RingDeparture
 from .ring08_geometry import traffic_station
 
 
@@ -367,7 +367,7 @@ class ObservedTurn(MeasuredRingTurn):
         return self.delegate.step(msg, st, dt)
 
 
-def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate):
+def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, delegate, *, lane11_damping=False):
     allowed = {"rightangleturn", "uxingwan", "lianxuzhuanwan", "huanxingzhuanwan", "dingzilukoutongxing",
                "cheliangbiandao", "huandaoshirushichu", "chelianghuiru"}
     if scene != task_key or scene not in allowed or policy not in {"continuous", "baseline"}:
@@ -379,6 +379,8 @@ def supervised_turn(scene, task_key, policy, path, goal, sp, static, directory, 
             selected = EdgeClearUTurn06(path, goal, sp, static=static, directory=directory)
         elif scene == "cheliangbiandao":
             selected = LaneChangeTurn(path,goal,sp,static=static,directory=directory)
+            if lane11_damping:
+                selected.start = RingDeparture(damping_speed_mps=2.35)
         elif scene == "chelianghuiru":
             from .merge26 import SafeMerge26
 

@@ -475,6 +475,7 @@
     ],
     "env": {
       "AIC_TURN_POLICY": "continuous",
+      "AIC_LANE11_START_DAMPING": "1",
       "AIC_RESULT_AUDIT": "1",
       "AIC_PROGRESS": "1"
     },
