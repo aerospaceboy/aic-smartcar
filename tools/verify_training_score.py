@@ -18,6 +18,7 @@ TOTAL = re.compile(r"总分[:：]([0-9]{1,4}\.[0-9]{2})(?![0-9.])")
 WINDOWS_TOTAL = re.compile(r"测试结束[,、]?总[分、]:([0-9]{1,4}\.[0-9]{2})\Z")
 DIGITS = re.compile(r"([0-9]{1,4}\.[0-9]{2})\Z")
 WINDOWS_DIGITS = re.compile(r"([0-9]{1,4})\s*[.·]\s*([0-9]{2})\Z")
+CONTRAST_SEGMENTED_DIGITS = re.compile(r"([0-9](?:\s+[0-9]){1,3})\s*[.·]\s*([0-9]{2})\Z")
 LOG_TOTAL = re.compile(r"总分:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
@@ -73,8 +74,20 @@ def native_score(text):
     return None, None
 
 
-def native_digits(text):
-    return WINDOWS_DIGITS.fullmatch(unicodedata.normalize("NFKC", text).strip()) if text else None
+def native_digits(text, *, contrast=False):
+    if not text:
+        return None
+    text = unicodedata.normalize("NFKC", text).strip()
+    match = WINDOWS_DIGITS.fullmatch(text)
+    if match:
+        return match.groups()
+    if contrast:
+        # The label is outside the bright numeric crop. Windows OCR can
+        # still segment each lit digit into a separate token.
+        match = CONTRAST_SEGMENTED_DIGITS.fullmatch(text)
+        if match:
+            return compact(match.group(1)), match.group(2)
+    return None
 
 
 def verify(folder, ceiling, engine=None):
@@ -177,9 +190,9 @@ def verify(folder, ceiling, engine=None):
             # leading digit may be a fragment of the adjacent score label.
             match = native_digits(alternate)
             method = "fixed_numeric_region" if match else "contrast_numeric_region"
-            match = match or native_digits(contrast)
+            match = match or native_digits(contrast, contrast=True)
             if match:
-                value = ".".join(match.groups())
+                value = ".".join(match)
                 match_kind = method
                 if float(value) > ceiling:
                     row["windows_ocr_rejected_numeric_score"] = value
