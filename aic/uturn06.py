@@ -20,9 +20,21 @@ from .tasks import TaskOutput
 class ProgressiveUTurnDeparture(RingDeparture):
     """Meter the torque through the two low-speed clutch transients."""
 
+    def __init__(self):
+        super().__init__()
+        self.settled_frames = 0
+        self.progressive = False
+
     def step(self, st, car, dt):
-        if self.breakaway is None or st.sim_t - self.breakaway < 0.16 or car.gear != GearMode.DRIVE:
-            return super().step(st, car, dt)
+        if not self.progressive or car.gear != GearMode.DRIVE:
+            throttle, brake = super().step(st, car, dt)
+            # The initial clutch may load a second time even after the first
+            # motion. Hand over only after actual forward motion and release.
+            settled = (car.gear == GearMode.DRIVE and st.v >= 0.70 and abs(st.a) <= 1.5
+                       and car.brake < 0.012 and brake < 0.012)
+            self.settled_frames = self.settled_frames + 1 if settled else 0
+            self.progressive = self.settled_frames >= 2
+            return throttle, brake
         self.mode = "progressive"
         dt = min(dt, 0.055)
         growth = max(0.0, st.a - self.previous_raw)
