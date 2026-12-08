@@ -7,7 +7,7 @@ import shutil
 import sys
 
 from observe_training_window import supervise
-from run_basic_autonomous import checkout, git, score_folder
+from run_basic_autonomous import checkout, git, matches, score_folder
 
 
 SCENE = "lianxu4"
@@ -57,6 +57,8 @@ def main():
         summary = json.loads(runs[0].read_bytes())
         if summary["code_revision"] != revision or summary["scene"] != SCENE:
             raise ValueError("L4 run summary is not bound to the pinned revision")
+        if git(runtime, "rev-parse", "HEAD") != revision or not matches(runtime, summary.get("code_file_sha256")):
+            raise ValueError("L4 runtime source no longer matches the recorded fingerprint")
         receipt = score_folder(runs[0].parent, SCORE_CEILING)
         print(json.dumps({"run": runs[0].parent.name, "status": receipt["status"],
                           "score": receipt.get("score"), "source": receipt.get("source")}), flush=True)

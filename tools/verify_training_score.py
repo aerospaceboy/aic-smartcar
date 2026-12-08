@@ -108,7 +108,23 @@ def verify(folder, ceiling, engine=None):
     if safety_stop.is_file():
         return dict(receipt, status="safety_stopped", safety_stop=read(safety_stop),
                     safety_stop_sha256=sha(safety_stop))
-    if finish.get("sdk_event") != "platform_end" or finish.get("local_break") or execution.get("stop_reason"):
+    # Some L4 sessions show the actual settlement while the socket is still
+    # open. Require multiple original pre-cleanup images from the same client.
+    terminal_views = []
+    request = folder / "terminal_recovery_request.json"
+    client_file = folder.parent.parent / "client.json"
+    terminal_preview = (summary["scene"] == "lianxu4" and execution.get("stop_reason") == "terminal_ack_watchdog"
+                        and not execution.get("escape_event") and request.is_file() and client_file.is_file()
+                        and read(request).get("terminal_skip_frame_send_completed") is True)
+    if terminal_preview:
+        client = read(client_file).get("pid")
+        terminal_views = [folder / view["file"] for view in execution.get("terminal_wait_views", [])
+                          if view.get("client_pid") == client and client and view.get("after_request_s", 0.) >= 4.0
+                          and view.get("file") in {f"terminal-wait-window-{i}.png" for i in (1, 2, 3)}]
+        receipt["terminal_request_sha256"] = sha(request)
+        receipt["ui_captured_before_cleanup"] = True
+    if (finish.get("sdk_event") != "platform_end" or finish.get("local_break")
+            or (execution.get("stop_reason") and not terminal_preview)):
         return dict(receipt,status="not_naturally_settled")
     if not receipt["revision"] or not fingerprints:
         return dict(receipt,status="missing_source_attribution")
@@ -122,7 +138,8 @@ def verify(folder, ceiling, engine=None):
                     and "Player.log" in str(summary.get("score_source"))):
                 return dict(receipt,status="verified",score=score,source="player_log")
             return dict(receipt,status="unattributed_log_total", observed_log_total=score)
-    files = sorted(folder.glob("original-window-*.png"))
+    files = (sorted({image for image in terminal_views if image.is_file()}) if terminal_preview
+             else sorted(folder.glob("original-window-*.png")))
     receipt["windows"] = []
     if len(files) < 2:
         return dict(receipt,status="insufficient_original_windows")
