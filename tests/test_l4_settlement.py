@@ -7,6 +7,7 @@ from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_settlement import L4Settlement
+from aic.l4_road_profile import LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
 from aic.parking_parallel import ParallelPastTask
@@ -205,6 +206,29 @@ def test_lane_change_braking_rollout_covers_only_the_verified_dashed_seam():
     assert guard.can_stop(msg, st, path, st.v)
     target.right_border.type = LineType.SOLID_LINE
     guard = MarkedLaneChangeEnvelope(static, body, ("road", "main"), ("road", "target"))
+    assert not guard.can_stop(msg, st, path, st.v)
+
+
+def test_road_profile_corridor_requires_a_reciprocally_published_connection():
+    def road(name, a, b, predecessors, successors):
+        def border(y):
+            return Data(type=LineType.SIDE_LINE, path_points=[_point(a, y), _point(b, y)])
+
+        lane = Data(id=name, width=4., path_points=[_point(a), _point(b)],
+                    left_border=border(2.), right_border=border(-2.))
+        return Data(id=name, driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED, lanes=[lane], stop_line=[],
+                    predecessor_ids=predecessors, successor_ids=successors)
+
+    path = RoutePath([(0., 0.), (20., 0.), (30., 0.), (50., 0.)])
+    st = VehicleState(25., 0., 0., 0., 1., 0., 25., 0., 25., 0.)
+    static = Data(roads=[road("incoming", 0., 20., [], ["outgoing"]),
+                         road("outgoing", 30., 50., ["incoming"], [])])
+    body = VehicleFootprint(4.814, 2.18)
+    msg = Data(obstacles=[])
+    guard = LinkedRoadEnvelope(static, body, path, st)
+    assert guard.can_stop(msg, st, path, st.v)
+    static.roads[1].predecessor_ids.clear()
+    guard = LinkedRoadEnvelope(static, body, path, st)
     assert not guard.can_stop(msg, st, path, st.v)
 
 

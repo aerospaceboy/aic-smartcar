@@ -162,6 +162,12 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
     def _entry_lane(self, task, st, body):
         return self._covered_lane(task, (st.x, st.y, st.yaw), body)
 
+    def _entry_pose(self, task, msg, st, path, start, end):
+        pos = project_segment(path, st.x, st.y, start, end)
+        if pos is None or abs(pos[1]) > .75 or abs(_angle_difference(st.yaw, pos[2])) > math.radians(12):
+            return None
+        return pos
+
     def _entry_geometry(self, task, msg, st):
         element = task.elements[self.target_index]
         if self.moved_route is None or not self._matches(element, msg.scene_status):
@@ -170,8 +176,8 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
         if index != 0 or self._distance_to_start(task, st, element) > 3.0:
             return None, "当前真实位姿仍未落在公开起点"
         start = self._entry_start(element, lo)
-        pos = project_segment(path, st.x, st.y, start, min(hi, lo + 6.0))
-        if pos is None or abs(pos[1]) > .75 or abs(_angle_difference(st.yaw, pos[2])) > math.radians(12):
+        pos = self._entry_pose(task, msg, st, path, start, min(hi, lo + 6.0))
+        if pos is None:
             return None, "当前姿态或方向与SDK路线不一致"
         points = msg.trajectory
         if len(points) < 3 or math.hypot(points[0].x - st.x, points[0].y - st.y) > 3.0:

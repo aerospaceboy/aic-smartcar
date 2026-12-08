@@ -90,6 +90,10 @@ class L4FollowSurvey:
         if self.follow is not None and isinstance(self.follow.junction, L4JunctionRelease) and self.follow.settlement is None:
             self.follow.junction.receive_camera(frames)
 
+    def record_live_control(self, control, car, sim_t, sent_at):
+        if self.follow is not None and self.follow.settlement is not None:
+            self.follow.settlement.record_live_control(control, car, sim_t, sent_at)
+
     def record_control_sent(self):
         if self.follow is None:
             self.ring.record_control_sent()

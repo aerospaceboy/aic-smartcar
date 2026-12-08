@@ -299,6 +299,10 @@ class SceneSession:
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         if junction_survey is not None:
             junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
+        if self.l4_clean_turn and getattr(recovery, "mode", None) == "guarded-l4-settlement-research":
+            from .l4_road_profile import prepare_road_profiles
+
+            task.later_road_profiles = prepare_road_profiles(task)
         signal_diag = None
         if self.signal25_diagnostics:
             from .signal_diagnostics_25 import Signal25Diagnostics
@@ -337,6 +341,7 @@ class SceneSession:
         terminal_request_archived = False
         previous_frame_done = time.perf_counter() if self.l4_clean_turn else 0.
         receive_camera = getattr(recovery, "receive_camera", None)
+        record_live_control = getattr(recovery, "record_live_control", None)
         try:
             for msg, frames in api.main_loop():
                 now = time.time()
@@ -365,6 +370,8 @@ class SceneSession:
                     api.set_vehicle_control(vc)
                     send_done = time.perf_counter()
                     task.record_control_sent(vc, msg.main_vehicle, st.sim_t, control_sent_at)
+                    if record_live_control is not None:
+                        record_live_control(vc, msg.main_vehicle, st.sim_t, control_sent_at)
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 if road_observer is not None and hasattr(task, "observe_boundary"):

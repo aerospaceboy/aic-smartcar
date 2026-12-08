@@ -1,0 +1,181 @@
+"""Route geometry and two-regime speed planning for later L4 roads."""
+
+import math
+import time
+
+from metacar import GearMode, VehicleControl
+import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
+
+from .continuous import _Path, _angle_difference, _slice
+from .continuous_recovery import ContinuousSkipRetryProbe
+from .controller import VehicleState
+from .high_speed_cruise import ContinuousEchoFreshness, RouteTwoRegimeDriver
+from .l4_clean_turn_trial import FrameBacklog
+from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
+from .l4_turn_profile import L4TurnProfile
+from .parking_plan import VehicleFootprint
+from .params import VEH_LEN, VEH_W
+from .tasks import TaskOutput, TurnTask
+
+
+PROFILED_ROADS = frozenset({"匝道行驶", "辅路驶入、驶出"})
+
+
+class LinkedRoadEnvelope(ForwardEnvelope):
+    """Check the published route between explicit directed road links."""
+
+    def __init__(self, static, body, path, state):
+        super().__init__(static, body)
+        self.connections = []
+        roads = {road.id: road for road in static.roads}
+        widths = {(road, lane): half for road, lane, half, _, _ in self.lanes}
+        stations = np.linspace(0., path.length, math.ceil(path.length / .25) + 1)
+        poses = [self.route_pose(path, state, s) for s in stations]
+        lanes = [ForwardEnvelope.lane_at(self, pose) for pose in poses]
+        present = np.array([lane is not None for lane in lanes])
+        gaps = zip(np.flatnonzero(~present & np.r_[True, present[:-1]]),
+                   np.flatnonzero(~present & np.r_[present[1:], True]))
+        for start, end in gaps:
+            if start == 0 or end + 1 >= len(lanes) or stations[end] - stations[start] > 34.0:
+                continue
+            source, target = lanes[start - 1], lanes[end + 1]
+            a, b = roads[source[0]], roads[target[0]]
+            if a.id == b.id or b.id not in a.successor_ids or a.id not in b.predecessor_ids:
+                continue
+            if not all(self._clear_lines(pose, self.line_car) for pose in poses[start - 1:end + 2]):
+                continue
+            overlap = _Path(_slice(path, stations[start - 1], stations[end + 1]))
+            bounds = (min(p[0] for p in overlap.pts), max(p[0] for p in overlap.pts),
+                      min(p[1] for p in overlap.pts), max(p[1] for p in overlap.pts))
+            self.connections.append((overlap, min(widths[source], widths[target]), bounds, source, target))
+
+    def lane_at(self, st, candidates=None):
+        lane = super().lane_at(st, candidates)
+        if lane is not None:
+            return lane
+        for path, width, (x0, x1, y0, y1), source, target in self.connections:
+            if not (x0 - width <= st.x <= x1 + width and y0 - width <= st.y <= y1 + width):
+                continue
+            station, offset, yaw = path.project(st.x, st.y)
+            error = _angle_difference(st.yaw, yaw)
+            extent = (self.body.width * abs(math.cos(error)) + self.body.length * abs(math.sin(error))) / 2
+            if 0. < station < path.length and abs(error) <= math.radians(18) and abs(offset) + extent + LINE_MARGIN_M <= width:
+                return source if station < path.length / 2 else target
+        return None
+
+
+def _repair_references(route, state, guard):
+    """Blend a locally unsafe reference toward the actual mapped lane center."""
+    station = np.linspace(0., route.length, math.ceil(route.length / .25) + 1)
+    step = float(station[1] - station[0])
+    geometry = {(road, lane): path for road, lane, _, path, _ in guard.lanes}
+    poses = [guard.route_pose(route, state, s) for s in station]
+    lanes = [ForwardEnvelope.lane_at(guard, pose) for pose in poses]
+    bad = [lane is not None and not guard.legal_footprint(pose) for pose, lane in zip(poses, lanes)]
+    if not any(bad):
+        return route
+    distance = distance_transform_edt(~np.asarray(bad)) * step
+    corrected = []
+    for pose, lane, d in zip(poses, lanes, distance):
+        reference = geometry.get(lane)
+        xy = np.array([pose.x, pose.y])
+        if d < 6.0 and reference is not None:
+            s, _, yaw = reference.project(*xy)
+            center = np.array(reference.point_at(s))
+            right = np.array([-math.sin(yaw), math.cos(yaw)])
+            shift = float(np.clip((center - xy) @ right, -1.4, 1.4))
+            blend = .5 + .5 * math.cos(math.pi * d / 6.)
+            xy += blend * shift * right
+        corrected.append(xy)
+    base = np.array([(p.x, p.y) for p in poses])
+    offsets = gaussian_filter1d(np.array(corrected) - base, 1.0 / step, axis=0, mode="nearest")
+    weight = np.minimum.reduce((station / 5., (route.length - station) / 5., np.ones(len(station))))
+    return _Path((base + offsets * weight[:, None]).tolist())
+
+
+def build_road_profile(static, body, route, state, params):
+    guard = LinkedRoadEnvelope(static, body, route, state)
+    adjusted = _repair_references(route, state, guard)
+    guard = LinkedRoadEnvelope(static, body, adjusted, state)
+    profile = L4TurnProfile((0, adjusted, 0., adjusted.length), state, guard, params, lambda _: 4.8,
+                            straight_ceiling=9.0, high_speed_route=True)
+    first_bad = guard.audit_route(profile.path, state)
+    if first_bad is not None:
+        raise ValueError(f"The connected road still lacks full-vehicle clearance at {first_bad:.2f} m")
+    for connection, *_ in guard.connections:
+        begin = adjusted.project(*connection.pts[0])[0]
+        end = adjusted.project(*connection.pts[-1])[0]
+        within = (profile.station >= begin) & (profile.station <= end)
+        profile.speed[within] = np.minimum(profile.speed[within], 4.8)
+    ds = np.diff(profile.cumulative)
+    squares = profile.speed**2
+    for i, distance in enumerate(ds, 1):
+        squares[i] = min(squares[i], squares[i - 1] + 2 * params.a_lim * distance)
+    for i in range(len(ds) - 1, -1, -1):
+        squares[i] = min(squares[i], squares[i + 1] + 2 * 1.85 * ds[i])
+    profile.speed = np.sqrt(squares)
+    profile.evidence["planned_time_s"] = round(profile.travel_time(profile.cumulative, profile.speed), 3)
+    profile.evidence["linked_road_spans_m"] = [round(p.length, 3) for p, *_ in guard.connections]
+    return profile
+
+
+def prepare_road_profiles(task):
+    body = VehicleFootprint(VEH_LEN, VEH_W)
+    initial = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
+    results = {}
+    for index, item in enumerate(task.elements):
+        if item.name not in PROFILED_ROADS:
+            continue
+        section = ContinuousSkipRetryProbe._locate_route(task.sections, item)
+        if section is None:
+            continue
+        _, path, lo, hi = section
+        route = _Path(_slice(path, lo, hi))
+        try:
+            results[index] = build_road_profile(task.static, body, route, initial, task.sp)
+        except ValueError as error:
+            results[index] = str(error)
+    return results
+
+
+class L4RoadProfileDrive(TurnTask):
+    def __init__(self, profile, goal, sp):
+        super().__init__(profile.path, goal, sp)
+        self.profile = profile
+        self.power = RouteTwoRegimeDriver()
+        self.freshness = ContinuousEchoFreshness()
+        self.backlog = FrameBacklog()
+
+    def record_control_sent(self, control, car, sim_t, sent_at):
+        self.freshness.record(control, car, sim_t, sent_at)
+
+    def step(self, msg, st, dt):
+        car = msg.main_vehicle
+        now = time.monotonic()
+        anchor = self.freshness.confirmed_send_time(car, st.sim_t, now, st)
+        if anchor is not None:
+            self.backlog.advance_drift_floor(st.sim_t, anchor)
+        age = self.backlog.observe(st.sim_t, now)
+        if age > .16:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.058), note=f"Road telemetry age {age:.3f} s")
+
+        profile = self.profile
+        station = float(np.interp(st.s, profile.cumulative, profile.station))
+        preview = profile.braking_preview_at(station, max(0., st.v))
+        clearance = profile.guard.approach_speed_cap(st, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32)
+        speed = min(preview, clearance, self.ctrl.taper_speed(st.d_goal))
+        steer = self.pp2.steering(self.path, profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
+        throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
+        output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, steering=steer, throttle=throttle, brake=brake),
+                            v_target=speed)
+        if abs(st.e) > .25 or not profile.start + .75 <= station <= profile.end - 5.0:
+            throttle, brake = self.power.step_unguarded(msg, st, car, output, dt)
+        else:
+            throttle, brake = self.power.step(msg, st, st, car, output, upcoming_target=speed,
+                                              geometry=profile.geometry, dt=dt)
+        output.vc.throttle, output.vc.brake = throttle, brake
+        profile.evidence["live_profile_frames"] += 1
+        profile.evidence["power"] = self.power.summary_dict()
+        output.note = f"L4 road profile target={speed:.2f} clearance={clearance:.2f} ratio={self.power.controller.regime}"
+        return output

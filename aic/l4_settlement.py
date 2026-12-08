@@ -10,6 +10,7 @@ from .geometry import RoutePath
 from .l3_recovery import L3GuardedRecovery
 from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_parking_handoff import L4ParallelHandoff
+from .l4_road_profile import L4RoadProfileDrive
 from .l4_skip_policy import decide_skip, Refusal
 from .l4_turn_profile import L4TurnProfile
 from .overtake_task import _project, OvertakeTask
@@ -30,6 +31,7 @@ ROAD_TASKS = {
 }
 LANE_CHANGES = {"车辆变道", "车辆切出"}
 PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
+OVERLAP_ENTRY_NAMES = PARKING_NAMES | {"车辆切出"}
 MAX_CRUISE_MPS = 4.8
 
 
@@ -47,11 +49,26 @@ class ConnectedRouteEntry(L3GuardedRecovery):
         self._following_key = self._following = None
 
     def _entry_start(self, element, lo):
-        return max(0., lo - 4.0) if element.name in PARKING_NAMES else lo
+        return max(0., lo - 4.0) if element.name in OVERLAP_ENTRY_NAMES else lo
+
+    def _entry_pose(self, task, msg, st, path, start, end):
+        pose = super()._entry_pose(task, msg, st, path, start, end)
+        if pose is not None or task.elements[self.target_index].name not in PARKING_NAMES:
+            return pose
+        # Precise staging is planned from the actual lawful lane when the
+        # SDK spawn is next to the angled recommendation, not centred on it.
+        pose = project_segment(path, st.x, st.y, start, end)
+        car = msg.main_vehicle
+        if (pose is not None and .75 < abs(pose[1]) <= 1.50
+                and abs(_angle_difference(st.yaw, pose[2])) <= math.radians(12)
+                and min(car.length, car.width) > 0
+                and self._entry_lane(task, st, VehicleFootprint(car.length, car.width)) is not None):
+            return pose
+        return None
 
     def _entry_lane(self, task, st, body):
         lane = super()._entry_lane(task, st, body)
-        if lane is not None or task.elements[self.target_index].name not in PARKING_NAMES:
+        if lane is not None or task.elements[self.target_index].name not in OVERLAP_ENTRY_NAMES:
             return lane
         guard = ForwardEnvelope(task.static, body)
         current = guard.lane_at(st)
@@ -189,6 +206,10 @@ class L4Settlement:
             if isinstance(self.pending, _FinalSkip) and self.pending.evidence.get("request_frame_send_completed"):
                 self.evidence["terminal_skip_frame_send_completed"] = True
 
+    def record_live_control(self, control, car, sim_t, sent_at):
+        if self.active is not None and isinstance(self.active.controller, L4RoadProfileDrive):
+            self.active.controller.record_control_sent(control, car, sim_t, sent_at)
+
     def record_stream_end(self, event):
         if self.pending is not None:
             self.pending.record_stream_end(event)
@@ -307,13 +328,14 @@ class L4Settlement:
         self.final_hold_since = None
         current = task.elements[self.index]
         _, path, lo, hi = self.entry.moved_route
-        route = RoutePath(_slice(path, lo, hi))
+        drive_start = min(lo, position[0]) if current.name in OVERLAP_ENTRY_NAMES else lo
+        route = RoutePath(_slice(path, drive_start, hi))
         sp = replace(task.sp, v_cruise=min(MAX_CRUISE_MPS, task.sp.v_cruise))
         lane_change = None
         if current.name in PARKING_NAMES:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
             park_sp = replace(sp, v_cruise=min(2.5, sp.v_cruise))
-            if position[0] < lo - .75 or lane.get("verified_same_direction_dash"):
+            if position[0] < lo - .75 or abs(position[1]) > .75 or lane.get("verified_same_direction_dash"):
                 try:
                     controller = L4ParallelHandoff(route, current.end_point, park_sp, static=task.static,
                                                    active_element=current, guard=guard, msg=msg, st=st,
@@ -337,6 +359,19 @@ class L4Settlement:
             # A continuous-task trial needs a swept envelope for the complete
             # maneuver before reusing this adapter beyond the straight trials.
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No verified continuous overtaking corridor")
+        elif self.index in getattr(task, "later_road_profiles", {}):
+            profile = task.later_road_profiles[self.index]
+            if isinstance(profile, str):
+                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, profile)
+            raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
+            if not math.isfinite(limit) or not profile.evidence["planned_time_s"] + 8.0 < limit - raw:
+                return self._refuse(msg, st, Refusal.EXCEEDS_TIME, "Checked speed profile cannot fit the remaining time")
+            guard = profile.guard
+            if (msg.main_vehicle.length, msg.main_vehicle.width) != (guard.body.length, guard.body.width):
+                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "Measured dimensions differ from the checked profile")
+            self.evidence.setdefault("road_profiles", {})[self.index + 1] = profile.evidence
+            controller = L4RoadProfileDrive(profile, current.end_point,
+                                            replace(task.sp, v_cruise=profile.straight_ceiling, k_steer=6.0))
         elif current.name in ROAD_TASKS:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
             if current.name == "车辆变道":
@@ -477,6 +512,7 @@ class _ElementDrive:
         self.anchor = 0.0
         self.started = False
         self.completed = False
+        self.posted_speed = math.inf
 
     def step(self, msg, st, now):
         car = msg.main_vehicle
@@ -536,9 +572,11 @@ class _ElementDrive:
         cap = self.controller.ctrl.lon.v_cruise
         posted = read_speed_limit(msg)
         if posted is not None:
+            self.posted_speed = min(self.posted_speed, posted)
             cap = min(cap, posted * self.controller.sp.speed_ratio)
             self.controller.ctrl.lon.v_cruise = cap
-        if (st.v > cap + .20 or st.v < -.06 or abs(e) > .75
+        allowance = .90 if isinstance(self.controller, L4RoadProfileDrive) else .20
+        if (st.v > min(self.posted_speed + .10, cap + allowance) or st.v < -.06 or abs(e) > .75
                 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
             reason = (f"Route tracking or speed guard triggered at s={s:.2f}, v={st.v:.3f}, "
                       f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
