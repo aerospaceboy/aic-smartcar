@@ -13,6 +13,7 @@ from .continuous import _Path, _angle_difference, _slice
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .high_speed_cruise import ContinuousEchoFreshness, RouteTwoRegimeDriver
+from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_clean_turn_trial import FrameBacklog
 from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l4_turn_profile import L4TurnProfile
@@ -147,8 +148,39 @@ def _align_tight_link(path, link, state, guard, smooth_window):
     return (path, None) if best is None else best[1:]
 
 
+def _side_road_body_reference(static, profile, state, alignments):
+    body = profile.guard.body
+    baseline = ForwardEnvelope(static, body)
+    path, regions = profile.path, []
+    for connection, _, _, source, target in profile.guard.connections:
+        if not any(row["source"] == source and row["target"] == target for row in alignments):
+            continue
+        lo, hi = (path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
+        fit = smooth_axle_link(static, path, baseline, state, lo, hi)
+        if fit is None:
+            continue
+        shift, start, finish, curve = fit
+        path = _Path([*_slice(path, 0., start), *curve.pts[1:-1], *_slice(path, finish, path.length)])
+        regions.append((curve.pts[0], curve.pts[-1]))
+        profile.evidence.setdefault("rear_axle_links", []).append({
+            "source": source, "target": target, "maximum_offset_m": round(shift, 3),
+        })
+    if not regions:
+        return None
+    guard = LinkedRoadEnvelope(static, body, path, state)
+    station = np.linspace(0., path.length, len(profile.station))
+    center = AxleCenterPath([path.point_at(s) for s in station], regions)
+    if guard.audit_route(center, state) is not None:
+        profile.evidence.pop("rear_axle_links", None)
+        return None
+    for record, (first, last) in zip(profile.evidence["rear_axle_links"], regions):
+        record.update(steering_start_m=round(center.project(*first)[0] - 3.5, 3),
+                      steering_end_m=round(center.project(*last)[0] + 2., 3))
+    return center, guard, station
+
+
 def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
-                       body_reference=None):
+                       body_reference=None, side_link_geometry=False):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state)
@@ -164,6 +196,13 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
             profile.path = path
     if body_reference is not None:
         profile.path = body_reference([adjusted.point_at(s) for s in profile.station])
+    if side_link_geometry:
+        fitted = _side_road_body_reference(static, profile, state, alignments)
+        if fitted is not None:
+            profile.path, profile.guard, profile.station = fitted
+            guard = profile.guard
+            profile.end = float(profile.station[-1])
+            adjusted = profile.path
     if alignments or body_reference is not None:
         profile.evidence["tight_link_alignments"] = alignments
         profile.geometry = PathTools(profile.path, params.smooth_window)
@@ -209,7 +248,8 @@ def prepare_road_profiles(task):
         _, path, lo, hi = section
         route = _Path(_slice(path, lo, hi))
         try:
-            results[index] = build_road_profile(task.static, body, route, initial, task.sp)
+            results[index] = build_road_profile(task.static, body, route, initial, task.sp,
+                                               side_link_geometry=item.name == "辅路驶入、驶出")
         except ValueError as error:
             results[index] = str(error)
     return results
@@ -223,7 +263,8 @@ class L4RoadProfileDrive(TurnTask):
                         for item in profile.evidence.get("roundabout_connectors", ())}
         curved_pairs.update((tuple(item["source"]), tuple(item["target"]))
                             for item in profile.evidence.get("tight_link_alignments", ()))
-        self.link_steering_spans = []
+        self.link_steering_spans = [(item["steering_start_m"], item["steering_end_m"])
+                                    for item in profile.evidence.get("rear_axle_links", ())]
         for connection, _, _, source, target in profile.guard.connections:
             if (source, target) in curved_pairs:
                 begin, end = (profile.path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
