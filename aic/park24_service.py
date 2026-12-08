@@ -27,11 +27,12 @@ class ParkingGrade:
 
 
 class InclineForwardDrive(ContinuousForwardDrive):
-    def __init__(self, grade, *, terminal=False, meter_terminal_release=False):
+    def __init__(self, grade, *, terminal=False, meter_terminal_release=False, meter_slope_recovery=False):
         super().__init__()
         self.grade = grade
         self.terminal = terminal
         self.meter_terminal_release = meter_terminal_release
+        self.meter_slope_recovery = meter_slope_recovery
         self.on_incline = False
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
@@ -41,6 +42,7 @@ class InclineForwardDrive(ContinuousForwardDrive):
         self.trim_brake_armed = True
         self.trim_started = None
         self.trim_pressure = 0.0
+        self.trim_for_recovery = False
         self.near_stage_end = False
         self.rollback = None
         self.last_chassis = None
@@ -158,8 +160,14 @@ class InclineForwardDrive(ContinuousForwardDrive):
         elif st.a < 0.30:
             self.torque_relief = max(0.0, self.torque_relief - 0.066 * dt)
 
+        # The first uphill segment can regain forward torque after the
+        # nominal handoff. Catch the rolling reversal early enough for the
+        # brake command to reach the vehicle before the acceleration peak.
+        rolling_reversal = (self.meter_slope_recovery and -0.15 <= st.v < -0.035
+                            and st.a > -0.65 and growth > 0.38 and car.brake < 0.012)
         short_trim_zone = self.terminal or building_motion or self.near_stage_end
-        if st.a < 0.18:
+        recent_trim = self.trim_started is not None and st.sim_t - self.trim_started <= 0.16
+        if st.a < 0.18 and (not self.meter_slope_recovery or not recent_trim):
             self.trim_brake_armed = True
         trigger_speed = -0.12 if self.terminal or building_motion else -0.070
         trigger_surge = 3.85 if self.terminal else 4.15
@@ -168,19 +176,29 @@ class InclineForwardDrive(ContinuousForwardDrive):
         # forward acceleration reversal while there is still time to brake.
         climbing_from_roll = building_motion and st.v < 0.0 and st.a > 0.20 and growth > 0.75
         forecast_peak = st.a > 1.10 and surge > trigger_surge
-        if (short_trim_zone and self.trim_brake_armed and st.v >= trigger_speed
-                and (climbing_from_roll or forecast_peak) and car.throttle >= 0.009):
+        planned_trim = short_trim_zone and st.v >= trigger_speed and (climbing_from_roll or forecast_peak)
+        if self.trim_brake_armed and car.throttle >= 0.009 and (planned_trim or rolling_reversal):
             self.trim_brake_armed = False
             self.trim_started = st.sim_t
-            self.trim_pressure = (
-                0.033 if climbing_from_roll
-                else clip(0.025 + 0.0028 * (surge - trigger_surge), 0.025, 0.034)
-            )
+            self.trim_for_recovery = rolling_reversal
+            if rolling_reversal:
+                self.trim_pressure = 0.033 if self.terminal else 0.027
+            elif climbing_from_roll:
+                self.trim_pressure = 0.033
+            else:
+                self.trim_pressure = clip(0.025 + 0.0028 * (surge - trigger_surge), 0.025, 0.034)
+        if self.trim_for_recovery:
+            hold_s = 0.100
         if st.v > target + 0.46:
             brake = clip(0.068 * (st.v - target - 0.28), 0.0, 0.047)
             return 0.0, brake
         trimming = self.trim_started is not None and st.sim_t - self.trim_started <= hold_s
         traction = max(0.0048, self.pedal - self.torque_relief)
+        if self.trim_for_recovery and trimming and target > 0.0 and -0.15 <= st.v < 0.40 and car.brake < 0.035:
+            # Keep the clutch loaded with reduced torque during the short
+            # brake pulse. The preceding rollback envelope still takes priority.
+            relief = clip(0.0016 * (surge - 0.8), 0.0018, 0.0060)
+            return min(traction, max(0.0048, holding - relief)), self.trim_pressure
         if self.terminal and self.trim_started is not None and st.sim_t - self.trim_started <= hold_s + 0.065:
             # Keep the driveline loaded during the short pressure transient
             # so the grade cannot arrest the final uphill seat.
@@ -205,11 +223,12 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     # variation of the stationary point on the incline.
     max_early_m = 13.25
 
-    def __init__(self, grade, *, meter_terminal_release=False):
+    def __init__(self, grade, *, meter_terminal_release=False, meter_slope_recovery=False):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
         self.meter_terminal_release = meter_terminal_release
+        self.meter_slope_recovery = meter_slope_recovery
         self.shift_origin = None
         self.neutral_started = None
         self.neutral_quiet = None
@@ -390,7 +409,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.releasing_neutral_since = None
             terminal = gear == GearMode.DRIVE and self.index + 1 == len(self.plan)
             self.forward = InclineForwardDrive(self.grade, terminal=terminal,
-                                               meter_terminal_release=self.meter_terminal_release)
+                                               meter_terminal_release=self.meter_terminal_release,
+                                               meter_slope_recovery=self.meter_slope_recovery)
             self.motion = ParkingDrive()
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
         if control is None and observed == GearMode.NEUTRAL and self.shift_origin is not None:
@@ -433,11 +453,13 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
     approach_cruise = 0.84
     trace_filename = "park24-motion.jsonl"
 
-    def __init__(self, path, goal, sp, *, static, directory, meter_terminal_release=False):
+    def __init__(self, path, goal, sp, *, static, directory,
+                 meter_terminal_release=False, meter_slope_recovery=False):
         super().__init__(path, goal, sp, static=static, directory=directory)
         self.grade = ParkingGrade()
         self.approach = InclineForwardDrive(self.grade)
-        self.maneuver = SmoothSlopeParkingManeuver(self.grade, meter_terminal_release=meter_terminal_release)
+        self.maneuver = SmoothSlopeParkingManeuver(self.grade, meter_terminal_release=meter_terminal_release,
+                                                  meter_slope_recovery=meter_slope_recovery)
 
     def step(self, msg, st, dt):
         self.grade.observe(st, msg.pose_gnss.pos_z)

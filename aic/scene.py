@@ -288,7 +288,8 @@ class SceneSession:
                 from .park24_service import SmoothSlopeParkingTask
 
                 task = SmoothSlopeParkingTask(path, goal, self.sp, static=static, directory=out,
-                                              meter_terminal_release=os.getenv("AIC_PARK24_TERMINAL_METER") == "1")
+                                              meter_terminal_release=os.getenv("AIC_PARK24_TERMINAL_METER") == "1",
+                                              meter_slope_recovery=os.getenv("AIC_PARK24_SLOPE_RECOVERY") == "1")
         signal_release = None
         if (self.scene_key, task_key) == ("lvdengjinxing", "signal-wait-25") and os.getenv("AIC_SIGNAL25_RELEASE") == "1":
             from .signal25_release import SignalRelease25Task
