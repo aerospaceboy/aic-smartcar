@@ -27,10 +27,11 @@ class ParkingGrade:
 
 
 class InclineForwardDrive(ContinuousForwardDrive):
-    def __init__(self, grade, *, terminal=False):
+    def __init__(self, grade, *, terminal=False, meter_terminal_release=False):
         super().__init__()
         self.grade = grade
         self.terminal = terminal
+        self.meter_terminal_release = meter_terminal_release
         self.on_incline = False
         self.filtered_incline_a = 0.0
         self.filtered_incline_v = 0.0
@@ -185,7 +186,13 @@ class InclineForwardDrive(ContinuousForwardDrive):
             # so the grade cannot arrest the final uphill seat.
             if target > 0.0 and trigger_speed <= st.v < 0.40 and car.brake < 0.035:
                 pressure = self.trim_pressure if trimming and st.a > 0.20 else 0.0
-                return max(traction, min(breakaway_cap, holding + 0.0005)), pressure
+                bridge = max(traction, min(breakaway_cap, holding + 0.0005))
+                if self.meter_terminal_release and st.a > 0.20:
+                    # Once forward acceleration is rising, ease the applied
+                    # torque before the delayed clutch response reaches its peak.
+                    relief = clip(0.00125 * (surge - 1.4), 0.0, 0.0045)
+                    bridge = min(bridge, max(0.0048, holding - relief))
+                return bridge, pressure
         if trimming and st.v >= trigger_speed and st.a > 0.20:
             return 0.0, self.trim_pressure
         return (traction if car.brake < 0.012 else 0.0), 0.0
@@ -198,10 +205,11 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
     # variation of the stationary point on the incline.
     max_early_m = 13.25
 
-    def __init__(self, grade):
+    def __init__(self, grade, *, meter_terminal_release=False):
         super().__init__()
         self.stop_past_m = 4.15
         self.grade = grade
+        self.meter_terminal_release = meter_terminal_release
         self.shift_origin = None
         self.neutral_started = None
         self.neutral_quiet = None
@@ -381,7 +389,8 @@ class SmoothSlopeParkingManeuver(SmoothParallelManeuver):
             self.neutral_started = self.neutral_quiet = None
             self.releasing_neutral_since = None
             terminal = gear == GearMode.DRIVE and self.index + 1 == len(self.plan)
-            self.forward = InclineForwardDrive(self.grade, terminal=terminal)
+            self.forward = InclineForwardDrive(self.grade, terminal=terminal,
+                                               meter_terminal_release=self.meter_terminal_release)
             self.motion = ParkingDrive()
         control = self._uphill_neutral_hold(observed, speed) if gear == GearMode.DRIVE and self.grade.value > 0.065 else None
         if control is None and observed == GearMode.NEUTRAL and self.shift_origin is not None:
@@ -424,11 +433,11 @@ class SmoothSlopeParkingTask(SmoothParallelTask):
     approach_cruise = 0.84
     trace_filename = "park24-motion.jsonl"
 
-    def __init__(self, path, goal, sp, *, static, directory):
+    def __init__(self, path, goal, sp, *, static, directory, meter_terminal_release=False):
         super().__init__(path, goal, sp, static=static, directory=directory)
         self.grade = ParkingGrade()
         self.approach = InclineForwardDrive(self.grade)
-        self.maneuver = SmoothSlopeParkingManeuver(self.grade)
+        self.maneuver = SmoothSlopeParkingManeuver(self.grade, meter_terminal_release=meter_terminal_release)
 
     def step(self, msg, st, dt):
         self.grade.observe(st, msg.pose_gnss.pos_z)
