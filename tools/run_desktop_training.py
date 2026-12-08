@@ -37,7 +37,7 @@ def main():
     argv = [item for item in launch[launch.index("run_scene.py") + 1:] if item != "--no-launch"]
     argv.append("--no-launch")
     environment = {}
-    if not args.survey and args.scene_id in ("18", "19"):
+    if not args.survey:
         if not (runtime / "aic" / f"signal{args.scene_id}_release.py").is_file():
             raise ValueError(f"Drive only a scene {args.scene_id} candidate with live signal and clearance checks")
         environment[f"AIC_SIGNAL{args.scene_id}_RELEASE"] = "1"
