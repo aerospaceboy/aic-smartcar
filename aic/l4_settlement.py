@@ -437,7 +437,12 @@ class L4Settlement:
             return self._park(msg, st, "waiting_for_natural_entry", control_reason)
         self.entry.target_index = self.index
         self.entry.moved_route = self.entry._locate_route(task.sections, task.elements[self.index])
-        readiness, detail = self.entry._entry_geometry(task, msg, st)
+        distance = self.entry._distance_to_start(task, st, task.elements[self.index])
+        start_limit = self._natural_passing_entry_limit(task, msg, st) if 3.0 < distance <= 5.0 else 3.0
+        if start_limit > 3.0:
+            readiness, detail = self.entry._entry_geometry(task, msg, st, start_limit_m=start_limit)
+        else:
+            readiness, detail = self.entry._entry_geometry(task, msg, st)
         if readiness is not None:
             return self._activate(task, msg, st, now, readiness)
         route = self.entry.moved_route
@@ -456,6 +461,36 @@ class L4Settlement:
                 api.retry_level()
                 return self._park(msg, st, "waiting_for_retry_evidence", "Observed persistent old pose after natural advance")
         return self._park(msg, st, "waiting_for_natural_entry", detail)
+
+    def _natural_passing_entry_limit(self, task, msg, st):
+        current = task.elements[self.index]
+        if current.name != "复杂路况超车" or self.natural_source_pose is None or self.entry.moved_route is None:
+            return 3.0
+        _, path, lo, hi = self.entry.moved_route
+        position = project_segment(path, st.x, st.y, lo, min(hi, lo + 6.0))
+        if position is None or abs(position[1]) > .60 or math.dist(self.natural_source_pose, (st.x, st.y)) > 6.0:
+            return 3.0
+        x, y = self.natural_source_pose
+        dx, dy = st.x - x, st.y - y
+        yaw = position[2]
+        if dx * math.cos(yaw) + dy * math.sin(yaw) <= 0. or abs(dy * math.cos(yaw) - dx * math.sin(yaw)) > .35:
+            return 3.0
+        car = msg.main_vehicle
+        if not all(math.isfinite(v) and v > 0. for v in (car.length, car.width)):
+            return 3.0
+        guard = ForwardEnvelope(task.static, VehicleFootprint(car.length, car.width))
+        lane = guard.lane_at(st)
+        count = max(1, math.ceil(math.hypot(dx, dy) / .15))
+        for progress in range(count + 1):
+            t = progress / count
+            sample = replace(st, x=x + t * dx, y=y + t * dy)
+            if guard.lane_at(sample) != lane or not guard.legal_footprint(sample):
+                return 3.0
+        self.evidence.setdefault("natural_forward_passing_entry", {
+            "distance_to_start_m": self.entry._distance_to_start(task, st, current), "lane": lane,
+            "checked_from_xy": self.natural_source_pose, "parked_xy": [st.x, st.y],
+        })
+        return 5.0
 
     def step(self, api, task, msg, st, *, now, sdk_running):
         if not sdk_running or api.get_scene_static_data() is not task.static:

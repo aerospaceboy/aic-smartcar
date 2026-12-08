@@ -168,12 +168,12 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
             return None
         return pos
 
-    def _entry_geometry(self, task, msg, st):
+    def _entry_geometry(self, task, msg, st, *, start_limit_m=3.0):
         element = task.elements[self.target_index]
         if self.moved_route is None or not self._matches(element, msg.scene_status):
             return None, "未核验目标元素的公开路线"
         index, path, lo, hi = self.moved_route
-        if index != 0 or self._distance_to_start(task, st, element) > 3.0:
+        if index != 0 or self._distance_to_start(task, st, element) > start_limit_m:
             return None, "当前真实位姿仍未落在公开起点"
         start = self._entry_start(element, lo)
         pos = self._entry_pose(task, msg, st, path, start, min(hi, lo + 6.0))
