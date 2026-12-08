@@ -43,6 +43,7 @@ class L4DynamicOvertake(DynamicPass15):
         super().__init__(path, goal, sp, static=static)
         self.published_seam = None
         self.public_route = route
+        self.group_search_index = 0
 
     def _setup(self, st, car):
         graph = self.graph
@@ -89,6 +90,63 @@ class L4DynamicOvertake(DynamicPass15):
                                               for a, b in zip(start_paths, paths)]}
         local = replace(st, s=self.path.project(st.x, st.y)[0])
         return super()._setup(local, car)
+
+    def search(self, st, s, e, traffic, leader, cap):
+        if any(not math.isfinite(obj.speed) or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
+               for obj in traffic):
+            self.last_veto = "unconfirmed_public_vehicle_motion"
+            return False
+        if super().search(st, s, e, traffic, leader, cap):
+            return True
+        if self.phase not in {"home", "out", "pass"} or self._pass_seen:
+            return False
+
+        # In dense traffic, the next verified return can be beyond a group of
+        # vehicles. Keep the original leader and every other body in the rollout.
+        ahead = sorted((obj for obj in traffic if obj.vehicle and obj.track != leader.track
+                        and self.finish > s + obj.gap > s + max(0., leader.gap)
+                        and abs(obj.offset - self.home) + obj.half_width <= self.widths[0] / 2),
+                       key=lambda obj: obj.gap)
+        if not ahead:
+            return False
+        paces = tuple(dict.fromkeys(min(v, cap) for v in (6.2, 6.8, 7.4, 8.0, cap)))
+        length = self.guard.body.length
+        candidates = [(obj, pace, length * multiple) for obj in ahead for pace in paces
+                      for multiple in (1.25, 2., 3., .5, 0.)]
+        for _ in range(min(6, len(candidates))):
+            reference, pace, offset = candidates[self.group_search_index % len(candidates)]
+            self.group_search_index += 1
+            route = self.make_route(st, s, e, 1, reference, pace, offset)
+            if route is None or self.assess(route, st, s, e, traffic, leader):
+                continue
+            if not self.static_clear(route, st, s, e):
+                continue
+            self.accept_window(route, st, s, traffic, self.rollout, "clear_behind_group")
+            self.window_events[-1]["return_anchor_track"] = reference.track
+            if self.phase == "home":
+                self._event("out", st, s, e, leader)
+            return True
+        return False
+
+    def approach_speed(self, st, s, e, traffic, cap, half_width):
+        base = super().approach_speed(st, s, e, traffic, cap, half_width)
+        yaw_error = _angle_difference(st.yaw, self.yaw)
+        if self.phase != "home" or abs(e - self.home) > .35 or abs(yaw_error) > math.radians(5.):
+            return base
+        # Begin slowing before reaching the preparation distance of any body
+        # that currently occupies the home lane or is moving into it.
+        room = max(0., self.finish - s - 25.)
+        for vehicle in traffic:
+            if vehicle.gap <= 0.:
+                continue
+            predicted = vehicle.offset + 3. * vehicle.lateral_speed
+            if (min(vehicle.offset, predicted) - vehicle.half_width > e + half_width + .35
+                    or max(vehicle.offset, predicted) + vehicle.half_width < e - half_width - .35):
+                continue
+            room = min(room, max(0., vehicle.gap - vehicle.half_length - self.guard.body.length / 2 - 27.))
+        target = min(cap, 8.15, math.sqrt(base**2 + 1.9 * room))
+        stopping_distance = .33 * target + target**2 / 5. + .55
+        return target if self.guard.straight_sweep_clear(st, stopping_distance) else base
 
     def maneuver_evidence(self):
         details = super().maneuver_evidence()

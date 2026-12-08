@@ -371,6 +371,9 @@ class DynamicPass15(TwoRegimePass14):
             self.upshift={"s_m":round(st.s,3),"t_s":round(st.sim_t,3),"speed_mps":round(st.v,3)}
         return thr,brk
 
+    def approach_speed(self, st, s, e, traffic, cap, half_width):
+        return min(cap, 4.5)
+
     def step(self,msg,st,dt):
         car=msg.main_vehicle
         if not self._topology_checked:
@@ -466,7 +469,7 @@ class DynamicPass15(TwoRegimePass14):
         else:
             # Wait in the observed lane with reaction distance and service braking
             # available, then resume searching on fresh traffic observations.
-            target=min(target,4.5)
+            target=self.approach_speed(st,s,e,traffic,target,hy)
             if isinstance(self.plan,PassingRoute):
                 hold=LateralPath(s,max(12.,2.5*st.v),e,self.centers[lane],math.tan(yaw))
                 stop_now=.33*max(0.,st.v)+max(0.,st.v)**2/5.+.55
