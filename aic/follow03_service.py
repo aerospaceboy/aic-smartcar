@@ -74,10 +74,27 @@ class Follow03ServiceTask(FollowTask):
         self.tracker = Follow03Tracker(observation_path, path)
         self.departure = Stop02Start()
         self.body = None
+        self.last_accel = 0.
+        self.recent_peak_until = -math.inf
 
     def _drive(self, st, dt, target):
+        forecast = st.a + 2.5 * max(0., st.a - self.last_accel)
+        self.last_accel = st.a
         if self.departure.ready:
-            return super()._drive(st, dt, target)
+            previous_throttle = self.ctrl.lon.thr
+            control = super()._drive(st, dt, target)
+            if st.v < 3.5 and target > st.v:
+                if forecast > 2.35 and self.body.throttle >= .007:
+                    self.recent_peak_until = st.sim_t + .10
+                if st.sim_t < self.recent_peak_until and st.a > .45:
+                    control.throttle = 0.
+                    control.brake = max(.030, control.brake)
+                else:
+                    ceiling = .0105 + .0024 * max(0., st.v - 2.25)
+                    ramp = previous_throttle + .014 * min(dt, .05)
+                    control.throttle = min(control.throttle, ceiling, ramp)
+                self.ctrl.lon.thr, self.ctrl.lon.brk = control.throttle, control.brake
+            return control
         steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
         if target < max(.35, st.v - .08):
             brake = min(.080, .032 + .045 * max(0., st.v - target))
