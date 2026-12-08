@@ -237,6 +237,53 @@ class SceneSession:
         task_key = self.task_key or self.scene_key
         task: TaskBase = (ContinuousTask(path, goal, self.sp, static=static, parking_profile=task_key)
                           if expected_scene is not None else build_task(task_key, path, goal, self.sp, static=static))
+        profile_evidence = None
+        passing_trial = swept23 = False
+        if expected_scene is None:
+            ring_candidate = self.scene_key == task_key == "huanxingzhuanwan" and os.getenv("AIC_RING08_CANDIDATE") == "1"
+            turn_policy = os.getenv("AIC_TURN_POLICY")
+            if ring_candidate:
+                from .ring08 import MeasuredRingTurn
+
+                task = MeasuredRingTurn(path, goal, self.sp, static=static, directory=out / "ring08")
+                profile_evidence = "ring08"
+            elif turn_policy:
+                from .continuous_turn_policy import supervised_turn
+
+                task = supervised_turn(self.scene_key, task_key, turn_policy, path, goal, self.sp,
+                                       static, out / "turn", task)
+                profile_evidence = "turn_policy"
+            elif self.scene_key == task_key == "zuocechedaochaoche" and os.getenv("AIC_PASS14_TWO_REGIME") == "1":
+                from .overtake14_trial import TwoRegimePass14
+
+                task = TwoRegimePass14(path, goal, self.sp, static=static)
+                passing_trial = True
+            elif self.scene_key == task_key == "fuzalukuangchaoche" and os.getenv("AIC_PASS15_DYNAMIC") == "1":
+                from .overtake15_trial import DynamicPass15
+
+                task = DynamicPass15(path, goal, self.sp, static=static)
+                passing_trial = True
+            elif self.scene_key == task_key == "shangxiapotingche" and os.getenv("AIC_SLOPE16") == "1":
+                from .slope16 import SlopeServiceStop
+
+                task = SlopeServiceStop(path, goal, self.sp, static=static, directory=out)
+            elif (self.scene_key, task_key) == ("chunzhichedaoboche", "park-marking-lead") and os.getenv("AIC_PARK21") == "1":
+                from .park21_service import SmoothVerticalTask
+
+                task = SmoothVerticalTask(path, goal, self.sp, static=static, directory=out)
+            elif (self.scene_key, task_key) == ("pingxingchedaoboche", "park-parallel-adjust") and os.getenv("AIC_PARK22") == "1":
+                from .park22_service import SmoothParallelTask
+
+                task = SmoothParallelTask(path, goal, self.sp, static=static, directory=out)
+            elif self.scene_key == task_key == "yixingchedaoboche" and os.getenv("AIC_PARK23_SWEPT") == "1":
+                from .park23_trial import SweptParking23
+
+                task = SweptParking23(_sdk_geometry(static), goal, out)
+                swept23 = True
+            elif (self.scene_key, task_key) == ("xiepoboche", "park-slope-parallel-adjust") and os.getenv("AIC_PARK24") == "1":
+                from .park24_service import SmoothSlopeParkingTask
+
+                task = SmoothSlopeParkingTask(path, goal, self.sp, static=static, directory=out)
         signal_release = None
         if (self.scene_key, task_key) == ("lvdengjinxing", "signal-wait-25") and os.getenv("AIC_SIGNAL25_RELEASE") == "1":
             from .signal25_release import SignalRelease25Task
@@ -262,8 +309,9 @@ class SceneSession:
         if frame_state:
             path = task.path
         geometry_path = None
-        if frame_state or hasattr(task, "maneuver"):
-            geometry_path = out / ("continuous_geometry.json" if frame_state else "parking_geometry.json")
+        if passing_trial or frame_state or hasattr(task, "maneuver") or swept23:
+            geometry_path = out / ("pass_geometry.json" if passing_trial else
+                                   "continuous_geometry.json" if frame_state else "parking_geometry.json")
             geometry_path.write_text(json.dumps(_sdk_geometry(static), ensure_ascii=False), encoding="utf-8")
         if junction_survey is not None:
             junction_survey.configure_capture(out, _sdk_geometry(static), save_jpg)
@@ -321,6 +369,10 @@ class SceneSession:
                                    st.sim_t <= timeout and now - t0 <= 2 * timeout + 25)
                     out_t = recovery.step(api, task, msg, st, out_t, now=time.monotonic(), sdk_running=sdk_running)
                 vc = out_t.vc
+                if passing_trial:
+                    sent_at = time.monotonic()
+                    api.set_vehicle_control(vc)
+                    task.record_control_sent(vc, msg.main_vehicle, st.sim_t, sent_at)
                 observed_before = road_observer.geometry_near_frames if road_observer is not None else 0
                 boundary_overlap = road_observer.observe(msg, st) if road_observer is not None else ()
                 if road_observer is not None and hasattr(task, "observe_boundary"):
@@ -340,7 +392,8 @@ class SceneSession:
                 if not manages_completion and st.d_goal <= 0.25 and abs(st.v) < 0.05:
                     vc = VehicleControl(gear=GearMode.PARKING, throttle=0.0, brake=0.0, steering=0.0)
                     arrived = True
-                api.set_vehicle_control(vc)
+                if not passing_trial:
+                    api.set_vehicle_control(vc)
                 if recovery is not None:
                     recovery.record_control_sent()
                 if junction_survey is not None:
@@ -384,6 +437,20 @@ class SceneSession:
                     "element_time_limit": msg.scene_status.time_limit,
                     "boundary_overlap": ",".join(boundary_overlap),
                 })
+                if passing_trial:
+                    rows[-1].update(sdk_speed_mps=st.v, raw_acceleration_mps2=st.a,
+                                    left_signal=vc.left_blinker_on, right_signal=vc.right_blinker_on,
+                                    pass_trace=json.dumps(task.trace, separators=(",", ":")),
+                                    public_obstacles=json.dumps([[o.id, o.type.name, o.pos_x, o.pos_y, o.vel_x, o.vel_y,
+                                                                  o.ori_z, o.length, o.width] for o in msg.obstacles],
+                                                                separators=(",", ":")))
+                elif swept23:
+                    rows[-1].update(sdk_speed_mps=msg.main_vehicle.speed, raw_acceleration_mps2=st.a,
+                                    sdk_time_s=st.sim_t, sdk_x_m=st.x, sdk_y_m=st.y, sdk_yaw=st.yaw,
+                                    park23_trace=json.dumps(task.trace, separators=(",", ":")),
+                                    public_objects=json.dumps([[o.type.name, o.pos_x, o.pos_y, o.ori_z,
+                                                               o.length, o.width, o.vel_x, o.vel_y]
+                                                              for o in msg.obstacles], separators=(",", ":")))
 
                 if len(rows) % 90 == 0 and os.environ.get("AIC_DEBUG") == "1":
                     obs = [(o.id, o.type.name, round(o.pos_x, 1), round(o.pos_y, 1),
@@ -453,7 +520,11 @@ class SceneSession:
         amax = max((r["a"] for r in rows), default=0.0)
         amin = min((r["a"] for r in rows), default=0.0)
         gaps = [r["gap"] for r in rows if r["gap"] != ""]
+        finish_task_evidence = getattr(task, "finish_evidence", None)
+        recorded_profile = finish_task_evidence() if finish_task_evidence else None
         acceptance = dict(getattr(task, "acceptance", {}))
+        if profile_evidence:
+            acceptance[profile_evidence] = recorded_profile
         if recovery is not None:
             recovery.record_stream_end(finish.get("sdk_event"))
             acceptance["continuous_recovery_probe"] = recovery.evidence

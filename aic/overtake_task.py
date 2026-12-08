@@ -59,6 +59,12 @@ def _project(path: RoutePath, x: float, y: float) -> tuple[float, float, float]:
     return s + dx * c + dy * sin, -dx * sin + dy * c, yaw
 
 
+def _within_lane_extent(lane: RoutePath, x: float, y: float) -> bool:
+    # The route-relative lateral offset can stay small far beyond a lane endpoint.
+    station, _, _ = _project(lane, x, y)
+    return -1e-6 <= station <= lane.length + 1e-6
+
+
 class OvertakeTask(TaskBase):
     """Track an observed vehicle by SDK ID and record measured pass and return events."""
 
@@ -88,6 +94,7 @@ class OvertakeTask(TaskBase):
         self._pass_seen = False
         self._returned = False
         self._goal_on_home_lane = False
+        self._checkpoint_in_home_lane_extent = False
         self._missed_checkpoint = False
         self._checkpoint_hold_s = 0.0
         self._checkpoint_s = path.project(goal.x, goal.y)[0] if goal is not None else path.length
@@ -147,6 +154,8 @@ class OvertakeTask(TaskBase):
         self._lane_pair_end_s = min(
             self._checkpoint_s, _project(self.path, *home.pts[-1])[0], _project(self.path, *left.pts[-1])[0],
         )
+        checkpoint = (self.goal.x, self.goal.y) if self.goal is not None else self.path.point_at(self._checkpoint_s)
+        self._checkpoint_in_home_lane_extent = _within_lane_extent(home, *checkpoint)
         self._topology = "confirmed"
 
     def _center_offset(self, lane_id: str | None, s: float) -> float:
@@ -369,6 +378,7 @@ class OvertakeTask(TaskBase):
             "observed_pass_clear": self._pass_seen,
             "observed_return": self._returned,
             "observed_home_lane_checkpoint": self._goal_on_home_lane,
+            "checkpoint_in_home_lane_extent": self._checkpoint_in_home_lane_extent,
             "missed_checkpoint": self._missed_checkpoint,
             "first_blocked_maneuver_budget": self._first_blocked_budget,
             "last_maneuver_budget": self._last_maneuver_budget,
@@ -433,9 +443,11 @@ class OvertakeTask(TaskBase):
             home_width = self.graph.lanes[self.home_lane]["width"]
             self._outside_seen |= (ego_e - half_width < home_e - home_width / 2.0 - 0.15
                                    or ego_e + half_width > left_e + left_width / 2.0 + 0.15)
-            left_aligned = abs(ego_e - left_e) + half_width <= left_width / 2.0
+            left_aligned = (abs(ego_e - left_e) + half_width <= left_width / 2.0
+                            and _within_lane_extent(self.graph.lane_path(self.left_lane), st.x, st.y))
             return_aligned = (abs(ego_e - home_e) + half_width <= home_width / 2.0
-                              and math.cos(st.yaw - yaw) >= math.cos(math.radians(5.0)))
+                              and math.cos(st.yaw - yaw) >= math.cos(math.radians(5.0))
+                              and _within_lane_extent(self.graph.lane_path(self.home_lane), st.x, st.y))
         if return_aligned:
             self._observed_forward_speed = max(self._observed_forward_speed, st.v)
 
@@ -489,7 +501,7 @@ class OvertakeTask(TaskBase):
             state, v_target, abort_reason = OvertakeState.CRUISE, self.sp.v_cruise, ""
 
         checkpoint_remaining = self._checkpoint_s - ego_s
-        if (self._returned and return_aligned and st.d_goal <= 1.5
+        if (self._returned and self._checkpoint_in_home_lane_extent and return_aligned and st.d_goal <= 1.5
                 and checkpoint_remaining >= -0.10 and not self._missed_checkpoint):
             self._goal_on_home_lane = True
         if checkpoint_remaining < -0.10 and not self._goal_on_home_lane:
