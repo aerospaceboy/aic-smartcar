@@ -61,6 +61,7 @@ class _ContinuousExitTraffic(ExitTraffic):
     def __init__(self):
         super().__init__()
         self.frames = ()
+        self.last_depth = None
 
     def evaluate(self, msg, st, origin, yaw, line, lane_width, speed, mast, optics):
         result = super().evaluate(msg, st, origin, yaw, line, lane_width, speed, mast, optics)
@@ -79,7 +80,15 @@ class _ContinuousExitTraffic(ExitTraffic):
                 continue
             observed = self._visible_vehicle(msg, st, optics, track)
             if observed is not None:
+                self.last_depth = car.id, track.x, track.y, st.sim_t, observed
+            elif self.last_depth is not None:
+                oid, x, y, previous, proof = self.last_depth
+                if (car.id == oid and st.sim_t - previous <= .60
+                        and math.hypot(track.x - x, track.y - y) <= .50):
+                    observed = proof
+            if observed is not None:
                 result["status"] = "clear"
+                result["observed_beyond"] = [round(depth - car.length / 2, 2)]
                 result["optical_depth_witness"] = {"obstacle_id": car.id, "along_m": round(depth, 2),
                                                    "offset_m": round(offset, 2), **observed}
                 break
@@ -116,6 +125,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
     def __init__(self):
         super().__init__()
         self.front_stop_buffer_m = SignalRelease18Task.front_stop_buffer_m
+        self.observation_seconds = 35.0
         self.release_task = self.crossing_guard = self.approach_guard = None
         self.camera_frames = ()
         self.evidence["mode"] = "l4-protected-junction-release"

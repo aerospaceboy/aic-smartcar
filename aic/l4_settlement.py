@@ -31,7 +31,7 @@ ROAD_TASKS = {
 }
 LANE_CHANGES = {"车辆变道", "车辆切出"}
 PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
-OVERLAP_ENTRY_NAMES = PARKING_NAMES | {"车辆切出"}
+OVERLAP_ENTRY_NAMES = PARKING_NAMES | {"车辆切出", "车辆紧急停止"}
 MAX_CRUISE_MPS = 4.8
 
 
@@ -513,12 +513,14 @@ class _ElementDrive:
         self.started = False
         self.completed = False
         self.posted_speed = math.inf
+        self.stopped_for_geometry_since = None
 
     def step(self, msg, st, now):
         car = msg.main_vehicle
         raw = float(msg.scene_status.used_time)
         dt = st.sim_t - self.last_sim
         pose = st.x, st.y
+        previous_position = self.last_position
         if (not all(map(math.isfinite, (*pose, st.v, st.a, st.yaw, raw, dt))) or not 0 < dt <= .20
                 or raw < self.last_clock):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Motion or frame continuity unverified"), None
@@ -576,6 +578,10 @@ class _ElementDrive:
             cap = min(cap, posted * self.controller.sp.speed_ratio)
             self.controller.ctrl.lon.v_cruise = cap
         allowance = .90 if isinstance(self.controller, L4RoadProfileDrive) else .20
+        if (isinstance(self.controller, L4RoadProfileDrive) and -.12 <= st.v < -.06 and car.brake >= .03
+                and car.throttle <= .002 and previous_position is not None
+                and math.dist(previous_position, pose) < .015):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.06), note="Verify stationary brake feedback"), None
         if (st.v > min(self.posted_speed + .10, cap + allowance) or st.v < -.06 or abs(e) > .75
                 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
             reason = (f"Route tracking or speed guard triggered at s={s:.2f}, v={st.v:.3f}, "
@@ -593,11 +599,22 @@ class _ElementDrive:
         if s >= self.anchor + .35:
             self.anchor, self.since_progress = s, st.sim_t
         stalled = st.sim_t - self.since_progress > 14 and abs(st.v) < .06
-        if not self.guard.can_stop(msg, local, path, max(st.v, .35)):
+        conflict = self.guard.first_stop_conflict(msg, local, path, max(st.v, .35))
+        if conflict is not None:
             steering = self.controller.last_steering if isinstance(self.controller, L4RoadProfileDrive) and st.v > .06 else 0.
             control = VehicleControl(gear=car.gear, brake=.13, steering=steering)
+            if (isinstance(self.controller, L4RoadProfileDrive) and conflict["kind"] == "published_footprint_clearance"
+                    and abs(st.v) <= .10 and previous_position is not None and math.dist(previous_position, pose) < .02):
+                if self.stopped_for_geometry_since is None:
+                    self.stopped_for_geometry_since = st.sim_t
+                elif st.sim_t - self.stopped_for_geometry_since >= 3.:
+                    return TaskOutput(control, note="Stopped with persistent unverified forward corridor"), Refusal.ROUTE_UNVERIFIED
+                control.brake = .06
+            else:
+                self.stopped_for_geometry_since = None
             # A moving conflict is not itself a settled failure or a skip trigger.
             return TaskOutput(control, note="Braking for a conflict in the stopping envelope"), None
+        self.stopped_for_geometry_since = None
         change = self.lane_change
         if change is not None and not change.clear(msg, local):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13, left_blinker_on=change.left,

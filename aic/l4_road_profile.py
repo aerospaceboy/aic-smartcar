@@ -107,8 +107,11 @@ def build_road_profile(static, body, route, state, params):
         begin = adjusted.project(*connection.pts[0])[0]
         end = adjusted.project(*connection.pts[-1])[0]
         tight = connection.length < 6.0
-        within = (profile.station >= begin - (1.2 if tight else 0.)) & (profile.station <= end + (1.2 if tight else 0.))
-        profile.speed[within] = np.minimum(profile.speed[within], 2.8 if tight else 4.8)
+        bend = profile.geometry.max_curvature_ahead(begin - 3.0, connection.length + 6.0) > .065
+        padding = 4.0 if tight and bend else 1.2 if tight else 0.
+        within = (profile.station >= begin - padding) & (profile.station <= end + padding)
+        cap = 1.65 if tight and bend else 2.8 if tight else 4.8
+        profile.speed[within] = np.minimum(profile.speed[within], cap)
     ds = np.diff(profile.cumulative)
     squares = profile.speed**2
     for i, distance in enumerate(ds, 1):
