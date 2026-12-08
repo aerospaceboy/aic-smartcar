@@ -41,6 +41,7 @@ class _VerifiedTransition(RouteEpochRecovery):
     def __init__(self):
         super().__init__("lianxu4", ROUTE_EPOCH_MODES[1])
         self.readiness = None
+        self.stationary_target = ParkedWindow()
 
     def _handoff_verified_entry(self, task, msg, st, control, readiness, now):
         self.readiness = readiness
@@ -187,6 +188,10 @@ class L4Settlement:
                 return self._park(msg, st, "request_evidence_changed", reason, failure=True)
         out = self.pending.step(api, task, msg, st, hold, now=now, sdk_running=sdk_running)
         self.evidence["state"] = self.pending.evidence["state"]
+        if isinstance(self.pending, _VerifiedTransition):
+            refusal = self._observed_stationary_refusal(task, msg, st, now, out)
+            if refusal is not None:
+                return refusal
         if getattr(self.pending, "readiness", None) is not None:
             self.index = self.pending.target_index
             self.entry.moved_route = self.pending.target_route
@@ -194,6 +199,38 @@ class L4Settlement:
             self.pending = None
             return self._activate(task, msg, st, now, readiness)
         return out
+
+    def _observed_stationary_refusal(self, task, msg, st, now, out):
+        pending = self.pending
+        target_index = pending.target_index
+        acknowledged = pending.confirmed_at is not None or pending.retry_reset_clock is not None
+        if not acknowledged or task.observed_index != target_index or target_index is None:
+            return None
+        target = task.elements[target_index]
+        at_target = (self.entry._matches(target, msg.scene_status)
+                     and self.entry._distance_to_start(task, st, target) <= 3.0)
+        pending.stationary_target.add(now, st, at_target and pending._park_feedback(msg, st),
+                                      float(msg.scene_status.used_time))
+        if (not out.failure or pending.evidence["state"] not in ("route_epoch_unverified", "retry_route_epoch_unverified")
+                or not pending.stationary_target.ready(.30, 5)):
+            return None
+
+        # A verified stationary refusal is sufficient to ask the public API
+        # to skip. It does not certify the trajectory for driving.
+        pending.evidence["parked_refusal_pose"] = self.entry._pose(st, msg)
+        pending.evidence["parked_refusal_prefix"] = pending._prefix(msg)
+        self.index = target_index
+        self.pending = None
+        return self._refuse_stationary_entry(task, msg, st, pending.evidence["end_detail"])
+
+    def _refuse_stationary_entry(self, task, msg, st, detail):
+        current = task.elements[self.index]
+        reason = Refusal.PARKING_FAILED if current.name in PARKING_NAMES else Refusal.ROUTE_UNVERIFIED
+        self.evidence.setdefault("stationary_refusals", []).append({
+            "element": self.index + 1, "detail": detail, "sdk_pose": self.entry._pose(st, msg),
+            "trajectory_prefix": RouteEpochRecovery._prefix(msg),
+        })
+        return self._refuse(msg, st, reason, detail)
 
     def _activate(self, task, msg, st, now, readiness):
         position, lane = readiness
@@ -251,9 +288,13 @@ class L4Settlement:
             self.stop = ParkedWindow()
             self.evidence["natural_advances"].append({"to": self.index + 1, "sdk_pose": self.entry._pose(st, msg)})
         control_reason = "Waiting for actual pose and a stable parked handoff after natural advance"
-        if now - self.natural_since >= 6:
-            return self._park(msg, st, "natural_entry_unverified", control_reason, failure=True)
         self.stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if now - self.natural_since >= 6:
+            target = task.elements[self.index]
+            if (self.stop.ready(.30, 5) and self.entry.moved_route is not None
+                    and self.entry._distance_to_start(task, st, target) <= 3.0):
+                return self._refuse_stationary_entry(task, msg, st, control_reason)
+            return self._park(msg, st, "natural_entry_unverified", control_reason, failure=True)
         if not self.stop.ready(.30, 5):
             return self._park(msg, st, "waiting_for_natural_entry", control_reason)
         self.entry.target_index = self.index
@@ -328,10 +369,20 @@ class _ElementDrive:
         dt = st.sim_t - self.last_sim
         pose = st.x, st.y
         if (not all(map(math.isfinite, (*pose, st.v, st.a, st.yaw, raw, dt))) or not 0 < dt <= .20
-                or raw < self.last_clock or (self.last_position is not None
-                                             and math.dist(pose, self.last_position) > .25 + abs(st.v) * dt)):
+                or raw < self.last_clock):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Motion or frame continuity unverified"), None
+        if self.last_position is not None:
+            displacement = math.dist(pose, self.last_position)
+            if displacement > .25 + abs(st.v) * dt:
+                wall_gap = now - self.last_frame_wall
+                detail = f"Position increment {displacement:.3f} m exceeds SDK step budget, receive gap {wall_gap:.3f} s"
+                if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
+                    # An interval with no trustworthy geometry for driving still
+                    # allows the settlement policy to verify a parked refusal.
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
+                return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure=detail), None
         self.last_clock, self.last_sim, self.last_position = raw, st.sim_t, pose
+        self.last_frame_wall = now
         path = self.controller.path
         s, e, yaw = _project(path, *pose)
         local = replace(st, s=s, e=e, d_goal=math.hypot(st.x - self.controller.goal.x, st.y - self.controller.goal.y))

@@ -35,7 +35,7 @@ def _fixture(*, parking_start=61):
                get_scene_static_data=lambda: static)
     recovery = L4Settlement(0, Refusal.SIGNAL_UNVERIFIED, "Observed signal did not establish permission")
 
-    def step(now, index, raw, x, *, v=0.0, gear=GearMode.PARKING, source=None, send=True, obstacles=()):
+    def step(now, index, raw, x, *, v=0.0, gear=GearMode.PARKING, source=None, send=True, obstacles=(), sim_t=None):
         task.observed_index = task.element_index = index
         element = elements[index]
         car = Data(gear=gear, throttle=0., brake=1., length=4.814, width=2.18)
@@ -44,7 +44,7 @@ def _fixture(*, parking_start=61):
         msg = Data(main_vehicle=car, scene_status=Data(used_time=raw, time_limit=200.,
                    sub_scene_name=element.name, end_point=element.end_point),
                    trajectory=trajectory, obstacles=obstacles, traffic_light_groups=[], pose_gnss=_point(x))
-        st = VehicleState(x, 0, 0, 0, v, 0, x, 0, abs(element.end_point.x-x), now)
+        st = VehicleState(x, 0, 0, 0, v, 0, x, 0, abs(element.end_point.x-x), now if sim_t is None else sim_t)
         result = recovery.step(api, task, msg, st, now=now, sdk_running=True)
         if send:
             recovery.record_control_sent()
@@ -148,3 +148,31 @@ def test_natural_advance_with_persistent_old_pose_retries_once():
         assert out.vc.throttle == 0
     assert calls == ["skip", "retry"]
     assert recovery.active is not None and recovery.evidence["entries"][-1]["index"] == 3
+
+
+
+def test_stationary_refusal_does_not_unlock_an_unverified_trajectory():
+    recovery, _, calls, step = _fixture()
+    for i in range(7):
+        step(i * .08, 0, 15.0 + i * .08, 10)
+    assert calls == ["skip"]
+    step(.56, 1, 0., 10)
+    for i in range(1, 59):
+        out = step(.56 + i * .08, 1, i * .08, 30., source=10)
+        assert out.vc.throttle == 0
+        if len(calls) == 2:
+            break
+    assert calls == ["skip", "skip"]
+    assert recovery.active is None
+    assert recovery.evidence["stationary_refusals"][0]["element"] == 2
+
+
+def test_position_discontinuity_brakes_before_a_stationary_refusal():
+    recovery, _, calls, step = _fixture()
+    _skip_and_reenter(recovery, calls, step)
+    step(1.68, 1, 1.12, 30)
+    step(1.76, 1, 1.20, 30, gear=GearMode.DRIVE)
+    out = step(2.04, 1, 1.28, 30.40, gear=GearMode.DRIVE, v=1.8, sim_t=1.84)
+    assert out.vc.throttle == 0 and out.vc.brake >= .13
+    assert recovery.refusal[0] is Refusal.ROUTE_UNVERIFIED
+    assert calls == ["skip"]
