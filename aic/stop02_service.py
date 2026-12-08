@@ -5,13 +5,42 @@ from .signal20_release import RightTurnStart
 from .tasks import StopTask
 
 
+class Stop02Start(RightTurnStart):
+    """Damp the rising clutch transient until the measured response settles."""
+
+    def __init__(self):
+        super().__init__()
+        self.last_accel = 0.
+        self.damping = False
+
+    def step(self, st, car, dt):
+        throttle, brake = super().step(st, car, dt)
+        forecast = st.a + 2.8 * max(0., st.a - self.last_accel)
+        self.last_accel = st.a
+        if car.gear != GearMode.DRIVE or st.v < .19:
+            self.damping = False
+        elif forecast > 2.2 and not self.ready:
+            self.damping = True
+        elif st.a <= .45:
+            self.damping = False
+        if self.damping:
+            # Brake feedback alone can arrive while the delayed positive
+            # acceleration is still building. Use the measured response to
+            # decide when to release torque damping.
+            self.ready = False
+            self.pedal = min(.007, self.pedal)
+            level = .043 * min(1., max(0., (st.v - .12) / .33))
+            return 0., max(brake, level)
+        return throttle, brake
+
+
 class ServiceStop02Task(StopTask):
     title = "02 车辆停止 · 平顺起步与驻车计时"
     manages_completion = True
 
     def __init__(self, path, goal, sp):
         super().__init__(path, goal, sp)
-        self.departure = RightTurnStart()
+        self.departure = Stop02Start()
         self.body = None
         self.last = None
         self.strict_since = None
