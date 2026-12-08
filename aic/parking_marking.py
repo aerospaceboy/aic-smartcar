@@ -65,6 +65,7 @@ class ParkingMarkingAudit:
 
     plan_margin = 0.15
     runtime_margin = 0.05
+    connects = staticmethod(_connected)
 
     def __init__(self, path, chain):
         self.path = path
@@ -135,9 +136,9 @@ class ParkingMarkingAudit:
         current = matches[0][2]
         if len(matches) >= 2 and abs(matches[0][0] - matches[1][0]) < 0.05:
             alternatives = matches[1][2]
-            if not (_connected(current, alternatives) or _connected(alternatives, current)):
+            if not (cls.connects(current, alternatives) or cls.connects(alternatives, current)):
                 raise ValueError("当前 SDK 同向车道不唯一")
-            if _connected(current, alternatives):
+            if cls.connects(current, alternatives):
                 current = alternatives
         chain = [current]
         path = current.path
@@ -145,7 +146,7 @@ class ParkingMarkingAudit:
         for _ in range(4):
             if head_s >= footprint.length / 2 + 0.15:
                 break
-            previous = [item for item in lanes if item not in chain and _connected(item, chain[0])]
+            previous = [item for item in lanes if item not in chain and cls.connects(item, chain[0])]
             if len(previous) != 1:
                 break
             item = previous[0]
@@ -157,7 +158,7 @@ class ParkingMarkingAudit:
         for _ in range(20):
             if path.length >= desired:
                 break
-            following = [item for item in lanes if item not in chain and _connected(chain[-1], item)]
+            following = [item for item in lanes if item not in chain and cls.connects(chain[-1], item)]
             if len(following) != 1:
                 raise ValueError("接近泊车区前 SDK 同向后继车道缺失或不唯一")
             item = following[0]

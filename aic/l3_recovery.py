@@ -156,6 +156,12 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
     def _project_entry_prefix(self, task, points, path, lo, hi):
         return [project_segment(path, p.x, p.y, max(0.0, lo - .50), hi) for p in points[:20]]
 
+    def _entry_start(self, element, lo):
+        return lo
+
+    def _entry_lane(self, task, st, body):
+        return self._covered_lane(task, (st.x, st.y, st.yaw), body)
+
     def _entry_geometry(self, task, msg, st):
         element = task.elements[self.target_index]
         if self.moved_route is None or not self._matches(element, msg.scene_status):
@@ -163,13 +169,14 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
         index, path, lo, hi = self.moved_route
         if index != 0 or self._distance_to_start(task, st, element) > 3.0:
             return None, "当前真实位姿仍未落在公开起点"
-        pos = project_segment(path, st.x, st.y, lo, min(hi, lo + 6.0))
+        start = self._entry_start(element, lo)
+        pos = project_segment(path, st.x, st.y, start, min(hi, lo + 6.0))
         if pos is None or abs(pos[1]) > .75 or abs(_angle_difference(st.yaw, pos[2])) > math.radians(12):
             return None, "当前姿态或方向与SDK路线不一致"
         points = msg.trajectory
         if len(points) < 3 or math.hypot(points[0].x - st.x, points[0].y - st.y) > 3.0:
             return None, "动态SDK轨迹仍缺失或尚在上一元素"
-        projections = self._project_entry_prefix(task, points, path, lo, hi)
+        projections = self._project_entry_prefix(task, points, path, start, hi)
         if (any(p is None or abs(p[1]) > .60 for p in projections) or
                 any(b[0] < a[0] - .05 for a, b in zip(projections, projections[1:])) or
                 projections[-1][0] - projections[0][0] < 2.0):
@@ -179,7 +186,7 @@ class L3GuardedRecovery(ContinuousSkipRetryProbe):
             return None, "缺少当前SDK车身尺寸"
         body = VehicleFootprint(car.length, car.width)
         pose = st.x, st.y, st.yaw
-        lane = self._covered_lane(task, pose, body)
+        lane = self._entry_lane(task, st, body)
         if lane is None:
             return None, "整车双侧边界的许可车道无法唯一确认"
         observer = RoadObservations(task.static, "lianxu3")

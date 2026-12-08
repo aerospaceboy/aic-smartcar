@@ -8,7 +8,8 @@ from metacar import GearMode, VehicleControl
 from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminalSkipProbe
 from .geometry import RoutePath
 from .l3_recovery import L3GuardedRecovery
-from .l4_forward_envelope import ForwardEnvelope
+from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_parking_handoff import L4ParallelHandoff
 from .l4_skip_policy import decide_skip, Refusal
 from .l4_turn_profile import L4TurnProfile
 from .overtake_task import _project, OvertakeTask
@@ -44,6 +45,28 @@ class ConnectedRouteEntry(L3GuardedRecovery):
     def __init__(self):
         super().__init__()
         self._following_key = self._following = None
+
+    def _entry_start(self, element, lo):
+        return max(0., lo - 4.0) if element.name in PARKING_NAMES else lo
+
+    def _entry_lane(self, task, st, body):
+        lane = super()._entry_lane(task, st, body)
+        if lane is not None or task.elements[self.target_index].name not in PARKING_NAMES:
+            return lane
+        guard = ForwardEnvelope(task.static, body)
+        current = guard.lane_at(st)
+        if current is None or not guard.legal_footprint(st):
+            return None
+        road = next(road for road in task.static.roads if road.id == current[0])
+        source = next(lane for lane in road.lanes if lane.id == current[1])
+        supported = {current}
+        for lane_id, border in ((source.left_lane_id, source.left_border), (source.right_lane_id, source.right_border)):
+            if border.type.name == "DASH_LINE":
+                supported.add((road.id, lane_id))
+        corners = body.corners(st.x, st.y, st.yaw)
+        if all(guard.lane_at(replace(st, x=x, y=y)) in supported for x, y in corners):
+            return {"road": current[0], "lane": current[1], "verified_same_direction_dash": True}
+        return None
 
     def _project_entry_prefix(self, task, points, path, lo, hi):
         limited = super()._project_entry_prefix(task, points, path, lo, hi)
@@ -288,11 +311,22 @@ class L4Settlement:
         sp = replace(task.sp, v_cruise=min(MAX_CRUISE_MPS, task.sp.v_cruise))
         lane_change = None
         if current.name in PARKING_NAMES:
-            controller = ParallelPastTask(route, current.end_point, replace(sp, v_cruise=min(2.5, sp.v_cruise)),
-                                          static=task.static)
+            guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
+            park_sp = replace(sp, v_cruise=min(2.5, sp.v_cruise))
+            if position[0] < lo - .75 or lane.get("verified_same_direction_dash"):
+                try:
+                    controller = L4ParallelHandoff(route, current.end_point, park_sp, static=task.static,
+                                                   active_element=current, guard=guard, msg=msg, st=st,
+                                                   source=(lane["road"], lane["lane"]))
+                except ValueError as error:
+                    return self._refuse(msg, st, Refusal.PARKING_FAILED, str(error))
+                start = guard.route_pose(controller.entry_path, st, 0.)
+                end = guard.route_pose(controller.entry_path, st, controller.entry_path.length)
+                lane_change = _LaneChangeTraffic(task.static, guard, start, end, controller.entry_lane, park_sp)
+            else:
+                controller = ParallelPastTask(route, current.end_point, park_sp, static=task.static)
             controller.active_element = current
             task.parking_tasks[self.index] = controller
-            guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
         elif current.name == "复杂路况超车":
             controller = OvertakeTask(route, current.end_point, sp, static=task.static, review_footprints=True)
             controller._lanes(replace(st, s=route.project(st.x, st.y)[0]))
@@ -305,6 +339,12 @@ class L4Settlement:
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No verified continuous overtaking corridor")
         elif current.name in ROAD_TASKS:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
+            if current.name == "车辆变道":
+                source = guard.lane_at(guard.route_pose(route, st, 0.))
+                destination = guard.lane_at(guard.route_pose(route, st, route.length))
+                guard = MarkedLaneChangeEnvelope(task.static, guard.body, source, destination)
+                if guard.dividers is None:
+                    return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The published lane pair has no shared dashed divider")
             raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
             if not math.isfinite(limit) or sp.v_cruise <= 0 or route.length / sp.v_cruise >= limit - raw - 4.0:
                 return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
@@ -467,6 +507,7 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), done=True, note="Hold for platform confirmation"), None
         if isinstance(self.controller, ParallelPastTask):
             self.started = True
+            entry = isinstance(self.controller, L4ParallelHandoff) and self.controller.entry_active
             out = self.controller.step(msg, local, dt)
             self.completed = out.done
             if out.failure:
@@ -476,12 +517,15 @@ class _ElementDrive:
                 if car.gear != GearMode.DRIVE:
                     return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06),
                                       note="Await Drive feedback for parking approach"), None
-                if maneuver.marking is None:
+                if maneuver.marking is None and not entry:
                     return TaskOutput(out.vc, failure="Parking approach geometry is missing"), None
-                approach = maneuver.marking.path
+                approach = self.controller.entry_path if entry else maneuver.marking.path
+                safety_guard = self.controller.entry_guard if entry else self.guard
                 station = approach.project(st.x, st.y)[0]
-                if not self.guard.can_stop(msg, replace(local, s=station), approach, max(st.v, .35)):
+                if not safety_guard.can_stop(msg, replace(local, s=station), approach, max(st.v, .35)):
                     return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Parking approach is obstructed"), None
+                if entry and self.lane_change is not None and not self.lane_change.clear(msg, local):
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="Waiting for clear parking approach"), None
             return out, None
         if not self.started and car.gear != GearMode.DRIVE:
             if now - self.drive_at >= 2.0:
@@ -496,7 +540,9 @@ class _ElementDrive:
             self.controller.ctrl.lon.v_cruise = cap
         if (st.v > cap + .20 or st.v < -.06 or abs(e) > .75
                 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Route tracking or speed guard triggered"), None
+            reason = (f"Route tracking or speed guard triggered at s={s:.2f}, v={st.v:.3f}, "
+                      f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure=reason), None
         if car.gear != GearMode.DRIVE and st.v >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
         if not self.guard.legal_footprint(local):

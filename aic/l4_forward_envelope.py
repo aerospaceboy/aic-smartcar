@@ -248,3 +248,33 @@ class ForwardEnvelope:
                                     "rollout": rollout,
                                     "clearance_m": round(clearance, 3)}
         return None
+
+class MarkedLaneChangeEnvelope(ForwardEnvelope):
+    """Treat the seam between the two authorized lanes as a dashed divider."""
+
+    def __init__(self, static, body, source, destination):
+        super().__init__(static, body)
+        self.dividers = None
+        if source is None or destination is None or source[0] != destination[0] or source == destination:
+            return
+        road = next(road for road in static.roads if road.id == source[0])
+        outgoing = next(lane for lane in road.lanes if lane.id == source[1])
+        receiving = next(lane for lane in road.lanes if lane.id == destination[1])
+        for a, b in (("left", "right"), ("right", "left")):
+            if getattr(outgoing, f"{a}_lane_id") != receiving.id or getattr(receiving, f"{b}_lane_id") != outgoing.id:
+                continue
+            borders = getattr(outgoing, f"{a}_border"), getattr(receiving, f"{b}_border")
+            if all(border.type.name == "DASH_LINE" and len(border.path_points) >= 2 for border in borders):
+                self.dividers = tuple(RoutePath.from_route(border.path_points) for border in borders)
+                self.receiving = destination
+
+    def lane_at(self, st, candidates=None):
+        lane = super().lane_at(st, candidates)
+        if lane is not None or self.dividers is None:
+            return lane
+        matches = [border.project(st.x, st.y) for border in self.dividers]
+        if all(abs(error) <= .16 and abs(math.cos(yaw - st.yaw)) >= math.cos(math.radians(25))
+               and .25 <= station <= border.length - .25
+               for (station, error, yaw), border in zip(matches, self.dividers)):
+            return self.receiving
+        return None

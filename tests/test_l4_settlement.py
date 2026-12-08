@@ -5,10 +5,12 @@ from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleContro
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
+from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_settlement import L4Settlement
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
 from aic.parking_parallel import ParallelPastTask
+from aic.parking_plan import VehicleFootprint
 from aic.tasks import TaskOutput
 
 
@@ -180,6 +182,30 @@ def test_short_element_accepts_only_a_preview_on_the_connected_successor():
         out = step(.56 + i * .08, 1, i * .08, 30.)
         assert out.vc.throttle == 0
     assert recovery.active is None and calls == ["skip"]
+
+
+def test_lane_change_braking_rollout_covers_only_the_verified_dashed_seam():
+    def border(y, kind):
+        return Data(type=kind, path_points=[_point(0, y), _point(35, y)])
+
+    main = Data(id="main", width=3.8, path_points=[_point(0), _point(35)],
+                left_lane_id="target", right_lane_id="", left_border=border(1.94, LineType.DASH_LINE),
+                right_border=border(-2., LineType.SIDE_LINE))
+    target = Data(id="target", width=3.8, path_points=[_point(0, 3.9), _point(35, 3.9)],
+                  left_lane_id="", right_lane_id="main", right_border=border(1.96, LineType.DASH_LINE),
+                  left_border=border(5.9, LineType.MIDDLE_LINE))
+    static = Data(roads=[Data(id="road", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
+                             lanes=[main, target], stop_line=[])])
+    st = VehicleState(17., 1.95, 0., 0., .35, 0., 17., 0., 18., 0.)
+    path = RoutePath([(0., 1.95), (35., 1.95)])
+    body = VehicleFootprint(4.814, 2.18)
+    msg = Data(obstacles=[])
+    assert not ForwardEnvelope(static, body).can_stop(msg, st, path, st.v)
+    guard = MarkedLaneChangeEnvelope(static, body, ("road", "main"), ("road", "target"))
+    assert guard.can_stop(msg, st, path, st.v)
+    target.right_border.type = LineType.SOLID_LINE
+    guard = MarkedLaneChangeEnvelope(static, body, ("road", "main"), ("road", "target"))
+    assert not guard.can_stop(msg, st, path, st.v)
 
 
 def test_position_discontinuity_brakes_before_a_stationary_refusal():
