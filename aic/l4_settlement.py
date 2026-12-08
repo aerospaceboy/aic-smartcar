@@ -411,7 +411,7 @@ class L4Settlement:
                     return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The public checkpoints do not verify a lane change")
                 if current.name == "车辆变道":
                     lane_change = _LaneChangeTraffic(task.static, guard, start, end, end_lane, sp)
-            driving = _CutoutTurn if current.name == "车辆切出" else ROAD_TASKS[current.name]
+            driving = _ContinuousLaneChangeDrive if current.name in LANE_CHANGES else ROAD_TASKS[current.name]
             controller = driving(route, current.end_point, sp)
         else:
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
@@ -527,7 +527,7 @@ class L4Settlement:
         return replace(action, done=False)
 
 
-class _CutoutTurn(TurnTask):
+class _ContinuousLaneChangeDrive(TurnTask):
     """Use measured continuous torque after the stationary L4 handoff."""
 
     def __init__(self, path, goal, sp):

@@ -44,6 +44,7 @@ class L4DynamicOvertake(DynamicPass15):
         self.published_seam = None
         self.public_route = route
         self.group_search_index = 0
+        self.first_target = None
 
     def _setup(self, st, car):
         graph = self.graph
@@ -90,6 +91,23 @@ class L4DynamicOvertake(DynamicPass15):
                                               for a, b in zip(start_paths, paths)]}
         local = replace(st, s=self.path.project(st.x, st.y)[0])
         return super()._setup(local, car)
+
+    def _track_target(self, traffic, home_e):
+        if self._target_track is not None:
+            return super()._track_target(traffic, home_e)
+        candidates = sorted((obj for obj in traffic if obj.vehicle and .0 < obj.gap <= 100.
+                             and abs(obj.offset - home_e) + obj.half_width <= self.widths[0] / 2
+                             and .0 <= obj.speed <= (self.speed_limit or 60. / 3.6)
+                             and abs(obj.lateral_speed) <= .6), key=lambda obj: obj.gap)
+        if not candidates:
+            return None
+        leader = candidates[0]
+        history = self._motion_history.get((leader.id, leader.track), ())
+        if len(history) < 2 or history[-1][0] - history[0][0] < .25:
+            return None
+        self.target_id, self._target_track = leader.id, leader.track
+        self.first_target = {"track": leader.track, "gap_m": round(leader.gap, 3), "t_s": history[-1][0]}
+        return leader
 
     def search(self, st, s, e, traffic, leader, cap):
         if any(not math.isfinite(obj.speed) or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
@@ -151,4 +169,5 @@ class L4DynamicOvertake(DynamicPass15):
     def maneuver_evidence(self):
         details = super().maneuver_evidence()
         details["published_lane_seam"] = self.published_seam
+        details["initial_passing_target"] = self.first_target
         return details
