@@ -106,8 +106,9 @@ def build_road_profile(static, body, route, state, params):
     for connection, *_ in guard.connections:
         begin = adjusted.project(*connection.pts[0])[0]
         end = adjusted.project(*connection.pts[-1])[0]
-        within = (profile.station >= begin) & (profile.station <= end)
-        profile.speed[within] = np.minimum(profile.speed[within], 4.8)
+        tight = connection.length < 6.0
+        within = (profile.station >= begin - (1.2 if tight else 0.)) & (profile.station <= end + (1.2 if tight else 0.))
+        profile.speed[within] = np.minimum(profile.speed[within], 2.8 if tight else 4.8)
     ds = np.diff(profile.cumulative)
     squares = profile.speed**2
     for i, distance in enumerate(ds, 1):
@@ -146,9 +147,33 @@ class L4RoadProfileDrive(TurnTask):
         self.power = RouteTwoRegimeDriver()
         self.freshness = ContinuousEchoFreshness()
         self.backlog = FrameBacklog()
+        self.plateau_since = None
+        self.plateau_rearmed = False
+        self.last_steering = 0.0
 
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.freshness.record(control, car, sim_t, sent_at)
+
+    def _verify_plateau(self, st, car, target):
+        if self.plateau_rearmed:
+            return
+        eligible = (self.power.controller.regime == "gear2" and car.gear == GearMode.DRIVE
+                    and 4.72 <= st.v <= 4.84 and abs(st.a) <= .40 and abs(st.e) <= .18
+                    and car.brake < .01 and car.throttle > .09 and target >= 5.85
+                    and self.profile.geometry.max_curvature_ahead(st.s, 13.0) <= .010)
+        if not eligible:
+            self.plateau_since = None
+            return
+        if self.plateau_since is None:
+            self.plateau_since = st.sim_t
+        elif st.sim_t - self.plateau_since >= .55:
+            self.power.gear2_confirmed = False
+            self.power.gear2_samples = 0
+            self.power.controller.reset()
+            self.power.controller.upshift_cmd = .795
+            self.plateau_rearmed = True
+            self.profile.evidence["plateau_rearmed"] = {"sim_t": st.sim_t, "v_mps": st.v,
+                                                        "echoed_throttle": car.throttle}
 
     def step(self, msg, st, dt):
         car = msg.main_vehicle
@@ -158,7 +183,10 @@ class L4RoadProfileDrive(TurnTask):
             self.backlog.advance_drift_floor(st.sim_t, anchor)
         age = self.backlog.observe(st.sim_t, now)
         if age > .16:
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.058), note=f"Road telemetry age {age:.3f} s")
+            self.plateau_since = None
+            steering = self.last_steering if age <= .30 and car.gear == GearMode.DRIVE else 0.0
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.058, steering=steering),
+                              note=f"Road telemetry age {age:.3f} s")
 
         profile = self.profile
         station = float(np.interp(st.s, profile.cumulative, profile.station))
@@ -166,14 +194,18 @@ class L4RoadProfileDrive(TurnTask):
         clearance = profile.guard.approach_speed_cap(st, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32)
         speed = min(preview, clearance, self.ctrl.taper_speed(st.d_goal))
         steer = self.pp2.steering(self.path, profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
+        self.last_steering = steer
         throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
         output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, steering=steer, throttle=throttle, brake=brake),
                             v_target=speed)
+        self._verify_plateau(st, car, speed)
         if abs(st.e) > .25 or not profile.start + .75 <= station <= profile.end - 5.0:
             throttle, brake = self.power.step_unguarded(msg, st, car, output, dt)
         else:
             throttle, brake = self.power.step(msg, st, st, car, output, upcoming_target=speed,
                                               geometry=profile.geometry, dt=dt)
+        if self.power.controller.regime == "gear1" and st.v < 4.6:
+            throttle = 0.0 if st.a > 1.45 else min(throttle, .024)
         output.vc.throttle, output.vc.brake = throttle, brake
         profile.evidence["live_profile_frames"] += 1
         profile.evidence["power"] = self.power.summary_dict()

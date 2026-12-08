@@ -4,7 +4,9 @@ from dataclasses import replace
 import math
 from types import SimpleNamespace
 
+import cv2
 from metacar import GearMode, VehicleControl
+import numpy as np
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
@@ -12,6 +14,7 @@ from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .signal18_release import SignalRelease18Task
 from .signal25_camera import signal_mount
+from .signal25_exit import ExitTraffic
 from .tasks import TaskOutput, read_speed_limit
 
 
@@ -52,6 +55,63 @@ class _ProtectedCrossing(ForwardEnvelope):
         return super().lane_at(st, candidates)
 
 
+class _ContinuousExitTraffic(ExitTraffic):
+    """Verify receiving-lane visibility with a real camera and SDK depth witness."""
+
+    def __init__(self):
+        super().__init__()
+        self.frames = ()
+
+    def evaluate(self, msg, st, origin, yaw, line, lane_width, speed, mast, optics):
+        result = super().evaluate(msg, st, origin, yaw, line, lane_width, speed, mast, optics)
+        if (result["status"] != "coverage_unverified" or mast is None or not optics.established
+                or st.sim_t - optics.road_view > .18 or abs(st.e) > .45):
+            return result
+        c, s = math.cos(yaw), math.sin(yaw)
+        for track in self.tracks:
+            car = track.obj
+            if (track.t != st.sim_t or track.age < .40 or car.type.name not in {"CAR", "BUS", "TRUCK"}
+                    or not all(math.isfinite(v) and v > 0 for v in (car.width, car.height, car.length))):
+                continue
+            dx, dy = track.x - origin[0], track.y - origin[1]
+            depth, offset = dx * c + dy * s, dy * c - dx * s
+            if depth - car.length / 2 < result["storage"] + 4. or not lane_width / 2 < abs(offset) <= 1.20 * lane_width:
+                continue
+            observed = self._visible_vehicle(msg, st, optics, track)
+            if observed is not None:
+                result["status"] = "clear"
+                result["optical_depth_witness"] = {"obstacle_id": car.id, "along_m": round(depth, 2),
+                                                   "offset_m": round(offset, 2), **observed}
+                break
+        return result
+
+    def _visible_vehicle(self, msg, state, optics, track):
+        cams = {camera.id: camera for camera in msg.sensor.ego_rgb_cams}
+        for sample in self.frames:
+            cam, frame = cams.get(sample.id), sample.frame
+            if cam is None or frame is None or frame.shape != (cam.image_height, cam.image_width, 3):
+                continue
+            point = optics._project(cam, state, (track.x, track.y))
+            if point is None:
+                continue
+            u, ground, depth = point
+            width = cam.intrinsic_matrix[0] * track.obj.width / depth
+            height = cam.intrinsic_matrix[4] * track.obj.height / depth
+            if min(width, height) < 4.:
+                continue
+            x0, x1 = round(u - width * .55), round(u + width * .55)
+            y0, y1 = round(ground - height * .90), round(ground + .8)
+            if not (5 <= x0 < x1 <= cam.image_width - 5 and 2 <= y0 < y1 < cam.image_height):
+                continue
+            patch = cv2.cvtColor(frame[y0:y1, x0 - 5:x1 + 5], cv2.COLOR_BGR2GRAY)
+            center, flanks = patch[:, 5:-5], np.concatenate((patch[:, :4], patch[:, -4:]), axis=1)
+            surrounding = float(np.median(flanks))
+            darkness = center.astype(float) < surrounding - 35.
+            if np.count_nonzero(darkness) >= 9 and np.count_nonzero(darkness.sum(axis=1) >= 2) >= 3:
+                return {"camera_id": cam.id, "pixel_box": [x0, y0, x1, y1], "range_m": round(depth, 2)}
+        return None
+
+
 class L4JunctionRelease(L5GuardedJunctionSurvey):
     def __init__(self):
         super().__init__()
@@ -76,6 +136,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         static = SimpleNamespace(route=[SimpleNamespace(x=x, y=y) for x, y in probe.path.pts],
                                  roads=task.static.roads)
         self.release_task = SignalRelease18Task(probe.path, probe.goal, replace(task.sp, v_cruise=limit), static=static)
+        self.release_task.traffic = _ContinuousExitTraffic()
         self.release_task._site = probe._site
         self.release_task._downstream = probe._downstream
         try:
@@ -131,9 +192,12 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             target = min(3.6, release.limit, release.ctrl.taper_speed(local.d_goal))
             output = TaskOutput(release._drive(local, dt, target), v_target=target, note="L4 路口后接收车道")
         else:
+            release.traffic.frames = self.camera_frames
             output = release.step_with_camera(msg, local, dt, self.camera_frames)
         self.signal.signal_context = release.signal_context
         current = release.pending[0] if release.pending is not None else {}
+        if "optical_depth_witness" in current:
+            self.evidence.setdefault("first_optical_exit_witness", {"sim_t": local.sim_t, **current["optical_depth_witness"]})
         report = release.acceptance["signal18_release"]
         self.evidence.update(junction_release=report, last_release_sample=current,
                              junction_crossing_authorized=bool(report["crossing"] and

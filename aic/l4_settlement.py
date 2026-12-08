@@ -584,12 +584,18 @@ class _ElementDrive:
         if car.gear != GearMode.DRIVE and st.v >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
         if not self.guard.legal_footprint(local):
+            if (isinstance(self.controller, L4RoadProfileDrive) and self.guard.lane_at(local) is None
+                    and self.guard._clear_lines(local, self.guard.line_car)):
+                return (TaskOutput(VehicleControl(gear=car.gear, brake=.13),
+                                   note="The measured footprint left the checked continuity corridor"),
+                        Refusal.ROUTE_UNVERIFIED)
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Current footprint has no verified clearance"), None
         if s >= self.anchor + .35:
             self.anchor, self.since_progress = s, st.sim_t
         stalled = st.sim_t - self.since_progress > 14 and abs(st.v) < .06
         if not self.guard.can_stop(msg, local, path, max(st.v, .35)):
-            control = VehicleControl(gear=car.gear, brake=.13)
+            steering = self.controller.last_steering if isinstance(self.controller, L4RoadProfileDrive) and st.v > .06 else 0.
+            control = VehicleControl(gear=car.gear, brake=.13, steering=steering)
             # A moving conflict is not itself a settled failure or a skip trigger.
             return TaskOutput(control, note="Braking for a conflict in the stopping envelope"), None
         change = self.lane_change
