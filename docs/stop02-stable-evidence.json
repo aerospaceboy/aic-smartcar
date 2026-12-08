@@ -1,0 +1,315 @@
+[
+  {
+    "id": "090521",
+    "run": "090521_stop_r1",
+    "archive": "logs/stop02-research/20261208-090520-078419/runs/090521_stop_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "e2ef4bcc18737e62df686e22935ac16aa8b6726d",
+    "source_set_sha256": "9b00a0950918c9ef2c7e9caff6ceb0f498f4ea48bb0ecbfdf36c1bd4d7884984",
+    "scene_version": 7,
+    "scene_manifest": {
+      "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+      "files": 230,
+      "installed_bytes": 391926654
+    },
+    "arguments": [
+      "--scene",
+      "stop",
+      "--task",
+      "stop-service-02",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "stop02-service",
+      "--timeout",
+      "65.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "pulse",
+      "--v-cruise",
+      "4.0",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 22.503,
+    "acceleration_min": -4.35,
+    "acceleration_max": 4.29,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 0.03,
+    "full_footprint_overlap": {},
+    "dwell": {
+      "latest_parked_pose": {
+        "t": 22.502758,
+        "distance_m": 0.03140063693621397,
+        "speed_mps": 0.0
+      },
+      "goal_tolerance_m": 0.1,
+      "longest_strict_stationary_s": 3.8131480000000018,
+      "longest_park_feedback_s": 4.614679299999999,
+      "required_stationary_s": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "79170b2db6ea96c48fe3c38f2833601b5dad43439c6105092dd19dff4076e020",
+      "frames.csv": "9221cdef64ac5cb70d2140f242c875c4cc28d17be408f87df570ae1925502af8",
+      "original-window-1.png": "e62207bb89be2a4e4e68fac27242cc0b4adeeb319e15062f75cda010f90ccfb3",
+      "original-window-2.png": "260c77dc254befdeb34744a733311837c2222a06db7138ec842c01afc5ade96a",
+      "original-window-3.png": "4666a7ce3b7eb24a9cd30db6687e810ea0e685abe990fffd25a3fcf2f17c8dbf",
+      "Player.log": "1cf77ff90e818b80790c0b482d18a08acf866d95b382fa379be6d75e8e439316",
+      "summary.json": "73d35a0af19916fd636c4f9dc001cd098b23379baa7db7abf3152fb7a005fc15"
+    }
+  },
+  {
+    "id": "090711",
+    "run": "090711_stop_r1",
+    "archive": "logs/stop02-research/20261208-090709-971227/runs/090711_stop_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "e2ef4bcc18737e62df686e22935ac16aa8b6726d",
+    "source_set_sha256": "9b00a0950918c9ef2c7e9caff6ceb0f498f4ea48bb0ecbfdf36c1bd4d7884984",
+    "scene_version": 7,
+    "scene_manifest": {
+      "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+      "files": 230,
+      "installed_bytes": 391926654
+    },
+    "arguments": [
+      "--scene",
+      "stop",
+      "--task",
+      "stop-service-02",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "stop02-service",
+      "--timeout",
+      "65.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "pulse",
+      "--v-cruise",
+      "4.0",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 23.023,
+    "acceleration_min": -4.35,
+    "acceleration_max": 4.38,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 0.03,
+    "full_footprint_overlap": {},
+    "dwell": {
+      "latest_parked_pose": {
+        "t": 23.0226345,
+        "distance_m": 0.027459060435492948,
+        "speed_mps": 0.0
+      },
+      "goal_tolerance_m": 0.1,
+      "longest_strict_stationary_s": 3.6465435,
+      "longest_park_feedback_s": 4.450609199999999,
+      "required_stationary_s": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "d767addff49d27432a178fa1805f434f0471b0791763211fa002f313ff4faf67",
+      "frames.csv": "14a077e01f1c4c195ed5132bdd371353e22ef556efbd6dfa9a9bd97627e54e6c",
+      "original-window-1.png": "0c10dd5ebad62a702bb7d41e65cf64b3deabca2915906562e1d66cf211383c1d",
+      "original-window-2.png": "b1731cf22f80fa4b57303f9fc3080f183424ce64c11181b9727d5eb02b4c4db8",
+      "original-window-3.png": "3d62480dd041073cc20cb5fbd543c0a758e47e4b133a9de2f25a5eb5b91ae9fb",
+      "Player.log": "f112f46d6f3c59225c12f2c792d2552d431c5a535560d194fe4fe1992614d6f5",
+      "summary.json": "8deb602040299e03a2298d13541b97f88707cd9c868eaea1a8d3098381e1e594"
+    }
+  },
+  {
+    "id": "090806",
+    "run": "090806_stop_r1",
+    "archive": "logs/stop02-research/20261208-090805-473350/runs/090806_stop_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "e2ef4bcc18737e62df686e22935ac16aa8b6726d",
+    "source_set_sha256": "9b00a0950918c9ef2c7e9caff6ceb0f498f4ea48bb0ecbfdf36c1bd4d7884984",
+    "scene_version": 7,
+    "scene_manifest": {
+      "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+      "files": 230,
+      "installed_bytes": 391926654
+    },
+    "arguments": [
+      "--scene",
+      "stop",
+      "--task",
+      "stop-service-02",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "stop02-service",
+      "--timeout",
+      "65.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "pulse",
+      "--v-cruise",
+      "4.0",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 21.983,
+    "acceleration_min": -4.11,
+    "acceleration_max": 4.74,
+    "acceleration_excess": 0,
+    "excess_samples": [],
+    "minimum_distance_to_goal_m": 0.03,
+    "full_footprint_overlap": {},
+    "dwell": {
+      "latest_parked_pose": {
+        "t": 21.9827633,
+        "distance_m": 0.032388269481406814,
+        "speed_mps": 0.0
+      },
+      "goal_tolerance_m": 0.1,
+      "longest_strict_stationary_s": 3.484678299999999,
+      "longest_park_feedback_s": 4.286762199999998,
+      "required_stationary_s": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "f584c7e9c8d2687952f594df10d52a859c775c07db23e5908eb982e00a5d5ae5",
+      "frames.csv": "782fe9aa094953f78e45598ce15b5d190bd39df4faa06f62cfd3114164c4809b",
+      "original-window-1.png": "a4cf9e2de6361b832d8f0491ccb5ee7c6419d337112882666779c30ef4d1a8b6",
+      "original-window-2.png": "857f0679e229387ba5d158eb486d7a1dd4703b9015ee93366172dd1874586744",
+      "original-window-3.png": "e69842e383d4e4a9bb23dc6bdc955d1de6721980f5288a36eadbbe5f49004617",
+      "Player.log": "5b2a4343b669f1e7967dc26ba15f06867f2b598c6ac3879804e77029101b755c",
+      "summary.json": "2e0cda8f9578d7337f8b20658b2b99c3ccad67520306bca4b1f510d202f393cf"
+    }
+  },
+  {
+    "id": "090900",
+    "run": "090900_stop_r1",
+    "archive": "logs/stop02-research/20261208-090859-497125/runs/090900_stop_r1",
+    "score": 110.0,
+    "source": "machine_verified_original_ui",
+    "sdk_event": "platform_end",
+    "revision": "e2ef4bcc18737e62df686e22935ac16aa8b6726d",
+    "source_set_sha256": "9b00a0950918c9ef2c7e9caff6ceb0f498f4ea48bb0ecbfdf36c1bd4d7884984",
+    "scene_version": 7,
+    "scene_manifest": {
+      "tree_sha256": "6bdd713e00bc0324a6ec37ca5d3b79691ab408a50132ded61b372e5e03402e48",
+      "files": 230,
+      "installed_bytes": 391926654
+    },
+    "arguments": [
+      "--scene",
+      "stop",
+      "--task",
+      "stop-service-02",
+      "--rounds",
+      "1",
+      "--no-record",
+      "--tag",
+      "stop02-service",
+      "--timeout",
+      "65.0",
+      "--settlement-wait",
+      "12.0",
+      "--launch-mode",
+      "pulse",
+      "--v-cruise",
+      "4.0",
+      "--a-lat",
+      "1.8",
+      "--k-k",
+      "0.6",
+      "--smooth",
+      "2.0",
+      "--k-steer",
+      "9.0",
+      "--turn-lookahead",
+      "14.0"
+    ],
+    "environment": {
+      "AIC_RESULT_AUDIT": "1",
+      "AIC_PROGRESS": "1"
+    },
+    "time_s": 22.009,
+    "acceleration_min": -4.35,
+    "acceleration_max": 5.25,
+    "acceleration_excess": 1,
+    "excess_samples": [
+      {
+        "sim_t": "2.542",
+        "v": "1.277",
+        "a": "5.25",
+        "thr": "0.0",
+        "brk": "0.05",
+        "gear_feedback": "DRIVE"
+      }
+    ],
+    "minimum_distance_to_goal_m": 0.04,
+    "full_footprint_overlap": {},
+    "dwell": {
+      "latest_parked_pose": {
+        "t": 22.00897,
+        "distance_m": 0.037336309405187965,
+        "speed_mps": 0.0
+      },
+      "goal_tolerance_m": 0.1,
+      "longest_strict_stationary_s": 3.5415017000000013,
+      "longest_park_feedback_s": 4.344537500000001,
+      "required_stationary_s": 5.0
+    },
+    "hashes": {
+      "auto_score.json": "4e326faf4fe7d12b90b15c47854337bdc2b9bc4599c6ec1e02e621883a2023b8",
+      "frames.csv": "9666338f6ee5cb56b04eaac40d31133422d94471b7b8cb373169f71f46bd0cd8",
+      "original-window-1.png": "d35be9b4880063e73198ff204b5b27cfe414889194c55f739406fb854a11f6fc",
+      "original-window-2.png": "03d9100c30dba9d5e01be15677014cc0006c230ed0146e021579739abb202cb0",
+      "original-window-3.png": "d2482df100245df9bb905b280bbf26a4935796fbc4646147d2d5de104d55e606",
+      "Player.log": "f85d44d52f8b2d4780cf09b475a0deaa3e938a7af6a31a56f0075fba321d6019",
+      "summary.json": "09577d13db0d9f005ec0913b368f8b9ecd14bed57ccf5d4ca4f7da6f3285ce9d"
+    }
+  }
+]

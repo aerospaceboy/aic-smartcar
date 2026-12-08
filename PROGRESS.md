@@ -2,6 +2,10 @@
 
 以下历史快照保留供核对。当前计分以 SCOREBOARD.csv、TASK_QUEUE.json 和逐轮摘要为准。
 
+## 2026-12-08 车辆停止同版四轮满分
+
+第 02 题 `e2ef4bc` 四轮 110，最终停车误差 2.7–3.7 厘米，P 挡回执不满 5 秒，严格保持待独立核实。[第 02 题实测](docs/STOP02_VALIDATION.md)
+
 ## 2026-12-08 有行人右转新版稳定满分
 
 第 20 题冻结 `a2c9f4f`，四轮机器核验 210。基础驾驶 27 道题均取得各自候选的本轮满分，最佳小计 4070 分。[第 20 题实测](docs/JUNCTION20_VALIDATION.md) · [机器核验台账](docs/AUTONOMOUS_SCOREBOARD.csv)
