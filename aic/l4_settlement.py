@@ -14,7 +14,7 @@ from .l4_parking_handoff import L4ParallelHandoff
 from .l4_road_profile import L4RoadProfileDrive
 from .l4_skip_policy import decide_skip, Refusal
 from .l4_turn_profile import L4TurnProfile
-from .overtake_task import _project
+from .overtake_task import OvertakeTask, _project
 from .park21_service import ContinuousForwardDrive
 from .path_tools import project_segment
 from .parking_parallel import ParallelPastTask

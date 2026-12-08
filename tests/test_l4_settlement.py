@@ -6,7 +6,7 @@ from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
-from aic.l4_settlement import L4Settlement
+from aic.l4_settlement import L4Settlement, _LaneChangeTraffic
 from aic.l4_road_profile import LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
@@ -204,6 +204,10 @@ def test_lane_change_braking_rollout_covers_only_the_verified_dashed_seam():
     assert not ForwardEnvelope(static, body).can_stop(msg, st, path, st.v)
     guard = MarkedLaneChangeEnvelope(static, body, ("road", "main"), ("road", "target"))
     assert guard.can_stop(msg, st, path, st.v)
+    start = guard.route_pose(RoutePath([(0., 0.), (35., 0.)]), st, 10.)
+    end = guard.route_pose(RoutePath([(0., 3.9), (35., 3.9)]), st, 25.)
+    receiving = _LaneChangeTraffic(static, guard, start, end, ("road", "target"), SceneParams())
+    assert receiving.left and receiving.clear(msg, st)
     target.right_border.type = LineType.SOLID_LINE
     guard = MarkedLaneChangeEnvelope(static, body, ("road", "main"), ("road", "target"))
     assert not guard.can_stop(msg, st, path, st.v)

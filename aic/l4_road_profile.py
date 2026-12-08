@@ -1,10 +1,12 @@
 """Route geometry and two-regime speed planning for later L4 roads."""
 
+from dataclasses import replace
 import math
 import time
 
 from metacar import GearMode, VehicleControl
 import numpy as np
+from scipy.interpolate import CubicHermiteSpline
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 
 from .continuous import _Path, _angle_difference, _slice
@@ -16,6 +18,7 @@ from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l4_turn_profile import L4TurnProfile
 from .parking_plan import VehicleFootprint
 from .params import VEH_LEN, VEH_W
+from .path_tools import PathTools
 from .tasks import TaskOutput, TurnTask
 
 
@@ -94,12 +97,76 @@ def _repair_references(route, state, guard):
     return _Path((base + offsets * weight[:, None]).tolist())
 
 
+def _tracking_room(path, guard, state, lo, hi):
+    for station in np.linspace(lo, hi, math.ceil((hi - lo) / .20) + 1):
+        center = guard.route_pose(path, state, station)
+        nx, ny = -math.sin(center.yaw), math.cos(center.yaw)
+        for lateral in (0., -.12, .12):
+            for rotation in (0., -.055, .055):
+                pose = replace(center, x=center.x + lateral * nx, y=center.y + lateral * ny,
+                               yaw=center.yaw + rotation)
+                if not guard.legal_footprint(pose):
+                    return False
+    return True
+
+
+def _align_tight_link(path, link, state, guard, smooth_window):
+    begin, end = (path.project(*point)[0] for point in (link.pts[0], link.pts[-1]))
+    if begin >= end or _tracking_room(path, guard, state, begin - 4., end + 4.):
+        return path, None
+    first, last = link.pts[0], link.pts[-1]
+    heading = math.atan2(last[1] - first[1], last[0] - first[0])
+    stations = np.asarray(path.cum)
+    best = None
+    for padding in (3.5, 5.5, 7.0, 8.5):
+        lo, hi = begin - padding, end + padding
+        if lo <= 1. or hi >= path.length - 1.:
+            continue
+        a, b = guard.route_pose(path, state, lo), guard.route_pose(path, state, hi)
+        for anchors in ((.25, .75), (.50,)):
+            knots = [lo, *[begin + part * (end - begin) for part in anchors], hi]
+            points = [(a.x, a.y), *[link.point_at(part * link.length) for part in anchors], (b.x, b.y)]
+            directions = [(math.cos(yaw), math.sin(yaw)) for yaw in (a.yaw, *[heading for _ in anchors], b.yaw)]
+            sample = (stations > lo) & (stations < hi)
+            xy = np.asarray(path.pts).copy()
+            xy[sample] = CubicHermiteSpline(knots, points, directions)(stations[sample])
+            shift = float(np.max(np.linalg.norm(xy[sample] - np.asarray(path.pts)[sample], axis=1)))
+            if shift > .55:
+                continue
+            candidate = _Path(xy.tolist())
+            start, finish = (candidate.project(*point)[0] for point in ((a.x, a.y), (b.x, b.y)))
+            if not _tracking_room(candidate, guard, state, start, finish):
+                continue
+            geometry = PathTools(candidate, smooth_window)
+            curvature = geometry.max_curvature_ahead(start, finish - start)
+            if best is None or (curvature, shift) < best[0]:
+                best = (curvature, shift), candidate, {
+                    "start_m": round(start, 3), "end_m": round(finish, 3),
+                    "offset_m": round(shift, 3), "curvature": round(curvature, 4),
+                }
+    return (path, None) if best is None else best[1:]
+
+
 def build_road_profile(static, body, route, state, params):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state)
     profile = L4TurnProfile((0, adjusted, 0., adjusted.length), state, guard, params, lambda _: 4.8,
                             straight_ceiling=9.0, high_speed_route=True)
+    alignments = []
+    for connection, _, _, source, target in guard.connections:
+        if connection.length >= 6.0:
+            continue
+        path, evidence = _align_tight_link(profile.path, connection, state, guard, params.smooth_window)
+        if evidence is not None:
+            alignments.append({**evidence, "source": source, "target": target})
+            profile.path = path
+    if alignments:
+        profile.evidence["tight_link_alignments"] = alignments
+        profile.geometry = PathTools(profile.path, params.smooth_window)
+        profile.cumulative = np.asarray(profile.path.cum)
+        profile.speed = profile._speed_envelope(params, [4.8] * len(profile.station), state,
+                                                straight_ceiling=profile.straight_ceiling, high_speed_route=True)
     first_bad = guard.audit_route(profile.path, state)
     if first_bad is not None:
         raise ValueError(f"The connected road still lacks full-vehicle clearance at {first_bad:.2f} m")
