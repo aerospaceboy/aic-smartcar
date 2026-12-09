@@ -33,7 +33,7 @@ ROAD_TASKS = {
 }
 LANE_CHANGES = {"车辆变道", "车辆切出"}
 PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
-OVERLAP_ENTRY_NAMES = PARKING_NAMES | {"车辆切出", "车辆紧急停止"}
+OVERLAP_ENTRY_NAMES = PARKING_NAMES | LANE_CHANGES | {"车辆紧急停止"}
 MAX_CRUISE_MPS = 4.8
 PASSING_CRUISE_MPS = 8.7
 
@@ -42,6 +42,18 @@ def _identity(element):
     if element is None or element.end_point is None:
         return None
     return element.name, (element.end_point.x, element.end_point.y)
+
+
+def rolling_feedback(msg, st):
+    car = msg.main_vehicle
+    steering = getattr(car, "steering", math.nan)
+    return (car.gear == GearMode.DRIVE and -.02 <= st.v
+            and steering is not None and all(map(math.isfinite, (st.v, st.a, steering, car.brake, car.throttle)))
+            and abs(steering) <= 1. and 0. <= car.brake <= .13)
+
+
+def rolling_control(car, note):
+    return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=car.brake, steering=car.steering), note=note)
 
 
 class ConnectedRouteEntry(L3GuardedRecovery):
@@ -321,14 +333,8 @@ class L4Settlement:
         })
         return self._refuse(msg, st, reason, detail)
 
-    def _activate(self, task, msg, st, now, readiness):
+    def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         position, lane = readiness
-        self.entry._rebase(task, st, position)
-        self.evidence["entries"].append({"index": self.index + 1, "lane": lane, "pose": self.entry._pose(st, msg)})
-        self.refusal = None
-        self.active = None
-        self.natural_since = self.natural_source_pose = None
-        self.final_hold_since = None
         current = task.elements[self.index]
         _, path, lo, hi = self.entry.moved_route
         drive_start = min(lo, position[0]) if current.name in OVERLAP_ENTRY_NAMES else lo
@@ -352,7 +358,6 @@ class L4Settlement:
             else:
                 controller = ParallelPastTask(route, current.end_point, park_sp, static=task.static)
             controller.active_element = current
-            task.parking_tasks[self.index] = controller
         elif current.name == "复杂路况超车":
             try:
                 controller = L4DynamicOvertake(route, current.end_point, replace(task.sp, v_cruise=PASSING_CRUISE_MPS),
@@ -416,8 +421,23 @@ class L4Settlement:
             controller = driving(route, current.end_point, sp)
         else:
             return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
-        self.active = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time),
-                                    lane_change=lane_change)
+        drive = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time), lane_change=lane_change)
+        if rolling and not drive.arm_rolling(msg, st, now):
+            self.evidence.setdefault("rolling_refusals", []).append({"index": self.index + 1,
+                                                                      "reason": "controller entry or braking envelope"})
+            return self._park(msg, st, "waiting_for_natural_entry", "Moving control entry requires a checked stop")
+        self.entry._rebase(task, st, position)
+        self.evidence["entries"].append({"index": self.index + 1, "lane": lane, "rolling": rolling,
+                                         "pose": self.entry._pose(st, msg)})
+        self.refusal = None
+        self.active = drive
+        self.natural_since = self.natural_source_pose = None
+        self.final_hold_since = None
+        if current.name in PARKING_NAMES:
+            task.parking_tasks[self.index] = controller
+        if rolling:
+            self.evidence["state"] = "rolling_entry_verified"
+            return rolling_control(msg.main_vehicle, "Verified natural rolling handoff")
         return self._park(msg, st, "controller_armed", "New element verified; transfer with zero throttle")
 
     def _natural_entry(self, api, task, msg, st, now):
@@ -426,6 +446,15 @@ class L4Settlement:
             self.natural_since = now
             self.stop = ParkedWindow()
             self.evidence["natural_advances"].append({"to": self.index + 1, "sdk_pose": self.entry._pose(st, msg)})
+            target = task.elements[self.index]
+            self.entry.target_index = self.index
+            self.entry.moved_route = self.entry._locate_route(task.sections, target)
+            if (self.natural_source_pose is not None and rolling_feedback(msg, st)
+                    and math.dist(self.natural_source_pose, (st.x, st.y)) <= .25 + .20 * max(st.v, 0.)):
+                readiness, reason = self.entry._entry_geometry(task, msg, st)
+                if readiness is not None:
+                    return self._activate(task, msg, st, now, readiness, rolling=True)
+                self.evidence.setdefault("rolling_refusals", []).append({"index": self.index + 1, "reason": reason})
         control_reason = "Waiting for actual pose and a stable parked handoff after natural advance"
         self.stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
         if now - self.natural_since >= 6:
@@ -576,6 +605,40 @@ class _ElementDrive:
         self.stopped_for_geometry_since = None
         self.parking_wait_since = None
         self.parking_steering = 0.
+
+    def arm_rolling(self, msg, st, now):
+        car = msg.main_vehicle
+        controller = self.controller
+        posted = read_speed_limit(msg)
+        cap = min(controller.ctrl.lon.v_cruise, posted if posted is not None else math.inf)
+        if not rolling_feedback(msg, st) or st.v > cap:
+            return False
+        path = getattr(controller, "entry_stop_path", controller.path)
+        guard = getattr(controller, "entry_guard", self.guard)
+        station, error, heading = _project(path, st.x, st.y)
+        heading = path.vehicle_heading_at(station) if hasattr(path, "vehicle_heading_at") else heading
+        local = replace(st, s=station, e=error)
+        if (abs(error) > .55 or abs(_angle_difference(st.yaw, heading)) > math.radians(12.)
+                or not guard.can_stop(msg, local, path, max(.35, st.v))
+                or self.lane_change is not None and not self.lane_change.clear(msg, local)):
+            return False
+        controller.ctrl.lon.sync_to(st.v)
+        if st.v >= .45:
+            controller.ctrl.lon._launched = True
+        if hasattr(controller, "pp2"):
+            controller.pp2.prev_steer = car.steering
+        if isinstance(controller, L4RoadProfileDrive):
+            controller.last_steering = car.steering
+            controller.launch_complete = st.v >= .45
+        if isinstance(controller, L4DynamicOvertake):
+            controller.tracker.prev_steer = controller.prev_steer = car.steering
+            controller.launch_complete = st.v >= 2.9
+        self.parking_steering = car.steering
+        self.started = True
+        self.last_position = (st.x, st.y)
+        self.last_motion = st
+        self.last_frame_wall = now
+        return True
 
     def step(self, msg, st, now):
         car = msg.main_vehicle

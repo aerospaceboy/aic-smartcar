@@ -8,6 +8,8 @@ from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_axle_geometry import AxleCenterPath
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from aic.l4_junction_release import _DriveHoldSignal
+from aic.l4_roundabout_handoff import L4RoundaboutDrive
 from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
 from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
@@ -279,3 +281,48 @@ def test_legal_tracking_stop_waits_for_stationary_clearance_before_refusing():
     pose.v = 0.
     out, refusal = drive.step(msg, pose, 1.066)
     assert refusal is Refusal.ROUTE_UNVERIFIED and not out.failure and out.vc.throttle == 0.
+
+
+def test_live_rolling_entry_seeds_longitudinal_and_steering_only_on_a_clear_path():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (90., 0.)])
+    pose = VehicleState(30., 0., 0., 0., 2.4, 0., 30., 0., 60., 1.)
+    guard = LinkedRoadEnvelope(task.static, VehicleFootprint(4.814, 2.18), path, pose)
+    controller = L4RoadProfileDrive(Data(path=path, guard=guard, evidence={}), _point(90), SceneParams())
+    drive = _ElementDrive(controller, guard, 1., 1., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=.01, brake=0., steering=-.12)
+    hazard = Data(id="blocker", type=ObstacleType.CAR, length=4., width=1.8, pos_x=34.9, pos_y=0.,
+                  vel_x=0., vel_y=0., ori_z=0.)
+    assert not drive.arm_rolling(Data(main_vehicle=car, obstacles=[hazard]), pose, 1.)
+    assert not drive.started
+    assert drive.arm_rolling(Data(main_vehicle=car, obstacles=[]), pose, 1.)
+    assert drive.started and controller.launch_complete
+    assert controller.ctrl.lon.v_ref_lim == pose.v and controller.last_steering == car.steering
+
+
+def test_roundabout_connector_builds_torque_only_after_failed_breakaway():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (90., 0.)])
+    pose = VehicleState(30., 0., 0., 0., 0., 0., 30., 0., 60., 1.)
+    guard = LinkedRoadEnvelope(task.static, VehicleFootprint(4.814, 2.18), path, pose)
+    control = L4RoundaboutDrive(Data(path=path, guard=guard, evidence={}, straight_ceiling=5.3),
+                               _point(90), SceneParams())
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE, brake=0., throttle=.01, steering=0.))
+    for frame in range(46):
+        pose.sim_t = 1. + frame / 30
+        output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.0098, steering=.5), v_target=1.15)
+        control._meter_connector_departure(msg, pose, 1 / 30, output)
+    assert .0098 < output.vc.throttle <= .024 and abs(output.vc.steering) <= .26
+    pose.a = 1.4
+    control._meter_connector_departure(msg, pose, 1 / 30, output)
+    assert output.vc.throttle == 0.
+
+
+def test_protected_l4_signal_wait_holds_drive_with_zero_throttle():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (55., 0.)])
+    signal = _DriveHoldSignal(path, _point(55), SceneParams(), static=task.static)
+    signal.body = Data(gear=GearMode.DRIVE)
+    pose = VehicleState(30., 0., 0., 0., 0., 0., 30., 0., 25., 1.)
+    output = signal._wait(pose, 1 / 30)
+    assert output.vc.gear == GearMode.DRIVE and .06 <= output.vc.brake <= .1 and output.vc.throttle == 0.

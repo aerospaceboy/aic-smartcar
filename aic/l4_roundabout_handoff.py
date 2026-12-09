@@ -69,7 +69,7 @@ def prepare_roundabout_profile(task):
         route, connectors = _ring_route(task.static, body, route, state)
         profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=7.2,
                                      curved_link_speed=1.15, body_reference=AxleCenterPath, alignment_overlap=True,
-                                     open_link_speed=1.4)
+                                     open_link_speed=1.4, first_curve_approach_speed=5.3)
     except ValueError as error:
         return str(error)
     profile.evidence["roundabout_connectors"] = connectors
@@ -89,6 +89,9 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
         self.clear_since = None
         self.active_join = None
         self.connector_drive = None
+        self.connector_stall_since = None
+        self.connector_pedal = 0.
+        self.connector_previous_accel = 0.
 
     def _yield_conflict(self, msg, st, join):
         begin, end, conflict_path, _, _ = join
@@ -119,12 +122,16 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
         if join is None:
             self.active_join = self.clear_since = None
             self.connector_drive = None
+            self.connector_stall_since = None
+            self.connector_pedal = 0.
             return output
         if self.active_join != join[0]:
             self.active_join, self.clear_since = join[0], None
         conflict = self._yield_conflict(msg, st, join)
         if conflict is not None:
             self.clear_since = None
+            self.connector_stall_since = None
+            self.connector_pedal = 0.
             self.profile.evidence["last_roundabout_conflict"] = {**conflict, "sim_t": st.sim_t}
         elif output.note.startswith("Road telemetry age"):
             self.clear_since = None
@@ -138,6 +145,7 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
                 throttle, brake = self.connector_drive.step(st, msg.main_vehicle, dt, output.v_target)
                 output.vc.brake = max(output.vc.brake, brake)
                 output.vc.throttle = throttle if output.vc.brake == 0. else 0.
+                self._meter_connector_departure(msg, st, dt, output)
             else:
                 self.connector_drive = None
             return output
@@ -146,3 +154,32 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
             return output
         control = VehicleControl(gear=msg.main_vehicle.gear, brake=max(.065, output.vc.brake), steering=output.vc.steering)
         return TaskOutput(control, note="Yielding before a roundabout connection until the traffic window is clear")
+
+    def _meter_connector_departure(self, msg, st, dt, output):
+        car = msg.main_vehicle
+        rising_accel = st.a + 2.8 * max(0., st.a - self.connector_previous_accel)
+        self.connector_previous_accel = st.a
+        if (st.v >= .45 or car.gear != GearMode.DRIVE or car.brake >= .009 or output.vc.brake > 0.):
+            self.connector_stall_since = None
+            self.connector_pedal = 0.
+            return
+        steering_limit = min(1., .26 + 2.2 * max(0., st.v))
+        steering = max(-steering_limit, min(steering_limit, output.vc.steering))
+        max_change = 2.5 * dt
+        steering = car.steering + max(-max_change, min(max_change, steering - car.steering))
+        output.vc.steering = self.last_steering = self.pp2.prev_steer = steering
+        if st.a > .85 or rising_accel > 1.25:
+            self.connector_stall_since = None
+            self.connector_pedal = 0.
+            output.vc.throttle = 0.
+            return
+        if car.throttle >= .007 and abs(st.a) <= .25 and st.v < .25:
+            if self.connector_stall_since is None:
+                self.connector_stall_since = st.sim_t
+            elif st.sim_t - self.connector_stall_since >= .35:
+                self.connector_pedal = min(.024, max(output.vc.throttle, self.connector_pedal) + .010 * min(dt, .055))
+                output.vc.throttle = self.connector_pedal
+                self.profile.evidence.setdefault("connector_breakaway", {"sim_t": st.sim_t, "s_m": st.s})
+        else:
+            self.connector_stall_since = None
+            self.connector_pedal = 0.

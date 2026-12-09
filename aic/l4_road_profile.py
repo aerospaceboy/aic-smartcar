@@ -204,7 +204,7 @@ def _side_road_body_reference(static, profile, state, alignments):
 
 def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
                        body_reference=None, side_link_geometry=False, alignment_overlap=False,
-                       gentle_ceiling=8.20, open_link_speed=None):
+                       gentle_ceiling=8.20, open_link_speed=None, first_curve_approach_speed=None):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state, alignment_overlap=alignment_overlap)
@@ -239,6 +239,7 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
     first_bad = guard.audit_route(profile.path, state)
     if first_bad is not None:
         raise ValueError(f"The connected road still lacks full-vehicle clearance at {first_bad:.2f} m")
+    preserve_approach = first_curve_approach_speed is not None
     for connection, *_ in guard.connections:
         begin = adjusted.project(*connection.pts[0])[0]
         end = adjusted.project(*connection.pts[-1])[0]
@@ -249,7 +250,12 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
         if bend and curved_link_speed is not None:
             padding, cap = 6.0, curved_link_speed
         within = (profile.station >= begin - padding) & (profile.station <= end + padding)
-        if bend and open_link_speed is not None:
+        if bend and preserve_approach:
+            approach = profile.station <= end + padding
+            profile.speed[approach] = np.minimum(profile.speed[approach], first_curve_approach_speed)
+            profile.speed[within] = np.minimum(profile.speed[within], cap)
+            preserve_approach = False
+        elif bend and open_link_speed is not None:
             for i in np.flatnonzero(within & (profile.speed > cap)):
                 station = profile.cumulative[i]
                 pose = replace(guard.route_pose(profile.path, state, station), s=station)
@@ -287,8 +293,8 @@ def prepare_road_profiles(task):
             side_road = item.name == "辅路驶入、驶出"
             results[index] = build_road_profile(task.static, body, route, initial, task.sp,
                                                side_link_geometry=side_road,
-                                               straight_ceiling=12.0 if side_road else 9.0,
-                                               gentle_ceiling=10.2 if side_road else 8.2)
+                                               straight_ceiling=14.5 if side_road else 9.0,
+                                               gentle_ceiling=12.0 if side_road else 8.2)
         except ValueError as error:
             results[index] = str(error)
     return results

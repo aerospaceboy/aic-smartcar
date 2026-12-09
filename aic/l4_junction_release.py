@@ -121,6 +121,15 @@ class _ContinuousExitTraffic(ExitTraffic):
         return None
 
 
+class _DriveHoldSignal(SignalRelease18Task):
+    def _wait(self, st, dt):
+        if self.body.gear != GearMode.DRIVE:
+            return super()._wait(st, dt)
+        steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+        brake = .065 + min(.032, .025 * abs(st.v))
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=brake, steering=steering))
+
+
 class L4JunctionRelease(L5GuardedJunctionSurvey):
     def __init__(self):
         super().__init__()
@@ -145,7 +154,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         limit = min(5.3, task.sp.v_cruise)
         static = SimpleNamespace(route=[SimpleNamespace(x=x, y=y) for x, y in probe.path.pts],
                                  roads=task.static.roads)
-        self.release_task = SignalRelease18Task(probe.path, probe.goal, replace(task.sp, v_cruise=limit), static=static)
+        self.release_task = _DriveHoldSignal(probe.path, probe.goal, replace(task.sp, v_cruise=limit), static=static)
         self.release_task.traffic = _ContinuousExitTraffic()
         self.release_task._site = probe._site
         self.release_task._downstream = probe._downstream
@@ -162,6 +171,31 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             return ""
         self.approach_guard = ForwardEnvelope(task.static, self.body)
         return ""
+
+    def arm_rolling(self, task, msg, st, control, readiness, now):
+        car = msg.main_vehicle
+        if car.gear != GearMode.DRIVE or st.v > min(5.3, task.sp.v_cruise, read_speed_limit(msg) or math.inf):
+            return False
+        output = self._start_stop_line_survey(task, msg, st, control, readiness)
+        if not output.failure and self.release_task is not None:
+            local = self._state(st)
+            if self._stopping_envelope_clear(msg, local, (local.x, local.y, local.yaw)):
+                self.signal.ctrl.lon.sync_to(st.v)
+                self.release_task.ctrl.lon.sync_to(st.v)
+                if st.v >= .45:
+                    self.signal.ctrl.lon._launched = True
+                self.drive_request_at = self.drive_ack_at = now
+                self.last_state, self.last_clock = local, float(msg.scene_status.used_time)
+                self.evidence["junction_rolling_entry"] = self._pose(st, msg)
+                return True
+        self.signal = self.release_task = self.capture = None
+        return False
+
+    def _keep_drive_hold(self, output, car):
+        if (not self.refusal and not output.failure and car.gear == GearMode.DRIVE
+                and output.vc.gear == GearMode.PARKING):
+            output.vc = VehicleControl(gear=GearMode.DRIVE, brake=.072, steering=output.vc.steering)
+        return output
 
     def _obstacle_message(self, msg, local):
         release = self.release_task
@@ -182,7 +216,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         local = self._state(st)
         if not self.in_release_zone(local):
-            return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            output = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            return self._keep_drive_hold(output, msg.main_vehicle)
 
         previous = self.last_state
         dt = local.sim_t - previous.sim_t if previous is not None else 1 / 30
@@ -204,6 +239,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         else:
             release.traffic.frames = self.camera_frames
             output = release.step_with_camera(msg, local, dt, self.camera_frames)
+        output = self._keep_drive_hold(output, car)
         self.signal.signal_context = release.signal_context
         current = release.pending[0] if release.pending is not None else {}
         if "optical_depth_witness" in current:
@@ -226,7 +262,10 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             self.evidence["stopping_guard"] = conflict
             release.cross_permitted = False
             output = TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="L4 路口整车制动保护")
-        if self.entry._stopped(msg, st) and output.vc.gear == GearMode.PARKING:
+        drive_hold = (car.gear == output.vc.gear == GearMode.DRIVE and abs(st.v) < .04 and abs(st.a) <= .2
+                      and car.throttle <= .002 and car.brake >= .04 and output.v_target == 0.
+                      and output.vc.brake >= .04)
+        if drive_hold or self.entry._stopped(msg, st) and output.vc.gear == GearMode.PARKING:
             if self.stationary_sdk_since is None:
                 self.stationary_sdk_since = local.sim_t
             elif local.sim_t - self.stationary_sdk_since >= self.observation_seconds:
