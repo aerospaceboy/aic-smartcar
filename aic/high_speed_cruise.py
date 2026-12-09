@@ -23,6 +23,9 @@ REACTION_BUDGET_S = 0.52
 MAX_TELEMETRY_DT_S = 0.16
 BASELINE_SPEED_MPS = 4.784
 BASELINE_HOLD_S = 0.65
+GEAR_PLATEAU_HOLD_S = .50
+GEAR_RETRY_COOLDOWN_S = 2.75
+GEAR2_ONSET_MPS = 4.88
 APPROACH_FAST_SLEW_PER_S = 0.55
 APPROACH_FAST_UNTIL_PEDAL = 0.78
 APPROACH_HIGH_SLEW_PER_S = 0.12
@@ -104,6 +107,7 @@ class NonlinearHighSpeedController:
         self.upshift_cmd = 0.034
         self.settle_elapsed_s = 0.0
         self.upshift_attempts = 0
+        self.retry_delay_s = 0.
         self.i_trim = 0.0
         self.last_thr = 0.0
 
@@ -112,6 +116,7 @@ class NonlinearHighSpeedController:
         self.upshift_cmd = 0.034
         self.settle_elapsed_s = 0.0
         self.upshift_attempts = 0
+        self.retry_delay_s = 0.
         self.i_trim = 0.0
         self.last_thr = 0.0
 
@@ -128,6 +133,8 @@ class NonlinearHighSpeedController:
     ) -> tuple[float, float]:
         dt_c = min(0.05, max(1e-3, float(dt)))
         err = v_target_mps - v_mps
+        self.retry_delay_s = max(0., self.retry_delay_s - dt_c)
+        allow_upshift = allow_upshift and self.retry_delay_s == 0.
 
         # Detect if transmission ever returned to Gear 1 (K_THR ~= 186 vs Gear 2's ~18)
         if (detect_downshift and self.regime == "gear2" and v_mps < 4.40
@@ -164,12 +171,12 @@ class NonlinearHighSpeedController:
                 return 0.034, 0.0
             pulse_cap = (0.810, 0.819, 0.828, self.upshift_ceiling_pedal)[min(3, self.upshift_attempts)]
             onset = (
-                v_mps >= 4.83
+                (v_mps >= 4.83 and raw_a_mps2 >= .48)
                 or (self.upshift_cmd >= 0.800 and raw_a_mps2 >= 0.48)
                 or (self.pulse_smoothing and self.upshift_attempts < 3 and self.last_thr >= pulse_cap - 1e-6)
             )
             if onset:
-                self.regime = "settle" if self.pulse_smoothing else "gear2"
+                self.regime = "settle"
                 self.settle_elapsed_s = 0.0
                 self.upshift_attempts += 1
                 self.i_trim = 0.0
@@ -184,15 +191,19 @@ class NonlinearHighSpeedController:
 
         if self.regime == "settle":
             self.settle_elapsed_s += dt_c
-            if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.12 and raw_a_mps2 <= 3.0 and v_mps >= 4.88):
+            if v_mps >= 5.05 or (self.settle_elapsed_s >= 0.12 and raw_a_mps2 <= 3.0 and v_mps >= GEAR2_ONSET_MPS):
                 self.regime = "gear2"
-            elif self.settle_elapsed_s >= 0.28 and v_mps < 4.85:
+            elif self.settle_elapsed_s >= 0.28:
                 if self.upshift_attempts < 4 and allow_upshift and v_target_mps > 4.92:
                     self.regime = "upshift"
-                    self.upshift_cmd = (0.804, 0.812, 0.820, 0.822)[min(3, self.upshift_attempts - 1)]
-                    self.last_thr = 0.0
-                    return self.upshift_cmd, 0.0
-                self.regime = "gear2"
+                    self.upshift_cmd = (0.804, 0.812, 0.820, 0.822)[max(0, min(3, self.upshift_attempts - 1))]
+                    self.last_thr = self.upshift_cmd
+                    return self.last_thr, 0.0
+                exhausted = self.upshift_attempts >= 4
+                self.reset()
+                if exhausted:
+                    self.retry_delay_s = GEAR_RETRY_COOLDOWN_S
+                return 0., 0.
             else:
                 self.last_thr = 0.0 if self.settle_elapsed_s < 0.11 else self.eq_pedal_g2
                 return self.last_thr, 0.0
@@ -619,6 +630,33 @@ class HighSpeedCruiseTrial:
         return None
 
 
+class GearOnePlateau:
+    """Detect sustained loss of tractive response in a verified high-demand straight."""
+
+    def __init__(self, throttle_min=.09):
+        self.throttle_min = throttle_min
+        self.since = self.last = None
+        self.recoveries = []
+
+    def observe(self, st, car, eligible):
+        now = getattr(st, "sim_t", math.nan)
+        if not (eligible and car.gear == GearMode.DRIVE and math.isfinite(now)
+                and 4.70 <= st.v <= 4.85 and abs(st.a) <= .35
+                and car.throttle >= self.throttle_min and car.brake < .01):
+            self.since = self.last = None
+            return False
+        if self.last is None or not 0. < now - self.last <= .10:
+            self.since = now
+        self.last = now
+        if now - self.since < GEAR_PLATEAU_HOLD_S:
+            return False
+        if self.recoveries and now - self.recoveries[-1]["sim_t"] < GEAR_RETRY_COOLDOWN_S:
+            return False
+        self.recoveries.append({"sim_t": now, "v_mps": st.v, "a_mps2": st.a, "echoed_throttle": car.throttle})
+        self.since = self.last = None
+        return True
+
+
 class RouteTwoRegimeDriver:
     """Route-integrated two-regime high-speed longitudinal driver for L4 continuous turns.
 
@@ -634,6 +672,7 @@ class RouteTwoRegimeDriver:
         self.gear2_frames = 0
         self.gear2_confirmed = False
         self.gear2_samples = 0
+        self.plateau = GearOnePlateau()
         self.restart_pedal = 0.0
         self.restart_accel = 0.0
         self.comfort_over_5_frames = 0
@@ -657,6 +696,7 @@ class RouteTwoRegimeDriver:
             "upshift_entries": self.upshift_entries,
             "gear2_frames": self.gear2_frames,
             "gear2_confirmed": self.gear2_confirmed,
+            "gear1_plateau_recoveries": self.plateau.recoveries,
             "comfort_over_5_frames": self.comfort_over_5_frames,
             "raw_a_range_mps2": [round(self.raw_a_min, 3), round(self.raw_a_max, 3)],
             "exceedances": self.exceedances,
@@ -685,11 +725,16 @@ class RouteTwoRegimeDriver:
                 self.gear2_samples += 1
                 if self.gear2_samples >= 3:
                     self.gear2_confirmed = True
+                    self.controller.regime = "gear2"
             else:
                 self.gear2_samples = 0
-        if self.gear2_confirmed:
-            self.controller.regime = "gear2"
         return raw_dt, raw_a
+
+    def clear_gear2(self):
+        self.gear2_confirmed = False
+        self.gear2_samples = 0
+        self.controller.reset()
+        self.reset_restart()
 
     def reset_restart(self):
         self.restart_pedal = self.restart_accel = 0.0
@@ -717,6 +762,7 @@ class RouteTwoRegimeDriver:
         from metacar import GearMode
 
         raw_dt, raw_a = self._observe_raw_a(msg, st, car, dt)
+        self.plateau.observe(st, car, False)
         if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
             self.reset_on_non_drive()
             return out.vc.throttle, out.vc.brake
@@ -751,14 +797,21 @@ class RouteTwoRegimeDriver:
         from metacar import GearMode
 
         raw_dt, raw_a = self._observe_raw_a(msg, st, car, dt)
-        if car.gear != GearMode.DRIVE or out.vc.gear != GearMode.DRIVE:
+        both_drive = car.gear == out.vc.gear == GearMode.DRIVE
+        eff_target = min(float(out.v_target), float(upcoming_target))
+        upshift_safe = (both_drive and out.gap is None and car.brake < .01 and out.vc.brake <= 0.
+                        and eff_target >= 5.55 and abs(local.e) <= .21
+                        and geometry.max_curvature_ahead(local.s, 13.) <= .013)
+        eligible = upshift_safe and self.controller.regime == "gear2" and 0. < raw_dt <= .10
+        if self.plateau.observe(st, car, eligible):
+            self.clear_gear2()
+        if not both_drive:
             self.reset_on_non_drive()
             return out.vc.throttle, out.vc.brake
         if out.gap is not None:
             self.brk_cmd = 0.0
             return out.vc.throttle, out.vc.brake
 
-        eff_target = min(float(out.v_target), float(upcoming_target))
         dt_c = min(0.05, max(1e-3, float(raw_dt)))
 
         # Tighter speed tracking when clearance_cap is actively constraining approach to a bend
@@ -771,14 +824,6 @@ class RouteTwoRegimeDriver:
             return 0.0, max(out.vc.brake, self.brk_cmd)
 
         self.brk_cmd = max(0.0, self.brk_cmd - 0.35 * dt_c)
-        upshift_safe = (
-            car.brake < 0.01
-            and eff_target >= 5.55
-            and upcoming_target >= 5.45
-            and abs(local.e) <= 0.21
-            and geometry.max_curvature_ahead(local.s, 13.0) <= 0.013
-        )
-
         if car.brake >= .015:
             self.controller.last_thr = 0.0
             return 0.0, out.vc.brake

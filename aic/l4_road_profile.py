@@ -300,8 +300,6 @@ class L4RoadProfileDrive(TurnTask):
         self.power = RouteTwoRegimeDriver()
         self.freshness = ContinuousEchoFreshness()
         self.backlog = FrameBacklog()
-        self.plateau_since = None
-        self.plateau_rearmed = False
         self.last_steering = 0.0
         self.coast_brief_backlog = False
         self.gentle_tracker = (AdaptivePurePursuit(k_v=1.05, ld_min=4.5, ld_max=11., k_steer=4.2,
@@ -313,27 +311,6 @@ class L4RoadProfileDrive(TurnTask):
     def record_control_sent(self, control, car, sim_t, sent_at):
         self.freshness.record(control, car, sim_t, sent_at)
 
-    def _verify_plateau(self, st, car, target):
-        if self.plateau_rearmed:
-            return
-        eligible = (self.power.controller.regime == "gear2" and car.gear == GearMode.DRIVE
-                    and 4.72 <= st.v <= 4.84 and abs(st.a) <= .40 and abs(st.e) <= .18
-                    and car.brake < .01 and car.throttle > .09 and target >= 5.85
-                    and self.profile.geometry.max_curvature_ahead(st.s, 13.0) <= .010)
-        if not eligible:
-            self.plateau_since = None
-            return
-        if self.plateau_since is None:
-            self.plateau_since = st.sim_t
-        elif st.sim_t - self.plateau_since >= .55:
-            self.power.gear2_confirmed = False
-            self.power.gear2_samples = 0
-            self.power.controller.reset()
-            self.power.controller.upshift_cmd = .795
-            self.plateau_rearmed = True
-            self.profile.evidence["plateau_rearmed"] = {"sim_t": st.sim_t, "v_mps": st.v,
-                                                        "echoed_throttle": car.throttle}
-
     def step(self, msg, st, dt):
         car = msg.main_vehicle
         now = time.monotonic()
@@ -342,7 +319,7 @@ class L4RoadProfileDrive(TurnTask):
             self.backlog.advance_drift_floor(st.sim_t, anchor)
         age = self.backlog.observe(st.sim_t, now)
         if age > .16:
-            self.plateau_since = None
+            self.power.plateau.observe(st, car, False)
             steering = self.last_steering if age <= .30 and car.gear == GearMode.DRIVE else 0.0
             brake = car.brake if self.coast_brief_backlog and age <= .24 and car.gear == GearMode.DRIVE else .058
             return TaskOutput(VehicleControl(gear=car.gear, brake=brake, steering=steering),
@@ -369,7 +346,6 @@ class L4RoadProfileDrive(TurnTask):
                 self._launch(msg, st, speed, dt, output)
                 return output
             self.ctrl.lon.sync_to(st.v)
-        self._verify_plateau(st, car, speed)
         if abs(st.e) > .25 or not profile.start + .75 <= station <= profile.end - 5.0:
             throttle, brake = self.power.step_unguarded(msg, st, car, output, dt)
         else:

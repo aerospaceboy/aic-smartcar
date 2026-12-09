@@ -259,3 +259,62 @@ def test_confirmed_route_ratio_survives_restart_and_acceleration_spike():
     pedal, _ = driver.step(msg, st, local, car, out, upcoming_target=8.0, geometry=line, dt=1 / 30)
     assert pedal == 0.0
     assert driver.controller.regime == "gear2" and driver.upshift_entries == 0
+
+
+def test_failed_settle_returns_to_low_gear_then_retries_when_straight():
+    controller = NonlinearHighSpeedController()
+    controller.regime = "settle"
+    controller.settle_elapsed_s = .27
+    controller.upshift_attempts = 1
+    throttle, brake = controller.step(4.78, 8.4, .03, allow_upshift=False)
+    assert controller.regime == "gear1" and throttle == brake == 0.
+    controller.step(4.78, 8.4, .03, allow_upshift=True)
+    assert controller.regime == "upshift"
+
+    controller.regime, controller.settle_elapsed_s, controller.upshift_attempts = "settle", .27, 4
+    controller.step(4.86, 8.4, .03)
+    assert controller.regime == "gear1"
+    for _ in range(60):
+        throttle, brake = controller.step(4.78, 8.4, .03)
+        assert controller.regime == "gear1" and throttle <= .034 and brake == 0.
+    for _ in range(32):
+        controller.step(4.78, 8.4, .03)
+    assert controller.regime == "upshift"
+
+
+def test_route_driver_detects_repeated_confirmed_gear_loss_only_on_straight():
+    from metacar import GearMode
+    from aic.high_speed_cruise import RouteTwoRegimeDriver
+
+    driver = RouteTwoRegimeDriver()
+    car = N(gear=GearMode.DRIVE, throttle=.14, brake=0.)
+    out = N(vc=N(gear=GearMode.DRIVE, throttle=.034, brake=0.), v_target=8.4, gap=None)
+    msg = N(scene_status=N(used_time=0.))
+    st = N(v=4.78, a=.03, s=100., e=.05, sim_t=0.)
+    curved = N(max_curvature_ahead=lambda s, d: .014)
+    straight = N(max_curvature_ahead=lambda s, d: .013)
+
+    def travel(frame_count, geometry):
+        for _ in range(frame_count):
+            st.sim_t += 1 / 30
+            msg.scene_status.used_time = st.sim_t
+            driver.step(msg, st, st, car, out, upcoming_target=8.4, geometry=geometry, dt=1 / 30)
+
+    st.v = 5.25
+    travel(5, straight)
+    assert driver.gear2_confirmed
+    st.v = 4.78
+    travel(35, curved)
+    assert driver.gear2_confirmed and not driver.plateau.recoveries
+    travel(19, straight)
+    assert not driver.gear2_confirmed and driver.controller.regime == "upshift"
+    assert len(driver.plateau.recoveries) == 1
+
+    st.v = 5.25
+    travel(6, straight)
+    assert driver.gear2_confirmed
+    st.v = 4.78
+    travel(23, straight)
+    assert driver.gear2_confirmed
+    travel(80, straight)
+    assert not driver.gear2_confirmed and len(driver.plateau.recoveries) == 2

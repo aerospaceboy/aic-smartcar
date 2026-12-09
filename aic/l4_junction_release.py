@@ -10,7 +10,7 @@ import numpy as np
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
-from .high_speed_cruise import RouteTwoRegimeDriver
+from .high_speed_cruise import GearOnePlateau, NonlinearHighSpeedController, RouteTwoRegimeDriver
 from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M, REACTION_S
 from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN,
                                limit_cruise_overshoot, road_limit)
@@ -130,8 +130,22 @@ class _ContinuousExitTraffic(ExitTraffic):
 class _DriveHoldSignal(SignalRelease18Task):
     rolling_power = None
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.power = NonlinearHighSpeedController(max_pedal_g2=.085)
+        self.drive_plateau = GearOnePlateau(throttle_min=.080)
+
     def _drive(self, st, dt, v_target):
         driver = self.rolling_power
+        car = self.body
+        eligible = (self.power.regime == "gear2" and v_target >= 5.55 and self.frame_age <= .075
+                    and 0. < dt <= .10 and abs(getattr(car, "steering", math.inf)) <= .065)
+        if self.drive_plateau.observe(st, car, eligible):
+            self.power.reset()
+            self.upper_confirmed = False
+            self.shift_probe = self.unresponsive_since = None
+            if driver is not None:
+                driver.clear_gear2()
         if (driver is not None and not self.launch.ready and self.starting and v_target >= .35
                 and self.frame_age <= .075 and self.body.gear == GearMode.DRIVE):
             if st.v < .45:
@@ -333,6 +347,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 del gates[:-40]
         report = release.acceptance["signal18_release"]
         self.evidence.update(junction_release=report, last_release_sample=current,
+                             gear1_plateau_recoveries=release.drive_plateau.recoveries,
                              junction_crossing_authorized=bool(report["crossing"] and
                                                                report["crossing"]["certified_prior_command"] and
                                                                report["crossing"]["phase"] == "GREEN"))

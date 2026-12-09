@@ -3,10 +3,11 @@
 from dataclasses import replace
 import math
 
-from metacar import DrivingType, LineType
+from metacar import DrivingType, GearMode, LineType
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .high_speed_cruise import GearOnePlateau, NonlinearHighSpeedController
 from .overtake import LaneGraph
 from .overtake15_trial import DynamicPass15
 from .overtake_task import _project
@@ -47,6 +48,18 @@ class L4DynamicOvertake(DynamicPass15):
         self.first_target = None
         self.sensor_evidence = None
         self.pose_timing_evidence = []
+        self.driver = NonlinearHighSpeedController(pulse_smoothing=True, max_pedal_g2=.085)
+        self.drive_plateau = GearOnePlateau(throttle_min=.080)
+
+    def pedals(self, st, car, dt, target, steer, yaw_error):
+        eligible = (self.driver.regime == "gear2" and car.gear == GearMode.DRIVE
+                    and self.clock_age < .12 and 0. < dt <= .10 and target >= 5.55
+                    and abs(steer) <= .065 and abs(yaw_error) <= math.radians(5.))
+        if self.drive_plateau.observe(st, car, eligible):
+            self.driver.reset()
+            self.upper_confirmed = False
+            self.shift_probe_start = self.unresponsive_since = None
+        return super().pedals(st, car, dt, target, steer, yaw_error)
 
     def _setup(self, st, car):
         graph = self.graph
@@ -187,4 +200,5 @@ class L4DynamicOvertake(DynamicPass15):
         details["initial_passing_target"] = self.first_target
         details["sensor_geometry"] = self.sensor_evidence
         details["sdk_pose_timing"] = self.pose_timing_evidence
+        details["gear1_plateau_recoveries"] = self.drive_plateau.recoveries
         return details
