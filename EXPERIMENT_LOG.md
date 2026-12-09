@@ -190,3 +190,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[20261210_014705_700225_vla_TextNavParking_03](logs/vla-settlement-research/20261210-014703-189248/runs/20261210_014705_700225_vla_TextNavParking_03/summary.json)。原版首次启动后资源树指纹改变，新增写入时间对应 3 个 mapfile 运行文件。未计分。公开时钟 24.95525 秒，SDK 写入 1 次，结束 HTTP 状态 [400, 400, 400, 400]。真实行进 0.00 米。
 
 2026-12-10　[015242_lianxu5_r1](logs/l5-settlement-research/20261210-015239-789365/runs/015242_lianxu5_r1/auto_score.json)　01c6724，本轮无可核分回执。实测自然到点记录 2/14，整车硬线重叠 100 帧，安全跳关 1, 3, 4, 5, 6，末状态 safety_stop。
+
+2026-12-10　[015837_lianxu2_r1](logs/l2-settlement-research/20261210-015834-914195/runs/015837_lianxu2_r1/auto_score.json)　5fe1385，本轮无可核分回执。实测自然到点记录 2/7，整车硬线重叠 0 帧，安全跳关 1, 3, 4, 5, 7，末状态 terminal_platform_end_observed。
