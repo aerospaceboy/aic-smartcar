@@ -5,19 +5,22 @@ from dataclasses import replace
 
 from metacar import GearMode
 
-from .continuous import _VERTICAL_PARKING_NAMES, _slice
+from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath
+from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
-from .parking_plan import VehicleFootprint
-from .path_tools import AdaptivePurePursuit, PathTools
+from .parking_maneuver import obstacle_shapes
+from .parking_plan import VehicleFootprint, to_local
+from .path_tools import AdaptivePurePursuit, PathTools, project_segment
+from .route_epoch_recovery import RouteEpochRecovery
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -128,6 +131,55 @@ class L5Settlement(L4Settlement):
     def observe_camera(self, msg, frames):
         if self.junction is not None:
             self.junction.observe_camera(msg, frames)
+
+    def _natural_entry(self, api, task, msg, st, now):
+        current = task.elements[self.index]
+        if (self.natural_since is not None and current.name in self.vertical_parking
+                and self.natural_source_pose is not None and self.index > 0 and self.index - 1 in task.elements_completed
+                and self.entry._matches(current, msg.scene_status) and self.entry.moved_route is not None
+                and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)):
+            previous = task.elements[self.index - 1].end_point
+            xy = st.x, st.y
+            at_previous = (task._distance(*self.natural_source_pose, previous) <= _GOAL_TOL
+                           and task._distance(*xy, previous) <= _GOAL_TOL)
+            car = msg.main_vehicle
+            gap = task._distance(*xy, current.start_point)
+            if at_previous and 3. < gap <= 2. * car.length:
+                ready = self._connected_parking_pose(task, msg, st)
+                if ready is not None:
+                    self.evidence["parking_connected_entry"] = {"origin": self.natural_source_pose, "stopped_xy": xy,
+                                                               "distance_to_marker_m": gap, "lane":ready[1]}
+                    return self._activate(task, msg, st, now, ready)
+                clock = msg.scene_status.used_time
+                if self.stop.ready(1., 6) and 1. <= clock < msg.scene_status.time_limit - 4.:
+                    self.pending = _NaturalRetry(task, self.index, self.entry.moved_route, msg, st, now, self.scene_key)
+                    self.evidence["transitions"].append(self.pending.evidence)
+                    api.retry_level()
+                    return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
+        return super()._natural_entry(api, task, msg, st, now)
+
+    def _connected_parking_pose(self, task, msg, st):
+        _, path, lo, hi = self.entry.moved_route
+        car = msg.main_vehicle
+        if not all(math.isfinite(v) and v > 0 for v in (car.length, car.width)):
+            return None
+        start = max(0., lo - 2. * car.length)
+        pose = project_segment(path, st.x, st.y, start, lo)
+        if (pose is None or abs(pose[1]) > .60 or abs(_angle_difference(st.yaw, pose[2])) > math.radians(20)
+                or len(msg.trajectory) < 3 or math.dist((st.x, st.y), (msg.trajectory[0].x, msg.trajectory[0].y)) > 3.):
+            return None
+        prefix = [project_segment(path, p.x, p.y, start, hi) for p in msg.trajectory[:20]]
+        if (any(p is None or abs(p[1]) > .60 for p in prefix) or prefix[-1][0] < lo + 2.
+                or any(b[0] < a[0] - .05 for a, b in zip(prefix, prefix[1:]))):
+            return None
+        body = VehicleFootprint(car.length, car.width)
+        guard = ForwardEnvelope(task.static, body)
+        lane = guard.lane_at(st)
+        position = (st.x, st.y, st.yaw)
+        if (lane is None or not guard.legal_footprint(st)
+                or any(body.aabb_overlap(to_local(position, obj)) < .26 for obj in obstacle_shapes(msg, position))):
+            return None
+        return pose, {"road": lane[0], "lane": lane[1], "continued_public_preview": True}
 
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         element = task.elements[self.index]
