@@ -58,3 +58,4 @@
 | 2 L5 坡道驻车锁与末段泊车 | [023322_lianxu5_r1](../logs/l5-settlement-research/20261210-023320-577345/runs/023322_lianxu5_r1/auto_score.json)，`fc323c4` | 410.00 分，实跑记录 546.864 秒。实测自然到点记录 3/14，整车硬线重叠 68 帧，安全跳关 1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14，末状态 terminal_platform_end_observed。 下步轮换停车区样题二后复验 L4 冻结版。 |
 
 L5 新高 410.00，冻结 `train-l5-410-023322`。[原始回执](../logs/l5-settlement-research/20261210-023320-577345/runs/023322_lianxu5_r1/auto_score.json)
+| 2 VLA vla_IllegalParkingDetection_02 | [20261210_024419_524474_vla_IllegalParkingDetection_02](../logs/vla-settlement-research/20261210-024416-854819/runs/20261210_024419_524474_vla_IllegalParkingDetection_02/auto_score.json)，`3758e3d` | 本轮无可核分回执，公开 SDK 时钟最高 135.918976 秒。公开相机原图 550 张，SDK 写入扩展 0 帧。导航状态 stop，原因 reverse_staging_corridor_blocked，已沿已查路线前进 0.0 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步检查各样题回执后轮换 L5 与 L4。 |
