@@ -198,3 +198,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[020643_lianxu4_r1](logs/l4-settlement-research/20261210-020640-989905/runs/020643_lianxu4_r1/auto_score.json)　0ee2588，本轮无可核分回执。自然通过 9/12，整车硬线重叠 0 帧。左侧观察限速 225 帧，第 6 项仍因完整并线走廊受限安全跳关，第 11 项触发航向保护。整场未自然结算。
 
 2026-12-10　[20261210_022243_131365_vla_TextNavParking_03](logs/vla-settlement-research/20261210-022240-516941/runs/20261210_022243_131365_vla_TextNavParking_03/auto_score.json)　3758e3d，本轮无可核分回执。公开相机原图 540 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 0.10500000000001819 米。结束请求状态 []，仿真结束依据 None。
+
+2026-12-10　[20261210_022515_099320_vla_ZoneComplianceCheck_03](logs/vla-settlement-research/20261210-022512-471278/runs/20261210_022515_099320_vla_ZoneComplianceCheck_03/auto_score.json)　3758e3d，本轮无可核分回执。复核首启新增的三个地图文件，前后其余文件逐一匹配。SDK 写入 0 次，状态 wall_deadline，取景前进 3.30 米，结束请求状态 []。
