@@ -12,6 +12,7 @@ from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
+from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
@@ -162,7 +163,7 @@ class L5Settlement(L4Settlement):
         self.entry.bind(task)
         profiles = prepare_road_profiles(task, roads=self.profiled_roads)
         for index, element in enumerate(task.elements):
-            if element.name in self.profile_drivers:
+            if element.name == "环岛驶入、驶出":
                 profiles[index] = prepare_roundabout_profile(task)
             elif ((element is self.entry.opening and self.entry.extended is not None and element.name in self.profiled_roads)
                   or (element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str))):
@@ -179,6 +180,22 @@ class L5Settlement(L4Settlement):
                             gentle_ceiling=12. if ramp else 8.2, limit_short_links=False)
                     except ValueError as error:
                         profiles[index] = str(error)
+            if element.name in {"连续转弯", "环形转弯"} and isinstance(profiles.get(index), str):
+                section = self.entry._locate_route(task.sections, element)
+                if section is None:
+                    continue
+                _, path, lo, hi = section
+                route = RoutePath(_slice(path, lo, hi))
+                state = VehicleState(*([0.] * 10))
+                body = VehicleFootprint(VEH_LEN, VEH_W)
+                if element.name == "环形转弯":
+                    route = centered_receiving_lane(task.static, body, route, state)
+                try:
+                    profiles[index] = unsigned_profile(task.static, body, route, state, task.sp)
+                except ValueError as error:
+                    profiles[index] += f"; {error}"
+                else:
+                    self.profile_drivers = {**self.profile_drivers, element.name: UnsignedJunctionDrive}
         task.later_road_profiles = profiles
         self.evidence["profile_preflight"] = [
             {"element": index + 1, "name": task.elements[index].name,
