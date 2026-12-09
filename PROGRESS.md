@@ -322,3 +322,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu4　020643_lianxu4_r1
 
 训练版本 `0ee2588`，本轮无可核分回执，实跑记录 862.475 秒。自然通过 9/12，整车硬线重叠 0 帧。左侧观察限速 225 帧，第 6 项仍因完整并线走廊受限安全跳关，第 11 项触发航向保护。整场未自然结算。 [原始回执](logs/l4-settlement-research/20261210-020640-989905/runs/020643_lianxu4_r1/auto_score.json)
+
+## 2026-12-10　vla_TextNavParking_03　20261210_022243_131365_vla_TextNavParking_03
+
+训练版本 `3758e3d`，本轮无可核分回执，公开 SDK 时钟最高 99.9527054 秒。公开相机原图 540 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 0.10500000000001819 米。结束请求状态 []，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-022240-516941/runs/20261210_022243_131365_vla_TextNavParking_03/auto_score.json)
