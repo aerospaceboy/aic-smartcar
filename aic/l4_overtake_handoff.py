@@ -117,6 +117,24 @@ class L4DynamicOvertake(DynamicPass15):
             self.entry_guard = ForwardEnvelope(self.static, VehicleFootprint(car.length, car.width))
         return refusal
 
+    def _object_motion(self, obj, sim_t, used_tracks):
+        track, vx, vy = super()._object_motion(obj, sim_t, used_tracks)
+        if math.isfinite(vx) and math.isfinite(vy) and math.hypot(vx, vy) <= 40.:
+            return track, vx, vy
+        history = self._motion_history[(obj.id, track)]
+        if len(history) < 3:
+            return track, vx, vy
+        a, b, c = history[-3], history[-2], history[-1]
+        dt1, dt2 = b[0] - a[0], c[0] - b[0]
+        if not (.015 <= dt1 <= .12 and .015 <= dt2 <= .12 and c[0] == sim_t):
+            return track, vx, vy
+        v1 = ((b[1] - a[1]) / dt1, (b[2] - a[2]) / dt1)
+        v2 = ((c[1] - b[1]) / dt2, (c[2] - b[2]) / dt2)
+        if max(math.hypot(*v1), math.hypot(*v2)) <= 40. and math.dist(v1, v2) <= 1.5:
+            elapsed = dt1 + dt2
+            return track, (c[1] - a[1]) / elapsed, (c[2] - a[2]) / elapsed
+        return track, vx, vy
+
     def _track_target(self, traffic, home_e):
         if self._target_track is not None:
             return super()._track_target(traffic, home_e)
@@ -216,7 +234,8 @@ class L4DynamicOvertake(DynamicPass15):
         return None
 
     def search(self, st, s, e, traffic, leader, cap):
-        if any(not math.isfinite(obj.speed) or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
+        if any(not math.isfinite(obj.speed) or not math.isfinite(obj.lateral_speed)
+               or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
                for obj in traffic):
             self.last_veto = "unconfirmed_public_vehicle_motion"
             return False

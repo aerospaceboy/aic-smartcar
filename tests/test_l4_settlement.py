@@ -528,6 +528,29 @@ def test_l4_overtake_accepts_compact_group_pass_before_road_end():
     assert ov.window_events[-1]["cause"] in {"clear_behind_group", "between_group"}
 
 
+def test_l4_pass_recovers_implausible_new_track_speed_from_three_public_positions():
+    from aic.l4_overtake_handoff import L4DynamicOvertake
+
+    _, task, _, _ = _fixture()
+    trial = L4DynamicOvertake(RoutePath([(0., 0.), (100., 0.)]), _point(100), SceneParams(), static=task.static)
+    obj = Data(id=1, type=ObstacleType.CAR, pos_x=55., pos_y=0., vel_x=2099., vel_y=0.,
+               ori_z=0., length=4., width=1.81)
+    observed = []
+    for elapsed in (0., .034, .068):
+        obj.pos_x = 55. + 4. * elapsed
+        packets = trial._traffic(Data(obstacles=[obj]), 0., elapsed)
+        observed.append(packets[0])
+        assert packets[0].gap >= 55.
+    assert observed[0].track == observed[-1].track
+    assert abs(observed[-1].speed - 4.) < .01
+
+    # A new body under the same SDK ID must earn its own motion estimate.
+    obj.pos_y = 4.
+    unmatched = trial._traffic(Data(obstacles=[obj]), 0., .10)[0]
+    assert unmatched.track != observed[-1].track
+    assert abs(unmatched.speed) > 40.
+
+
 def test_l4_junction_approach_holds_drive_brake_and_caches_far_obstacles():
     from aic.l4_junction_release import L4JunctionRelease
     from aic.path_tools import AdaptivePurePursuit, PathTools
