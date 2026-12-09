@@ -294,3 +294,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu3　013532_lianxu3_r1
 
 训练版本 `546ebc7`，本轮无可核分回执，实跑记录 313.39 秒。实测自然到点记录 3/8，整车硬线重叠 0 帧，安全跳关 2, 3, 5，末状态 safety_stop。 [原始回执](logs/l3-settlement-research/20261210-013530-745896/runs/013532_lianxu3_r1/auto_score.json)
+
+## 2026-12-10　20261210_014152_253660_vla_ZoneComplianceCheck_02
+
+原版首次启动后资源树指纹改变，新增写入时间对应 3 个 mapfile 运行文件。未计分。公开时钟 129.8796 秒，SDK 写入 0 次，结束 HTTP 状态 [400]。真实行进 2.69 米。多帧规则 R02 7 帧,R01 4 帧。 [运行原件](logs/vla-settlement-research/20261210-014149-539800/runs/20261210_014152_253660_vla_ZoneComplianceCheck_02/summary.json)
