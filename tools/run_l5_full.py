@@ -22,7 +22,12 @@ def main():
     parser.add_argument("--main-repo", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--authorized-training", action="store_true")
+    parser.add_argument("--launcher-pid", type=int)
+    parser.add_argument("--launcher-exe", type=Path)
     args = parser.parse_args()
+    if (args.launcher_pid is None) != (args.launcher_exe is None):
+        parser.error("Choose both the official launcher PID and the executable for desktop training")
+    desktop = (args.launcher_pid, args.launcher_exe) if args.launcher_pid is not None else None
     root = args.main_repo.resolve(strict=True)
     if args.authorized_training and shutil.disk_usage(root).free < 15 * 1024**3:
         raise RuntimeError("Insufficient space for original L5 evidence")
@@ -35,11 +40,13 @@ def main():
     if (version, scene_manifest(directory)["tree_sha256"]) != RESOURCE:
         raise ValueError("Installed L5 training resource differs from the recorded version")
     argv = ["--scene", SCENE, "--continuous-recovery-probe", "guarded-l5-settlement-research",
-            "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "18",
+            "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "12" if desktop else "18",
             "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l5-full-settlement"]
+    if desktop:
+        argv.append("--no-launch")
     attempt = root / "logs" / "l5-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     result = supervise(args, SCENE, argv, {}, "l5-settlement-research", runtime, attempt_dir=attempt,
-                       hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.)
+                       desktop=desktop, hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.)
     if not args.authorized_training or result == 130:
         return result
     for summary_path in attempt.glob("runs/*/summary.json"):
