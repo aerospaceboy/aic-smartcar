@@ -13,7 +13,7 @@
 
 ## 当前执行位置
 
-第二波 L5 正在实跑 717dfc0。停车区、功能区和文本导航样题二均已取得原始训练记录。文本样题二的指令写入 SDK 成功，仍出现结束请求 400。连续道路随后复测 L1、L2 与 730 分 L3 原版。
+第二波 L5 的第三次实跑已归档，正轮换 L1、L2 与 L3 冻结版复验。VLA 的文本样题二已写入识别结果，训练结束请求仍出现 400；两类检测继续使用原图取证。
 
 ## 逐轮记录
 
@@ -40,4 +40,4 @@
 | 2 VLA vla_IllegalParkingDetection | [20261210_010903_506754_vla_IllegalParkingDetection](../logs/vla-settlement-research/20261210-010901-046685/runs/20261210_010903_506754_vla_IllegalParkingDetection/auto_score.json)，`15427d0` | 本轮无可核分回执，公开 SDK 时钟最高 154.8855 秒。公开相机原图 650 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 8.618411617417001 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步实跑vla_ZoneComplianceCheck。 |
 | 2 VLA vla_ZoneComplianceCheck | [20261210_011212_519964_vla_ZoneComplianceCheck](../logs/vla-settlement-research/20261210-011209-927138/runs/20261210_011212_519964_vla_ZoneComplianceCheck/auto_score.json)，`15427d0` | 本轮无可核分回执，公开 SDK 时钟最高 144.898056 秒。公开相机原图 520 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 3.4539636535820577 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步实跑vla_TextNavParking_02。 |
 | 2 VLA vla_TextNavParking_02 | [20261210_011511_833310_vla_TextNavParking_02](../logs/vla-settlement-research/20261210-011509-025778/runs/20261210_011511_833310_vla_TextNavParking_02/auto_score.json)，`15427d0` | 本轮无可核分回执，公开 SDK 时钟最高 99.97249 秒。公开相机原图 520 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 2.1458660022771654 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步轮换 L5 坡道驻车和末段倒车入库。 |
-| 2 L5 第三轮 | [011811_lianxu5_r1](../logs/l5-settlement-research/20261210-011808-826609/runs/011811_lianxu5_r1/auto_score.json)，`717dfc0` | 本轮无可核分回执，实跑记录 552.393 秒。实测自然到点记录 3/14，整车硬线重叠 415 帧，安全跳关 1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14，末状态 terminal_platform_end_observed。 下步轮换 L1、L2 新候选与 L3 冻结版复验。 |
+| 2 L5 第三轮 | [011811_lianxu5_r1](../logs/l5-settlement-research/20261210-011808-826609/runs/011811_lianxu5_r1/auto_score.json)，`717dfc0` | 本轮无可核分回执，实跑记录 552.393 秒。实测自然到点记录 3/14，整车硬线重叠 415 帧，安全跳关 1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14。415 帧为 SIDE_LINE，首帧在绿灯禁行段 169.895 秒，车速 13.338 m/s，路口保护已制动。第 14 项泊车前进段 1.118 m/s 时预测停车净距 0.0553 米，未达到 0.073 米。SDK 结束事件在看门狗关窗后到达，本轮没有自然结算。 下步轮换 L1、L2 新候选与 L3 冻结版复验。 |
