@@ -135,19 +135,19 @@ class BacklogBrakeFeedback:
             if self.released_since is None:
                 self.released_since = sent_at
             return
-        if (backlog_braking and drive and control.brake == .13 and 0 <= car.brake < .01
+        if (backlog_braking and drive and control.brake in (.058, .068, .13) and 0 <= car.brake < .01
                 and self.released_since is not None and sent_at - self.released_since >= .50):
-            self.request = sim_t, sent_at
+            self.request = sim_t, sent_at, control.brake
         self.released_since = None
 
     def confirmed_send_time(self, car, sim_t, now):
         if self.request is None:
             return None
-        prior_sim_t, sent_at = self.request
+        prior_sim_t, sent_at, brake = self.request
         if not 0 <= now - sent_at <= FRESH_FRAME_BACKLOG_S:
             self.request = None
         elif (sim_t > prior_sim_t and car.gear == GearMode.DRIVE
-                and abs(car.brake - .13) < .005 and 0 <= car.throttle <= .002):
+                and abs(car.brake - brake) < .005 and 0 <= car.throttle <= .002):
             self.request = None
             return sent_at
         return None

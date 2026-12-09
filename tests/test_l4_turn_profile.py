@@ -410,6 +410,19 @@ def test_fresh_brake_echo_bounds_frame_age_after_long_offset_drift():
     assert probe.confirmed_send_time(brake, 27.133, 27.39) is None
 
 
+def test_fresh_service_brake_echo_rearms_the_l4_rolling_handoff():
+    from aic.l4_clean_turn_trial import BacklogBrakeFeedback
+
+    release = VehicleControl(gear=GearMode.DRIVE, throttle=.026)
+    service = VehicleControl(gear=GearMode.DRIVE, brake=.058)
+    wrong = VehicleControl(gear=GearMode.DRIVE, brake=.068)
+    probe = BacklogBrakeFeedback()
+    probe.record_command(release, release, 83.149, 83.25, backlog_braking=False)
+    probe.record_command(service, release, 83.853, 84.07, backlog_braking=True)
+    assert probe.confirmed_send_time(wrong, 83.967, 84.105) is None
+    assert probe.confirmed_send_time(service, 83.967, 84.12) == 84.07
+
+
 def test_coast_probe_reapplies_no_more_than_the_normal_controller():
     from dataclasses import replace
     from aic.l4_longitudinal_trial import StraightCoastProbe
