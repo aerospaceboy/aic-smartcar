@@ -183,7 +183,7 @@ if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
 
 def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None,
               desktop=None, survey_seconds=None, hard_wall_s=325, terminal_ack_s=None,
-              on_desktop_launch=None):
+              on_desktop_launch=None, vla=False):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -247,6 +247,21 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
             "raise SystemExit(run_scene.main())",
             1,
         )
+
+    if vla:
+        child_code = child_code.replace(
+            "raise SystemExit(run_scene.main())",
+            """from tools import run_vla
+if cfg["task"] not in run_vla.VLA_SCENES:
+    raise ValueError("Unsupported VLA training scene")
+if not cfg["live"]:
+    sys.argv = ["run_vla.py", "--help"]
+else:
+    run_vla.SceneAPI = scene.SceneAPI
+    run_vla._graceful_close = scene._graceful_close
+    run_vla.launch_scene = scene.launch_scene
+    run_vla.RUNS = dest / "runs"
+raise SystemExit(run_vla.main())""", 1)
 
     def child_argv(row, **config):
         payload = {"argv":row["argv"],"task":row["task"],**config}
