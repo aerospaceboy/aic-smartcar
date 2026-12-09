@@ -39,8 +39,12 @@ class _SlopeReceiveDrive(_ElementDrive):
         stop = self.controller.fallback
         car = msg.main_vehicle
         if self.brake_origin is None:
+            # The simulator may acknowledge Park on the same frame as the
+            # zero crossing. Require a preceding near-stop and full brake echo.
+            locked = (car.gear == GearMode.PARKING and car.brake >= .9
+                      and previous is not None and 0. <= previous.v < .06)
             if (stop is None or stop.hold is None or previous is None or not 0. <= previous.v <= .25
-                    or car.gear != GearMode.DRIVE or car.brake < .06):
+                    or (car.gear != GearMode.DRIVE and not locked) or car.brake < .06):
                 return out, refusal
             self.brake_origin = previous
         origin = self.brake_origin

@@ -84,3 +84,13 @@ def test_slope_endpoint_brakes_through_zero_but_fails_on_actual_drift(monkeypatc
     assert not out.failure and out.vc.gear == GearMode.PARKING
     out, _ = drive.step(msg, replace(measured, x=.982, sim_t=1.1, v=-.035), 1.1)
     assert out.failure and out.vc.brake == .13
+    drive.brake_origin = None
+    drive.last_motion = replace(origin, v=.049)
+    feedback.gear, feedback.brake = GearMode.PARKING, 1.
+    out, _ = drive.step(msg, replace(measured, v=-.066), 1.034)
+    assert not out.failure and out.vc.gear == GearMode.PARKING and out.vc.brake == .13
+    drive.brake_origin = None
+    drive.last_motion = replace(origin, v=.049)
+    feedback.brake = .05
+    out, _ = drive.step(msg, measured, 1.034)
+    assert out.failure
