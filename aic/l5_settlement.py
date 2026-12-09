@@ -11,6 +11,7 @@ from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
+from .lower_parallel_road import BayEntranceRoad
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
@@ -18,6 +19,7 @@ from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
 from .parking_maneuver import obstacle_shapes
+from .parking_parallel import ParallelPastTask
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import RouteEpochRecovery
@@ -290,6 +292,34 @@ class _OpeningEntry(ConnectedRouteEntry):
         return super()._distance_to_start(task, st, element)
 
 
+class _ReceivingLaneObservation:
+    def __init__(self, traffic):
+        self.traffic, self.left = traffic, traffic.left
+        self.clear_since = None
+        self.obstructed = False
+        self.stationary = None
+
+    def clear(self, msg, state):
+        if self.traffic.clear(msg,state):
+            if not self.obstructed:
+                return True
+            if self.clear_since is None:
+                self.clear_since = state.sim_t
+            if state.sim_t - self.clear_since >= 1.:
+                self.obstructed = False
+                self.stationary = None
+                return True
+        else:
+            self.obstructed = True
+            self.clear_since = None
+        xy = (state.x,state.y)
+        if abs(state.v) > .11:
+            self.stationary = None
+        elif self.stationary is None or math.dist(xy,self.stationary[0]) > .07:
+            self.stationary = xy,state.sim_t
+        return False
+
+
 class LowerLevelSettlement(L5Settlement):
     """Use measured public elements for the three original shorter continuous roads."""
 
@@ -306,6 +336,43 @@ class LowerLevelSettlement(L5Settlement):
         super().__init__()
         self.entry = _OpeningEntry()
         self.evidence.update(scene=scene)
+
+    def _activate(self, task, msg, st, now, readiness, *, rolling=False):
+        result = super()._activate(task, msg, st, now, readiness, rolling=rolling)
+        controller = self.active.controller if self.active is not None else None
+        if (self.active is not None and task.elements[self.index].name in {"车辆变道","车辆切出"}
+                and self.active.lane_change is not None and not isinstance(self.active.lane_change,_ReceivingLaneObservation)):
+            self.active.lane_change = _ReceivingLaneObservation(self.active.lane_change)
+        if type(controller) is not ParallelPastTask or not controller._scene_matches(msg):
+            return result
+        car = msg.main_vehicle
+        pose = st.x, st.y, st.yaw
+        body = VehicleFootprint(car.length,car.width)
+        try:
+            marking = BayEntranceRoad.bind(task.static,pose,controller.goal,body)
+            marking.include_same_direction_side_edges(controller.goal)
+            controller._configure_marking(marking)
+        except ValueError:
+            return result
+        controller.maneuver.marking = marking
+        controller.maneuver.acceptance["marking_audit"] = marking.evidence
+        controller.lane_tools = PathTools(marking.path,smooth_window=controller.sp.smooth_window)
+        controller.lane_goal_s = marking.path.project(controller.goal.x,controller.goal.y)[0]
+        return result
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        action = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        watch = self.active.lane_change if self.active is not None else None
+        if (not action.failure and self.fatal is None and self.refusal is None
+                and isinstance(watch,_ReceivingLaneObservation) and watch.obstructed
+                and watch.stationary is not None and st.sim_t-watch.stationary[1]>=3.0 and abs(st.v)<.04
+                and msg.main_vehicle.throttle<=.002 and msg.main_vehicle.brake>=.04
+                and self.active.guard.legal_footprint(st)):
+            path = self.active.controller.path
+            local = replace(st,s=path.project(st.x,st.y)[0])
+            if self.active.guard.can_stop(msg,local,path,0.):
+                return self._refuse(msg,st,Refusal.STALLED,"Stopped after repeated unconfirmed receiving-lane gaps")
+        return action
 
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
