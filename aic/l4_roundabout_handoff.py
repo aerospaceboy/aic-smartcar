@@ -67,8 +67,9 @@ def prepare_roundabout_profile(task):
     route = RoutePath(_slice(path, max(0., lo - 3.0), hi))
     try:
         route, connectors = _ring_route(task.static, body, route, state)
-        profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=5.3,
-                                     curved_link_speed=1.15, body_reference=AxleCenterPath, alignment_overlap=True)
+        profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=7.2,
+                                     curved_link_speed=1.15, body_reference=AxleCenterPath, alignment_overlap=True,
+                                     open_link_speed=1.4)
     except ValueError as error:
         return str(error)
     profile.evidence["roundabout_connectors"] = connectors

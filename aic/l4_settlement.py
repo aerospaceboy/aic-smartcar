@@ -567,6 +567,7 @@ class _ElementDrive:
         self.last_position = None
         self.last_motion = None
         self.position_timing = None
+        self.tracking_stop = None
         self.since_progress = sim_t
         self.anchor = 0.0
         self.started = False
@@ -686,13 +687,28 @@ class _ElementDrive:
                 and car.throttle <= .002 and previous_position is not None
                 and math.dist(previous_position, pose) < .015):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.06), note="Verify stationary brake feedback"), None
-        if (st.v > min(self.posted_speed + .10, cap + allowance) or st.v < -.06 or abs(e) > .75
+        if st.v < -.06:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Unexpected reverse motion"), None
+        if car.gear != GearMode.DRIVE and st.v >= .06:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
+        if self.tracking_stop is not None:
+            detail, steering = self.tracking_stop
+            control = VehicleControl(gear=car.gear, brake=.13, steering=steering)
+            if abs(st.v) >= .06 or previous_position is None or math.dist(previous_position, pose) >= .015:
+                return TaskOutput(control, note=detail), None
+            if (self.guard.legal_footprint(local)
+                    and self.guard.first_stop_conflict(msg, local, path, 0.) is None):
+                return TaskOutput(control, note=detail), Refusal.ROUTE_UNVERIFIED
+            return TaskOutput(control, failure=f"{detail}; stopped footprint or obstacle clearance unverified"), None
+        if (st.v > min(self.posted_speed + .10, cap + allowance) or abs(e) > .75
                 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
             reason = (f"Route tracking or speed guard triggered at s={s:.2f}, v={st.v:.3f}, "
                       f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
+            if (profile and math.isfinite(car.steering) and abs(car.steering) <= 1.
+                    and self.guard.legal_footprint(local)):
+                self.tracking_stop = reason, car.steering
+                return TaskOutput(VehicleControl(gear=car.gear, brake=.13, steering=car.steering), note=reason), None
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure=reason), None
-        if car.gear != GearMode.DRIVE and st.v >= .06:
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
         if not self.guard.legal_footprint(local):
             if (isinstance(self.controller, L4RoadProfileDrive) and self.guard.lane_at(local) is None
                     and self.guard._clear_lines(local, self.guard.line_car)):

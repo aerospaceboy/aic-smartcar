@@ -1,3 +1,4 @@
+import math
 from types import SimpleNamespace as Data
 
 from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleControl
@@ -5,9 +6,10 @@ from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleContro
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
+from aic.l4_axle_geometry import AxleCenterPath
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
-from aic.l4_settlement import L4Settlement, _LaneChangeTraffic
-from aic.l4_road_profile import LinkedRoadEnvelope
+from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
+from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
 from aic.parking_parallel import ParallelPastTask
@@ -245,3 +247,35 @@ def test_position_discontinuity_brakes_before_a_stationary_refusal():
     assert out.vc.throttle == 0 and out.vc.brake >= .13
     assert recovery.refusal[0] is Refusal.ROUTE_UNVERIFIED
     assert calls == ["skip"]
+
+
+def test_axle_path_projects_the_center_but_exposes_body_heading_along_both_bends():
+    points = [(i * .25, 4 * math.sin(i * .25 / 4.)) for i in range(101)]
+    path = AxleCenterPath(points)
+    plain = RoutePath(points)
+    for point in ((6.5, 4.1), (19., -3.8)):
+        station, error, tangent = path.project(*point)
+        assert math.dist((station, error, tangent), plain.project(*point)) < 1e-9
+        assert math.dist(path.point_at(station), plain.point_at(station)) < 1e-9
+        assert abs(path.vehicle_heading_at(station) - tangent) > math.radians(10)
+
+
+def test_legal_tracking_stop_waits_for_stationary_clearance_before_refusing():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (90., 0.)])
+    seed = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 90., 0.)
+    guard = LinkedRoadEnvelope(task.static, VehicleFootprint(4.814, 2.18), path, seed)
+    profile = Data(path=path, guard=guard, evidence={})
+    controller = L4RoadProfileDrive(profile, _point(90), SceneParams())
+    drive = _ElementDrive(controller, guard, 1., 1., 1.)
+    drive.started = True
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.04, length=4.814, width=2.18, steering=.12)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=1.033, time_limit=200.), obstacles=[])
+    pose = VehicleState(30., 0., math.radians(12.4), 0., 2., 0., 30., 0., 60., 1.033)
+    out, refusal = drive.step(msg, pose, 1.033)
+    assert refusal is None and not out.failure and out.vc.brake == .13 and out.vc.steering == car.steering
+    msg.scene_status.used_time = 1.066
+    pose.sim_t = 1.066
+    pose.v = 0.
+    out, refusal = drive.step(msg, pose, 1.066)
+    assert refusal is Refusal.ROUTE_UNVERIFIED and not out.failure and out.vc.throttle == 0.

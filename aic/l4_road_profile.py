@@ -3,6 +3,7 @@
 from dataclasses import replace
 import math
 import time
+from types import SimpleNamespace
 
 from metacar import GearMode, VehicleControl
 import numpy as np
@@ -19,7 +20,7 @@ from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l4_turn_profile import L4TurnProfile
 from .parking_plan import VehicleFootprint
 from .params import VEH_LEN, VEH_W
-from .path_tools import PathTools
+from .path_tools import AdaptivePurePursuit, PathTools
 from .tasks import TaskOutput, TurnTask
 
 
@@ -191,7 +192,7 @@ def _side_road_body_reference(static, profile, state, alignments):
         return None
     guard = LinkedRoadEnvelope(static, body, path, state)
     station = np.linspace(0., path.length, len(profile.station))
-    center = AxleCenterPath([path.point_at(s) for s in station], regions)
+    center = AxleCenterPath([path.point_at(s) for s in station])
     if guard.audit_route(center, state) is not None:
         profile.evidence.pop("rear_axle_links", None)
         return None
@@ -202,12 +203,13 @@ def _side_road_body_reference(static, profile, state, alignments):
 
 
 def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
-                       body_reference=None, side_link_geometry=False, alignment_overlap=False):
+                       body_reference=None, side_link_geometry=False, alignment_overlap=False,
+                       gentle_ceiling=8.20, open_link_speed=None):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state, alignment_overlap=alignment_overlap)
     profile = L4TurnProfile((0, adjusted, 0., adjusted.length), state, guard, params, lambda _: 4.8,
-                            straight_ceiling=straight_ceiling, high_speed_route=True)
+                            straight_ceiling=straight_ceiling, high_speed_route=True, gentle_ceiling=gentle_ceiling)
     alignments = []
     for connection, _, _, source, target in guard.connections:
         if connection.length >= 6.0:
@@ -225,12 +227,15 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
             guard = profile.guard
             profile.end = float(profile.station[-1])
             adjusted = profile.path
+        else:
+            raise ValueError("The side-road path did not pass a full rear-axle footprint audit")
     if alignments or body_reference is not None:
         profile.evidence["tight_link_alignments"] = alignments
         profile.geometry = PathTools(profile.path, params.smooth_window)
         profile.cumulative = np.asarray(profile.path.cum)
         profile.speed = profile._speed_envelope(params, [4.8] * len(profile.station), state,
-                                                straight_ceiling=profile.straight_ceiling, high_speed_route=True)
+                                                straight_ceiling=profile.straight_ceiling, high_speed_route=True,
+                                                gentle_ceiling=gentle_ceiling)
     first_bad = guard.audit_route(profile.path, state)
     if first_bad is not None:
         raise ValueError(f"The connected road still lacks full-vehicle clearance at {first_bad:.2f} m")
@@ -244,7 +249,15 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
         if bend and curved_link_speed is not None:
             padding, cap = 6.0, curved_link_speed
         within = (profile.station >= begin - padding) & (profile.station <= end + padding)
-        profile.speed[within] = np.minimum(profile.speed[within], cap)
+        if bend and open_link_speed is not None:
+            for i in np.flatnonzero(within & (profile.speed > cap)):
+                station = profile.cumulative[i]
+                pose = replace(guard.route_pose(profile.path, state, station), s=station)
+                faster = min(profile.speed[i], open_link_speed)
+                limit = faster if guard.can_stop(SimpleNamespace(obstacles=()), pose, profile.path, faster) else cap
+                profile.speed[i] = min(profile.speed[i], limit)
+        else:
+            profile.speed[within] = np.minimum(profile.speed[within], cap)
     ds = np.diff(profile.cumulative)
     squares = profile.speed**2
     for i, distance in enumerate(ds, 1):
@@ -253,6 +266,7 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
         squares[i] = min(squares[i], squares[i + 1] + 2 * 1.85 * ds[i])
     profile.speed = np.sqrt(squares)
     profile.evidence["planned_time_s"] = round(profile.travel_time(profile.cumulative, profile.speed), 3)
+    profile.evidence["planned_speed_ceiling_mps"] = round(float(max(profile.speed)), 3)
     profile.evidence["linked_road_spans_m"] = [round(p.length, 3) for p, *_ in guard.connections]
     return profile
 
@@ -270,8 +284,11 @@ def prepare_road_profiles(task):
         _, path, lo, hi = section
         route = _Path(_slice(path, lo, hi))
         try:
+            side_road = item.name == "辅路驶入、驶出"
             results[index] = build_road_profile(task.static, body, route, initial, task.sp,
-                                               side_link_geometry=item.name == "辅路驶入、驶出")
+                                               side_link_geometry=side_road,
+                                               straight_ceiling=12.0 if side_road else 9.0,
+                                               gentle_ceiling=10.2 if side_road else 8.2)
         except ValueError as error:
             results[index] = str(error)
     return results
@@ -297,6 +314,9 @@ class L4RoadProfileDrive(TurnTask):
         self.plateau_since = None
         self.plateau_rearmed = False
         self.last_steering = 0.0
+        self.gentle_tracker = (AdaptivePurePursuit(k_v=1.05, ld_min=4.5, ld_max=11., k_steer=4.2,
+                                                  max_steer_rate=1.5)
+                               if profile.evidence.get("rear_axle_links") else None)
         self.launch_pedal = 0.
         self.launch_complete = False
 
@@ -341,7 +361,7 @@ class L4RoadProfileDrive(TurnTask):
         station = float(np.interp(st.s, profile.cumulative, profile.station))
         preview = profile.braking_preview_at(station, max(0., st.v))
         clearance = profile.guard.approach_speed_cap(st, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32)
-        speed = min(preview, clearance, self.ctrl.taper_speed(st.d_goal))
+        speed = min(preview, clearance, self.ctrl.lon.v_cruise, self.ctrl.taper_speed(st.d_goal))
         steer = self._steering(st, dt)
         self.last_steering = steer
         throttle, brake, _ = self.ctrl.lon.step(st.v, st.a, speed, dt)
@@ -368,9 +388,21 @@ class L4RoadProfileDrive(TurnTask):
         return output
 
     def _steering(self, st, dt):
-        pursuit = self.pp2.steering(self.path, self.profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
         region = next(((a, b) for a, b in self.link_steering_spans if a <= st.s <= b), None)
+        self.pp2.prev_steer = self.last_steering
+        pursuit = self.pp2.steering(self.path, self.profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
         if region is None:
+            if self.gentle_tracker is not None:
+                tracker = self.gentle_tracker
+                tracker.prev_steer = self.last_steering
+                gentle = tracker.steering(self.path, self.profile.geometry, st.s, st.v, st.yaw, dt, st.x, st.y)
+                curvature = self.profile.geometry.max_curvature_ahead(st.s, 8.)
+                blend = max(0., min(1., (.040 - curvature) / .022))
+                response = max(1.45, .60 * st.v)
+                feed = self.path.rear_axle_steering(st, response_length=response, preview=max(.25, .18 * st.v))
+                limit = 2.5 * dt
+                feed = self.last_steering + max(-limit, min(limit, feed - self.last_steering))
+                pursuit = blend * gentle + (1. - blend) * feed
             return pursuit
         begin, end = region
         if hasattr(self.path, "rear_axle_steering"):

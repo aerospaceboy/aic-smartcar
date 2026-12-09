@@ -7,20 +7,26 @@ import math
 import numpy as np
 from scipy.interpolate import BPoly
 
-from .continuous import _angle_difference, _slice
+from .continuous import _Path, _angle_difference, _slice
 from .geometry import RoutePath
 
 
 _AXLE_OFFSET_M = 1.44
 
 
-class AxleCenterPath(RoutePath):
+class AxleCenterPath(_Path):
     """Give the center trajectory a physically consistent vehicle orientation."""
 
-    def __init__(self, points, regions=None):
+    def __init__(self, points):
         super().__init__(points)
         self.stations = np.asarray(self.cum)
         xy = np.asarray(self.pts)
+        self._origins = xy[:-1]
+        self._deltas = np.diff(xy, axis=0)
+        self._segment_lengths = np.diff(self.stations)
+        squared = np.einsum("ij,ij->i", self._deltas, self._deltas)
+        self._reciprocal = np.divide(1., squared, out=np.zeros_like(squared), where=squared > 1e-12)
+        self._tangents = np.arctan2(self._deltas[:, 1], self._deltas[:, 0])
         headings = np.unwrap(np.arctan2(np.gradient(xy[:, 1]), np.gradient(xy[:, 0])))
         self.yaw = headings.copy()
         for i, step in enumerate(np.diff(self.stations), 1):
@@ -30,27 +36,30 @@ class AxleCenterPath(RoutePath):
             self.yaw[i] = previous + step * math.sin(tangent - midpoint) / _AXLE_OFFSET_M
         self.curvature = np.tan(headings - self.yaw) / _AXLE_OFFSET_M
         self.rear = xy - _AXLE_OFFSET_M * np.column_stack((np.cos(self.yaw), np.sin(self.yaw)))
-        self.footprint_yaw = self.yaw
-        if regions is not None:
-            weights = np.zeros(len(self.stations))
-            for first, last in regions:
-                start, end = self.project(*first)[0], self.project(*last)[0]
-                position = np.minimum((self.stations - start + 2.) / 2., (end + 2. - self.stations) / 2.)
-                weights = np.maximum(weights, np.clip(position, 0., 1.))
-            self.footprint_yaw = headings + weights * (self.yaw - headings)
+
+    def project(self, x, y):
+        offsets = (x, y) - self._origins
+        fractions = np.clip(np.einsum("ij,ij->i", offsets, self._deltas) * self._reciprocal, 0., 1.)
+        errors = offsets - fractions[:, None] * self._deltas
+        squared = np.einsum("ij,ij->i", errors, errors)
+        i = int(np.argmin(squared))
+        dx, dy = self._deltas[i]
+        sign = 1. if dx * offsets[i, 1] - dy * offsets[i, 0] >= 0. else -1.
+        station = self.stations[i] + fractions[i] * self._segment_lengths[i]
+        return float(station), sign * math.sqrt(squared[i]), float(self._tangents[i])
 
     def vehicle_heading_at(self, station):
-        return float(np.interp(station, self.stations, self.footprint_yaw))
+        return float(np.interp(station, self.stations, self.yaw))
 
-    def rear_axle_steering(self, st):
+    def rear_axle_steering(self, st, *, response_length=1.45, preview=.25):
         heading = float(np.interp(st.s, self.stations, self.yaw))
         reference_x, reference_y = (float(np.interp(st.s, self.stations, self.rear[:, column])) for column in (0, 1))
         dx = st.x - _AXLE_OFFSET_M * math.cos(st.yaw) - reference_x
         dy = st.y - _AXLE_OFFSET_M * math.sin(st.yaw) - reference_y
         lateral = dy * math.cos(heading) - dx * math.sin(heading)
-        error = _angle_difference(heading, st.yaw) - math.atan2(lateral, 1.35)
-        curvature = float(np.interp(st.s + .25, self.stations, self.curvature))
-        return max(-1., min(1., -(curvature + error / 1.45) / .25))
+        error = _angle_difference(heading, st.yaw) - math.atan2(lateral, response_length - .10)
+        curvature = float(np.interp(st.s + preview, self.stations, self.curvature))
+        return max(-1., min(1., -(curvature + error / response_length) / .25))
 
 
 def smooth_axle_link(static, path, guard, state, begin, end):
