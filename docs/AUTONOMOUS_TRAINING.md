@@ -10,7 +10,7 @@
 
 ## 启动与断点
 
-在 `aic2026` 环境、独立工作树 `F:/aic-autonomous` 执行。
+在 `aic2026` 环境、独立工作树 `F:/aic智能驾驶/.worktrees/experiments/aic-autonomous` 执行。
 
 ```powershell
 python -X utf8 tools/run_basic_autonomous.py --main-repo "F:/aic智能驾驶"
