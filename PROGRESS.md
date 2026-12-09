@@ -270,3 +270,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_IllegalParkingDetection　20261210_010903_506754_vla_IllegalParkingDetection
 
 训练版本 `15427d0`，本轮无可核分回执，公开 SDK 时钟最高 154.8855 秒。公开相机原图 650 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 8.618411617417001 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-010901-046685/runs/20261210_010903_506754_vla_IllegalParkingDetection/auto_score.json)
+
+## 2026-12-10　vla_ZoneComplianceCheck　20261210_011212_519964_vla_ZoneComplianceCheck
+
+训练版本 `15427d0`，本轮无可核分回执，公开 SDK 时钟最高 144.898056 秒。公开相机原图 520 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 3.4539636535820577 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-011209-927138/runs/20261210_011212_519964_vla_ZoneComplianceCheck/auto_score.json)

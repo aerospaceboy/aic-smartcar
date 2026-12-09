@@ -173,3 +173,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[20261210_010651_054375_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-010648-080946/runs/20261210_010651_054375_vla_IllegalParkingDetection/auto_score.json)　15427d0，本轮无可核分回执。监听和官方客户端子进程均有记录，75 秒内没有完成 SDK 握手，未取得首帧。此轮只记录启动超时。
 
 2026-12-10　[20261210_010903_506754_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-010901-046685/runs/20261210_010903_506754_vla_IllegalParkingDetection/auto_score.json)　15427d0，本轮无可核分回执。公开相机原图 650 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 8.618411617417001 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。
+
+2026-12-10　[20261210_011212_519964_vla_ZoneComplianceCheck](logs/vla-settlement-research/20261210-011209-927138/runs/20261210_011212_519964_vla_ZoneComplianceCheck/auto_score.json)　15427d0，本轮无可核分回执。公开相机原图 520 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 3.4539636535820577 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。
