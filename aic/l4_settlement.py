@@ -464,11 +464,13 @@ class L4Settlement:
                                             replace(task.sp, v_cruise=profile.straight_ceiling, k_steer=6.0))
         elif current.name in ROAD_TASKS:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
-            if current.name == "车辆变道":
+            if current.name in LANE_CHANGES:
                 source = guard.lane_at(guard.route_pose(route, st, 0.))
                 destination = guard.lane_at(guard.route_pose(route, st, route.length))
-                guard = MarkedLaneChangeEnvelope(task.static, guard.body, source, destination)
-                if guard.dividers is None:
+                marked = MarkedLaneChangeEnvelope(task.static, guard.body, source, destination)
+                if marked.dividers is not None:
+                    guard = marked
+                elif current.name == "车辆变道":
                     return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
                                                     "The published lane pair has no shared dashed divider", rolling)
             raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
