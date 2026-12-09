@@ -14,5 +14,7 @@
 ## 环境
 `conda activate aic2026`（Python 3.11.18，metacar 0.4.0，numpy/scipy/opencv/matplotlib/pandas/pytest）。根目录 `F:\aic智能驾驶`。
 
+从任一工作树启动时，新建的运行副本、基线和临时实验工作树分别存入主工作树的 `.worktrees/runtimes/`、`.worktrees/baselines/`、`.worktrees/experiments/`。
+
 ## 测试
 `python -m pytest tests -q`（当前 74 passed）；单场景真实仿真见 `PROJECT_HANDOFF.md` 第 8 节。

@@ -5,6 +5,11 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from .training_worktrees import training_worktree_directory
+else:
+    from training_worktrees import training_worktree_directory
+
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "21b6e54ef528964cc0b3236c046e25173e9b889e"
 TAG = "train-14-stable-110-144539"
@@ -28,7 +33,7 @@ def frozen_worktree():
     available = subprocess.run(["git", "cat-file", "-e", REVISION+"^{commit}"], cwd=ROOT, capture_output=True)
     if available.returncode:
         subprocess.run(["git", "fetch", "origin", "tag", TAG], cwd=ROOT, check=True)
-    tree = Path(tempfile.mkdtemp(prefix="aic-pass14-21b6e54-", dir=ROOT.parent))
+    tree = Path(tempfile.mkdtemp(prefix="aic-pass14-21b6e54-", dir=training_worktree_directory(listing)))
     subprocess.run(["git", "worktree", "add", "--detach", str(tree), REVISION], cwd=ROOT, check=True)
     return tree
 

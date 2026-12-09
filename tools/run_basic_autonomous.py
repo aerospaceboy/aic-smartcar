@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 from observe_training_window import supervise
+from training_worktrees import training_worktree_directory
 
 TOOLS = Path(__file__).resolve().parent
 FROZEN = {"08":"ring08-research", "14":"pass14-research", "15":"pass15-research",
@@ -41,8 +42,11 @@ def git(root, *args):
 
 
 def checkout(root, revision, *, pinned=False):
-    target = root.parent / (("aic-unified-runtime-" + revision[:12]) if pinned else ("aic-baseline-" + revision[:10]))
     listing = git(root, "worktree", "list", "--porcelain", "-z")
+    if pinned:
+        target = training_worktree_directory(listing) / f"aic-unified-runtime-{revision[:12]}"
+    else:
+        target = training_worktree_directory(listing, "baselines") / f"aic-baseline-{revision[:10]}"
     for entry in listing.split("\0\0"):
         fields = dict(line.split(" ",1) for line in entry.split("\0") if " " in line)
         if fields.get("HEAD") == revision:
