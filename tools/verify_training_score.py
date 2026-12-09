@@ -108,18 +108,23 @@ def verify(folder, ceiling, engine=None):
     if safety_stop.is_file():
         return dict(receipt, status="safety_stopped", safety_stop=read(safety_stop),
                     safety_stop_sha256=sha(safety_stop))
-    # Some L4 sessions show the actual settlement while the socket is still
-    # open. Require multiple original pre-cleanup images from the same client.
+    # Continuous courses can display their result before the SDK socket closes.
+    # Attribute these frames only to the pinned course and its original client.
     terminal_views = []
     request = folder / "terminal_recovery_request.json"
     client_file = folder.parent.parent / "client.json"
-    terminal_preview = (summary["scene"] == "lianxu4" and execution.get("stop_reason") == "terminal_ack_watchdog"
+    config_file = execution_file.with_name("config.json")
+    config = read(config_file) if config_file.is_file() else {}
+    terminal_preview = (summary["scene"] in {"lianxu", "lianxu2", "lianxu3", "lianxu4", "lianxu5"}
+                        and config.get("scene") == summary["scene"] and config.get("candidate") == receipt["revision"]
+                        and execution.get("stop_reason") == "terminal_ack_watchdog"
                         and not execution.get("escape_event") and request.is_file() and client_file.is_file()
                         and read(request).get("terminal_skip_frame_send_completed") is True)
     if terminal_preview:
         client = read(client_file).get("pid")
         terminal_views = [folder / view["file"] for view in execution.get("terminal_wait_views", [])
                           if view.get("client_pid") == client and client and view.get("after_request_s", 0.) >= 4.0
+                          and view.get("utc_epoch_s", 0.) >= request.stat().st_mtime
                           and view.get("file") in {f"terminal-wait-window-{i}.png" for i in (1, 2, 3)}]
         receipt["terminal_request_sha256"] = sha(request)
         receipt["ui_captured_before_cleanup"] = True
@@ -132,7 +137,7 @@ def verify(folder, ceiling, engine=None):
     if log.is_file():
         totals = LOG_TOTAL.findall(log.read_text(encoding="utf-8", errors="replace"))
         receipt["player_log_sha256"] = sha(log)
-        if totals:
+        if totals and not terminal_preview:
             score = float(totals[-1])
             if (0 <= score <= ceiling and summary.get("official_score") == score
                     and "Player.log" in str(summary.get("score_source"))):

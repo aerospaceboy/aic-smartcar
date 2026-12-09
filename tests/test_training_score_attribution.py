@@ -22,6 +22,36 @@ def fake_reader(image):
     return [([], "测试结束", .99), ([], "总分：110.00", .99)], None
 
 
+def test_original_terminal_images_belong_to_the_pinned_continuous_scene(tmp_path, monkeypatch):
+    folder = run(tmp_path)
+    attempt = folder.parent.parent
+    summary_path = folder / "summary.json"
+    summary = json.loads(summary_path.read_bytes())
+    summary["scene"] = "lianxu5"
+    summary_path.write_text(json.dumps(summary))
+    config = attempt / "config.json"
+    config.write_text(json.dumps({"scene": "lianxu5", "candidate": "runtime"}))
+    (attempt / "client.json").write_text(json.dumps({"pid": 123}))
+    request = folder / "terminal_recovery_request.json"
+    request.write_text(json.dumps({"terminal_skip_frame_send_completed": True}))
+    views = []
+    for index, age in enumerate((4., 10., 18.), start=1):
+        target = folder / f"terminal-wait-window-{index}.png"
+        (folder / f"original-window-{index}.png").rename(target)
+        views.append(dict(file=target.name, client_pid=123, after_request_s=age,
+                          utc_epoch_s=request.stat().st_mtime + age))
+    execution = dict(stop_reason="terminal_ack_watchdog", terminal_wait_views=views)
+    (attempt / "execution.json").write_text(json.dumps(execution))
+    monkeypatch.setattr(scoring, "version", lambda name: "test")
+    monkeypatch.setattr(scoring, "score_window", lambda path: np.zeros((40,90,3), dtype=np.uint8))
+    monkeypatch.setattr(scoring, "windows_read", lambda paths: {p.name: "测试结束 总分:110.00" for p in paths})
+    assert scoring.verify(folder, 110, fake_reader)["joint_frames"] == 3
+    (attempt / "client.json").write_text(json.dumps({"pid": 124}))
+    assert scoring.verify(folder, 110, fake_reader)["score"] is None
+    config.write_text(json.dumps({"scene": "lianxu5", "candidate": "different"}))
+    assert scoring.verify(folder, 110, fake_reader)["status"] == "not_naturally_settled"
+
+
 def test_verified_score_requires_two_independent_frames_and_normalizes_punctuation(tmp_path, monkeypatch):
     folder = run(tmp_path)
     monkeypatch.setattr(scoring,"version",lambda name:"test")
