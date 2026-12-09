@@ -182,7 +182,8 @@ if ($client.HasExited) { 'natural_or_already_closed'; exit 0 }
 
 
 def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, attempt_dir=None,
-              desktop=None, survey_seconds=None, hard_wall_s=325, terminal_ack_s=None):
+              desktop=None, survey_seconds=None, hard_wall_s=325, terminal_ack_s=None,
+              on_desktop_launch=None):
     main = args.main_repo.resolve(strict=True)
     sys.path.insert(0,str(main/"tools"))
     from unified_regression_queue import (CHILD,TrainingEscape,archive_incomplete_player_log,
@@ -297,6 +298,8 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                     marker = attempt/"client.json"
                     if attached is not None and attached.client is None and (attempt/"listening.json").is_file():
                         attached.discover()
+                        if attached.client is not None and on_desktop_launch is not None:
+                            on_desktop_launch(attempt)
                     if not esc.client_pid:
                         try:
                             esc.client_pid = json.loads(marker.read_text(encoding="utf-8"))["pid"]

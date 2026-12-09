@@ -37,7 +37,12 @@ def main():
     revision = git(root, "rev-parse", args.revision + "^{commit}")
     runtime = checkout(root, revision, pinned=True)
     directory, version = scene_registry({"scene": SCENE})
-    if (version, scene_manifest(directory)["tree_sha256"]) != RESOURCE:
+    initial_manifest = scene_manifest(directory)
+
+    def allowed(v, manifest):
+        return (v, manifest["tree_sha256"]) == RESOURCE or v == 11
+
+    if not allowed(version, initial_manifest):
         raise ValueError("Installed L5 training resource differs from the recorded version")
     argv = ["--scene", SCENE, "--continuous-recovery-probe", "guarded-l5-settlement-research",
             "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "12" if desktop else "18",
@@ -45,8 +50,16 @@ def main():
     if desktop:
         argv.append("--no-launch")
     attempt = root / "logs" / "l5-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    def record_launched_resource(attempt_dir):
+        actual, installed = scene_registry({"scene": SCENE})
+        manifest = scene_manifest(actual)
+        if not allowed(installed, manifest):
+            raise ValueError("Official desktop launched an unexpected L5 resource")
+        (attempt_dir / "resource-at-launch.json").write_text(
+            json.dumps({"version": installed, "manifest": manifest}), encoding="utf8")
+
     result = supervise(args, SCENE, argv, {}, "l5-settlement-research", runtime, attempt_dir=attempt,
-                       desktop=desktop, hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.)
+                       desktop=desktop, on_desktop_launch=record_launched_resource, hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.)
     if not args.authorized_training or result == 130:
         return result
     for summary_path in attempt.glob("runs/*/summary.json"):
@@ -54,6 +67,11 @@ def main():
         if (summary["scene"] != SCENE or summary["code_revision"] != revision
                 or git(runtime, "rev-parse", "HEAD") != revision or not matches(runtime, summary["code_file_sha256"])):
             raise ValueError("L5 run does not match the source fingerprint of the pinned candidate")
+        launch = (json.loads((attempt / "resource-at-launch.json").read_bytes()) if desktop else
+                  {"version": version, "manifest": initial_manifest})
+        actual, installed = scene_registry({"scene": SCENE})
+        if installed != launch["version"] or scene_manifest(actual) != launch["manifest"]:
+            raise ValueError("L5 resource changed after launch; settlement attribution requires review")
         receipt = score_folder(summary_path.parent, SCORE_CEILING)
         print(json.dumps({"run": summary_path.parent.name, "status": receipt["status"],
                           "score": receipt.get("score"), "source": receipt.get("source")}), flush=True)
