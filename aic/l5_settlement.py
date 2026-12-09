@@ -12,11 +12,36 @@ from .l4_axle_geometry import AxleCenterPath
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import L4Settlement, ROAD_TASKS, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
 from .parking_plan import VehicleFootprint
+
+
+class OpeningRouteEntry(ConnectedRouteEntry):
+    """Bind the first element to the published route prefix on an original course start."""
+
+    def __init__(self):
+        super().__init__()
+        self.opening = self.extended = None
+
+    def bind(self, task):
+        self.opening = task.elements[0]
+        section = super()._locate_route(task.sections, self.opening)
+        if section is not None and section[0] == 0 and 3. < section[2] <= 4. * VEH_LEN:
+            index, path, _, end = section
+            self.extended = index, path, 0., end
+
+    def _locate_route(self, sections, element):
+        if element is self.opening and self.extended is not None:
+            return self.extended
+        return super()._locate_route(sections, element)
+
+    def _distance_to_start(self, task, st, element):
+        if element is self.opening and self.extended is not None:
+            return math.dist((st.x, st.y), self.extended[1].pts[0])
+        return super()._distance_to_start(task, st, element)
 
 
 class L5Settlement(L4Settlement):
@@ -31,6 +56,7 @@ class L5Settlement(L4Settlement):
 
     def __init__(self):
         super().__init__(0)
+        self.entry = OpeningRouteEntry()
         self.evidence.update(mode=self.mode)
         self.junction = None
         self.last_junction = None
@@ -41,21 +67,24 @@ class L5Settlement(L4Settlement):
         self.park_readiness = None
 
     def prepare(self, task):
+        self.entry.bind(task)
         profiles = prepare_road_profiles(task, roads=self.profiled_roads)
         for index, element in enumerate(task.elements):
             if element.name in self.profile_drivers:
                 profiles[index] = prepare_roundabout_profile(task)
-            elif element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str):
-                # Some legal ramps admit a rear-axle reference directly, without a side-road alignment.
+            elif ((element is self.entry.opening and self.entry.extended is not None and element.name in self.profiled_roads)
+                  or (element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str))):
+                # Audit the entire opening prefix or the rear-axle reference on a legal ramp.
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
                     _, path, lo, hi = section
                     try:
+                        ramp = element.name == "辅路驶入、驶出"
                         profiles[index] = build_road_profile(
                             task.static, VehicleFootprint(VEH_LEN, VEH_W), RoutePath(_slice(path, lo, hi)),
                             VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.), task.sp,
-                            body_reference=AxleCenterPath, alignment_overlap=True, straight_ceiling=14.5,
-                            gentle_ceiling=12., limit_short_links=False)
+                            body_reference=AxleCenterPath, alignment_overlap=True, straight_ceiling=14.5 if ramp else 9.,
+                            gentle_ceiling=12. if ramp else 8.2, limit_short_links=False)
                     except ValueError as error:
                         profiles[index] = str(error)
         task.later_road_profiles = profiles

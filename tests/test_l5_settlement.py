@@ -37,3 +37,21 @@ def test_l5_terminal_parking_receives_element_clock_and_preserves_sdk_completion
     assert abs(seen[0][0] - 5.04) < 1.e-8
     assert abs(seen[0][1] - .04) < 1.e-8
     assert not out.done
+
+
+def test_l5_first_public_route_sample_precedes_the_restart_marker():
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import OpeningRouteEntry
+
+    path = RoutePath([(0., 0.), (10., 0.), (30., 0.)])
+    marker = Data(start_point=Data(x=14., y=0.), end_point=Data(x=30., y=0.))
+    section = Data(path=path)
+    task = Data(elements=[marker], sections=[section])
+    entry = OpeningRouteEntry()
+    entry.bind(task)
+    assert entry._locate_route(task.sections, marker) == (0, path, 0., 30.)
+    assert entry._distance_to_start(task, Data(x=0., y=.2), marker) == .2
+    displaced = Data(start_point=Data(x=14., y=6.), end_point=marker.end_point)
+    other = OpeningRouteEntry()
+    other.bind(Data(elements=[displaced], sections=[section]))
+    assert other.extended is None
