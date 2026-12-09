@@ -62,6 +62,17 @@ class _LaneProjection:
         best = int(np.argmin(squared))
         return math.sqrt(float(squared[best])), float(heading[best])
 
+    def matching_poses(self, poses, half_width, segments):
+        origins, deltas, reciprocal, headings = segments
+        offsets = poses[:, None, :2] - origins
+        fractions = np.clip(np.einsum("nmi,mi->nm", offsets, deltas) * reciprocal, 0., 1.)
+        error = offsets - fractions[:, :, None] * deltas
+        squared = np.einsum("nmi,nmi->nm", error, error)
+        rows = np.arange(len(poses))
+        nearest = np.argmin(squared, axis=1)
+        error_yaw = (poses[:, 2] - headings[nearest] + math.pi) % (2. * math.pi) - math.pi
+        return (np.sqrt(squared[rows, nearest]) <= half_width) & (abs(error_yaw) <= math.radians(35.))
+
 
 class ForwardEnvelope:
     def __init__(self, static, body, *, permitted_stop_roads=()):
@@ -137,6 +148,41 @@ class ForwardEnvelope:
                 return False
         return True
 
+    def _checked_footprints(self, poses, lanes, lines):
+        """Apply the scalar lane and line rules to the same prediction samples."""
+        if not poses:
+            return ()
+        if (getattr(self.lane_at, "__func__", None) is not ForwardEnvelope.lane_at
+                or getattr(self.legal_footprint, "__func__", None) is not ForwardEnvelope.legal_footprint):
+            return (self.legal_footprint(pose, lanes, lines) for pose in poses)
+        positions = np.asarray([(p.x, p.y, p.yaw) for p in poses])
+        valid = np.zeros(len(poses), dtype=bool)
+        for lane, projection, segments in lanes:
+            _, _, half_width, path, (x0, y0, x1, y1) = lane
+            selected = np.flatnonzero(~valid & (x0 - half_width <= positions[:, 0])
+                                     & (positions[:, 0] <= x1 + half_width)
+                                     & (y0 - half_width <= positions[:, 1]) & (positions[:, 1] <= y1 + half_width))
+            if len(selected) == 0:
+                continue
+            if projection is not None:
+                valid[selected] = projection.matching_poses(positions[selected], half_width, segments)
+                continue
+            for index in selected:
+                x, y, yaw = positions[index]
+                _, distance, path_yaw = path.project(x, y)
+                valid[index] = abs(distance) <= half_width and abs(_angle_difference(yaw, path_yaw)) <= math.radians(35.)
+        segments, lower, upper = lines
+        position = positions[:, None, :2]
+        radius = self._line_radius + 1e-6
+        nearby = ((lower <= position + radius) & (upper >= position - radius)).all(axis=2)
+        for index, line_index in zip(*np.nonzero(nearby & valid[:, None])):
+            if not valid[index]:
+                continue
+            ax, ay, bx, by = segments[line_index]
+            first, last = to_local(positions[index], ((ax, ay), (bx, by)))
+            valid[index] = not _segment_hits_box((*first, *last), self.line_car.length / 2, self.line_car.width / 2)
+        return valid
+
     def _rollout_line_candidates(self, st, distance):
         # The expanded rectangle stays inside a disc around its centre.
         edge = distance + self._line_radius + 1e-6
@@ -188,10 +234,10 @@ class ForwardEnvelope:
         lanes = self._rollout_lane_candidates(st, distance)
         lines = self._rollout_line_candidates(st, distance)
         count = math.ceil(distance / .18)
-        for i in range(count + 1):
-            actual = distance * i / count
-            pose = braking_pose(st, actual, curvature)
-            if not self.legal_footprint(pose, lanes, lines):
+        positions = [distance * i / count for i in range(count + 1)]
+        poses = [braking_pose(st, actual, curvature) for actual in positions]
+        for actual, legal in zip(positions, self._checked_footprints(poses, lanes, lines)):
+            if not legal:
                 return max(0., actual - distance / count)
         return distance
 
@@ -265,6 +311,8 @@ class ForwardEnvelope:
         lanes = self._rollout_lane_candidates(st, distance)
         lines = self._rollout_line_candidates(st, distance)
         samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
+        checks = []
+        rejoin_failure = None
         for i in range(samples + 1):
             t = i * horizon / samples
             braking_t = max(0.0, t - reaction_s)
@@ -273,8 +321,12 @@ class ForwardEnvelope:
             target = self.route_pose(path, st, st.s + travel)
             if controlled_curve and t > reaction_s:
                 if math.hypot(*rejoin[:2]) > .45 or abs(rejoin[2]) > math.radians(9.):
-                    return {"kind": "published_footprint_clearance", "prediction_s": round(reaction_s, 3),
-                            "rollout": "held_steering_arc", "predicted_xy": [round(after_reaction.x, 3), round(after_reaction.y, 3)]}
+                    rejoin_failure = {
+                        "kind": "published_footprint_clearance", "prediction_s": round(reaction_s, 3),
+                        "rollout": "held_steering_arc",
+                        "predicted_xy": [round(after_reaction.x, 3), round(after_reaction.y, 3)],
+                    }
+                    break
                 weight = math.exp(-max(0., travel - reaction_distance) / 4.)
                 target.x += weight * rejoin[0]
                 target.y += weight * rejoin[1]
@@ -290,27 +342,30 @@ class ForwardEnvelope:
                 poses = ((measured_kind, measured), ("reference_with_error", target))
             else:
                 poses = (("reference_with_error", target),)
-            for rollout, pose in poses:
-                if not self.legal_footprint(pose, lanes, lines):
-                    return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
-                            "rollout": rollout,
-                            "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}
-                ego = pose.x, pose.y, pose.yaw
-                for obj, body, heading, clearance_radius_sq in objects:
-                    for offset in (0.0, t) if t > 0 else (0.0,):
-                        x, y = obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset
-                        # Disjoint enclosing discs beyond the same clearance
-                        # guarantee that the exact rectangles cannot conflict.
-                        if (x - pose.x)**2 + (y - pose.y)**2 > clearance_radius_sq:
-                            continue
-                        points = body.corners(x, y, heading)
-                        clearance = self.body.aabb_overlap(to_local(ego, points))
-                        if clearance < OBSTACLE_MARGIN_M:
-                            return {"kind": "predicted_obstacle_clearance", "obstacle_id": getattr(obj, "id", None),
-                                    "obstacle_type": obj.type.name, "prediction_s": round(t, 3),
-                                    "rollout": rollout,
-                                    "clearance_m": round(clearance, 3)}
-        return None
+            checks.extend((t, rollout, pose) for rollout, pose in poses)
+        checked = self._checked_footprints([pose for _, _, pose in checks], lanes, lines)
+        for (t, rollout, pose), legal in zip(checks, checked):
+            if not legal:
+                return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),
+                        "rollout": rollout,
+                        "predicted_xy": [round(pose.x, 3), round(pose.y, 3)]}
+            ego = pose.x, pose.y, pose.yaw
+            for obj, body, heading, clearance_radius_sq in objects:
+                for offset in (0.0, t) if t > 0 else (0.0,):
+                    x, y = obj.pos_x + obj.vel_x * offset, obj.pos_y + obj.vel_y * offset
+                    # Disjoint enclosing discs beyond the same clearance
+                    # guarantee that the exact rectangles cannot conflict.
+                    if (x - pose.x)**2 + (y - pose.y)**2 > clearance_radius_sq:
+                        continue
+                    points = body.corners(x, y, heading)
+                    clearance = self.body.aabb_overlap(to_local(ego, points))
+                    if clearance < OBSTACLE_MARGIN_M:
+                        return {"kind": "predicted_obstacle_clearance", "obstacle_id": getattr(obj, "id", None),
+                                "obstacle_type": obj.type.name, "prediction_s": round(t, 3),
+                                "rollout": rollout,
+                                "clearance_m": round(clearance, 3)}
+        return rejoin_failure
+
 
 class MarkedLaneChangeEnvelope(ForwardEnvelope):
     """Treat the seam between the two authorized lanes as a dashed divider."""
