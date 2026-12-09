@@ -76,7 +76,7 @@ L4 当前最高平台机器核验 **1170.00 分**，比 530.00 分基线高 640 
 
 用户授权恢复后，`1fdc25a` 的 `162915/163338/163754` 三轮均整车入位并自然结算 210，差分超限 0、1、0 帧。未触发持续后溜停车，D 挡进车轨迹仍可观测到最多约 0.021 米短暂回退。三轮均未遇到新增制动保持的触发条件。P 挡公开回执持续 3.354–3.765 秒，独立五秒驻车证据仍待补。[逐轮原图及验收](docs/PARK24_VALIDATION.md#统一候选-1fdc25a-恢复实测)
 
-同一提交关联回归 01、02、16、21、22 分别为 110、110、210、210、210。补跑先前中断的第 25 题，`164955` 绿灯拥堵等待、出口清空且绿灯时越线，49.185 秒自然结算 210，零差分超限。统一候选首轮已核验 7 道、1270 分，其余场景及全量三轮稳定验收仍待完成。此前首轮 4070 证据对应 `15865c0`。本地分离工作区为 `F:/aic-unified-runtime-1fdc25a8a4da`。
+同一提交关联回归 01、02、16、21、22 分别为 110、110、210、210、210。补跑先前中断的第 25 题，`164955` 绿灯拥堵等待、出口清空且绿灯时越线，49.185 秒自然结算 210，零差分超限。统一候选首轮已核验 7 道、1270 分，其余场景及全量三轮稳定验收仍待完成。此前首轮 4070 证据对应 `15865c0`。本地分离工作区为 `F:/aic智能驾驶/.worktrees/runtimes/aic-unified-runtime-1fdc25a8a4da`。
 
 ## 2026-12-08　第 03 题跟车稳定复验
 
@@ -126,7 +126,7 @@ L4 当前最高平台机器核验 **1170.00 分**，比 530.00 分基线高 640 
 
 基础驾驶首轮 01–27 按题号串行启动。逐题阶段按退化、未满分和稳定性安排。历史人工与可归属日志确认基础 3990 分，连续 1580 分，总计 5570 分。实时机器核验训练分及其出处见本机 `logs/autonomous-basic/first-pass/scoreboard.csv`，精确参数和逐轮检查点分别是相邻的 `roster.json` 和 `checkpoint.json`。本轮使用多份独立最佳候选。统一基础驾驶三轮验收仍在后续阶段。
 
-长期独立分支 `codex/aic-autonomous`，启动器检查点 `419db2f`，工作树 `F:/aic-autonomous`。在 `aic2026` 中使用 `python -X utf8 tools/run_basic_autonomous.py --main-repo "F:/aic智能驾驶" --authorized-training` 可从已完成的题号接续。第 08、14、15、23、25 题优先走既有冻结入口。自动核分先用可归属 Player.log，缺日志分时至少两张结算原图需通过 RapidOCR、Windows OCR 和 SDK 自然结束事件交叉验证。机器核验回执单列。完整原图和遥测在本机原归档，远程记录参数、指纹与派生结果。[训练工具说明](https://github.com/aerospaceboy/aic-smartcar/blob/codex/aic-autonomous/docs/AUTONOMOUS_TRAINING.md)
+长期独立分支 `codex/aic-autonomous`，启动器检查点 `419db2f`，工作树 `F:/aic智能驾驶/.worktrees/experiments/aic-autonomous`。在 `aic2026` 中使用 `python -X utf8 tools/run_basic_autonomous.py --main-repo "F:/aic智能驾驶" --authorized-training` 可从已完成的题号接续。第 08、14、15、23、25 题优先走既有冻结入口。自动核分先用可归属 Player.log，缺日志分时至少两张结算原图需通过 RapidOCR、Windows OCR 和 SDK 自然结束事件交叉验证。机器核验回执单列。完整原图和遥测在本机原归档，远程记录参数、指纹与派生结果。[训练工具说明](https://github.com/aerospaceboy/aic-smartcar/blob/codex/aic-autonomous/docs/AUTONOMOUS_TRAINING.md)
 
 第 08 题 `4ed5bb4` 的 190512 及随后三轮均已人工核验 110。冻结 `train-08-stable-110-191824`，本轮 200535 再次自动核验 110，80.462 s。第 17 题 194151 距终点 6.41 m 停车的直接原因是障碍物投影截在路线末端。独立候选 `0b94a73` 按末端切向恢复相对距离，并保留近端动态障碍制动。194816 和 194910 均经双 OCR 核验 210，自然结束且原始加速度超限为零。第 07 同版在 195006、200411 核验 110。两题已纳入首轮复测，稳定性状态另行补齐。[转弯实测对照](docs/TURN_CONTINUITY_VALIDATION.md)
 

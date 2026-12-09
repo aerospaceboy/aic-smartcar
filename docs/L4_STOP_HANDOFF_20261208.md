@@ -8,8 +8,8 @@
 | --- | --- |
 | 基础驾驶 | `15865c0`，标签 `train-basic-unified-4070-r1`。同一提交 27 题首轮 4070 分。06 起步专项已结束，24 `1fdc25a` 的迟帧保持触发证据单列待补。 |
 | L4 整场受测 | `309768e61995eba689a9232a66bc397261fc8572`，轮次 `183458`，L4 资源 V12，SDK `platform_end`，538.661 秒，平台原图双 OCR 530.00。 |
-| 路口实验快照 | `F:/aic-l4-full-settlement`，`codex/l4-full-settlement`，`5efb4da`。已推送。尚未真实仿真。 |
-| 运行监督 | `F:/aic-autonomous`，`codex/aic-autonomous`，`b9c2cda`，入口 `tools/run_l4_full.py`。已推送。 |
+| 路口实验快照 | `F:/aic智能驾驶/.worktrees/experiments/aic-l4-full-settlement`，`codex/l4-full-settlement`，`5efb4da`。已推送。尚未真实仿真。 |
+| 运行监督 | `F:/aic智能驾驶/.worktrees/experiments/aic-autonomous`，`codex/aic-autonomous`，`b9c2cda`，入口 `tools/run_l4_full.py`。已推送。 |
 
 `183458` 的三张完整平台原图均显示 530.00，RapidOCR 与 Windows OCR 一致。`Player.log` 没有本轮总分行，按仓库规则将机器核验单列，历史确认总分仍为 5570。原始数据留在本机。可复核[结算原图](../logs/l4-settlement-research/20261208-183456-110539/runs/183458_lianxu4_r1/original-window-2.png)、[自动核分回执](../logs/l4-settlement-research/20261208-183456-110539/runs/183458_lianxu4_r1/auto_score.json)、[运行摘要](../logs/l4-settlement-research/20261208-183456-110539/runs/183458_lianxu4_r1/summary.json)及[逐帧遥测](../logs/l4-settlement-research/20261208-183456-110539/runs/183458_lianxu4_r1/frames.csv)。
 
@@ -37,7 +37,7 @@
 恢复授权后可用以下命令复现 `183458` 的受测参数。保持原监督器和物理 Esc。
 
 ```powershell
-& 'D:/anaconda/anaco/envs/aic2026/python.exe' 'F:/aic-autonomous/tools/run_l4_full.py' `
+& 'D:/anaconda/anaco/envs/aic2026/python.exe' 'F:/aic智能驾驶/.worktrees/experiments/aic-autonomous/tools/run_l4_full.py' `
   --main-repo 'F:/aic智能驾驶' --revision 309768e61995eba689a9232a66bc397261fc8572 `
   --early-straight --authorized-training
 ```

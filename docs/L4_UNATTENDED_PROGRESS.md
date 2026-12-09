@@ -1,6 +1,6 @@
 # L4 无人值守攻坚记录
 
-2026-12-09。最新授权恢复真实仿真。开发和受测源码分别在 `F:/aic-l4-full-settlement` 与 `F:/aic-unified-runtime-<sha12>`。训练入口在 `F:/aic-autonomous/tools/run_l4_full.py`，监督使用共享训练锁、资源 V12 指纹、物理 Esc 和温和关窗。接手检查未发现仍占用训练资源的 Gemini 进程、更新的 Gemini 分支或更新的受测轮次。已采用其公开几何分析中的轨迹延伸、短连接、停车接近和出口取证思路，并用本地报文分别验证。
+2026-12-09。最新授权恢复真实仿真。开发和受测源码分别在 `F:/aic智能驾驶/.worktrees/experiments/aic-l4-full-settlement` 与 `F:/aic智能驾驶/.worktrees/runtimes/aic-unified-runtime-<sha12>`。训练入口在 `F:/aic智能驾驶/.worktrees/experiments/aic-autonomous/tools/run_l4_full.py`，监督使用共享训练锁、资源 V12 指纹、物理 Esc 和温和关窗。接手检查未发现仍占用训练资源的 Gemini 进程、更新的 Gemini 分支或更新的受测轮次。已采用其公开几何分析中的轨迹延伸、短连接、停车接近和出口取证思路，并用本地报文分别验证。
 
 ## 当前成绩与版本
 
