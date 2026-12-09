@@ -12,11 +12,12 @@ from .l4_axle_geometry import AxleCenterPath
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import L4Settlement, ROAD_TASKS, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
 from .parking_plan import VehicleFootprint
+from .tasks import FollowTask
 
 
 class L5Settlement(L4Settlement):
@@ -172,3 +173,78 @@ class L5Settlement(L4Settlement):
             else:
                 return self._park(msg, st, "identity_unverified", "Protected crossing element identity lost", failure=True)
         return super().step(api, task, msg, st, now=now, sdk_running=sdk_running)
+
+
+class _OpeningEntry(ConnectedRouteEntry):
+    """Accept a first route sample ahead of the spawn marker on the same directed line."""
+
+    opening = None
+    section = None
+
+    def bind(self, task):
+        self.opening = task.elements[0]
+        if super()._locate_route(task.sections, self.opening) is not None or not task.sections:
+            return
+        path = task.sections[0].path
+        point, forward = path.pts[:2]
+        start, end = self.opening.start_point, self.opening.end_point
+        dx, dy = point[0] - start.x, point[1] - start.y
+        yaw = math.atan2(forward[1] - point[1], forward[0] - point[0])
+        along = dx * math.cos(yaw) + dy * math.sin(yaw)
+        hi = path.project(end.x, end.y)[0]
+        if (0. < along <= 2. * VEH_LEN and abs(dy * math.cos(yaw) - dx * math.sin(yaw)) <= .25
+                and hi > 3. and math.dist(path.point_at(hi), (end.x, end.y)) <= 2.):
+            self.section = 0, path, 0., hi
+
+    def _locate_route(self, sections, element):
+        if self.section is not None and element is self.opening:
+            return self.section
+        return super()._locate_route(sections, element)
+
+    def _distance_to_start(self, task, st, element):
+        if self.section is not None and element is self.opening:
+            return math.dist((st.x, st.y), self.section[1].pts[0])
+        return super()._distance_to_start(task, st, element)
+
+
+class LowerLevelSettlement(L5Settlement):
+    """Use measured public elements for the three original shorter continuous roads."""
+
+    mode = "guarded-continuous-settlement"
+    scenes = frozenset({"lianxu", "lianxu2", "lianxu3"})
+    passing_tasks = L5Settlement.passing_tasks | {"左侧车道超车"}
+    profiled_roads = L5Settlement.profiled_roads | {"直角转弯"}
+    road_tasks = {**L5Settlement.road_tasks, "车辆跟随": FollowTask}
+
+    def __init__(self, scene):
+        if scene not in self.scenes:
+            raise ValueError("Unsupported continuous road")
+        self.scene_key = scene
+        super().__init__()
+        self.entry = _OpeningEntry()
+        self.evidence.update(scene=scene)
+
+    def prepare(self, task):
+        self.entry.bind(task)
+        super().prepare(task)
+        state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
+        for index, element in enumerate(task.elements):
+            if element.name not in self.profiled_roads:
+                continue
+            profiles = task.later_road_profiles
+            if index in profiles and not isinstance(profiles[index], str):
+                continue
+            section = self.entry._locate_route(task.sections, element)
+            if section is None:
+                continue
+            _, path, lo, hi = section
+            try:
+                profiles[index] = build_road_profile(
+                    task.static, VehicleFootprint(VEH_LEN, VEH_W), RoutePath(_slice(path, lo, hi)), state, task.sp,
+                    body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=False)
+            except ValueError as error:
+                profiles[index] = str(error)
+        self.evidence["profile_preflight"] = [
+            {"element": index + 1, "name": task.elements[index].name,
+             **({"refusal": p} if isinstance(p, str) else {"planned_time_s": p.evidence["planned_time_s"]})}
+            for index, p in sorted(task.later_road_profiles.items())]

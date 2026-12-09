@@ -200,6 +200,12 @@ class SceneSession:
             from .l3_recovery import L3GuardedRecovery
 
             recovery = L3GuardedRecovery()
+        elif self.continuous_recovery == "guarded-continuous-settlement":
+            from .l5_settlement import LowerLevelSettlement
+
+            if self.task_key not in ("", self.scene_key):
+                raise ValueError("Guarded continuous training requires the original road")
+            recovery = junction_survey = LowerLevelSettlement(self.scene_key)
         elif self.continuous_recovery == "guarded-l5-settlement-research":
             if self.scene_key != "lianxu5" or self.task_key not in ("", "lianxu5"):
                 raise ValueError("L5 settlement training requires the original L5 continuous task")
@@ -311,7 +317,7 @@ class SceneSession:
 
             task.later_road_profiles = prepare_road_profiles(task)
             task.roundabout_profile = prepare_roundabout_profile(task)
-        if self.continuous_recovery == "guarded-l5-settlement-research":
+        if self.continuous_recovery in {"guarded-l5-settlement-research", "guarded-continuous-settlement"}:
             recovery.prepare(task)
         signal_diag = None
         if self.signal25_diagnostics:
@@ -408,7 +414,7 @@ class SceneSession:
                 else:
                     control_sent_at = time.monotonic()
                     api.set_vehicle_control(vc)
-                    if self.continuous_recovery == "guarded-l5-settlement-research":
+                    if self.continuous_recovery in {"guarded-l5-settlement-research", "guarded-continuous-settlement"}:
                         record_live_control(vc, msg.main_vehicle, st.sim_t, control_sent_at)
                 if recovery is not None:
                     recovery.record_control_sent()

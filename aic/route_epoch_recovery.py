@@ -47,8 +47,10 @@ class ParkedWindow:
 class RouteEpochRecovery(L5GuardedJunctionSurvey):
     """A single qualified skip, with optional retry for persistent old-pose evidence."""
 
+    supported_scenes = frozenset(RECOVERY_PAIRS)
+
     def __init__(self, scene, mode):
-        if scene not in RECOVERY_PAIRS or mode not in ROUTE_EPOCH_MODES:
+        if scene not in self.supported_scenes or mode not in ROUTE_EPOCH_MODES:
             raise ValueError("Unsupported stopped route recovery experiment")
         super().__init__()
         self.scene = scene
@@ -90,7 +92,7 @@ class RouteEpochRecovery(L5GuardedJunctionSurvey):
         if index is None or not 0 <= index < len(task.elements) - 1:
             return "没有可唯一核验的下一公开元素"
         current, next_element = task.elements[index:index + 2]
-        if ((current.name, next_element.name) != RECOVERY_PAIRS[self.scene]
+        if ((current.name, next_element.name) != RECOVERY_PAIRS.get(self.scene)
                 or not task.element_records[index].timeout_observed
                 or not set(range(index)).issubset(task.elements_completed)
                 or index in task.elements_completed):

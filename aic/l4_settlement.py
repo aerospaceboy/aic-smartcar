@@ -197,6 +197,8 @@ class ConnectedRouteEntry(L3GuardedRecovery):
 
 
 class _VerifiedTransition(RouteEpochRecovery):
+    supported_scenes = RouteEpochRecovery.supported_scenes | {"lianxu", "lianxu2", "lianxu3"}
+
     def __init__(self, scene_key):
         super().__init__(scene_key, ROUTE_EPOCH_MODES[1])
         self.entry = ConnectedRouteEntry()
@@ -264,6 +266,7 @@ class _FinalSkip(ContinuousTerminalSkipProbe):
 
 class L4Settlement:
     scene_key = "lianxu4"
+    passing_tasks = frozenset({"复杂路况超车"})
     road_tasks = ROAD_TASKS
     vertical_parking = frozenset()
     profile_drivers = {}
@@ -447,7 +450,7 @@ class L4Settlement:
             else:
                 controller = ParallelPastTask(route, current.end_point, park_sp, static=task.static)
             controller.active_element = current
-        elif current.name == "复杂路况超车":
+        elif current.name in self.passing_tasks:
             try:
                 controller = L4DynamicOvertake(route, current.end_point, replace(task.sp, v_cruise=PASSING_CRUISE_MPS),
                                                static=task.static)

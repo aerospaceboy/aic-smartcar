@@ -37,3 +37,22 @@ def test_l5_terminal_parking_receives_element_clock_and_preserves_sdk_completion
     assert abs(seen[0][0] - 5.04) < 1.e-8
     assert abs(seen[0][1] - .04) < 1.e-8
     assert not out.done
+
+
+def test_shorter_road_binds_only_a_collinear_upstream_spawn_for_the_first_element():
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import LowerLevelSettlement
+    from aic.l4_settlement import _SkipTransition
+
+    path = RoutePath([(0., 0.), (10., 0.), (30., 0.)])
+    element = Data(start_point=Data(x=-5.6, y=0.), end_point=Data(x=30., y=0.))
+    task = Data(elements=[element], sections=[Data(path=path)])
+    for scene in LowerLevelSettlement.scenes:
+        drive = LowerLevelSettlement(scene)
+        drive.entry.bind(task)
+        assert drive.entry._locate_route(task.sections, element) == (0, path, 0., 30.)
+        assert _SkipTransition(0, scene).scene == scene
+    element.start_point.y = 1.
+    drive = LowerLevelSettlement("lianxu")
+    drive.entry.bind(task)
+    assert drive.entry._locate_route(task.sections, element) is None

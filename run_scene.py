@@ -46,7 +46,8 @@ def main() -> int:
                     help="SDK 结束后等待自发退出的秒数")
     ap.add_argument("--continuous-recovery-probe", choices=("retry", "skip", "terminal-skip", "skip-retry-route",
                                                             "l3-guarded-recovery", "l5-junction-survey",
-                                                            "guarded-l5-settlement-research", *ROUTE_EPOCH_MODES,
+                                                            "guarded-l5-settlement-research", "guarded-continuous-settlement",
+                                                            *ROUTE_EPOCH_MODES,
                                                             *L4_FOLLOW_SURVEY_CAPS),
                     help="连续道路训练诊断，包括L2末项结算、L3安全续驶与L5路口驻车取证")
     ap.add_argument("--l4-clean-turn", action="store_true", help="L4连续转弯不跳关的专项训练实验")
@@ -74,6 +75,9 @@ def main() -> int:
         elif a.continuous_recovery_probe == "l3-guarded-recovery":
             if a.scene != "lianxu3" or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("经核验的续驶训练候选仅用于L3且只运行一轮")
+        elif a.continuous_recovery_probe == "guarded-continuous-settlement":
+            if a.scene not in {"lianxu", "lianxu2", "lianxu3"} or a.task not in ("", a.scene) or a.rounds != 1:
+                ap.error("连续道路候选仅用于 L1 至 L3 的原始任务单轮训练")
         elif a.continuous_recovery_probe in ("l5-junction-survey", "guarded-l5-settlement-research"):
             if a.scene != "lianxu5" or a.task not in ("", a.scene) or a.rounds != 1:
                 ap.error("L5训练候选仅用于原始连续道路任务且只运行一轮")
