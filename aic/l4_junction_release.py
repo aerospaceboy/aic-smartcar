@@ -150,6 +150,9 @@ class _DriveHoldSignal(SignalRelease18Task):
 
 
 class _L4ApproachSignal(SignalWait25Task):
+    a_stop = 1.35
+    minimum_following_gap_m = 7.0
+
     def _approach_leader(self, msg, st):
         road = self._roads.get(self._site[1]) if self._site else None
         widths = [lane.width for lane in road.lanes if lane.width > 0.] if road is not None else []

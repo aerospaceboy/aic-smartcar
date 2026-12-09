@@ -12,12 +12,13 @@ from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .high_speed_cruise import RegimeAdaptiveLongitudinal, RouteTwoRegimeDriver
 from .l4_junction_release import L4JunctionRelease
+from .l4_forward_envelope import REACTION_S, STOP_DECEL_MPS2
 from .l4_roundabout_handoff import L4RoundaboutDrive
 from .l4_settlement import (L4_SETTLEMENT_RESEARCH, ConnectedRouteEntry, L4Settlement, _ElementDrive,
                             retain_rolling_gear2, rolling_control, rolling_feedback)
 from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
-from .overtake_task import OvertakeTask, TERMINAL_BUFFER_M
+from .overtake_task import LANE_GAP_BUFFER_M, OvertakeTask, TERMINAL_BUFFER_M
 from .parking_maneuver import NON_SOLID, obstacle_shapes
 from .parking_marking import ParkingMarkingAudit, _Lane
 from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
@@ -592,6 +593,23 @@ class _FollowEpoch(RouteEpochRecovery):
             transition["sdk_calls"] for transition in self.settlement.evidence["transitions"])
         return output
 
+    @staticmethod
+    def _approach_braking_conflicts(traffic, lane_offset, speed, body):
+        horizon = REACTION_S + speed / STOP_DECEL_MPS2
+        conflicts = []
+        for obj in traffic:
+            lateral_end = obj.offset + obj.lateral_speed * horizon
+            overlap = body.width / 2. + obj.half_width + _CLEARANCE
+            if min(obj.offset, lateral_end) > lane_offset + overlap or max(obj.offset, lateral_end) < lane_offset - overlap:
+                continue
+            closest_t = max(0., min(horizon, REACTION_S + (speed - obj.speed) / STOP_DECEL_MPS2))
+            gap = lambda t: obj.gap + (obj.speed - speed) * t + .5 * STOP_DECEL_MPS2 * max(0., t - REACTION_S)**2
+            distances = (obj.gap, gap(closest_t), gap(horizon))
+            margin = body.length / 2. + obj.half_length + LANE_GAP_BUFFER_M
+            if min(distances) < margin and max(distances) > -margin:
+                conflicts.append((obj.id, obj.track))
+        return conflicts
+
     def _successor(self, api, task, msg, st, normal, *, now, sdk_running):
         if self.settlement is not None:
             return self._settle(api, task, msg, st, now=now, sdk_running=sdk_running)
@@ -613,14 +631,19 @@ class _FollowEpoch(RouteEpochRecovery):
             if not isinstance(junction, L4JunctionRelease) or not junction.in_release_zone(local):
                 blocker = self.junction_conflict_probe
                 traffic = blocker._traffic(msg, local.s, st.sim_t)
-                speed = max(abs(st.v), junction.signal.ctrl.lon.v_cruise)
-                clear, _, ids = blocker._lane_conflicts(
-                    traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
-                if not clear:
+                is_l4 = isinstance(junction, L4JunctionRelease)
+                if is_l4:
+                    ids = self._approach_braking_conflicts(traffic, local.e, max(0., local.v), self.body)
+                else:
+                    speed = max(abs(st.v), junction.signal.ctrl.lon.v_cruise)
+                    _, _, ids = blocker._lane_conflicts(
+                        traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
+                if ids:
                     junction.evidence.setdefault("dynamic_approach_conflict", {"pose": self._pose(st, msg), "tracks": ids})
-                    if isinstance(junction, L4JunctionRelease) and msg.main_vehicle.gear == GearMode.DRIVE:
+                    if is_l4 and msg.main_vehicle.gear == GearMode.DRIVE:
                         junction.last_state, junction.last_clock = local, float(msg.scene_status.used_time)
-                        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09, steering=msg.main_vehicle.steering),
+                        brake = .065 if abs(st.v) < .08 else .09
+                        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=brake, steering=msg.main_vehicle.steering),
                                           note="路口引道动态净空不足，保持D挡制动等待")
                     output = junction._hold_after_refusal(task, msg, st, now, "后继接近制动窗口有动态冲突")
                     self.evidence["state"] = junction.evidence["state"]

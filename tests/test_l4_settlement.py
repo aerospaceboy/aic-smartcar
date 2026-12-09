@@ -7,6 +7,7 @@ from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
+from aic.l4_follow_survey import _FollowEpoch
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
@@ -370,3 +371,16 @@ def test_l4_junction_releases_a_temporary_hold_when_its_lane_is_clear():
     assert signal.hold is None and signal.target_s > pose.s + 10. and not signal.ctrl.lon._launched
     near_neighbor.pos_y = .20
     assert signal._approach_leader(msg, pose)[2] is near_neighbor
+
+
+def test_l4_approach_brake_uses_measured_stopping_travel_for_the_queue():
+    body = VehicleFootprint(4.814, 2.18)
+    vehicle = Data(id=-344300, track=1, offset=.37, half_width=.905, half_length=2.,
+                   lateral_speed=0., speed=0., gap=47.67)
+    check = _FollowEpoch._approach_braking_conflicts
+    assert not check([vehicle], 0., 8.952, body)
+    assert not check([vehicle], 0., 0., body)
+    vehicle.gap = 18.
+    assert check([vehicle], 0., 8.952, body) == [(-344300, 1)]
+    vehicle.offset = 4.03
+    assert not check([vehicle], 0., 8.952, body)

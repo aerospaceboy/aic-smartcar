@@ -54,6 +54,7 @@ class SignalWait25Task(StopTask):
     key = "signal-wait-25"
     title = "25 绿灯禁行保守停车等待候选"
     manages_completion = True
+    minimum_following_gap_m = 0.
 
     def __init__(self, path, goal, sp, *, static, front_stop_buffer_m=FRONT_STOP_BUFFER_M):
         super().__init__(path, goal, sp)
@@ -228,7 +229,8 @@ class SignalWait25Task(StopTask):
         self.target_s = stop_s - car.length / 2 - self.front_stop_buffer_m
         if leader is not None:
             gap, _, obj = leader
-            minimum = max(self.sp.gap_min, (car.length + max(0.0, obj.length)) / 2 + self.front_stop_buffer_m)
+            minimum = max(self.minimum_following_gap_m, self.sp.gap_min,
+                          (car.length + max(0.0, obj.length)) / 2 + self.front_stop_buffer_m)
             self.target_s = min(self.target_s, st.s + gap - minimum)
         if self.hold is not None and self.target_s - st.s > 1.0:
             self.hold = None
