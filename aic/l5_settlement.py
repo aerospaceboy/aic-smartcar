@@ -292,6 +292,31 @@ class _OpeningEntry(ConnectedRouteEntry):
             return math.dist((st.x, st.y), self.section[1].pts[0])
         return super()._distance_to_start(task, st, element)
 
+    def _entry_lane(self, task, st, body):
+        lane = super()._entry_lane(task, st, body)
+        element = task.elements[self.target_index]
+        if (lane is not None or element is not self.opening or element.name != "连续转弯"
+                or abs(st.v) > .035 or task._distance(st.x,st.y,element.start_point) > .50):
+            return lane
+        guard = ForwardEnvelope(task.static,body)
+        current = guard.lane_at(st)
+        if current is None or not guard.legal_footprint(st):
+            return None
+        road = next(r for r in task.static.roads if r.id==current[0])
+        lanes = {item.id:item for item in road.lanes}
+        source = lanes[current[1]]
+        permitted = {current}
+        for side, opposite in (("left","right"),("right","left")):
+            neighbor = lanes.get(getattr(source,side+"_lane_id"))
+            if (neighbor and getattr(source,side+"_border").type.name=="DASH_LINE"
+                    and getattr(neighbor,opposite+"_lane_id")==source.id
+                    and getattr(neighbor,opposite+"_border").type.name=="DASH_LINE"):
+                permitted.add((road.id,neighbor.id))
+        corners = body.corners(st.x,st.y,st.yaw)
+        if all(guard.lane_at(replace(st,x=x,y=y)) in permitted for x,y in corners):
+            return {"road":current[0],"lane":current[1],"same_direction_dashed_spawn":True}
+        return None
+
 
 class _ReceivingLaneObservation:
     def __init__(self, traffic):
@@ -419,7 +444,7 @@ class LowerLevelSettlement(L5Settlement):
                     body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=False)
             except ValueError as error:
                 profiles[index] = str(error)
-            if self.scene_key == "lianxu" and element.name == "连续转弯" and isinstance(profiles[index], str):
+            if element.name == "连续转弯" and isinstance(profiles[index], str):
                 try:
                     profiles[index] = unsigned_profile(task.static,VehicleFootprint(VEH_LEN,VEH_W),
                                                        RoutePath(_slice(path,lo,hi)),state,task.sp)

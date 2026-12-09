@@ -40,13 +40,17 @@ class UnsignedJunctionEnvelope(LinkedRoadEnvelope):
             entry,exit_pose = poses[first-1],poses[last+1]
             yaw = math.atan2(exit_pose.y-entry.y,exit_pose.x-entry.x)
             samples = poses[first-1:last+2]
-            if any(abs(_angle_difference(p.yaw,yaw)) > math.radians(6)
-                   or abs(-(p.x-entry.x)*math.sin(yaw)+(p.y-entry.y)*math.cos(yaw)) > .45
-                   or not self._clear_lines(p,self.line_car) for p in samples):
+            width = min(widths[source],widths[target])
+            def within_corridor(pose):
+                angle = _angle_difference(pose.yaw,yaw)
+                offset = abs(-(pose.x-entry.x)*math.sin(yaw)+(pose.y-entry.y)*math.cos(yaw))
+                extent = .5*(body.width*abs(math.cos(angle)) + body.length*abs(math.sin(angle)))
+                return (abs(angle) < math.radians(9.) and offset <= .45 and offset+extent+.20 <= width
+                        and self._clear_lines(pose,self.line_car))
+            if not all(within_corridor(pose) for pose in samples):
                 continue
             lo,hi = stations[first-1],stations[last+1]
             link = RoutePath(_slice(path,lo,hi))
-            width = min(widths[source],widths[target])
             xy = np.array(link.pts)
             bounds = xy[:,0].min(),xy[:,0].max(),xy[:,1].min(),xy[:,1].max()
             self.connections.append((link,width,bounds,source,target))
