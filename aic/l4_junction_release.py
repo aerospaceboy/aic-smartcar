@@ -16,7 +16,7 @@ from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_
                                limit_cruise_overshoot, road_limit)
 from .l4_settlement import retain_rolling_gear2, rolling_feedback
 from .l5_junction_survey import L5GuardedJunctionSurvey
-from .path_tools import PathTools
+from .path_tools import AdaptivePurePursuit, PathTools
 from .signal18_release import SignalRelease18Task, StraightCrossingWitness
 from .signal25_camera import signal_mount
 from .signal25_exit import ExitTraffic
@@ -224,7 +224,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.observation_seconds = 35.0
         self.release_task = self.crossing_guard = self.approach_guard = None
         self.approach_power = None
-        self.approach_geometry = None
+        self.approach_geometry = self.approach_pp = self._envelope_cache = None
         self.rolling_cruise = None
         self.public_limit = DEFAULT_ROAD_LIMIT
         self.camera_frames = ()
@@ -281,6 +281,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 self.evidence["junction_rolling_entry"] = self._pose(st, msg)
                 self.approach_power = RouteTwoRegimeDriver()
                 self.approach_geometry = PathTools(self.signal.path, self.signal.sp.smooth_window)
+                self.approach_pp = AdaptivePurePursuit()
+                self._envelope_cache = None
                 if gear2:
                     retain_rolling_gear2(self.approach_power)
                     self.release_task.rolling_power = self.approach_power
@@ -311,6 +313,25 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                      for obj in msg.obstacles]
         return msg.model_copy(update={"obstacles": obstacles})
 
+    def _stopping_envelope_clear(self, msg, st, pose):
+        cache = getattr(self, "_envelope_cache", None)
+        sim_t = float(getattr(msg, "sim_time", st.sim_t))
+        key = (sim_t, round(pose[0], 4), round(pose[1], 4), round(st.v, 4))
+        if cache is not None and cache[0] == key:
+            return cache[1]
+        distance = abs(st.v) * .16 + st.v**2 / 4.0
+        near = [obj for obj in msg.obstacles
+                if abs(obj.pos_x - st.x) <= distance + 12.0 and abs(obj.pos_y - st.y) <= distance + 12.0]
+        if len(near) == len(msg.obstacles):
+            filtered = msg
+        elif hasattr(msg, "model_copy"):
+            filtered = msg.model_copy(update={"obstacles": near})
+        else:
+            filtered = SimpleNamespace(**{k: v for k, v in vars(msg).items() if k != "obstacles"}, obstacles=near)
+        clear = super()._stopping_envelope_clear(filtered, st, pose)
+        self._envelope_cache = (key, clear)
+        return clear
+
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         release = self.release_task
         if release is None:
@@ -320,20 +341,28 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if not self.in_release_zone(local):
             pose = (local.x, local.y, local.yaw)
             car = msg.main_vehicle
+            dt = local.sim_t - self.last_state.sim_t if self.last_state is not None else 1 / 30
             if (self.signal is not None and self.drive_ack_at is not None and not self.refusal
                     and self.last_state is not None and car.gear == GearMode.DRIVE
-                    and abs(local.e) <= .75 and local.v >= -.06
-                    and abs(_angle_difference(local.yaw, self.signal.path.project(*pose[:2])[2])) <= math.radians(12)
-                    and self.marking.stopping_envelope_safe(self.body, pose, local.v, 1.0, on_approach=True)
+                    and abs(local.e) <= .85 and local.v > .08
+                    and abs(_angle_difference(local.yaw, self.signal.path.project(*pose[:2])[2])) <= math.radians(15)
                     and not self._stopping_envelope_clear(msg, local, pose)):
                 self.last_state, self.last_clock = local, float(msg.scene_status.used_time)
-                return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09, steering=car.steering),
+                steer = (self.approach_pp.steering(self.signal.path, self.approach_geometry,
+                                                   local.s, local.v, local.yaw, max(.001, dt),
+                                                   x=local.x, y=local.y)
+                         if self.approach_pp is not None and self.approach_geometry is not None else car.steering)
+                return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09, steering=steer),
                                   note="路口引道前向制动包络等待")
-            dt = local.sim_t - self.last_state.sim_t if self.last_state is not None else 1 / 30
             if self.approach_power is not None:
                 zone_distance = max(0., release._site[0] - 18. - local.s - .4 * max(0., local.v))
                 self.base_cruise = min(self.rolling_cruise, math.sqrt(max(.5, release.limit - .2)**2 + 2.7 * zone_distance))
             output = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            if (not output.failure and self.approach_pp is not None and self.approach_geometry is not None
+                    and not self.refusal):
+                output.vc.steering = self.approach_pp.steering(
+                    self.signal.path, self.approach_geometry, local.s, local.v, local.yaw,
+                    max(.001, dt), x=local.x, y=local.y)
             car = msg.main_vehicle
             if (self.approach_power is not None and 0. < dt <= .12 and not self.refusal and not output.failure
                     and car.gear == output.vc.gear == GearMode.DRIVE and output.v_target > 0. and output.vc.brake == 0.):

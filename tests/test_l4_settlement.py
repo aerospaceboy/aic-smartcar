@@ -526,3 +526,32 @@ def test_l4_overtake_accepts_compact_group_pass_before_road_end():
     t3 = Data(id=-3, track=3, gap=297.8 - s0, offset=-3.72, speed=0., lateral_speed=0., half_length=2., half_width=.91, vehicle=True, length=4.)
     assert any(ov.search(st, s0, 0., [t2, t4, t3], t2, 8.7) for _ in range(8))
     assert ov.window_events[-1]["cause"] in {"clear_behind_group", "between_group"}
+
+
+def test_l4_junction_approach_holds_drive_brake_and_caches_far_obstacles():
+    from aic.l4_junction_release import L4JunctionRelease
+    from aic.path_tools import AdaptivePurePursuit, PathTools
+
+    junction = L4JunctionRelease()
+    path = RoutePath([(0., 0.), (300., 0.)])
+    junction.signal = Data(path=path, _site=(260., "r0"), sp=SceneParams())
+    junction.release_task = Data(_site=(260., "r0"), limit=5.3)
+    junction.drive_ack_at = 1.0
+    junction.body = VehicleFootprint(4.814, 2.18)
+    junction.approach_geometry = PathTools(path, 5)
+    junction.approach_pp = AdaptivePurePursuit()
+    junction.last_state = VehicleState(40., 0.25, 0., 0., 8.5, 0., 40., 0.25, 220., 10.0)
+    junction.last_clock = 10.0
+    junction._matches = lambda el, status: True
+    junction.marking = Data(stopping_envelope_safe=lambda *a, **kw: False)
+    far_cone = Data(pos_x=290., pos_y=-10., ori_z=0., length=.3, width=.3, type=Data(name="STATIC"))
+    msg = Data(sim_time=10.033, obstacles=[far_cone],
+               main_vehicle=Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0., length=4.814, width=2.18),
+               scene_status=Data(used_time=10.033, time_limit=200.))
+    st = VehicleState(40.3, 0.25, 0., 0., 8.7, 0., 40.3, 0.25, 219.7, 10.033)
+    out = junction.step(None, Data(elements=[Data()]), msg, st, None, now=10.033, sdk_running=True)
+    assert not out.failure and out.vc.gear == GearMode.DRIVE and out.vc.brake > 0.
+    assert out.vc.steering > 0.  # e=+0.25 on eastbound path requires right (+steer) correction
+    assert junction._envelope_cache is not None
+    # Cached result returns False without re-sweeping on identical state
+    assert junction._stopping_envelope_clear(msg, st, (st.x, st.y, st.yaw)) is False
