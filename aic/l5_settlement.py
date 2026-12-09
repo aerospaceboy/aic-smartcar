@@ -17,6 +17,22 @@ from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
 from .parking_plan import VehicleFootprint
+from .path_tools import AdaptivePurePursuit, PathTools
+
+
+class L5JunctionRelease(L4JunctionRelease):
+    def _bind(self, task, msg, st):
+        reason = super()._bind(task, msg, st)
+        if not reason and self.release_task is not None:
+            self.receiving_geometry = PathTools(self.release_task.path, task.sp.smooth_window)
+            self.receiving_pursuit = AdaptivePurePursuit(k_v=.8, ld_min=7., ld_max=15., k_steer=6., max_steer_rate=.65)
+        return reason
+
+    def _receiving_control(self, release, local, dt, target):
+        control = super()._receiving_control(release, local, dt, target)
+        control.steering = self.receiving_pursuit.steering(
+            release.path, self.receiving_geometry, local.s, local.v, local.yaw, dt, x=local.x, y=local.y)
+        return control
 
 
 class OpeningRouteEntry(ConnectedRouteEntry):
@@ -131,7 +147,7 @@ class L5Settlement(L4Settlement):
             return self._park(msg, st, "parking_armed", "Stationary parking handoff verified")
         if element.name not in self.junction_names:
             return super()._activate(task, msg, st, now, readiness, rolling=rolling)
-        controller = L4JunctionRelease()
+        controller = L5JunctionRelease()
         controller.target_index = controller.entry.target_index = self.index
         controller.target_route = controller.entry.moved_route = self.entry.moved_route
         directory, geometry, save_image = self.capture_settings

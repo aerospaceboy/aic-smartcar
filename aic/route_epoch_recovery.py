@@ -47,6 +47,8 @@ class ParkedWindow:
 class RouteEpochRecovery(L5GuardedJunctionSurvey):
     """A single qualified skip, with optional retry for persistent old-pose evidence."""
 
+    braked_spawn = None
+
     def __init__(self, scene, mode):
         if scene not in RECOVERY_PAIRS or mode not in ROUTE_EPOCH_MODES:
             raise ValueError("Unsupported stopped route recovery experiment")
@@ -188,7 +190,8 @@ class RouteEpochRecovery(L5GuardedJunctionSurvey):
     def _verified_entry(self, task, msg, st, control, now, old_prefix):
         target = task.elements[self.target_index]
         position = st.x, st.y
-        near_start = math.dist(position, (target.start_point.x, target.start_point.y)) <= 3.0
+        start_limit = self.braked_spawn.start_limit(task, msg, st, self) if self.braked_spawn is not None else 3.
+        near_start = math.dist(position, (target.start_point.x, target.start_point.y)) <= start_limit
         moved = math.dist(position, self.evidence["request_pose"]["xy_m"]) > 5.0
         self.saw_target_pose |= near_start and moved
         prefix = self._prefix(msg)
@@ -196,7 +199,7 @@ class RouteEpochRecovery(L5GuardedJunctionSurvey):
         self.entry_stop.add(now, st, bool(credible) and self._park_feedback(msg, st), float(msg.scene_status.used_time))
         if not self.entry_stop.ready(.30, 5):
             return None
-        readiness, reason = self.entry._entry_geometry(task, msg, st)
+        readiness, reason = self.entry._entry_geometry(task, msg, st, start_limit_m=start_limit)
         if readiness is None:
             self.evidence["last_entry_refusal"] = reason
             self.entry_stop.add(now, st, False)
