@@ -318,6 +318,17 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         local = self._state(st)
         self.public_limit = road_limit(msg, self.public_limit)
         if not self.in_release_zone(local):
+            pose = (local.x, local.y, local.yaw)
+            car = msg.main_vehicle
+            if (self.signal is not None and self.drive_ack_at is not None and not self.refusal
+                    and self.last_state is not None and car.gear == GearMode.DRIVE
+                    and abs(local.e) <= .75 and local.v >= -.06
+                    and abs(_angle_difference(local.yaw, self.signal.path.project(*pose[:2])[2])) <= math.radians(12)
+                    and self.marking.stopping_envelope_safe(self.body, pose, local.v, 1.0, on_approach=True)
+                    and not self._stopping_envelope_clear(msg, local, pose)):
+                self.last_state, self.last_clock = local, float(msg.scene_status.used_time)
+                return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09, steering=car.steering),
+                                  note="路口引道前向制动包络等待")
             dt = local.sim_t - self.last_state.sim_t if self.last_state is not None else 1 / 30
             if self.approach_power is not None:
                 zone_distance = max(0., release._site[0] - 18. - local.s - .4 * max(0., local.v))
