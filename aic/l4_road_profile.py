@@ -260,12 +260,12 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
     return profile
 
 
-def prepare_road_profiles(task):
+def prepare_road_profiles(task, *, roads=PROFILED_ROADS):
     body = VehicleFootprint(VEH_LEN, VEH_W)
     initial = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
     results = {}
     for index, item in enumerate(task.elements):
-        if item.name not in PROFILED_ROADS:
+        if item.name not in roads:
             continue
         section = ContinuousSkipRetryProbe._locate_route(task.sections, item)
         if section is None:

@@ -6,6 +6,7 @@ from dataclasses import replace
 from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminalSkipProbe
+from .continuous_parking import L1VerticalParkTask
 from .geometry import RoutePath
 from .high_speed_cruise import RegimeAdaptiveLongitudinal, RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
@@ -196,8 +197,8 @@ class ConnectedRouteEntry(L3GuardedRecovery):
 
 
 class _VerifiedTransition(RouteEpochRecovery):
-    def __init__(self):
-        super().__init__("lianxu4", ROUTE_EPOCH_MODES[1])
+    def __init__(self, scene_key):
+        super().__init__(scene_key, ROUTE_EPOCH_MODES[1])
         self.entry = ConnectedRouteEntry()
         self.readiness = None
         self.stationary_target = ParkedWindow()
@@ -208,8 +209,8 @@ class _VerifiedTransition(RouteEpochRecovery):
 
 
 class _SkipTransition(_VerifiedTransition):
-    def __init__(self, source_index):
-        super().__init__()
+    def __init__(self, source_index, scene_key="lianxu4"):
+        super().__init__(scene_key)
         self.source_index = source_index
 
     def _prepare(self, task, msg, st):
@@ -218,8 +219,8 @@ class _SkipTransition(_VerifiedTransition):
         return self._prepare_public_transition(task, msg, st, task.elements[self.source_index + 1])
 
 class _NaturalRetry(_VerifiedTransition):
-    def __init__(self, task, target_index, route, msg, st, now):
-        super().__init__()
+    def __init__(self, task, target_index, route, msg, st, now, scene_key="lianxu4"):
+        super().__init__(scene_key)
         self.target_index = self.entry.target_index = target_index
         self.target_route = self.entry.moved_route = route
         self.retry_at = now
@@ -262,6 +263,11 @@ class _FinalSkip(ContinuousTerminalSkipProbe):
 
 
 class L4Settlement:
+    scene_key = "lianxu4"
+    road_tasks = ROAD_TASKS
+    vertical_parking = frozenset()
+    profile_drivers = {}
+
     def __init__(self, index, reason=None, detail="", *, activate_successor=None):
         self.activate_successor = activate_successor
         self.entry = ConnectedRouteEntry()
@@ -336,7 +342,7 @@ class L4Settlement:
         if decision != "skip_current":
             return self._park(msg, st, "policy_kept_parked", detail, failure=True)
         self.sent_for.add(self.index)
-        self.pending = _FinalSkip() if final else _SkipTransition(self.index)
+        self.pending = _FinalSkip() if final else _SkipTransition(self.index, self.scene_key)
         self.evidence["transitions"].append(self.pending.evidence)
         return self._advance_pending(api, task, msg, st, now, sdk_running)
 
@@ -395,7 +401,8 @@ class L4Settlement:
 
     def _refuse_stationary_entry(self, task, msg, st, detail):
         current = task.elements[self.index]
-        reason = Refusal.PARKING_FAILED if current.name in PARKING_NAMES else Refusal.ROUTE_UNVERIFIED
+        reason = (Refusal.PARKING_FAILED if current.name in PARKING_NAMES or current.name in self.vertical_parking
+                  else Refusal.ROUTE_UNVERIFIED)
         self.evidence.setdefault("stationary_refusals", []).append({
             "element": self.index + 1, "detail": detail, "sdk_pose": self.entry._pose(st, msg),
             "trajectory_prefix": RouteEpochRecovery._prefix(msg),
@@ -419,7 +426,11 @@ class L4Settlement:
         route = RoutePath(_slice(path, drive_start, hi))
         sp = replace(task.sp, v_cruise=min(MAX_CRUISE_MPS, task.sp.v_cruise))
         lane_change = None
-        if current.name in PARKING_NAMES:
+        if current.name in self.vertical_parking:
+            guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
+            controller = L1VerticalParkTask(route, current.end_point, replace(sp, v_cruise=1.8),
+                                            static=task.static, active_element=current, slow_approach=True)
+        elif current.name in PARKING_NAMES:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
             park_sp = replace(sp, v_cruise=min(2.5, sp.v_cruise))
             if (position[0] < lo - .75 or abs(position[1]) > .75 or lane.get("verified_same_direction_dash")
@@ -460,9 +471,10 @@ class L4Settlement:
                 return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
                                                 "Measured dimensions differ from the checked profile", rolling)
             self.evidence.setdefault("road_profiles", {})[self.index + 1] = profile.evidence
-            controller = L4RoadProfileDrive(profile, current.end_point,
-                                            replace(task.sp, v_cruise=profile.straight_ceiling, k_steer=6.0))
-        elif current.name in ROAD_TASKS:
+            driver = self.profile_drivers.get(current.name, L4RoadProfileDrive)
+            controller = driver(profile, current.end_point,
+                                replace(task.sp, v_cruise=profile.straight_ceiling, k_steer=6.0))
+        elif current.name in self.road_tasks:
             guard = ForwardEnvelope(task.static, VehicleFootprint(msg.main_vehicle.length, msg.main_vehicle.width))
             if current.name in LANE_CHANGES:
                 source = guard.lane_at(guard.route_pose(route, st, 0.))
@@ -500,7 +512,7 @@ class L4Settlement:
                                                     "The public checkpoints do not verify a lane change", rolling)
                 if current.name == "车辆变道":
                     lane_change = _LaneChangeTraffic(task.static, guard, start, end, end_lane, sp)
-            driving = _ContinuousLaneChangeDrive if current.name in LANE_CHANGES else ROAD_TASKS[current.name]
+            driving = _ContinuousLaneChangeDrive if current.name in LANE_CHANGES else self.road_tasks[current.name]
             controller = driving(route, current.end_point, sp)
         else:
             return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
@@ -528,7 +540,7 @@ class L4Settlement:
         self.natural_since = self.natural_source_pose = None
         self.natural_source_gear2 = False
         self.final_hold_since = None
-        if current.name in PARKING_NAMES:
+        if current.name in PARKING_NAMES or current.name in self.vertical_parking:
             task.parking_tasks[self.index] = controller
         if rolling:
             self.evidence["state"] = "rolling_entry_verified"
@@ -589,7 +601,7 @@ class L4Settlement:
             wrong_route = projected is not None and math.dist(position, path.point_at(projected[0])) > 5.0
             far_from_spawn = task._distance(st.x, st.y, target.start_point) > 5.0
             if stayed_at_source and wrong_route and far_from_spawn and float(msg.scene_status.time_limit) > raw + 4:
-                self.pending = _NaturalRetry(task, self.index, route, msg, st, now)
+                self.pending = _NaturalRetry(task, self.index, route, msg, st, now, self.scene_key)
                 self.evidence["transitions"].append(self.pending.evidence)
                 api.retry_level()
                 return self._park(msg, st, "waiting_for_retry_evidence", "Observed persistent old pose after natural advance")
@@ -801,7 +813,7 @@ class _ElementDrive:
         if self.tracking_stop is not None or (st.v > self.posted_speed + MEASURED_SPEED_MARGIN):
             detail = f"Measured speed {st.v:.3f} m/s exceeded the published {self.posted_speed:.3f} m/s limit"
             return self._tracking_recovery(msg, local, previous_position, detail)
-        if isinstance(self.controller, ParallelPastTask):
+        if isinstance(self.controller, (ParallelPastTask, L1VerticalParkTask)):
             self.started = True
             entry = isinstance(self.controller, L4ParallelHandoff) and self.controller.entry_active
             if math.isfinite(msg.scene_status.time_limit) and raw >= msg.scene_status.time_limit - 7.0:

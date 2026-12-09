@@ -1,0 +1,39 @@
+from types import SimpleNamespace as Data
+
+from metacar import GearMode
+from aic.controller import VehicleState
+from aic.l4_roundabout_handoff import L4RoundaboutDrive
+from aic.l4_settlement import L4Settlement, _SkipTransition
+from aic.l5_settlement import L5Settlement
+from aic.tasks import TaskOutput
+
+
+def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
+    candidate = L5Settlement()
+    assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
+    assert "环形转弯" in candidate.profiled_roads
+    assert "绿灯禁行" in candidate.junction_names
+    assert candidate.road_tasks["上下坡驻车"] is L4Settlement.road_tasks["车辆紧急停止"]
+    assert _SkipTransition(8, candidate.scene_key).scene == "lianxu5"
+    assert _SkipTransition(8).scene == "lianxu4"
+
+
+def test_l5_terminal_parking_receives_element_clock_and_preserves_sdk_completion():
+    candidate = L5Settlement()
+    seen = []
+    def park_step(msg, state, dt):
+        seen.append((state.sim_t, dt))
+        return TaskOutput(Data(gear=GearMode.PARKING), done=True)
+    candidate.parker = Data(step=park_step, state="hold", acceptance={"complete": True})
+    candidate.park_times = 800., 805.
+    goal = Data(x=1., y=0.)
+    element = Data(name="垂直车道泊车", end_point=goal)
+    task = Data(observed_index=0, elements=[element], static=object())
+    api = Data(get_scene_static_data=lambda: task.static)
+    status = Data(used_time=5.04, time_limit=200., end_point=goal, sub_scene_name=element.name)
+    msg = Data(scene_status=status)
+    state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 805.04)
+    out = candidate.step(api, task, msg, state, None, now=600., sdk_running=True)
+    assert abs(seen[0][0] - 5.04) < 1.e-8
+    assert abs(seen[0][1] - .04) < 1.e-8
+    assert not out.done
