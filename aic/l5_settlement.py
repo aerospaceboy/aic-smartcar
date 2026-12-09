@@ -16,7 +16,7 @@ from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
-from .park23_trial import SweptParking23
+from .continuous_park23 import ContinuousSweptParking
 from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
@@ -159,7 +159,7 @@ class L5Settlement(L4Settlement):
             if rolling:
                 return None
             directory, geometry, _ = self.capture_settings
-            self.parker = SweptParking23(geometry, element.end_point, directory)
+            self.parker = ContinuousSweptParking(geometry, element.end_point, directory)
             self.park_readiness = readiness
             self.park_times = st.sim_t, st.sim_t
             self.entry._rebase(task, st, readiness[0])
@@ -250,6 +250,19 @@ class _OpeningEntry(ConnectedRouteEntry):
     section = None
 
     def bind(self, task):
+        self.straight_prefixes = {}
+        for previous, current in zip(task.elements, task.elements[1:]):
+            if (current.name != "车辆直行" or previous.end_point is None or current.start_point is None
+                    or current.end_point is None or math.hypot(previous.end_point.x - current.start_point.x,
+                                                               previous.end_point.y - current.start_point.y) > 3.):
+                continue
+            section = super()._locate_route(task.sections, current)
+            if section is None:
+                continue
+            index, path, lo, hi = section
+            before = path.project(previous.end_point.x, previous.end_point.y)[0]
+            if 0. <= lo - before <= 3. and math.dist(path.point_at(before), (previous.end_point.x, previous.end_point.y)) <= .45:
+                self.straight_prefixes[id(current)] = index, path, max(0., before - VEH_LEN / 2), hi
         self.opening = task.elements[0]
         if super()._locate_route(task.sections, self.opening) is not None or not task.sections:
             return
@@ -267,6 +280,8 @@ class _OpeningEntry(ConnectedRouteEntry):
     def _locate_route(self, sections, element):
         if self.section is not None and element is self.opening:
             return self.section
+        if id(element) in getattr(self, "straight_prefixes", {}):
+            return self.straight_prefixes[id(element)]
         return super()._locate_route(sections, element)
 
     def _distance_to_start(self, task, st, element):
@@ -292,6 +307,23 @@ class LowerLevelSettlement(L5Settlement):
         self.entry = _OpeningEntry()
         self.evidence.update(scene=scene)
 
+    def _natural_entry(self, api, task, msg, st, now):
+        current = task.elements[self.index]
+        if (self.index > 0 and self.index - 1 in task.elements_completed and self.natural_since is not None
+                and self.natural_source_pose is not None and self.entry.moved_route is not None
+                and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)):
+            source = task.elements[self.index - 1].end_point
+            car = msg.main_vehicle
+            gap = task._distance(st.x, st.y, current.start_point)
+            if (3. < gap <= 2. * car.length and task._distance(*self.natural_source_pose, source) <= _GOAL_TOL
+                    and task._distance(source.x, source.y, current.start_point) <= 3.
+                    and math.dist(self.natural_source_pose, (st.x, st.y)) <= 2. * car.length):
+                ready, _ = self.entry._entry_geometry(task, msg, st, start_limit_m=2. * car.length)
+                if ready is not None:
+                    self.evidence["stopped_receiving_lane"] = {"distance_to_start_m": gap, "lane": ready[1]}
+                    return self._activate(task, msg, st, now, ready)
+        return super()._natural_entry(api, task, msg, st, now)
+
     def prepare(self, task):
         self.entry.bind(task)
         super().prepare(task)
@@ -300,7 +332,8 @@ class LowerLevelSettlement(L5Settlement):
             if element.name not in self.profiled_roads:
                 continue
             profiles = task.later_road_profiles
-            if index in profiles and not isinstance(profiles[index], str):
+            if (index in profiles and not isinstance(profiles[index], str)
+                    and id(element) not in self.entry.straight_prefixes):
                 continue
             section = self.entry._locate_route(task.sections, element)
             if section is None:
