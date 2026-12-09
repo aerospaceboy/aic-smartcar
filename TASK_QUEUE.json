@@ -14,9 +14,9 @@
     "previous_machine_best_tags": ["train-l4-1160-054154", "train-l4-1160-044120"],
     "verified_machine_baseline": {"run": "183458_lianxu4_r1", "score": 530.0, "tag": "train-l4-baseline-530-183458"},
     "single_original_observation": {"run": "003552_lianxu4_r1", "score": 540.0},
-    "candidate": "311b71a",
-    "last_completed_run": "120618_lianxu4_r1",
-    "active_attempt": "logs/l4-settlement-research/20261209-122524-938605",
+    "candidate": "4e5d4cb",
+    "last_completed_run": "122527_lianxu4_r1",
+    "active_attempt": "logs/l4-settlement-research/20261209-123551-049856",
     "preflight_budget_s": {"2": 179.628, "3": 117.515, "9": 155.840},
     "focus": "用全程后轴路径和辅路时间预算实测第6项以外11项自然通过，随后单独解决第6项并在最高候选上复验",
     "handoff": "docs/L4_UNATTENDED_PROGRESS.md"
