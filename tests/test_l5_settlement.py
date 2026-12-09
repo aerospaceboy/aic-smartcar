@@ -55,3 +55,32 @@ def test_l5_first_public_route_sample_precedes_the_restart_marker():
     other = OpeningRouteEntry()
     other.bind(Data(elements=[displaced], sections=[section]))
     assert other.extended is None
+
+
+def test_slope_endpoint_brakes_through_zero_but_fails_on_actual_drift(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _SlopeReceiveDrive
+
+    origin = VehicleState(1., 0., 0., 0., .134, -4.7, 1., 0., .06, 1.)
+    guard = Data(legal_footprint=lambda st: True, can_stop=lambda *args: True)
+    fallback = Data(hold=object(), target_s=1.06, handover_d=.30)
+    controller = Data(path=RoutePath([(0., 0.), (3., 0.)]), fallback=fallback)
+    drive = _SlopeReceiveDrive(controller, guard, 1., 1., 1.)
+    drive.last_motion = origin
+    feedback = Data(gear=GearMode.DRIVE, throttle=0., brake=.08)
+    msg = Data(main_vehicle=feedback)
+    def base_step(self, msg, st, now):
+        self.last_motion = st
+        failure = "Unexpected reverse motion" if st.v < -.06 else None
+        return TaskOutput(VehicleControl(gear=msg.main_vehicle.gear, brake=.13), failure=failure), None
+    monkeypatch.setattr(_ElementDrive, "step", base_step)
+    measured = replace(origin, x=.999, sim_t=1.034, v=-.079)
+    out, _ = drive.step(msg, measured, 1.034)
+    assert not out.failure and out.vc.gear == GearMode.DRIVE and out.vc.brake == .13
+    out, _ = drive.step(msg, replace(measured, x=.998, sim_t=1.067, v=-.015), 1.067)
+    assert not out.failure and out.vc.gear == GearMode.PARKING
+    out, _ = drive.step(msg, replace(measured, x=.982, sim_t=1.1, v=-.035), 1.1)
+    assert out.failure and out.vc.brake == .13

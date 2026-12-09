@@ -3,7 +3,7 @@
 import math
 from dataclasses import replace
 
-from metacar import GearMode
+from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
@@ -21,12 +21,44 @@ from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import RouteEpochRecovery
+from .tasks import TaskOutput
 
 
 class _SlopeReceiveDrive(_ElementDrive):
-    """Brake through one delayed public pose and require the next timestamp to account for it."""
+    """Check delayed slope poses and keep the endpoint brake applied through the zero crossing."""
 
     preceding_receive_gap = 0.
+    brake_origin = None
+
+    def step(self, msg, st, now):
+        previous = self.last_motion
+        out, refusal = super().step(msg, st, now)
+        reverse = out.failure == "Unexpected reverse motion"
+        if refusal or (out.failure and not reverse) or (not reverse and self.brake_origin is None):
+            return out, refusal
+        stop = self.controller.fallback
+        car = msg.main_vehicle
+        if self.brake_origin is None:
+            if (stop is None or stop.hold is None or previous is None or not 0. <= previous.v <= .25
+                    or car.gear != GearMode.DRIVE or car.brake < .06):
+                return out, refusal
+            self.brake_origin = previous
+        origin = self.brake_origin
+        station = self.controller.path.project(st.x, st.y)[0]
+        state = replace(st, s=station)
+        drift = math.dist((origin.x, origin.y), (st.x, st.y))
+        safe = (0. < st.sim_t - origin.sim_t <= .45 and drift <= .012 and abs(st.v) <= .10
+                and abs(station - stop.target_s) <= stop.handover_d
+                and car.gear in (GearMode.DRIVE, GearMode.PARKING) and car.throttle <= .002 and car.brake >= .04
+                and self.guard.legal_footprint(state) and self.guard.can_stop(msg, state, self.controller.path, 0.))
+        if not safe:
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Slope stop moved or lost its hold"), None
+        if car.gear == GearMode.PARKING and abs(st.v) < .025:
+            self.brake_origin = None
+            return out, refusal
+        if abs(st.v) < .06:
+            return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Verify slope parking lock"), None
+        return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="Hold service brake at slope endpoint"), None
 
     def _remember_motion(self, st, raw, now):
         if self.last_motion is not None:
