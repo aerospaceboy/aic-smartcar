@@ -152,3 +152,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-09　[234827_lianxu5_r1](logs/l5-settlement-research/20261209-234824-989603/runs/234827_lianxu5_r1/auto_score.json)　411af70，本轮无可核分回执。第 8 项重开交接已通过，实际到达末项，整场硬线重叠 0 帧；第 13 项到点后在旧终点附近依法停车，距末项起点 5.34 m，停车控制尚未接管。无整场结束回执。
 
 2026-12-10　[000125_lianxu5_r1](logs/l5-settlement-research/20261210-000123-094852/runs/000125_lianxu5_r1/auto_score.json)　4be0fb2，本轮无可核分回执。自然到点证据 1/14，硬线重叠 0 帧。安全跳关元素 1, 3, 4, 5, 6。控制器结束状态 safety_stop。
+
+2026-12-10　[000711_lianxu_r1](logs/l1-settlement-research/20261210-000709-148467/runs/000711_lianxu_r1/auto_score.json)　546ebc7，本轮无可核分回执。自然到点证据 2/5，硬线重叠 0 帧。安全跳关元素 3, 4, 5。控制器结束状态 terminal_platform_end_observed。
