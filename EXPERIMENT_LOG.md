@@ -210,3 +210,11 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[20261210_024419_524474_vla_IllegalParkingDetection_02](logs/vla-settlement-research/20261210-024416-854819/runs/20261210_024419_524474_vla_IllegalParkingDetection_02/auto_score.json)　3758e3d，本轮无可核分回执。公开相机原图 550 张，SDK 写入扩展 0 帧。导航状态 stop，原因 reverse_staging_corridor_blocked，已沿已查路线前进 0.0 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。
 
 2026-12-10　[024708_lianxu_r1](logs/l1-settlement-research/20261210-024706-240931/runs/024708_lianxu_r1/auto_score.json)　47f19a5，420.00 分。实测自然到点记录 4/5，整车硬线重叠 0 帧，安全跳关 5，末状态 terminal_platform_end_observed。
+
+000711_lianxu_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 210.00 分。 [原始回执](logs/l1-settlement-research/20261210-000709-148467/runs/000711_lianxu_r1/auto_score.json)
+
+015837_lianxu2_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 210.00 分。 [原始回执](logs/l2-settlement-research/20261210-015834-914195/runs/015837_lianxu2_r1/auto_score.json)
+
+003218_lianxu5_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 410.00 分。 [原始回执](logs/l5-settlement-research/20261210-003216-187844/runs/003218_lianxu5_r1/auto_score.json)
+
+011811_lianxu5_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 410.00 分。 [原始回执](logs/l5-settlement-research/20261210-011808-826609/runs/011811_lianxu5_r1/auto_score.json)

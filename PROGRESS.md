@@ -350,3 +350,11 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu　024708_lianxu_r1
 
 训练版本 `47f19a5`，420.00 分，实跑记录 255.974 秒。实测自然到点记录 4/5，整车硬线重叠 0 帧，安全跳关 5，末状态 terminal_platform_end_observed。 [原始回执](logs/l1-settlement-research/20261210-024706-240931/runs/024708_lianxu_r1/auto_score.json)
+
+000711_lianxu_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 210.00 分。 [原始回执](logs/l1-settlement-research/20261210-000709-148467/runs/000711_lianxu_r1/auto_score.json)
+
+015837_lianxu2_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 210.00 分。 [原始回执](logs/l2-settlement-research/20261210-015834-914195/runs/015837_lianxu2_r1/auto_score.json)
+
+003218_lianxu5_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 410.00 分。 [原始回执](logs/l5-settlement-research/20261210-003216-187844/runs/003218_lianxu5_r1/auto_score.json)
+
+011811_lianxu5_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 410.00 分。 [原始回执](logs/l5-settlement-research/20261210-011808-826609/runs/011811_lianxu5_r1/auto_score.json)
