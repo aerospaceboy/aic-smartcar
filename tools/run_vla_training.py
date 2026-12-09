@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,49 @@ RESOURCES = {
     "vla_ZoneComplianceCheck_02": (3, "84f0fb0647a61736b7de91a05cf0608ddeee9e1b17e69e4ee9809332663b0fb4", 1000),
     "vla_ZoneComplianceCheck_03": (2, "1d839f2bbe255c9ce9035f43f78edac4cb7626b5b59a8c6f2fcb175f380a109e", 1000),
 }
+
+# Exact whole-package fingerprints observed after the first official launch.
+FIRST_LAUNCH = {
+    "vla_TextNavParking_03": "3601d5e8f462c7d900f584f876ad13e72ace63605df79c1a15f790eea860cb3c",
+    "vla_IllegalParkingDetection_02": "5c8d5a1e153becefe4f72fa4b89c2694cec58ed62d9567d02b17a45584d62e8b",
+    "vla_ZoneComplianceCheck_02": "a0e2b48f35736a02ae46832a79124ef7eb39e3ade1c2952ea1d391f58556d222",
+}
+MAP_FILES = {f"SmartCar_Data/StreamingAssets/mapfile/{name}" for name in ("mapd", "route", "tpoint")}
+
+
+def package_identity(folder):
+    tree, immutable, files = hashlib.sha256(), hashlib.sha256(), {}
+    for path in sorted(folder.rglob("*"), key=lambda p: p.as_posix()):
+        if not path.is_file():
+            continue
+        key = path.relative_to(folder).as_posix()
+        before = path.stat()
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        after = path.stat()
+        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            raise ValueError(f"Resource changed during hashing: {key}")
+        files[key] = [before.st_size, digest]
+        line = f"{key}\0{before.st_size}\0{digest}\n".encode()
+        tree.update(line)
+        if key not in MAP_FILES:
+            immutable.update(line)
+    return {"tree_sha256": tree.hexdigest(), "immutable_sha256": immutable.hexdigest(), "files": files}
+
+
+def known_install(archive, scene, version, current):
+    anchors = {RESOURCES[scene][1], FIRST_LAUNCH.get(scene)}
+    if current["tree_sha256"] in anchors:
+        return True
+    # Each accepted receipt carries the unchanged immutable digest from a launch
+    # that started at a registered full installation. Never learn from a failed run.
+    for proof in archive.glob("*/resource-identity.json"):
+        prior = json.loads(proof.read_bytes())
+        if (prior["scene"] == scene and prior["version"] == version and prior["accepted"]
+                and prior["after"]["tree_sha256"] == current["tree_sha256"]
+                and prior["before"]["immutable_sha256"] == current["immutable_sha256"]):
+            return True
+    return False
 
 
 def main():
@@ -46,31 +90,41 @@ def main():
     desktop = (args.launcher_pid, args.launcher_exe) if args.launcher_pid is not None else None
     root = args.main_repo.resolve(strict=True)
     sys.path.insert(0, str(root / "tools"))
-    from unified_regression_queue import scene_manifest, scene_registry
+    from unified_regression_queue import scene_registry
     revision = git(root, "rev-parse", "--verify", args.revision + "^{commit}")
     runtime = checkout(root, revision, pinned=True, fresh=args.authorized_training)
     target, version = scene_registry({"scene": args.scene})
-    fingerprint = scene_manifest(target)
-    expected_v, expected_hash, ceiling = RESOURCES[args.scene]
-    if (version, fingerprint["tree_sha256"]) != (expected_v, expected_hash):
+    archive = root / "logs" / "vla-settlement-research"
+    fingerprint = package_identity(target)
+    expected_v, _, ceiling = RESOURCES[args.scene]
+    if version != expected_v or not known_install(archive, args.scene, version, fingerprint):
         raise ValueError("VLA package differs from the registered training resource")
     ocr = Path(os.environ["LOCALAPPDATA"]) / "AIC2026/vla-ocr/Scripts/python.exe"
     argv = ["--scene", args.scene, "--secs", str(args.seconds), "--max-images", "95",
             "--ocr-python", str(ocr.resolve(strict=True)), "--settlement-wait", "12", *args.candidate_args]
     if desktop:
         argv.append("--no-launch")
-    attempt = root / "logs" / "vla-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    attempt = archive / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     result = supervise(args, args.scene, argv, {}, "vla-settlement-research", runtime,
                        attempt_dir=attempt, desktop=desktop, vla=True, hard_wall_s=args.seconds + 130)
     if not args.authorized_training or result == 130:
         return result
+    after = package_identity(target)
+    differences = sorted(key for key in fingerprint["files"].keys() | after["files"].keys()
+                         if fingerprint["files"].get(key) != after["files"].get(key))
+    accepted = (fingerprint["files"].keys() == after["files"].keys()
+                and fingerprint["immutable_sha256"] == after["immutable_sha256"]
+                and set(differences) <= MAP_FILES)
+    evidence = {"scene": args.scene, "version": version, "revision": revision, "accepted": accepted,
+                "changed_paths": differences, "before": fingerprint, "after": after}
+    (attempt / "resource-identity.json").write_text(json.dumps(evidence, indent=2), encoding="utf8")
+    if not accepted:
+        raise ValueError("Installed VLA resource differs outside its generated map metadata")
     for report in attempt.glob("runs/*/summary.json"):
         summary = json.loads(report.read_bytes())
         if (summary["scene"] != args.scene or summary.get("code_revision") != revision
                 or git(runtime, "rev-parse", "HEAD") != revision or not matches(runtime, summary.get("code_file_sha256"))):
             raise ValueError("VLA run does not match its pinned source")
-        if scene_manifest(target) != fingerprint:
-            raise ValueError("VLA resource changed during the run")
         receipt = score_folder(report.parent, ceiling)
         print(json.dumps({"run": report.parent.name, "source": receipt.get("source"), "score": receipt.get("score"),
                           "status": receipt["status"], "sdk_event": summary.get("sdk_end"),
