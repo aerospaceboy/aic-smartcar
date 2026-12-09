@@ -17,7 +17,7 @@ from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_
 from .l4_settlement import retain_rolling_gear2, rolling_feedback
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .path_tools import PathTools
-from .signal18_release import SignalRelease18Task
+from .signal18_release import SignalRelease18Task, StraightCrossingWitness
 from .signal25_camera import signal_mount
 from .signal25_exit import ExitTraffic
 from .signal_wait_25 import SignalWait25Task
@@ -127,8 +127,42 @@ class _ContinuousExitTraffic(ExitTraffic):
         return None
 
 
+class _L4StoppedCameraWitness(StraightCrossingWitness):
+    """Keep optical history through zero-speed reporting jitter while the chassis is held."""
+
+    def __init__(self):
+        super().__init__()
+        self.hold_anchor = self.hold_last = None
+        self.stopped_under_brake = False
+
+    def observe(self, msg, st, frames, light, mast, mouth, end, left, half_width):
+        car = msg.main_vehicle
+        t = st.sim_t
+        held = (car.gear in (GearMode.DRIVE, GearMode.PARKING) and car.throttle <= .002
+                and car.brake >= .04 and abs(st.v) <= .060
+                and all(math.isfinite(value) for value in (t, st.x, st.y, st.yaw)))
+        if not held:
+            self.hold_anchor = self.hold_last = None
+            self.stopped_under_brake = False
+        else:
+            p = st.x, st.y
+            anchor = self.hold_anchor
+            if (anchor is None or not 0. < t - self.hold_last <= .12
+                    or math.dist(p, anchor[1]) > .022 or abs(_angle_difference(st.yaw, anchor[2])) > .002):
+                self.hold_anchor = t, p, st.yaw
+                self.stopped_under_brake = False
+            elif t - anchor[0] >= .45:
+                self.stopped_under_brake = True
+            self.hold_last = t
+        # Only the image registration gate needs a stationary witness. The
+        # caller still uses the measured speed for clearance, braking and crossing.
+        sample = replace(st, v=0.) if self.stopped_under_brake else st
+        return super().observe(msg, sample, frames, light, mast, mouth, end, left, half_width)
+
+
 class _DriveHoldSignal(SignalRelease18Task):
     rolling_power = None
+    witness_type = _L4StoppedCameraWitness
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -358,9 +392,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             self.evidence["stopping_guard"] = conflict
             release.cross_permitted = False
             output = TaskOutput(VehicleControl(gear=car.gear, brake=.13), note="L4 路口整车制动保护")
-        drive_hold = (car.gear == output.vc.gear == GearMode.DRIVE and abs(st.v) < .04 and abs(st.a) <= .2
-                      and car.throttle <= .002 and car.brake >= .04 and output.v_target == 0.
-                      and output.vc.brake >= .04)
+        drive_hold = (car.gear == output.vc.gear == GearMode.DRIVE and release.optics.stopped_under_brake
+                      and output.v_target == 0. and output.vc.brake >= .04)
         if drive_hold or self.entry._stopped(msg, st) and output.vc.gear == GearMode.PARKING:
             if self.stationary_sdk_since is None:
                 self.stationary_sdk_since = local.sim_t

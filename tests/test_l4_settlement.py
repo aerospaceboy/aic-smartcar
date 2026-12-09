@@ -9,13 +9,14 @@ from aic.geometry import RoutePath
 from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
 from aic.l4_follow_survey import _FollowEpoch
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
-from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal
+from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal, _L4StoppedCameraWitness
 from aic.l4_handoff_speed import limit_cruise_overshoot
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
 from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
 from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
+from aic.signal18_release import StraightCrossingWitness
 from aic.parking_parallel import ParallelPastTask
 from aic.parking_plan import VehicleFootprint
 from aic.tasks import TaskOutput, TurnTask
@@ -431,3 +432,19 @@ def test_two_frame_sdk_delay_resumes_after_cumulative_travel_matches():
     assert drive.position_timing is None
     assert drive.pose_timing_evidence[0]["recovered_t"] == 1.132
     assert not output.failure and refusal is None
+
+def test_l4_camera_uses_held_position_to_tolerate_zero_speed_jitter(monkeypatch):
+    observed = []
+    monkeypatch.setattr(StraightCrossingWitness, "observe", lambda self, msg, st, *args: observed.append(st.v))
+    witness = _L4StoppedCameraWitness()
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.065)
+    msg = Data(main_vehicle=car)
+    for i in range(20):
+        st = VehicleState(30. + i * .0001, 0., 0., 0., (-1)**i * .044, 2., 30., 0., 60., i / 30.)
+        witness.observe(msg, st, (), None, None, (), (), (), 0.)
+    assert witness.stopped_under_brake and observed[-1] == 0.
+    assert st.v == -.044
+    st.x += .040
+    st.sim_t += 1. / 30
+    witness.observe(msg, st, (), None, None, (), (), (), 0.)
+    assert not witness.stopped_under_brake and observed[-1] == -.044

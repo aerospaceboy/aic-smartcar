@@ -11,6 +11,7 @@ import sys
 from time import perf_counter
 from types import SimpleNamespace as Data
 
+import cv2
 import numpy as np
 from metacar import DrivingType, GearMode, LineType
 
@@ -23,6 +24,8 @@ from aic.l4_axle_geometry import STEERING_CURVATURE_GAIN
 from aic.l4_clean_turn_trial import L4CleanTurnTrial
 from aic.l4_follow_survey import L4FollowSurvey
 from aic.l4_handoff_speed import MotionClockPair, bounded_forward_increment
+from aic.l4_junction_release import _L4StoppedCameraWitness
+from aic.signal25_camera import signal_mount
 from aic.l4_road_profile import L4RoadProfileDrive, prepare_road_profiles
 from aic.l4_roundabout_handoff import prepare_roundabout_profile
 from aic.params import SceneParams, SPEED_LIMIT_KMH
@@ -205,6 +208,61 @@ def opening_window_replay(archive, opening):
     return samples
 
 
+def junction_optical_replay(archive, task):
+    """Recheck lamp association using original images and the separate full-rate motion archive."""
+    directory = archive / "signal25_diagnostics"
+    observations = [json.loads(line) for line in (directory / "observations.jsonl").read_text(encoding="utf-8").splitlines()]
+    frames = {round(float(row["sim_t"]), 3): row for row in archive_frames(archive)}
+    details = json.loads((archive / "summary.json").read_bytes())["acceptance"]
+    junction = details["continuous_recovery_probe"]["follow_handoff"]["successor_junction"]
+    road_id, lane_id = junction["junction_site"]["receiving_road_lane"]
+    road = next(road for road in task.static.roads if road.id == road_id)
+    lane = next(lane for lane in road.lanes if lane.id == lane_id)
+    mouth, next_point = lane.path_points[:2]
+    yaw = math.atan2(next_point.y - mouth.y, next_point.x - mouth.x)
+    span = junction["last_release_sample"]["storage"]
+    end = mouth.x + math.cos(yaw) * span, mouth.y + math.sin(yaw) * span
+    left = -math.sin(yaw), math.cos(yaw)
+    approach = Data(road_id=road.id, width=lane.width)
+    sequence = {round(o["sim_t"], 3): o for o in observations if o["images"]}
+    if not sequence or not sequence.keys() <= frames.keys():
+        raise ValueError("A junction image has no actual synchronized pose row")
+    witness = _L4StoppedCameraWitness()
+    phase_frames = 0
+    for t, row in frames.items():
+        if not min(sequence) - 1. <= t <= max(sequence):
+            continue
+        st = VehicleState(float(row["x"]), float(row["y"]), -math.radians(float(row["yaw_deg"])),
+                          float(row["yaw_deg"]), float(row["v"]), float(row["a"]), 0., 0., 0., t)
+        car = Data(gear=GearMode[row["gear_feedback"]], throttle=float(row["throttle_feedback"]),
+                   brake=float(row["brake_feedback"]), height=2.)
+        raw = sequence.get(t)
+        if raw is None:
+            witness.observe(Data(main_vehicle=car), st, (), None, None, (), (), (), 0.)
+            continue
+        cams = [Data(**(item | {"position": Data(**item["position"]), "orientation": Data(**item["orientation"])}))
+                for item in raw["ego_cameras"]]
+        obstacles = [Data(**(item | {"type": Data(name=item["type_name"])})) for item in raw["obstacles_within_55m"]]
+        groups = []
+        for group in raw["traffic_light_groups"]:
+            lights = []
+            for item in group["traffic_lights"]:
+                state = {key: Data(name={1: "RED", 2: "GREEN"}.get(item[key], "OTHER"))
+                         for key in ("left_state", "straight_state", "right_state")}
+                lights.append(Data(**(item | state | {"position": Data(**item["position"])})))
+            groups.append(Data(traffic_lights=lights))
+        msg = Data(main_vehicle=car, sensor=Data(ego_rgb_cams=cams), obstacles=obstacles, traffic_light_groups=groups)
+        camera_samples = [Data(id=item["camera_id"], frame=cv2.imdecode(
+            np.fromfile(directory / item["file"], dtype=np.uint8), cv2.IMREAD_COLOR)) for item in raw["images"]]
+        light, mast = signal_mount(msg, approach, mouth.x, mouth.y, yaw)
+        if witness.observe(msg, st, camera_samples, light, mast, (mouth.x, mouth.y), end, left, 1.29) is not None:
+            phase_frames += 1
+    if not witness.established or not phase_frames:
+        raise ValueError("The archived junction images did not verify phase association with the new witness")
+    return {"phase_verified_images": phase_frames, "image_count": len(sequence),
+            "last_proof": witness.proof, "exit_clearance": "not_tested_from_sparse_images"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approach-archive", type=Path, required=True)
@@ -214,6 +272,7 @@ def main():
     parser.add_argument("--ring-timing-archive", type=Path)
     parser.add_argument("--paired-motion-archive", type=Path)
     parser.add_argument("--opening-archive", type=Path)
+    parser.add_argument("--junction-archive", type=Path)
     args = parser.parse_args()
     archives = args.approach_archive, args.settled_archive
     summaries = [json.loads((archive / "summary.json").read_bytes())["acceptance"] for archive in archives]
@@ -297,7 +356,12 @@ def main():
     if args.opening_archive is not None:
         inputs.append(args.opening_archive.name)
         opening = opening_window_replay(args.opening_archive, task.opening_straight)
+    junction = {}
+    if args.junction_archive is not None:
+        inputs.append(args.junction_archive.name)
+        junction = junction_optical_replay(args.junction_archive, task)
     print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks, "paired_motion": paired,
+                      "junction_optics": junction,
                       "opening_window": opening, "side_plan_s": side.evidence["planned_time_s"],
                       "side_limit_mps": speed_limit}, ensure_ascii=False))
 
