@@ -122,12 +122,15 @@ def main():
     parser.add_argument("--approach-archive", type=Path, required=True)
     parser.add_argument("--settled-archive", type=Path, required=True)
     parser.add_argument("--timing-archive", type=Path)
+    parser.add_argument("--turn-timing-archive", type=Path)
     args = parser.parse_args()
     archives = args.approach_archive, args.settled_archive
     summaries = [json.loads((archive / "summary.json").read_bytes())["acceptance"] for archive in archives]
     frames = [archive_frames(archive) for archive in archives]
     timing = (json.loads((args.timing_archive / "summary.json").read_bytes())["acceptance"]
               if args.timing_archive is not None else None)
+    turn_timing = (json.loads((args.turn_timing_archive / "summary.json").read_bytes())["acceptance"]
+                   if args.turn_timing_archive is not None else timing)
     static = static_geometry(archives[0])
     params = SceneParams(v_cruise=5.3, a_lat_max=1.5)
     task = L4CleanTurnTrial(RoutePath.from_route(static.route), static.sub_scenes[0].end_point, params, static=static,
@@ -154,9 +157,9 @@ def main():
         if i in (2, 3):
             profile, old = (task.profile, old_turn) if i == 2 else (ring, old_ring)
             seconds += profile.evidence["planned_time_s"] - old
-            if i == 2 and timing is not None:
-                measured = timing["element_evidence"][i - 1]["elapsed_s"]
-                planned = timing["l4_clean_turn_trial"]["planned_time_s"]
+            if i == 2 and turn_timing is not None:
+                measured = turn_timing["element_evidence"][i - 1]["elapsed_s"]
+                planned = turn_timing["l4_clean_turn_trial"]["planned_time_s"]
                 seconds = max(seconds, measured + profile.evidence["planned_time_s"] - planned)
             basis = "new sweep-checked profile plus measured execution overhead"
         if i == 9:
@@ -182,6 +185,8 @@ def main():
     inputs = [path.name for path in archives]
     if args.timing_archive is not None:
         inputs.append(args.timing_archive.name)
+    if args.turn_timing_archive is not None:
+        inputs.append(args.turn_timing_archive.name)
     print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks,
                       "side_plan_s": side.evidence["planned_time_s"], "side_limit_mps": speed_limit}, ensure_ascii=False))
 

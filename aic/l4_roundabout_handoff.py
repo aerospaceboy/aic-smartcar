@@ -145,7 +145,14 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
                 throttle, brake = self.connector_drive.step(st, msg.main_vehicle, dt, output.v_target)
                 output.vc.brake = max(output.vc.brake, brake)
                 output.vc.throttle = throttle if output.vc.brake == 0. else 0.
+                rising = st.a + 2.8 * max(0., st.a - self.connector_previous_accel)
                 self._meter_connector_departure(msg, st, dt, output)
+                if self.power.gear2_confirmed and not output.vc.brake and msg.main_vehicle.brake < .009:
+                    cap = self.power.metered_restart(st, msg.main_vehicle, output.v_target, output.vc.steering, 0., dt)
+                    if st.a < .85 and rising < 1.25:
+                        output.vc.throttle = max(output.vc.throttle, cap)
+                else:
+                    self.power.restart_pedal = 0.
             else:
                 self.connector_drive = None
             return output

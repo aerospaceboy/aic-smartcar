@@ -25,7 +25,8 @@ TRACKING_CENTER_SHIFT_M = .20
 
 class L4TurnProfile:
     def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed, *,
-                 straight_ceiling=PLANNED_VELOCITY_MPS, high_speed_route=False, gentle_ceiling=8.20):
+                 straight_ceiling=PLANNED_VELOCITY_MPS, high_speed_route=False, gentle_ceiling=8.20,
+                 high_speed_lateral_accel=1.35):
         _, raw_path, start, end = section
         self.start, self.end = start, end
         count = max(1, math.ceil((end - start) / SPACING_M))
@@ -61,7 +62,8 @@ class L4TurnProfile:
         self.straight_ceiling = straight_ceiling
         self.high_speed_route = bool(high_speed_route)
         self.speed = self._speed_envelope(params, baseline_caps, state, straight_ceiling=straight_ceiling,
-                                          high_speed_route=self.high_speed_route, gentle_ceiling=gentle_ceiling)
+                                          high_speed_route=self.high_speed_route, gentle_ceiling=gentle_ceiling,
+                                          high_speed_lateral_accel=high_speed_lateral_accel)
         predicted_time = self.travel_time(self.cumulative, self.speed)
         if not math.isfinite(predicted_time):
             raise ValueError("The route has no finite speed through a checked interval")
@@ -73,7 +75,7 @@ class L4TurnProfile:
             "baseline_intervals_m": self.intervals,
             "planned_speed_ceiling_mps": round(float(max(self.speed)), 3),
             "straight_speed_ceiling_mps": round(straight_ceiling, 3),
-            "comfort_lateral_cap_mps2": min(params.a_lat_max, COMFORT_LATERAL_MPS2),
+            "comfort_lateral_cap_mps2": min(params.a_lat_max, high_speed_lateral_accel if high_speed_route else COMFORT_LATERAL_MPS2),
             "turn_speed_response_s": TURN_SPEED_RESPONSE_S,
             "baseline_command_time_s": round(self.travel_time(self.station, baseline_caps), 3),
             "planned_time_s": round(predicted_time, 3),
@@ -119,7 +121,7 @@ class L4TurnProfile:
         return result
 
     def _speed_envelope(self, params, baseline_caps, state, *, straight_ceiling=PLANNED_VELOCITY_MPS,
-                        high_speed_route=False, gentle_ceiling=8.20):
+                        high_speed_route=False, gentle_ceiling=8.20, high_speed_lateral_accel=1.35):
         squares = []
         curvature = np.array([max(abs(self.geometry.curvature_at(local, w))
                                   for w in (1.35, params.smooth_window, 3.6)) if guarded else math.inf
@@ -133,7 +135,7 @@ class L4TurnProfile:
             base_cap = np.where(curvature <= .025, gentle_cap,
                                 np.where(curvature <= .042, mid_cap, PLANNED_VELOCITY_MPS))
             ceilings = np.where(clearance_from_bend >= 5., straight_ceiling, base_cap)
-            comfort_lat = min(params.a_lat_max, 1.35)
+            comfort_lat = min(params.a_lat_max, high_speed_lateral_accel)
             a_dec_plan = max(params.a_dec, 1.85)
         else:
             ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)

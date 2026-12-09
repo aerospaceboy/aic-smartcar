@@ -318,7 +318,8 @@ class L4CleanTurnTrial(ContinuousTask):
             self.profile = L4TurnProfile(section, initial, guard, sp, lambda s: baseline_speed(0, s)[0],
                                          straight_ceiling=ceiling,
                                          high_speed_route=self.route_driver is not None,
-                                         gentle_ceiling=10.9 if self.route_driver and continue_after_turn else 8.2)
+                                         gentle_ceiling=10.9 if self.route_driver and continue_after_turn else 8.2,
+                                         high_speed_lateral_accel=1.45 if self.route_driver and continue_after_turn else 1.35)
         except ValueError as exc:
             self.route_trial["refusal"] = str(exc)
         else:

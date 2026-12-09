@@ -24,6 +24,7 @@ from .parking_plan import GeometricPlanner, VehicleFootprint, to_local
 from .path_tools import PathTools
 from .route_epoch_recovery import ParkedWindow, ROUTE_EPOCH_MODES, RouteEpochRecovery
 from .signal25_start import RollingStart
+from .params import SPEED_LIMIT_KMH
 from .tasks import FollowTask, TaskOutput, find_leader, read_speed_limit
 
 
@@ -379,6 +380,8 @@ class _FollowEpoch(RouteEpochRecovery):
         self.launch = RollingStart() if self.power is not None else None
         self.geometry = None
         self.rolling_entry = False
+        self.live_brake = 0.
+        self.last_steering = 0.
         self.posted_cap = math.inf
         self.evidence.update(mode=mode, full_path_lane=self.lane, sampled_margin_m=margin,
                              maximum_commanded_speed_mps=self.cap, maximum_observed_speed_guard_mps=self.speed_guard,
@@ -477,6 +480,7 @@ class _FollowEpoch(RouteEpochRecovery):
                 self.launch.ready = self.follower.ctrl.lon._launched = True
             self.drive_at, self.leader_id = now, lead[2].id
             self.rolling_entry = True
+            self.last_steering = car.steering
             self.last_sim, self.last_position = st.sim_t, (st.x, st.y)
             self.evidence.update(state="rolling_follow_entry", leader_id=self.leader_id,
                                  leader_start_gap_m=round(lead[0], 3))
@@ -529,6 +533,16 @@ class _FollowEpoch(RouteEpochRecovery):
         if self.final_stop.ready(.25, 5):
             return self._finish(control, "follower_parked", self.stop_reason)
         return TaskOutput(control, note=self.stop_reason)
+
+    def _wait_for_live_gap(self, msg, st, reason):
+        self.last_sim, self.last_position = st.sim_t, (st.x, st.y)
+        self.follower.ctrl.lon.sync_to(max(0., st.v))
+        if self.launch is not None and st.v < .10 and self.launch.ready:
+            self.launch = RollingStart()
+        self.live_brake = min(.10, max(.065, self.live_brake + .012))
+        self.evidence["gap_wait_frames"] = self.evidence.get("gap_wait_frames", 0) + 1
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=self.live_brake, steering=self.last_steering),
+                          note=reason)
 
     def record_control_sent(self):
         super().record_control_sent()
@@ -684,10 +698,14 @@ class _FollowEpoch(RouteEpochRecovery):
             self.posted_cap = min(self.posted_cap, posted * self.follower.sp.speed_ratio)
         observed_speed_max = min(self.speed_guard, self.posted_cap + .20)
         self.follower.ctrl.lon.v_cruise = min(self.cap, self.posted_cap)
-        if (not -.06 <= st.v <= observed_speed_max or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)
-                or (s > self.stop_boundary_s - 4.0 and goal_ahead < stop_distance + .10)
-                or not self._can_stop(msg, st, stop_distance)):
+        if not -.06 <= st.v <= observed_speed_max or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12):
             return self._stop(msg, st, now, "跟车速度、朝向或整车制动包络保护触发")
+        terminal_brake = s > self.stop_boundary_s - 4.0 and goal_ahead < stop_distance + .10
+        if terminal_brake or not self._can_stop(msg, st, stop_distance):
+            if (self.power is not None and msg.main_vehicle.gear == GearMode.DRIVE
+                    and self._can_stop(msg, replace(st, v=0.), 0.)):
+                return self._wait_for_live_gap(msg, st, "跟车制动净空不足，D挡减速等待")
+            return self._stop(msg, st, now, "跟车终点或当前整车制动包络未核验")
         live_prefix = self._prefix(msg)
         if (not live_prefix or math.dist((st.x, st.y), live_prefix[0][:2]) > 3.0 or
                 any(abs(self.follower.path.project(*point[:2])[1]) > .60 for point in live_prefix[:3])):
@@ -734,16 +752,25 @@ class _FollowEpoch(RouteEpochRecovery):
             clear, _, conflicts = self.conflict_probe._lane_conflicts(
                 traffic, local.e, checked_speed, self.body.length / 2, self.body.width / 2, horizon)
             if not clear:
-                self.evidence["dynamic_conflict"] = {"pose": self._pose(st, msg), "tracks": conflicts}
+                self.evidence.setdefault("dynamic_conflict", {"pose": self._pose(st, msg), "tracks": conflicts})
+                if self.power is not None:
+                    return self._wait_for_live_gap(msg, st, "前向净距暂时不足，保持D挡制动")
                 return self._stop(msg, st, now, "前向动态制动窗口存在车辆或障碍物冲突")
-            follower_msg = msg.model_copy(update={"obstacles": [lead[2]] if lead is not None else []})
+            obstacles = [lead[2]] if lead is not None else []
+            if lead is not None and self.power is not None:
+                measured = next((obj for obj in traffic if obj.id == lead[2].id), None)
+                speed = measured.speed if measured is not None else 0.
+                if not 0. <= speed <= SPEED_LIMIT_KMH / 3.6 + .5:
+                    speed = 0.
+                obstacles = [lead[2].model_copy(update={"vel_x": speed * math.cos(yaw), "vel_y": speed * math.sin(yaw)})]
+            follower_msg = msg.model_copy(update={"obstacles": obstacles})
         lon = self.follower.ctrl.lon
         if self.power is not None:
             if lead is None:
                 lon.v_cruise = min(lon.v_cruise, 3.6)
             else:
-                room = max(0., lead[0] - (self.body.length + lead[2].length) / 2 - _CLEARANCE - .25)
-                lon.v_cruise = min(lon.v_cruise, math.sqrt(.32**2 + 4. * room) - .32)
+                room = max(0., lead[0] - (self.body.length + lead[2].length) / 2 - _CLEARANCE - 1.45)
+                lon.v_cruise = min(lon.v_cruise, math.sqrt(.16**2 + 2. * room) - .16)
         if isinstance(lon, RegimeAdaptiveLongitudinal):
             lon.observe_drive_feedback(car, st.v, st.a)
             if lon.mode != self.evidence.get("longitudinal_mode"):
@@ -753,9 +780,15 @@ class _FollowEpoch(RouteEpochRecovery):
                     "acceleration_mps2": st.a, "throttle_feedback": car.throttle, "brake_feedback": car.brake,
                 })
         out = self.follower.step(follower_msg, local, dt)
+        self.live_brake = 0.
+        self.last_steering = out.vc.steering
         if self.power is not None and out.vc.brake == 0.:
             if not self.launch.ready and out.v_target >= max(.35, local.v):
-                out.vc.throttle, out.vc.brake = self.launch.step(local, car, dt)
+                if self.power.gear2_confirmed:
+                    out.vc.throttle = self.power.metered_restart(local, car, out.v_target, out.vc.steering, 0., dt)
+                    self.launch.ready = local.v >= .45
+                else:
+                    out.vc.throttle, out.vc.brake = self.launch.step(local, car, dt)
                 if self.launch.ready:
                     lon.sync_to(local.v)
                     lon._launched = True
