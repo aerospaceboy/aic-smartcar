@@ -169,3 +169,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[20261210_004801_583948_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-004758-604240/runs/20261210_004801_583948_vla_IllegalParkingDetection/auto_score.json)　79a4123，本轮无可核分回执。官方训练客户端建立本场并确认 SDK 握手，行进 16.39 米。第一次视觉停车后重新取得净空并继续行驶；第二次光学净空不足后保持停车。无合格违规贴纸写入，本轮结束日志中未见 HTTP 错误，也无自然结算。
 
 2026-12-10　[005350_lianxu5_r1](logs/l5-settlement-research/20261210-005347-826747/runs/005350_lianxu5_r1/auto_score.json)　1aeb323，本轮无可核分回执。坡道末端制动期间读到反向速度，控制器触发保护后温和关窗。实跑 248.49 秒，硬线 0 帧，未到末项。已针对上轮实录的泊车位置降低提前制动速度，尚无该版末项实跑结果。
+
+2026-12-10　[20261210_010651_054375_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-010648-080946/runs/20261210_010651_054375_vla_IllegalParkingDetection/auto_score.json)　15427d0，本轮无可核分回执。监听和官方客户端子进程均有记录，75 秒内没有完成 SDK 握手，未取得首帧。此轮只记录启动超时。

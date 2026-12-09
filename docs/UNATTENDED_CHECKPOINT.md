@@ -11,6 +11,10 @@
 | VLA | 三个优先场景原归档为 0 | 复核公开提交和结束生命周期，先跑文本导航、停车区检测、功能区审查。 |
 | 多车 | 12 月 9 日 23:51，公开训练分类加载完毕后有分页、无场景卡片，本机清单也未发现对应安装包 | 同一次访问可正常列出 10 项 VLA 训练样题，文本导航详情为版本 2。第二波复核可用性。[多车训练分类](https://www.i-mylab.com/icv/index.html?category=multi_vehicle_coordination) |
 
+## 当前执行位置
+
+第二波 VLA 正在串行实测停车区、功能区与文本导航。L5 已实跑至末项泊车，坡道末段反向速度和停车收尾净距各有一份原帧记录。L3 现有冻结分为 730。下表按实际试跑追加。
+
 ## 逐轮记录
 
 | 波次 | 赛项与轮次 | 实证、已排除的原因与下一步 |
@@ -29,9 +33,7 @@
 | 1-D VLA vla_IllegalParkingDetection | [20261210_002653_083378_vla_IllegalParkingDetection](../logs/vla-settlement-research/20261210-002650-549160/runs/20261210_002653_083378_vla_IllegalParkingDetection/auto_score.json)，`2fdc6fa` | 本轮无可核分回执，公开 SDK 时钟最高 127.939362 秒。公开相机原图 380 张，SDK 写入扩展 0 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 3.9727321246795584 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步实跑vla_ZoneComplianceCheck。 |
 | 1-D VLA vla_ZoneComplianceCheck | [20261210_002935_789340_vla_ZoneComplianceCheck](../logs/vla-settlement-research/20261210-002933-424333/runs/20261210_002935_789340_vla_ZoneComplianceCheck/auto_score.json)，`2fdc6fa` | 本轮无可核分回执，公开 SDK 时钟最高 127.918045 秒。公开相机原图 380 张，SDK 写入扩展 0 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 2.832923854244584 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步第二波优先 L5，再比较官方客户端 VLA 启动的结算结果。 |
 
-### 当前执行位置
-
-当前执行版本为 L5 第二波 `467fd27`，独立运行目录 [003216-187844](../logs/l5-settlement-research/20261210-003216-187844/config.json)。坡道在连续两帧时间与位移重新吻合前保持制动，若不吻合则停车。L3 新高 730 已冻结。VLA 第一波完成，文本导航写入了一次真实识别结果且本场无 HTTP 错误；两场检测均在零写入下出现结束请求 400，下一轮使用客户端训练入口与完整规则牌取景。
 | 2 L5 第一次 | [003218_lianxu5_r1](../logs/l5-settlement-research/20261210-003216-187844/runs/003218_lianxu5_r1/auto_score.json)，`467fd27` | 本轮无可核分回执，实跑记录 548.849 秒。通过坡道并进入第 14 项，末项接管处在标记前 5.32 米，整场硬线重叠 0。泊车第一段速度 2.783 m/s 时，制动走廊与道路边界的净距降到 0.0297 米，低于 0.073 米要求，触发保护，未获得整场分。 下步在连续道路泊车候选内按未来净距提前限速并留足制动裕量。 |
 | 2 VLA 停车区第二轮 | [20261210_004801_583948_vla_IllegalParkingDetection](../logs/vla-settlement-research/20261210-004758-604240/runs/20261210_004801_583948_vla_IllegalParkingDetection/auto_score.json)，`79a4123` | 本轮无可核分回执，公开 SDK 时钟最高 183.9352 秒。官方训练客户端建立本场并确认 SDK 握手，行进 16.39 米。第一次视觉停车后重新取得净空并继续行驶；第二次光学净空不足后保持停车。无合格违规贴纸写入，本轮结束日志中未见 HTTP 错误，也无自然结算。 下步复查四侧原图上实际可读的贴纸和公开区域位置，同时实跑 L5 泊车限速候选。 |
 | 2 L5 第二次 | [005350_lianxu5_r1](../logs/l5-settlement-research/20261210-005347-826747/runs/005350_lianxu5_r1/auto_score.json)，`1aeb323` | 本轮无可核分回执，实跑记录 248.49 秒。坡道末端制动期间读到反向速度，控制器触发保护后温和关窗。实跑 248.49 秒，硬线 0 帧，未到末项。已针对上轮实录的泊车位置降低提前制动速度，尚无该版末项实跑结果。 下步轮换 VLA；下一次 L5 检验坡道反向反馈与停车锁，保留移动保护。 |
+| 2 VLA 停车区客户端启动 | [20261210_010651_054375_vla_IllegalParkingDetection](../logs/vla-settlement-research/20261210-010648-080946/runs/20261210_010651_054375_vla_IllegalParkingDetection/auto_score.json)，`15427d0` | 本轮无可核分回执，公开 SDK 时钟最高 None 秒。监听和官方客户端子进程均有记录，75 秒内没有完成 SDK 握手，未取得首帧。此轮只记录启动超时。 下步相同固定提交经官方 SDK 入口重试停车区，随后实跑功能区与文本导航样题二。 |

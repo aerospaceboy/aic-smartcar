@@ -262,3 +262,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu5　005350_lianxu5_r1
 
 训练版本 `1aeb323`，本轮无可核分回执，实跑记录 248.49 秒。坡道末端制动期间读到反向速度，控制器触发保护后温和关窗。实跑 248.49 秒，硬线 0 帧，未到末项。已针对上轮实录的泊车位置降低提前制动速度，尚无该版末项实跑结果。 [原始回执](logs/l5-settlement-research/20261210-005347-826747/runs/005350_lianxu5_r1/auto_score.json)
+
+## 2026-12-10　vla_IllegalParkingDetection　20261210_010651_054375_vla_IllegalParkingDetection
+
+训练版本 `15427d0`，本轮无可核分回执，公开 SDK 时钟最高 None 秒。监听和官方客户端子进程均有记录，75 秒内没有完成 SDK 握手，未取得首帧。此轮只记录启动超时。 [原始回执](logs/vla-settlement-research/20261210-010648-080946/runs/20261210_010651_054375_vla_IllegalParkingDetection/auto_score.json)
