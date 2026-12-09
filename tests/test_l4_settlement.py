@@ -468,3 +468,18 @@ def test_l4_parking_road_approach_can_arm_above_its_target():
     car = Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0.)
     assert drive.arm_rolling(Data(main_vehicle=car, obstacles=[]), pose, 1.)
     assert controller.ctrl.lon.v_ref_lim == 4.8
+
+
+def test_l4_emergency_stop_recovers_from_gear2_stall():
+    from aic.l4_settlement import _L4EmergencyStopDrive
+
+    route = RoutePath([(0., 0.), (80., 0.)])
+    controller = _L4EmergencyStopDrive(route, _point(80), SceneParams(v_cruise=4.8))
+    controller.ctrl.lon._launched = True
+    car = Data(gear=GearMode.DRIVE, throttle=.017, brake=0.)
+    for i in range(18):
+        msg = Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=i / 30.))
+        st = VehicleState(10., 0., 0., 0., 0., 0., 10., 0., 70., i / 30.)
+        out = controller.step(msg, st, 1. / 30)
+    assert controller.ctrl.lon.mode == "gear2"
+    assert out.vc.throttle > .035

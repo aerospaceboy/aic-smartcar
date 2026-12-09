@@ -352,7 +352,7 @@ class L4RoadProfileDrive(TurnTask):
             throttle, brake = self.power.step(msg, st, st, car, output, upcoming_target=speed,
                                               geometry=profile.geometry, dt=dt)
         if self.power.controller.regime == "gear1" and st.v < 4.6:
-            throttle = 0.0 if st.a > 1.45 else min(throttle, .024)
+            throttle = 0.0 if st.a > 1.25 else min(throttle, .021)
         output.vc.throttle, output.vc.brake = throttle, brake
         profile.evidence["live_profile_frames"] += 1
         profile.evidence["power"] = self.power.summary_dict()
@@ -398,8 +398,8 @@ class L4RoadProfileDrive(TurnTask):
             self.launch_pedal = max(.0, self.launch_pedal - .015)
         else:
             # Expand only after observing a low response to the lighter pedal.
-            cap = .052 if st.v < .06 else .025
-            self.launch_pedal = min(cap, self.launch_pedal + .030 * min(dt, .05))
+            cap = .034 if st.v < .06 else .021
+            self.launch_pedal = min(cap, self.launch_pedal + .024 * min(dt, .05))
         output.vc.throttle = self.launch_pedal
         output.vc.brake = 0.0
         output.note = f"L4 road verified low-speed launch, pedal={self.launch_pedal:.3f}"

@@ -7,7 +7,7 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminalSkipProbe
 from .geometry import RoutePath
-from .high_speed_cruise import RouteTwoRegimeDriver
+from .high_speed_cruise import RegimeAdaptiveLongitudinal, RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
 from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
@@ -29,10 +29,33 @@ from .route_epoch_recovery import ParkedWindow, ROUTE_EPOCH_MODES, RouteEpochRec
 from .tasks import EmergencyStopTask, TaskOutput, TurnTask, read_speed_limit
 
 
+class _L4EmergencyStopDrive(EmergencyStopTask):
+    """Adapt #08 emergency-stop longitudinal gain across latched Gear-2 handoffs."""
+
+    def __init__(self, path, goal, sp):
+        super().__init__(path, goal, sp)
+        self.ctrl.lon = RegimeAdaptiveLongitudinal(self.ctrl.lon)
+        self._stall_since = None
+
+    def step(self, msg, st, dt):
+        car = msg.main_vehicle
+        self.ctrl.lon.observe_drive_feedback(car, st.v, st.a)
+        if (self.stopper is None and self.fallback is None and car.gear == GearMode.DRIVE
+                and car.brake < .01 and abs(st.v) < .25 and abs(st.a) <= .20 and car.throttle >= .014):
+            if self._stall_since is None:
+                self._stall_since = st.sim_t
+            elif st.sim_t - self._stall_since >= .45:
+                self.ctrl.lon.mode = "gear2"
+                self.ctrl.lon._launched = True
+        else:
+            self._stall_since = None
+        return super().step(msg, st, dt)
+
+
 L4_SETTLEMENT_RESEARCH = "guarded-l4-settlement-research"
 ROAD_TASKS = {
     "匝道行驶": TurnTask,
-    "车辆紧急停止": EmergencyStopTask,
+    "车辆紧急停止": _L4EmergencyStopDrive,
     "辅路驶入、驶出": TurnTask,
     "车辆变道": TurnTask,
     "车辆切出": TurnTask,
@@ -493,6 +516,8 @@ class L4Settlement:
             elif isinstance(controller, _ContinuousLaneChangeDrive):
                 controller.rolling_power = RouteTwoRegimeDriver()
                 retain_rolling_gear2(controller.rolling_power)
+            elif isinstance(controller, _L4EmergencyStopDrive):
+                controller.ctrl.lon.mode = "gear2"
         self.entry._rebase(task, st, position)
         self.evidence["entries"].append({"index": self.index + 1, "lane": lane, "rolling": rolling,
                                          "pose": self.entry._pose(st, msg)})
