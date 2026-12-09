@@ -320,8 +320,17 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if cache is not None and cache[0] == key:
             return cache[1]
         distance = abs(st.v) * .16 + st.v**2 / 4.0
-        near = [obj for obj in msg.obstacles
-                if abs(obj.pos_x - st.x) <= distance + 12.0 and abs(obj.pos_y - st.y) <= distance + 12.0]
+        cos_y, sin_y = math.cos(st.yaw), math.sin(st.yaw)
+        max_lat = self.body.width / 2 + 1.5
+        near = []
+        for obj in msg.obstacles:
+            dx, dy = obj.pos_x - st.x, obj.pos_y - st.y
+            along = dx * cos_y + dy * sin_y
+            lat = abs(-dx * sin_y + dy * cos_y)
+            pad = max(float(getattr(obj, "length", 0.)), float(getattr(obj, "width", 0.))) / 2 + .6
+            if (-self.body.length / 2 - pad <= along <= distance + self.body.length / 2 + pad
+                    and lat <= max_lat + pad):
+                near.append(obj)
         if len(near) == len(msg.obstacles):
             filtered = msg
         elif hasattr(msg, "model_copy"):

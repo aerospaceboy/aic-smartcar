@@ -544,7 +544,7 @@ def test_l4_junction_approach_holds_drive_brake_and_caches_far_obstacles():
     junction.last_clock = 10.0
     junction._matches = lambda el, status: True
     junction.marking = Data(stopping_envelope_safe=lambda *a, **kw: False)
-    far_cone = Data(pos_x=290., pos_y=-10., ori_z=0., length=.3, width=.3, type=Data(name="STATIC"))
+    far_cone = Data(pos_x=50., pos_y=-6.2, ori_z=0., length=.26, width=.26, type=Data(name="STATIC"))
     msg = Data(sim_time=10.033, obstacles=[far_cone],
                main_vehicle=Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0., length=4.814, width=2.18),
                scene_status=Data(used_time=10.033, time_limit=200.))
@@ -553,5 +553,10 @@ def test_l4_junction_approach_holds_drive_brake_and_caches_far_obstacles():
     assert not out.failure and out.vc.gear == GearMode.DRIVE and out.vc.brake > 0.
     assert out.vc.steering > 0.  # e=+0.25 on eastbound path requires right (+steer) correction
     assert junction._envelope_cache is not None
-    # Cached result returns False without re-sweeping on identical state
+    # Off-lane cone at lat=6.2m is filtered out; cached result returns False without re-sweeping
     assert junction._stopping_envelope_clear(msg, st, (st.x, st.y, st.yaw)) is False
+    # Verify off-lane filtering passes empty obstacles when marking is safe
+    junction.marking = Data(stopping_envelope_safe=lambda *a, **kw: True)
+    junction.sweep = Data(_straight_path=lambda *a: None, path_collision_free=lambda *a, **kw: (True, None), min_clearance=.3)
+    junction._envelope_cache = None
+    assert junction._stopping_envelope_clear(msg, st, (st.x, st.y, st.yaw)) is True
