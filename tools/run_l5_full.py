@@ -48,6 +48,8 @@ def main():
 
     def allowed(v, manifest):
         return ((v, manifest["tree_sha256"]) == (expected_version, expected_hash)
+                or (scene == "lianxu2" and v == 9 and manifest["files"] == 231 and manifest["installed_bytes"] == 445251341
+                    and manifest["tree_sha256"] == "0f970942075361431f6090f3f22ec0dd5dcad75d7ff59fe6825d6a79635c5720")
                 or (scene == "lianxu5" and v == 11
                     and manifest["tree_sha256"] == "732af4fc2774d7e0c76415b4e1e6c54bf3b9ebc366e42512f2a02ef13a864b84"))
 
