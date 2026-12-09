@@ -485,7 +485,7 @@ def test_l4_emergency_stop_recovers_from_gear2_stall():
     assert out.vc.throttle > .035
 
 
-def test_l4_cutout_allows_checked_12_to_18_deg_lane_change_yaw():
+def test_l4_cutout_brakes_safely_on_12_deg_yaw_guard():
     from aic.l4_settlement import _ContinuousLaneChangeDrive
 
     _, task, _, _ = _fixture()
@@ -500,7 +500,7 @@ def test_l4_cutout_allows_checked_12_to_18_deg_lane_change_yaw():
     drive.last_frame_wall = 1.0
     pose = VehicleState(13.43, -.205, math.radians(-12.25), 0., 2.78, 0., 13.43, -.205, 26., 1. + 1. / 30)
     out, refusal = drive.step(Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=1. + 1. / 30)), pose, 1. + 1. / 30)
-    assert refusal is None and not out.failure
+    assert refusal is None and not out.failure and out.vc.brake > 0.
 
 
 def test_l4_overtake_accepts_compact_group_pass_before_road_end():
@@ -513,7 +513,7 @@ def test_l4_overtake_accepts_compact_group_pass_before_road_end():
     ov.widths = (3.5, 3.5)
     ov.lane_ids = ("28", "29")
     ov.home = 0.
-    ov.finish = 335.8
+    ov.finish = 327.7
     ov.yaw = 0.
     ov.edges = (-1.75, 5.25)
     ov.road_end = 335.8

@@ -160,7 +160,7 @@ class L4DynamicOvertake(DynamicPass15):
         catch_time = max(0., anchor.gap + body_gap) / closing_speed
         return_start = max(outward_end, s + anchor.gap + max(0., anchor.speed) * catch_time + offset)
         return_end = return_start + return_length
-        if return_end + self.guard.body.length / 2 + .45 > self.finish:
+        if return_end > self.finish:
             return None
         immediate_slope = math.tan(angle) if not legs and return_start <= s + 1.e-6 else 0.
         legs.append(LateralPath(return_start, return_length, lateral_start, self.home, immediate_slope))
@@ -178,9 +178,9 @@ class L4DynamicOvertake(DynamicPass15):
             return
         front = ahead[0]
         gap_speeds = tuple(dict.fromkeys(min(v, cap) for v in (4.8, 5.0, 5.3, 5.55, 5.8) if cap >= 4.8))
-        group_speeds = tuple(dict.fromkeys(min(v, cap) for v in (6.0, 6.8, 7.4, 8.0, cap) if cap >= 5.8))
-        beyond_shapes = ((5., .90, .90), (7., .90, 1.02), (3., 1.0, 1.05),
-                         (5., 1.0, 1.12), (8., 1.02, .90), (0., 1.0, 1.1))
+        group_speeds = tuple(dict.fromkeys(min(v, cap) for v in (5.4, 5.8, 6.2, 6.8, 7.4, cap) if cap >= 5.4))
+        beyond_shapes = ((6.5, .90, .85), (7.2, .90, .85), (8.0, .90, .88),
+                         (5., .90, .90), (7., .90, 1.02), (3., 1.0, 1.05))
         gap_shapes = ((8., 1.3, 1.12), (7., 1.1, 1.1), (6., 1.2, 1.18),
                       (5., 1.06, 1.0), (3., 1.14, .97), (0., .95, .92))
         beyond = (("clear_behind_group", anchor, front, pace, *shape)

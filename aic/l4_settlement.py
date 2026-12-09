@@ -874,17 +874,15 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Unexpected reverse motion"), None
         if car.gear != GearMode.DRIVE and st.v >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
-        yaw_limit = math.radians(18 if isinstance(self.controller, _ContinuousLaneChangeDrive) else 12)
-        if abs(e) > .75 or abs(_angle_difference(st.yaw, yaw)) > yaw_limit:
+        if abs(e) > .75 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12):
             detail = (f"Route tracking guard triggered at s={s:.2f}, v={st.v:.3f}, "
                       f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
             return self._tracking_recovery(msg, local, previous_position, detail)
         if not self.guard.legal_footprint(local):
-            if (isinstance(self.controller, L4RoadProfileDrive) and self.guard.lane_at(local) is None
+            if (isinstance(self.guard, ForwardEnvelope) and self.guard.lane_at(local) is None
                     and self.guard._clear_lines(local, self.guard.line_car)):
-                return (TaskOutput(VehicleControl(gear=car.gear, brake=.13),
-                                   note="The measured footprint left the checked continuity corridor"),
-                        Refusal.ROUTE_UNVERIFIED)
+                return self._tracking_recovery(msg, local, previous_position,
+                                               "The measured footprint left the checked continuity corridor")
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Current footprint has no verified clearance"), None
         if s >= self.anchor + .35:
             self.anchor, self.since_progress = s, st.sim_t
