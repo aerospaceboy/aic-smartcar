@@ -281,7 +281,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 self.evidence["junction_rolling_entry"] = self._pose(st, msg)
                 self.approach_power = RouteTwoRegimeDriver()
                 self.approach_geometry = PathTools(self.signal.path, self.signal.sp.smooth_window)
-                self.approach_pp = AdaptivePurePursuit()
+                self.approach_pp = AdaptivePurePursuit(k_v=0.8, ld_min=6.0, ld_max=15.0, k_steer=6.0, max_steer_rate=0.8)
                 self._envelope_cache = None
                 if gear2:
                     retain_rolling_gear2(self.approach_power)
