@@ -298,3 +298,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　20261210_014152_253660_vla_ZoneComplianceCheck_02
 
 原版首次启动后资源树指纹改变，新增写入时间对应 3 个 mapfile 运行文件。未计分。公开时钟 129.8796 秒，SDK 写入 0 次，结束 HTTP 状态 [400]。真实行进 2.69 米。多帧规则 R02 7 帧,R01 4 帧。 [运行原件](logs/vla-settlement-research/20261210-014149-539800/runs/20261210_014152_253660_vla_ZoneComplianceCheck_02/summary.json)
+
+## 2026-12-10　20261210_014429_610321_vla_IllegalParkingDetection_02
+
+原版首次启动后资源树指纹改变，新增写入时间对应 3 个 mapfile 运行文件。未计分。公开时钟 129.872849 秒，SDK 写入 0 次，结束 HTTP 状态 [400]。真实行进 0.00 米。 [运行原件](logs/vla-settlement-research/20261210-014427-234626/runs/20261210_014429_610321_vla_IllegalParkingDetection_02/summary.json)
