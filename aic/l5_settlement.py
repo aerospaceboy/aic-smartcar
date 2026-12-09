@@ -16,7 +16,7 @@ from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
-from .park23_trial import SweptParking23
+from .continuous_park23 import ContinuousSweptParking
 from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
@@ -219,7 +219,7 @@ class L5Settlement(L4Settlement):
             if rolling:
                 return None
             directory, geometry, _ = self.capture_settings
-            self.parker = SweptParking23(geometry, element.end_point, directory)
+            self.parker = ContinuousSweptParking(geometry, element.end_point, directory)
             self.park_readiness = readiness
             self.park_times = st.sim_t, st.sim_t
             self.entry._rebase(task, st, readiness[0])
