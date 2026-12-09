@@ -341,6 +341,9 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self._envelope_cache = (key, clear)
         return clear
 
+    def _receiving_control(self, release, local, dt, target):
+        return release._drive(local, dt, target)
+
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         release = self.release_task
         if release is None:
@@ -410,7 +413,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             release.ctrl.lon.v_cruise = receiving_cruise
             target = min(receiving_cruise, release.ctrl.taper_speed(local.d_goal))
             release.body, release.frame_age = car, max(0., dt)
-            output = TaskOutput(release._drive(local, dt, target), v_target=target, note="L4 路口后接收车道")
+            output = TaskOutput(self._receiving_control(release, local, dt, target), v_target=target, note="L4 路口后接收车道")
             if local.v > receiving_cruise + .10 and self.crossing_guard.can_stop(
                     msg, local, release.path, local.v, reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
                 limit_cruise_overshoot(output, local, car, dt)

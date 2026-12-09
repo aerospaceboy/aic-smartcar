@@ -204,6 +204,9 @@ class _VerifiedTransition(RouteEpochRecovery):
         self.entry = ConnectedRouteEntry()
         self.readiness = None
         self.stationary_target = ParkedWindow()
+        if scene_key in {"lianxu", "lianxu2", "lianxu3", "lianxu5"}:
+            from .l5_braked_spawn import BrakedSpawn
+            self.braked_spawn = BrakedSpawn()
 
     def _handoff_verified_entry(self, task, msg, st, control, readiness, now):
         self.readiness = readiness
