@@ -54,6 +54,16 @@ def package_identity(folder):
     return {"tree_sha256": tree.hexdigest(), "immutable_sha256": immutable.hexdigest(), "files": files}
 
 
+def generated_changes(before, after):
+    differences = sorted(key for key in before["files"].keys() | after["files"].keys()
+                         if before["files"].get(key) != after["files"].get(key))
+    # First launch creates these files. Later launches may replace their bytes.
+    # An immutable file added or removed also changes the immutable tree digest.
+    accepted = (before["immutable_sha256"] == after["immutable_sha256"]
+                and set(differences) <= MAP_FILES and all(key in after["files"] for key in differences))
+    return accepted, differences
+
+
 def known_install(archive, scene, version, current):
     anchors = {RESOURCES[scene][1], FIRST_LAUNCH.get(scene)}
     if current["tree_sha256"] in anchors:
@@ -62,7 +72,9 @@ def known_install(archive, scene, version, current):
     # that started at a registered full installation. Never learn from a failed run.
     for proof in archive.glob("*/resource-identity.json"):
         prior = json.loads(proof.read_bytes())
-        if (prior["scene"] == scene and prior["version"] == version and prior["accepted"]
+        first_creation = (prior["before"]["tree_sha256"] in anchors
+                          and generated_changes(prior["before"], prior["after"])[0])
+        if (prior["scene"] == scene and prior["version"] == version and (prior["accepted"] or first_creation)
                 and prior["after"]["tree_sha256"] == current["tree_sha256"]
                 and prior["before"]["immutable_sha256"] == current["immutable_sha256"]):
             return True
@@ -110,11 +122,7 @@ def main():
     if not args.authorized_training or result == 130:
         return result
     after = package_identity(target)
-    differences = sorted(key for key in fingerprint["files"].keys() | after["files"].keys()
-                         if fingerprint["files"].get(key) != after["files"].get(key))
-    accepted = (fingerprint["files"].keys() == after["files"].keys()
-                and fingerprint["immutable_sha256"] == after["immutable_sha256"]
-                and set(differences) <= MAP_FILES)
+    accepted, differences = generated_changes(fingerprint, after)
     evidence = {"scene": args.scene, "version": version, "revision": revision, "accepted": accepted,
                 "changed_paths": differences, "before": fingerprint, "after": after}
     (attempt / "resource-identity.json").write_text(json.dumps(evidence, indent=2), encoding="utf8")
