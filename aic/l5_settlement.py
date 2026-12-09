@@ -96,6 +96,11 @@ class L5JunctionRelease(L4JunctionRelease):
 
     def _receiving_control(self, release, local, dt, target):
         control = super()._receiving_control(release, local, dt, target)
+        # The public receiving lane only needs low gear. During telemetry delay
+        # a shift pulse can arrive after the crossing controller has released it.
+        if local.v > 2.8 and control.throttle > .035:
+            control.throttle = .035
+            self.evidence["receiving_pedal_limited_frames"] = self.evidence.get("receiving_pedal_limited_frames",0) + 1
         control.steering = self.receiving_pursuit.steering(
             release.path, self.receiving_geometry, local.s, local.v, local.yaw, dt, x=local.x, y=local.y)
         return control

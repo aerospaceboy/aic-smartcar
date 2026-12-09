@@ -6,7 +6,7 @@ import numpy as np
 from metacar import GearMode
 
 from .park23_space import AXLE_OFFSET
-from .park23_trial import SweptParking23
+from .park23_trial import SweptParking23, physical_objects
 
 
 class ContinuousSweptParking(SweptParking23):
@@ -35,7 +35,29 @@ class ContinuousSweptParking(SweptParking23):
             self.speed_profiles.append(np.sqrt(np.maximum(0.,energy)))
         self.acceptance["minimum_curve_speeds_mps"] = [round(float(p.min()),3) for p in self.speed_profiles]
         self.acceptance["protective_speed_frames"] = 0
+        self.preview_at = -math.inf
+        self.preview_leg = None
         return True
+
+    def _stopping_preview(self, leg, st, car, objects, cap):
+        samples = leg.samples
+        first = self.last_index
+        station = leg.station[first]
+        horizon = .65 + .32*abs(st.v) + st.v*st.v/3.2
+        indices = np.minimum(len(samples)-1,np.searchsorted(leg.station,station+horizon*np.array([0.,.5,1.])))
+        for index in np.unique(indices):
+            x,y,heading,curvature = samples[index]
+            pose = x+AXLE_OFFSET*math.cos(heading), y+AXLE_OFFSET*math.sin(heading), heading
+            # Reserve enough speed for a pending drive command before service
+            # braking takes effect. Run the same swept check used by the live stop.
+            for pace in (cap,min(cap,.80),min(cap,.50),min(cap,.28),0.):
+                road,obstacle = self.stop_corridor(pose,pace+.24,leg.gear,curvature,car.steering,objects)
+                if road >= .135 and obstacle >= .17:
+                    cap = pace
+                    break
+            else:
+                return 0.
+        return cap
 
     def step(self, msg, st, dt):
         out = super().step(msg, st, dt)
@@ -50,10 +72,16 @@ class ContinuousSweptParking(SweptParking23):
         look = min(leg.length, s + .75 + .24*abs(st.v) + st.v*st.v/4.)
         end = np.searchsorted(leg.station,look,side="right")
         cap = float(self.speed_profiles[self.leg][self.last_index:max(end,self.last_index+1)].min())
+        if self.preview_leg != self.leg or st.sim_t - self.preview_at >= .12:
+            self.preview_cap = self._stopping_preview(leg,st,msg.main_vehicle,physical_objects(msg),cap)
+            self.preview_at, self.preview_leg = st.sim_t, self.leg
+        cap = min(cap,self.preview_cap)
         speed = abs(st.v) + .18*max(0.,leg.gear*st.a)
-        if speed>cap+.025:
+        if cap <= .001 or speed>cap+.025:
             self.pedal = out.vc.throttle = 0.
             out.vc.brake = max(out.vc.brake, min(.073, .009+.045*(speed-cap)))
+            if cap <= .001:
+                out.vc.brake = max(.055,out.vc.brake)
             out.v_target = cap
             self.acceptance["protective_speed_frames"] += 1
         return out
