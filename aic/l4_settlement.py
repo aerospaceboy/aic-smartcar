@@ -520,7 +520,8 @@ class L4Settlement:
         else:
             return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
                                             "No guarded controller for the observed task", rolling)
-        drive = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time), lane_change=lane_change)
+        drive_type = getattr(self, "element_drivers", {}).get(current.name, _ElementDrive)
+        drive = drive_type(controller, guard, now, st.sim_t, float(msg.scene_status.used_time), lane_change=lane_change)
         if rolling and not drive.arm_rolling(msg, st, now):
             return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
                                             "Moving control entry requires a checked stop", rolling)
@@ -973,12 +974,13 @@ class _ElementDrive:
             return TaskOutput(control, note=detail), Refusal.ROUTE_UNVERIFIED
         return TaskOutput(control, failure=f"{detail}; stopped footprint or obstacle clearance unverified"), None
 
-    def _check_position_timing(self, msg, st, dt, wall_gap=0.):
+    def _check_position_timing(self, msg, st, dt, wall_gap=0., *, timing_allowance=None):
         """A late pose may be paired with the very next SDK timestamp once geometry is checked."""
         last = self.last_motion
         delta = st.x - last.x, st.y - last.y
         timing_slack = .055 if isinstance(self.controller, L4DynamicOvertake) else .038
-        forward = bounded_forward_increment(last, st, dt, wall_gap, slack=timing_slack)
+        window = wall_gap if timing_allowance is None else timing_allowance
+        forward = bounded_forward_increment(last, st, dt, window, slack=timing_slack)
         if forward is None or msg.main_vehicle.gear != GearMode.DRIVE:
             return None if self.position_timing is None else TaskOutput(
                 VehicleControl(gear=msg.main_vehicle.gear, brake=.13), failure="SDK position timing did not recover")

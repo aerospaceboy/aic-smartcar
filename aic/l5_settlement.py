@@ -13,7 +13,7 @@ from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
@@ -21,6 +21,37 @@ from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import RouteEpochRecovery
+
+
+class _SlopeReceiveDrive(_ElementDrive):
+    """Brake through one delayed public pose and require the next timestamp to account for it."""
+
+    preceding_receive_gap = 0.
+
+    def _remember_motion(self, st, raw, now):
+        if self.last_motion is not None:
+            self.preceding_receive_gap = now - self.last_frame_wall
+        super()._remember_motion(st, raw, now)
+
+    def _check_position_timing(self, msg, st, dt, wall_gap=0.):
+        pair = self.position_timing
+        paired = pair is not None and "preceding_receive_gap_s" in pair.prior
+        last = self.last_motion
+        allow = (pair is None and .18 < self.preceding_receive_gap <= .95 and 0. < wall_gap <= .045
+                 and .025 <= dt <= .05 and msg.main_vehicle.gear == GearMode.DRIVE)
+        if allow:
+            path = self.controller.path
+            prior = replace(last, s=path.project(last.x, last.y)[0])
+            allow = self.guard.can_stop(msg, prior, path, last.v)
+        allowance = min(self.preceding_receive_gap, dt + .075) if allow else None
+        out = super()._check_position_timing(msg, st, dt, wall_gap, timing_allowance=allowance)
+        if allow and self.position_timing is not None:
+            self.position_timing.prior["preceding_receive_gap_s"] = round(self.preceding_receive_gap, 4)
+            out.vc.brake = .13
+        if paired and self.position_timing is not None and out is not None:
+            out.vc.brake = .13
+            out.failure = out.failure or "The next SDK timestamp did not account for the slope displacement"
+        return out
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -68,6 +99,7 @@ class L5Settlement(L4Settlement):
     mode = "guarded-l5-settlement-research"
     owns_control = True
     road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
+    element_drivers = {"上下坡驻车": _SlopeReceiveDrive}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
     profile_drivers = {"环岛驶入、驶出": L4RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}
@@ -225,6 +257,8 @@ class L5Settlement(L4Settlement):
         return action
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if isinstance(self.active, _SlopeReceiveDrive):
+            self.evidence["slope_pose_timing"] = self.active.pose_timing_evidence
         if self.parker is not None:
             start, previous = self.park_times
             status = msg.scene_status

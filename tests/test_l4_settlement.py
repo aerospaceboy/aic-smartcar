@@ -450,6 +450,40 @@ def test_l4_camera_uses_held_position_to_tolerate_zero_speed_jitter(monkeypatch)
     witness.observe(msg, st, (), None, None, (), (), (), 0.)
     assert not witness.stopped_under_brake and observed[-1] == -.044
 
+
+def test_l5_slope_backlogged_pose_requires_immediate_clock_confirmation():
+    from dataclasses import replace
+    from aic.l5_settlement import _SlopeReceiveDrive
+
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (90., 0.)])
+    start = VehicleState(30., 0., 0., 0., 4.783, 0., 30., 0., 60., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=.02, brake=0., steering=0., length=4.814, width=2.18)
+    for next_dt, next_dx, lateral, recovered in ((.100, .162, 0., True), (.034, .162, 0., False),
+                                                  (.100, .162, .22, False)):
+        guard = ForwardEnvelope(task.static, VehicleFootprint(car.length, car.width))
+        drive = _SlopeReceiveDrive(TurnTask(path, _point(90), SceneParams()), guard, 1., 1., 1.)
+        msg = Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=1., time_limit=200.))
+        assert drive.arm_rolling(msg, start, 1.)
+        previous = replace(start, x=30.16, sim_t=1.036)
+        msg.scene_status.used_time = previous.sim_t
+        drive.step(msg, previous, 1.766)
+        late = replace(previous, x=previous.x + .478, y=lateral, sim_t=1.070)
+        msg.scene_status.used_time = late.sim_t
+        out, _ = drive.step(msg, late, 1.776)
+        assert out.vc.throttle == 0 and out.vc.brake >= .13
+        if lateral:
+            assert out.failure and drive.position_timing is None
+            continue
+        assert not out.failure and drive.position_timing is not None
+        assert drive.position_timing.prior["receive_gap_s"] == .010
+        following = replace(late, x=late.x + next_dx, sim_t=late.sim_t + next_dt)
+        msg.scene_status.used_time = following.sim_t
+        out, _ = drive.step(msg, following, 1.82)
+        assert (not out.failure and drive.position_timing is None) == recovered
+        if not recovered:
+            assert out.failure and out.vc.throttle == 0 and out.vc.brake >= .13
+
 def test_l4_stop_conflict_keeps_the_legacy_overtake_envelope_contract():
     _, task, _, _ = _fixture()
     route = RoutePath([(0., 0.), (99., 0.)])
