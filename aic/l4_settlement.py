@@ -11,7 +11,8 @@ from .high_speed_cruise import RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
 from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN, ROLLING_WINDOW_S,
-                               comfortable_brake, limit_cruise_overshoot, parked_handoff_budget,
+                               MotionClockPair, bounded_forward_increment, comfortable_brake, limit_cruise_overshoot,
+                               parked_handoff_budget,
                                pending_handoff_control, road_limit)
 from .l4_overtake_handoff import L4DynamicOvertake
 from .l4_parking_handoff import L4ParallelHandoff
@@ -228,7 +229,8 @@ class _FinalSkip(ContinuousTerminalSkipProbe):
 
 
 class L4Settlement:
-    def __init__(self, index, reason=None, detail=""):
+    def __init__(self, index, reason=None, detail="", *, activate_successor=None):
+        self.activate_successor = activate_successor
         self.entry = ConnectedRouteEntry()
         self.index = index
         self.refusal = (reason, detail) if reason is not None else None
@@ -327,6 +329,11 @@ class L4Settlement:
             self.entry.moved_route = self.pending.target_route
             readiness = self.pending.readiness
             self.pending = None
+            if self.activate_successor is not None:
+                action = self.activate_successor(self.index, self.entry.moved_route, readiness, task, msg, st, now)
+                if action is not None:
+                    self.evidence["state"] = "verified_successor_transferred"
+                    return action
             return self._activate(task, msg, st, now, readiness)
         return out
 
@@ -917,15 +924,9 @@ class _ElementDrive:
         """A late pose may be paired with the very next SDK timestamp once geometry is checked."""
         last = self.last_motion
         delta = st.x - last.x, st.y - last.y
-        forward = delta[0] * math.cos(last.yaw) + delta[1] * math.sin(last.yaw)
-        lateral = delta[1] * math.cos(last.yaw) - delta[0] * math.sin(last.yaw)
-        consistent_heading = (0. < forward and abs(lateral) <= .10 and abs(st.v - last.v) <= .40
-                              and abs(_angle_difference(st.yaw, last.yaw)) <= math.radians(2.))
         timing_slack = .055 if isinstance(self.controller, L4DynamicOvertake) else .038
-        delayed_receive = 0. < wall_gap <= .20
-        time_budget = max(dt + timing_slack, min(wall_gap, dt + .065)) if delayed_receive else dt + timing_slack
-        if (not consistent_heading or forward > max(last.v, st.v) * time_budget + .05
-                or msg.main_vehicle.gear != GearMode.DRIVE or dt > .14):
+        forward = bounded_forward_increment(last, st, dt, wall_gap, slack=timing_slack)
+        if forward is None or msg.main_vehicle.gear != GearMode.DRIVE:
             return None if self.position_timing is None else TaskOutput(
                 VehicleControl(gear=msg.main_vehicle.gear, brake=.13), failure="SDK position timing did not recover")
 
@@ -957,20 +958,14 @@ class _ElementDrive:
             timing = self.pose_timing_evidence
             steering = car.steering
         if self.position_timing is None:
-            self.position_timing = {"detected_t": st.sim_t, "forward_m": round(forward, 3), "dt_s": round(dt, 4),
-                                    "speed_mps": round((last.v + st.v) / 2., 3), "receive_gap_s": round(wall_gap, 4)}
-            timing.append(self.position_timing)
-        else:
-            first = self.position_timing
-            travel = first["forward_m"] + forward
-            expected = first["speed_mps"] * first["dt_s"] + (last.v + st.v) * dt / 2.
-            if abs(travel - expected) <= .13:
-                first["recovered_t"] = st.sim_t
-                self.position_timing = None
-                return None
-            if st.sim_t - first["detected_t"] > .14:
-                return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13, steering=arc_steering or steering),
-                                  failure="SDK position timing did not recover")
+            self.position_timing = MotionClockPair(st, forward, dt, last.v, wall_gap)
+            timing.append(self.position_timing.prior)
+        elif self.position_timing.add(st, forward, dt, last.v):
+            self.position_timing = None
+            return None
+        elif self.position_timing.expired(st):
+            return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13, steering=arc_steering or steering),
+                              failure="SDK position timing did not recover")
         return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.045,
                                          steering=arc_steering if arc_steering is not None else steering),
                           note="Hold torque until the SDK pose and time agree")

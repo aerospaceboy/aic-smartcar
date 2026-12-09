@@ -4,6 +4,7 @@ import math
 
 from metacar import GearMode, VehicleControl
 
+from .continuous import _angle_difference
 from .params import SPEED_LIMIT_KMH
 from .tasks import read_speed_limit
 
@@ -48,3 +49,35 @@ def pending_handoff_control(msg, st, *, coasting, clear):
         brake = car.brake if coasting and clear else comfortable_brake(st, car, 0., 1. / 30) if clear else .13
         return VehicleControl(gear=GearMode.DRIVE, brake=brake, steering=steering)
     return VehicleControl(gear=car.gear, brake=.13)
+
+
+def bounded_forward_increment(last, st, dt, wall_gap, *, slack=.038):
+    """Only admit a bounded pose/time mismatch for a second timestamp check."""
+    dx, dy = st.x - last.x, st.y - last.y
+    forward = dx * math.cos(last.yaw) + dy * math.sin(last.yaw)
+    lateral = dy * math.cos(last.yaw) - dx * math.sin(last.yaw)
+    delay = max(dt + slack, min(wall_gap, dt + .075)) if 0. < wall_gap <= .30 else dt + slack
+    if (not 0. < dt <= .14 or not 0. < forward <= max(last.v, st.v) * delay + .05
+            or abs(lateral) > .10 or abs(st.v - last.v) > .40
+            or abs(_angle_difference(st.yaw, last.yaw)) > math.radians(2.)):
+        return None
+    return forward
+
+
+class MotionClockPair:
+    """Keep at most a brief interval of checked travel awaiting its SDK clock."""
+
+    def __init__(self, st, forward, dt, previous_speed, wall_gap):
+        self.prior = {"detected_t": st.sim_t, "forward_m": round(forward, 3), "dt_s": round(dt, 4),
+                      "speed_mps": round((previous_speed + st.v) / 2., 3), "receive_gap_s": round(wall_gap, 4)}
+        self.error = forward - (previous_speed + st.v) * dt / 2.
+
+    def add(self, st, forward, dt, previous_speed):
+        self.error += forward - (previous_speed + st.v) * dt / 2.
+        if abs(self.error) <= .13:
+            self.prior["recovered_t"] = st.sim_t
+            return True
+        return False
+
+    def expired(self, st):
+        return st.sim_t - self.prior["detected_t"] >= .14

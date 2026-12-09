@@ -14,7 +14,8 @@ from .high_speed_cruise import RegimeAdaptiveLongitudinal, RouteTwoRegimeDriver
 from .l4_junction_release import L4JunctionRelease
 from .l4_forward_envelope import REACTION_S, STOP_DECEL_MPS2
 from .l4_handoff_speed import (DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN, ROLLING_WINDOW_S,
-                               limit_cruise_overshoot, parked_handoff_budget, pending_handoff_control, road_limit)
+                               MotionClockPair, bounded_forward_increment, limit_cruise_overshoot,
+                               parked_handoff_budget, pending_handoff_control, road_limit)
 from .l4_roundabout_handoff import L4RoundaboutDrive
 from .l4_settlement import (L4_SETTLEMENT_RESEARCH, ConnectedRouteEntry, L4Settlement, _ElementDrive,
                             handoff_corridor_clear, retain_rolling_gear2, rolling_control, rolling_feedback)
@@ -414,6 +415,10 @@ class _FollowEpoch(RouteEpochRecovery):
         self.public_limit = DEFAULT_ROAD_LIMIT
         self.last_follow_motion = None
         self.last_follow_wall = None
+        self.position_timing = None
+        self.motion_refusal = None
+        self.motion_handoff = None
+        self.motion_stop = ParkedWindow()
         self.evidence.update(mode=mode, full_path_lane=self.lane, sampled_margin_m=margin,
                              maximum_commanded_speed_mps=self.cap, maximum_observed_speed_guard_mps=self.speed_guard,
                              next_element_authorized=False)
@@ -587,9 +592,21 @@ class _FollowEpoch(RouteEpochRecovery):
             return self._finish(control, "follower_parked", self.stop_reason)
         return TaskOutput(control, note=self.stop_reason)
 
+    def _checked_follow_interval(self, last, st, travel):
+        count = max(1, math.ceil(travel / .14))
+        yaw_delta = _angle_difference(st.yaw, last.yaw)
+        for i in range(1, count + 1):
+            weight = i / count
+            pose = (last.x + (st.x - last.x) * weight, last.y + (st.y - last.y) * weight,
+                    last.yaw + yaw_delta * weight)
+            if not self.marking.pose_safe(self.body.corners(*pose), self.body, pose, on_approach=True):
+                return False
+        return True
+
     def _wait_for_live_gap(self, msg, st, now, reason):
         self.last_sim, self.last_position = st.sim_t, (st.x, st.y)
         self.last_follow_motion, self.last_follow_wall = st, now
+        self.position_timing = None
         self.follower.ctrl.lon.sync_to(max(0., st.v))
         if self.launch is not None and st.v < .10 and self.launch.ready:
             self.launch = RollingStart()
@@ -602,12 +619,16 @@ class _FollowEpoch(RouteEpochRecovery):
         super().record_control_sent()
         if self.settlement is not None:
             self.settlement.record_control_sent()
+        if self.motion_handoff is not None:
+            self.motion_handoff.record_control_sent()
 
     def record_stream_end(self, event):
         super().record_stream_end(event)
         if self.settlement is not None:
             self.settlement.record_stream_end(event)
             self.evidence["state"] = self.settlement.evidence["state"]
+        if self.motion_handoff is not None:
+            self.motion_handoff.record_stream_end(event)
 
     def _settle(self, api, task, msg, st, *, now, sdk_running):
         output = self.settlement.step(api, task, msg, st, now=now, sdk_running=sdk_running)
@@ -723,6 +744,51 @@ class _FollowEpoch(RouteEpochRecovery):
         self.evidence["state"] = junction.evidence["state"]
         return output
 
+    def _recover_follow_motion(self, api, task, msg, st, now, sdk_running, reason=None):
+        if reason is not None and self.motion_refusal is None:
+            self.motion_refusal = reason
+            self.evidence["motion_refusal"] = {"reason": reason, "pose": self._pose(st, msg)}
+        if self.motion_handoff is not None:
+            handoff = self.motion_handoff
+            out = handoff.step(api, task, msg, st, now=now, sdk_running=sdk_running)
+            self.evidence["state"] = handoff.evidence["state"]
+            self.evidence["settlement_sdk_calls"] = sum(t["sdk_calls"] for t in handoff.evidence["transitions"])
+            return out
+        if not sdk_running or not self._matches(task.elements[self.target_index], msg.scene_status):
+            return self._stop(msg, st, now, self.motion_refusal)
+        control = self._safe_control(msg, st)
+        if control.gear == GearMode.DRIVE:
+            control.steering = self.last_steering
+        raw = float(msg.scene_status.used_time)
+        parked = self._park_feedback(msg, st)
+        self.motion_stop.add(now, st, parked, raw)
+        if not self.motion_stop.ready(.30, 5):
+            return TaskOutput(control, note=self.motion_refusal)
+        if not self._can_stop(msg, st, 0.):
+            return self._finish(control, "motion_refusal_footprint_unverified", self.motion_refusal)
+        self.motion_handoff = L4Settlement(self.target_index, Refusal.ROUTE_UNVERIFIED, self.motion_refusal,
+                                           activate_successor=self._activate_motion_successor)
+        self.evidence["motion_handoff"] = self.motion_handoff.evidence
+        return self._recover_follow_motion(api, task, msg, st, now, sdk_running)
+
+    def _activate_motion_successor(self, index, section, readiness, task, msg, st, now):
+        if task.elements[index].name != "十字路口通行" or self.capture_config is None:
+            return None
+        junction = _junction_for_mode(self.mode)
+        junction.target_index = junction.entry.target_index = index
+        junction.target_route = junction.entry.moved_route = section
+        junction.configure_capture(*self.capture_config)
+        output = junction._start_stop_line_survey(
+            task, msg, st, self._safe_control(msg, st), readiness)
+        if output.failure or junction.signal is None:
+            return self.motion_handoff._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, output.failure)
+        self.junction = junction
+        self.junction_conflict_probe = OvertakeTask(junction.signal.path, junction.signal.goal,
+                                                    junction.signal.sp, static=task.static)
+        self.evidence["successor_junction"] = junction.evidence
+        self.motion_refusal = self.motion_handoff = None
+        return output
+
     def _natural_successor_section(self, task, successor):
         section = self._locate_route(task.sections, successor)
         if section is None:
@@ -743,6 +809,8 @@ class _FollowEpoch(RouteEpochRecovery):
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
         if self.follower is None:
             return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        if self.motion_refusal is not None:
+            return self._recover_follow_motion(api, task, msg, st, now, sdk_running)
         if self.junction is not None and self.stop_reason is None:
             return self._successor(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         target = task.elements[self.target_index]
@@ -840,24 +908,29 @@ class _FollowEpoch(RouteEpochRecovery):
         dt = 1.0 / 30 if self.last_sim is None else st.sim_t - self.last_sim
         position = st.x, st.y
         if not 0 < dt <= .20:
-            return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
+            reason = "跟车期间SDK定位或时间连续性失效"
+            if self.power is not None:
+                return self._recover_follow_motion(api, task, msg, st, now, sdk_running, reason)
+            return self._stop(msg, st, now, reason)
         timing_coast = False
         last = self.last_follow_motion
         if last is not None and self.power is not None:
             travel = math.dist(position, (last.x, last.y))
-            if travel > .25 + max(st.v, last.v) * dt:
+            if self.position_timing is not None or travel > .25 + max(st.v, last.v) * dt:
                 wall_gap = now - self.last_follow_wall
-                poses = [replace(st, x=last.x + (st.x - last.x) * i / 8.,
-                                 y=last.y + (st.y - last.y) * i / 8.) for i in range(1, 9)]
-                along = (st.x - last.x) * math.cos(last.yaw) + (st.y - last.y) * math.sin(last.yaw)
-                if (not .025 <= dt <= .14 or not 0. < wall_gap <= .20 or along <= 0.
-                        or travel > .12 + max(st.v, last.v) * max(dt, wall_gap)
-                        or abs(st.v - last.v) > .40 or abs(_angle_difference(st.yaw, last.yaw)) > math.radians(2.)
-                        or any(not self.marking.pose_safe(self.body.corners(p.x, p.y, p.yaw), self.body,
-                                                         (p.x, p.y, p.yaw), on_approach=True) for p in poses)):
-                    return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
-                timing_coast = True
-                self.evidence["timing_coast_frames"] = self.evidence.get("timing_coast_frames", 0) + 1
+                ahead = bounded_forward_increment(last, st, dt, wall_gap)
+                if ahead is None or not self._checked_follow_interval(last, st, travel):
+                    return self._recover_follow_motion(api, task, msg, st, now, sdk_running,
+                                                       "跟车期间SDK定位或时间连续性失效")
+                if self.position_timing is None:
+                    self.position_timing = MotionClockPair(st, ahead, dt, last.v, wall_gap)
+                    self.evidence.setdefault("sdk_pose_timing", []).append(self.position_timing.prior)
+                elif self.position_timing.add(st, ahead, dt, last.v):
+                    self.position_timing = None
+                elif self.position_timing.expired(st):
+                    return self._recover_follow_motion(api, task, msg, st, now, sdk_running,
+                                                       "跟车期间SDK定位与车辆位移未重新对齐")
+                timing_coast = self.position_timing is not None
         elif self.last_position is not None and math.dist(position, self.last_position) > .25 + observed_speed_max * dt:
             return self._stop(msg, st, now, "跟车期间SDK定位或时间连续性失效")
         self.last_sim, self.last_position = st.sim_t, position
@@ -883,6 +956,8 @@ class _FollowEpoch(RouteEpochRecovery):
                     speed = 0.
                 obstacles = [lead[2].model_copy(update={"vel_x": speed * math.cos(yaw), "vel_y": speed * math.sin(yaw)})]
             follower_msg = msg.model_copy(update={"obstacles": obstacles})
+        if timing_coast:
+            return rolling_control(car, "整车制动净空已核验，撤掉驱动力等待SDK时钟对齐")
         lon = self.follower.ctrl.lon
         if self.power is not None:
             if lead is None:
@@ -922,8 +997,6 @@ class _FollowEpoch(RouteEpochRecovery):
             self.evidence["longitudinal_mode"] = self.power.controller.regime
         if self.power is not None and open_road and lon.v_cruise >= min(_CLEAR_FOLLOW_CRUISE, self.posted_cap) - .01:
             limit_cruise_overshoot(out, st, car, dt)
-        if timing_coast:
-            out.vc.throttle = 0.
         if lead is not None:
             self.last_lead_observations.append({"sim_t": st.sim_t, "gap_m": lead[0], "speed_mps": lead[1],
                                                 "x": lead[2].pos_x, "y": lead[2].pos_y})

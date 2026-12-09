@@ -331,7 +331,8 @@ class L4CleanTurnTrial(ContinuousTask):
                 opening = ContinuousSkipRetryProbe._locate_route(self.sections, self.elements[0])
                 if opening and opening[1] is raw and 0 <= start - opening[3] <= _GOAL_TOL:
                     self.opening_straight = OpeningStraight(opening[3], guard, raw, self.geometry[0],
-                                                            self.ctrl.lon.v_cruise)
+                                                            self.ctrl.lon.v_cruise,
+                                                            turn_entry_speed=self.profile.limit_at(start))
                     self.route_trial["opening_straight"] = self.opening_straight.evidence
 
     @property

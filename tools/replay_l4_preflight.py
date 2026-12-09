@@ -12,7 +12,7 @@ from time import perf_counter
 from types import SimpleNamespace as Data
 
 import numpy as np
-from metacar import DrivingType, LineType
+from metacar import DrivingType, GearMode, LineType
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -21,6 +21,8 @@ from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_axle_geometry import STEERING_CURVATURE_GAIN
 from aic.l4_clean_turn_trial import L4CleanTurnTrial
+from aic.l4_follow_survey import L4FollowSurvey
+from aic.l4_handoff_speed import MotionClockPair, bounded_forward_increment
 from aic.l4_road_profile import L4RoadProfileDrive, prepare_road_profiles
 from aic.l4_roundabout_handoff import prepare_roundabout_profile
 from aic.params import SceneParams, SPEED_LIMIT_KMH
@@ -123,6 +125,86 @@ def side_tail_replay(profile, goal, params, rows):
     return results, model_penalty
 
 
+def paired_motion_replay(archive, task, ring):
+    """Replay the two recorded timing gaps; archived pose rows have no dynamic obstacle stream."""
+    rows = archive_frames(archive)
+    reports = []
+    body = ring.guard.body
+    follow = L4FollowSurvey()
+    section = follow.ring._locate_route(task.sections, task.elements[3])
+    marking, _, _ = follow._follow_corridor(task, body, section)
+    for index, element, marker, path in (
+        (3, task.elements[2], "Position increment", ring.path),
+        (4, task.elements[3], "跟车期间SDK定位或时间连续性失效", marking.path),
+    ):
+        trigger = next(i for i, row in enumerate(rows)
+                       if row["element"] == element.name and marker in row["note"])
+        previous, first, second = rows[trigger - 1:trigger + 2]
+        poses = [pose_from_row(row, path) for row in (previous, first, second)]
+        initial, delayed, recovered = poses
+        dt = delayed.sim_t - initial.sim_t
+        wall = float(first["sdk_receive_gap_ms"]) / 1000.
+        travel = bounded_forward_increment(initial, delayed, dt, wall)
+        if travel is None:
+            raise ValueError(f"Element {index} delayed position was rejected")
+        pair = MotionClockPair(delayed, travel, dt, initial.v, wall)
+        dt = recovered.sim_t - delayed.sim_t
+        travel = bounded_forward_increment(delayed, recovered, dt, float(second["sdk_receive_gap_ms"]) / 1000.)
+        if travel is None or not pair.add(recovered, travel, dt, delayed.v):
+            raise ValueError(f"Element {index} pose clock did not recover")
+        for start, end in zip(poses, poses[1:]):
+            steps = max(1, math.ceil(math.hypot(end.x - start.x, end.y - start.y) / .14))
+            angle = _angle_difference(end.yaw, start.yaw)
+            for i in range(steps + 1):
+                fraction = i / steps
+                midpoint = replace(start, x=start.x + (end.x - start.x) * fraction,
+                                   y=start.y + (end.y - start.y) * fraction, yaw=start.yaw + angle * fraction)
+                clear = (ring.guard.legal_footprint(midpoint) if index == 3 else
+                         marking.pose_safe(body.corners(midpoint.x, midpoint.y, midpoint.yaw), body,
+                                           (midpoint.x, midpoint.y, midpoint.yaw), on_approach=True))
+                if not clear:
+                    raise ValueError(f"Element {index} footprint between samples was rejected")
+        if index == 3 and any(
+            not ring.guard.can_stop(Data(obstacles=()), pose, path, pose.v, steering=float(row["steering_feedback"]))
+            for pose, row in zip(poses[1:], (first, second))
+        ):
+            raise ValueError("Ring braking footprint was rejected after the timing gap")
+        if index == 4 and any(
+            not marking.stopping_envelope_safe(body, (pose.x, pose.y, pose.yaw), pose.v, 1., on_approach=True)
+            for pose in poses[1:]
+        ):
+            raise ValueError("Following braking footprint was rejected after the timing gap")
+        reports.append({"element": index, **pair.prior, "cumulative_distance_error_m": round(pair.error, 3)})
+    return reports
+
+
+def opening_window_replay(archive, opening):
+    if opening is None:
+        raise ValueError("The pinned candidate did not bind the opening controller")
+    summary = json.loads((archive / "summary.json").read_bytes())
+    observed = summary["acceptance"]["l4_clean_turn_trial"]["opening_straight"]
+    first_t, last_t = observed["first_upshift"]["sim_t"], observed["yielded"]["sim_t"]
+    samples = []
+    for row in archive_frames(archive):
+        if not first_t - .002 <= float(row["sim_t"]) <= last_t + .002:
+            continue
+        st = pose_from_row(row, opening.path)
+        st = replace(st, a=float(row["a"]))
+        car = Data(gear=GearMode[row["gear_feedback"]], length=opening.guard.body.length,
+                   width=opening.guard.body.width, brake=float(row["brake_feedback"]))
+        opening.prepare(Data(main_vehicle=car, obstacles=()), st, 1. / 30,
+                        float(row.get("sdk_relative_age_ms") or 0.) / 1000., .16)
+        samples.append({"t_s": st.sim_t, "target_mps": opening.target, "reserve_m": opening.reserve,
+                        "veto": opening.reason})
+        if len(samples) == 1 and opening.target is not None:
+            opening.engaged = True
+    opening.engaged = False
+    if not samples or (samples[0]["target_mps"] == observed["first_upshift"]["target_mps"]
+                       and any(sample["veto"] == "road_or_stop_line_in_reserve" for sample in samples[1:])):
+        raise ValueError("The archived opening still initiates a pulse that immediately loses braking reserve")
+    return samples
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approach-archive", type=Path, required=True)
@@ -130,6 +212,8 @@ def main():
     parser.add_argument("--timing-archive", type=Path)
     parser.add_argument("--turn-timing-archive", type=Path)
     parser.add_argument("--ring-timing-archive", type=Path)
+    parser.add_argument("--paired-motion-archive", type=Path)
+    parser.add_argument("--opening-archive", type=Path)
     args = parser.parse_args()
     archives = args.approach_archive, args.settled_archive
     summaries = [json.loads((archive / "summary.json").read_bytes())["acceptance"] for archive in archives]
@@ -205,8 +289,17 @@ def main():
         inputs.append(args.turn_timing_archive.name)
     if args.ring_timing_archive is not None:
         inputs.append(args.ring_timing_archive.name)
-    print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks,
-                      "side_plan_s": side.evidence["planned_time_s"], "side_limit_mps": speed_limit}, ensure_ascii=False))
+    paired = []
+    if args.paired_motion_archive is not None:
+        inputs.append(args.paired_motion_archive.name)
+        paired = paired_motion_replay(args.paired_motion_archive, task, ring)
+    opening = []
+    if args.opening_archive is not None:
+        inputs.append(args.opening_archive.name)
+        opening = opening_window_replay(args.opening_archive, task.opening_straight)
+    print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks, "paired_motion": paired,
+                      "opening_window": opening, "side_plan_s": side.evidence["planned_time_s"],
+                      "side_limit_mps": speed_limit}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
