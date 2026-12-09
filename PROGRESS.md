@@ -346,3 +346,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_IllegalParkingDetection_02　20261210_024419_524474_vla_IllegalParkingDetection_02
 
 训练版本 `3758e3d`，本轮无可核分回执，公开 SDK 时钟最高 135.918976 秒。公开相机原图 550 张，SDK 写入扩展 0 帧。导航状态 stop，原因 reverse_staging_corridor_blocked，已沿已查路线前进 0.0 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-024416-854819/runs/20261210_024419_524474_vla_IllegalParkingDetection_02/auto_score.json)
+
+## 2026-12-10　lianxu　024708_lianxu_r1
+
+训练版本 `47f19a5`，420.00 分，实跑记录 255.974 秒。实测自然到点记录 4/5，整车硬线重叠 0 帧，安全跳关 5，末状态 terminal_platform_end_observed。 [原始回执](logs/l1-settlement-research/20261210-024706-240931/runs/024708_lianxu_r1/auto_score.json)
