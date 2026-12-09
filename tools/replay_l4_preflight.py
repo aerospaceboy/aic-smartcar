@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aic.continuous import _angle_difference
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
+from aic.l4_axle_geometry import STEERING_CURVATURE_GAIN
 from aic.l4_clean_turn_trial import L4CleanTurnTrial
 from aic.l4_road_profile import L4RoadProfileDrive, prepare_road_profiles
 from aic.l4_roundabout_handoff import prepare_roundabout_profile
@@ -86,10 +87,13 @@ def side_tail_replay(profile, goal, params, rows):
             if maximum_error > .75 or maximum_heading > math.radians(12) or not profile.guard.legal_footprint(state):
                 raise ValueError(f"Side-road replay failed at {state.s:.2f} m with {delay:.2f} s steering delay")
             station = float(np.interp(state.s, profile.cumulative, profile.station))
-            speed = min(profile.braking_preview_at(station, state.v),
-                        profile.guard.approach_speed_cap(state, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32),
+            preview = profile.braking_preview_at(station, state.v)
+            feedback_steering = commands[0]
+            speed = min(preview, profile.guard.approach_speed_cap(state, preview, decel_mps2=1.5, reaction_s=.32,
+                                                                  curvature=feedback_steering * STEERING_CURVATURE_GAIN,
+                                                                  arc_reaction=True),
                         drive.ctrl.taper_speed(math.hypot(state.x - goal.x, state.y - goal.y)))
-            braking = not profile.guard.can_stop(empty, state, path, max(.35, state.v))
+            braking = not profile.guard.can_stop(empty, state, path, max(.35, state.v), steering=feedback_steering)
             requested = drive.last_steering if braking else drive._steering(state, step)
             drive.last_steering = requested
             commands.append(requested)

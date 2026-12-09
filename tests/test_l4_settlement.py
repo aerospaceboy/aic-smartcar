@@ -6,7 +6,7 @@ from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleContro
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
 from aic.geometry import RoutePath
-from aic.l4_axle_geometry import AxleCenterPath
+from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_junction_release import _DriveHoldSignal
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
@@ -326,3 +326,27 @@ def test_protected_l4_signal_wait_holds_drive_with_zero_throttle():
     pose = VehicleState(30., 0., 0., 0., 0., 0., 30., 0., 25., 1.)
     output = signal._wait(pose, 1 / 30)
     assert output.vc.gear == GearMode.DRIVE and .06 <= output.vc.brake <= .1 and output.vc.throttle == 0.
+
+
+def test_roundabout_stop_sweep_uses_the_observed_steering_arc():
+    angles = [i * .015 for i in range(155)]
+
+    def points(radius):
+        return [_point(radius * math.cos(a), radius * math.sin(a)) for a in angles]
+
+    def border(radius):
+        return Data(type=LineType.SIDE_LINE, path_points=points(radius))
+
+    lane = Data(id="ring", width=3.6, path_points=points(16.), left_border=border(14.2), right_border=border(17.8))
+    static = Data(roads=[Data(id="ring", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
+                             lanes=[lane], stop_line=[])])
+    path = AxleCenterPath([(p.x, p.y) for p in lane.path_points])
+    guard = ForwardEnvelope(static, VehicleFootprint(4.814, 2.18))
+    station = 15.
+    x, y = path.point_at(station)
+    st = VehicleState(x, y, path.vehicle_heading_at(station), 0., 4.8, 0., station, 0., 30., 0.)
+    steering = path.braking_curvature_at(station) / STEERING_CURVATURE_GAIN
+    empty = Data(obstacles=[])
+    assert guard.first_stop_conflict(empty, st, path, st.v)["rollout"] == "measured_heading"
+    assert guard.first_stop_conflict(empty, st, path, st.v, steering=steering) is None
+    assert guard.first_stop_conflict(empty, st, path, st.v, steering=-steering)["rollout"] == "held_steering_arc"

@@ -16,6 +16,7 @@ from .high_speed_cruise import ContinuousEchoFreshness, HighSpeedCruiseTrial, Ro
 from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
+from .l4_axle_geometry import STEERING_CURVATURE_GAIN
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
 from .l4_opening_straight import OpeningStraight
 from .l4_turn_pause import TurnGuardPause
@@ -319,7 +320,8 @@ class L4CleanTurnTrial(ContinuousTask):
                                          straight_ceiling=ceiling,
                                          high_speed_route=self.route_driver is not None,
                                          gentle_ceiling=10.9 if self.route_driver and continue_after_turn else 8.2,
-                                         high_speed_lateral_accel=1.45 if self.route_driver and continue_after_turn else 1.35)
+                                         high_speed_lateral_accel=1.45 if self.route_driver and continue_after_turn else 1.35,
+                                         axle_braking=bool(self.route_driver and continue_after_turn))
         except ValueError as exc:
             self.route_trial["refusal"] = str(exc)
         else:
@@ -463,14 +465,18 @@ class L4CleanTurnTrial(ContinuousTask):
         self.local = self.profile.state_on_profile(st) if guarded else None
         # Check a longer swept stopping corridor during a Park-to-Drive restart.
         rearming = self.restart_progress is not None or self.guard_pause is not None
+        steering = car.steering if hasattr(self.profile.path, "braking_curvature_at") else None
+        curvature = steering * STEERING_CURVATURE_GAIN if steering is not None else 0.
         restart_speed_cap = RESTART_CREEP_TARGET_MPS if self.route_driver is not None else RESTART_SPEED_MPS
         probe_speed = max(restart_speed_cap if rearming else .35, st.v)
         conflict = ({"kind": "unverified_local_projection"} if self.local is None else
-                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed))
+                    self.profile.guard.first_stop_conflict(msg, self.local, self.profile.path, probe_speed,
+                                                           steering=steering))
         if self.track_clearance_cap and self.local is not None and conflict is None and not rearming:
             if self.route_driver is not None:
                 self.clearance_cap = self.profile.guard.approach_speed_cap(
-                    self.local, self.profile.limit_at(st.s), decel_mps2=1.50, reaction_s=.32)
+                    self.local, self.profile.limit_at(st.s), decel_mps2=1.50, reaction_s=.32, curvature=curvature,
+                    arc_reaction=steering is not None)
             else:
                 self.clearance_cap = self.profile.guard.approach_speed_cap(self.local, self.profile.limit_at(st.s))
         now = time.monotonic()
@@ -943,7 +949,15 @@ class L4CleanTurnTrial(ContinuousTask):
                 self.route_trial.setdefault("first_current_footprint_refusal", record)
         if self.guard_pause is None:
             self.guard_pause = TurnGuardPause(can_rearm=self.rearmed_station is None or st.s - self.rearmed_station > 2.)
-        paused = self.guard_pause.step(st, msg.main_vehicle, conflict, now=time.monotonic())
+        feedback = msg.main_vehicle
+        steering = feedback.steering if hasattr(self.profile.path, "braking_curvature_at") else 0.
+        if (self.local is not None and hasattr(self.profile.path, "braking_curvature_at")
+                and self.frame_age_s <= FRESH_FRAME_BACKLOG_S and abs(st.v) >= .06):
+            self.experimental_pp.prev_steer = steering
+            local = self.local
+            steering = self.experimental_pp.steering(self.profile.path, self.profile.geometry, local.s,
+                                                     st.v, st.yaw, 1. / 30., st.x, st.y)
+        paused = self.guard_pause.step(st, feedback, conflict, now=time.monotonic(), retained_steering=steering)
         if paused is None:
             self.rearmed_station = st.s
             self.guard_pause = None

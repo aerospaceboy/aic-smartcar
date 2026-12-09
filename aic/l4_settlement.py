@@ -619,7 +619,8 @@ class _ElementDrive:
         heading = path.vehicle_heading_at(station) if hasattr(path, "vehicle_heading_at") else heading
         local = replace(st, s=station, e=error)
         if (abs(error) > .55 or abs(_angle_difference(st.yaw, heading)) > math.radians(12.)
-                or not guard.can_stop(msg, local, path, max(.35, st.v))
+                or not guard.can_stop(msg, local, path, max(.35, st.v),
+                                      steering=car.steering if hasattr(path, "braking_curvature_at") else None)
                 or self.lane_change is not None and not self.lane_change.clear(msg, local)):
             return False
         controller.ctrl.lon.sync_to(st.v)
@@ -650,20 +651,20 @@ class _ElementDrive:
                 or raw < self.last_clock):
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Motion or frame continuity unverified"), None
         profile = isinstance(self.controller, L4RoadProfileDrive)
+        wall_gap = now - self.last_frame_wall if self.last_position is not None else 0.
         passing_approach = (isinstance(self.controller, L4DynamicOvertake)
                             and self.controller.phase == "home" and self.controller.route is None)
         if (profile or passing_approach) and self.position_timing is not None:
-            hold = self._check_position_timing(msg, st, dt)
+            hold = self._check_position_timing(msg, st, dt, wall_gap)
             if hold is not None:
                 return hold, None
         if self.last_position is not None:
             displacement = math.dist(pose, self.last_position)
             if displacement > .25 + abs(st.v) * dt:
                 if (profile or passing_approach) and .025 <= dt <= .045 and st.v >= 3.0:
-                    hold = self._check_position_timing(msg, st, dt)
+                    hold = self._check_position_timing(msg, st, dt, wall_gap)
                     if hold is not None:
                         return hold, None
-                wall_gap = now - self.last_frame_wall
                 detail = f"Position increment {displacement:.3f} m exceeds SDK step budget, receive gap {wall_gap:.3f} s"
                 if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
                     # An interval with no trustworthy geometry for driving still
@@ -782,9 +783,13 @@ class _ElementDrive:
         if s >= self.anchor + .35:
             self.anchor, self.since_progress = s, st.sim_t
         stalled = st.sim_t - self.since_progress > 14 and abs(st.v) < .06
-        conflict = self.guard.first_stop_conflict(msg, local, path, max(st.v, .35))
+        arc_steering = car.steering if profile and hasattr(path, "braking_curvature_at") else None
+        conflict = self.guard.first_stop_conflict(msg, local, path, max(st.v, .35), steering=arc_steering)
         if conflict is not None:
-            steering = self.controller.last_steering if isinstance(self.controller, L4RoadProfileDrive) and st.v > .06 else 0.
+            steering = arc_steering if arc_steering is not None else self.controller.last_steering if profile and st.v > .06 else 0.
+            if arc_steering is not None and wall_gap <= .12 and st.v > .06:
+                steering = self.controller._steering(local, dt)
+                self.controller.last_steering = steering
             control = VehicleControl(gear=car.gear, brake=.13, steering=steering)
             if (isinstance(self.controller, L4RoadProfileDrive) and conflict["kind"] == "published_footprint_clearance"
                     and abs(st.v) <= .10 and previous_position is not None and math.dist(previous_position, pose) < .02):
@@ -817,7 +822,7 @@ class _ElementDrive:
         self.completed = out.done
         return out, None
 
-    def _check_position_timing(self, msg, st, dt):
+    def _check_position_timing(self, msg, st, dt, wall_gap=0.):
         """A late pose may be paired with the very next SDK timestamp once geometry is checked."""
         last = self.last_motion
         delta = st.x - last.x, st.y - last.y
@@ -826,7 +831,9 @@ class _ElementDrive:
         consistent_heading = (0. < forward and abs(lateral) <= .10 and abs(st.v - last.v) <= .40
                               and abs(_angle_difference(st.yaw, last.yaw)) <= math.radians(2.))
         timing_slack = .055 if isinstance(self.controller, L4DynamicOvertake) else .038
-        if (not consistent_heading or forward > max(last.v, st.v) * (dt + timing_slack) + .05
+        delayed_receive = .10 <= wall_gap <= .20
+        time_budget = max(dt + timing_slack, min(wall_gap, .115)) if delayed_receive else dt + timing_slack
+        if (not consistent_heading or forward > max(last.v, st.v) * time_budget + .05
                 or msg.main_vehicle.gear != GearMode.DRIVE or dt > .14):
             return None if self.position_timing is None else TaskOutput(
                 VehicleControl(gear=msg.main_vehicle.gear, brake=.13), failure="SDK position timing did not recover")
@@ -843,7 +850,9 @@ class _ElementDrive:
                                   failure="Footprint between the two SDK poses is unverified")
         path = self.controller.path
         local = replace(st, s=path.project(st.x, st.y)[0])
-        conflict = self.guard.first_stop_conflict(msg, local, path, st.v)
+        car = msg.main_vehicle
+        arc_steering = car.steering if hasattr(path, "braking_curvature_at") else None
+        conflict = self.guard.first_stop_conflict(msg, local, path, st.v, steering=arc_steering)
         if conflict is not None:
             return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
                               failure="Stopping corridor unverified during an SDK position timing gap")
@@ -854,13 +863,22 @@ class _ElementDrive:
             timing = self.controller.pose_timing_evidence
             steering = self.controller.prev_steer
         if self.position_timing is None:
-            self.position_timing = {"detected_t": st.sim_t, "forward_m": round(forward, 3), "dt_s": round(dt, 4)}
+            self.position_timing = {"detected_t": st.sim_t, "forward_m": round(forward, 3), "dt_s": round(dt, 4),
+                                    "speed_mps": round((last.v + st.v) / 2., 3), "receive_gap_s": round(wall_gap, 4)}
             timing.append(self.position_timing)
-        elif abs(forward - (last.v + st.v) * dt / 2) <= .13:
-            self.position_timing["recovered_t"] = st.sim_t
-            self.position_timing = None
-            return None
-        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.045, steering=steering),
+        else:
+            first = self.position_timing
+            travel = first["forward_m"] + forward
+            expected = first["speed_mps"] * first["dt_s"] + (last.v + st.v) * dt / 2.
+            if abs(travel - expected) <= .13:
+                first["recovered_t"] = st.sim_t
+                self.position_timing = None
+                return None
+            if st.sim_t - first["detected_t"] > .14:
+                return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13, steering=arc_steering or steering),
+                                  failure="SDK position timing did not recover")
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.045,
+                                         steering=arc_steering if arc_steering is not None else steering),
                           note="Hold torque until the SDK pose and time agree")
 
     def _passing_step(self, msg, st, dt, raw):

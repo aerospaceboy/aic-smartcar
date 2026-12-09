@@ -11,7 +11,8 @@ from .continuous import _Path, _angle_difference, _slice
 from .geometry import RoutePath
 
 
-_AXLE_OFFSET_M = 1.44
+GNSS_FROM_REAR_AXLE_M = 1.44
+STEERING_CURVATURE_GAIN = -.25
 
 
 class AxleCenterPath(_Path):
@@ -32,10 +33,10 @@ class AxleCenterPath(_Path):
         for i, step in enumerate(np.diff(self.stations), 1):
             tangent = (headings[i - 1] + headings[i]) / 2.
             previous = self.yaw[i - 1]
-            midpoint = previous + .5 * step * math.sin(tangent - previous) / _AXLE_OFFSET_M
-            self.yaw[i] = previous + step * math.sin(tangent - midpoint) / _AXLE_OFFSET_M
-        self.curvature = np.tan(headings - self.yaw) / _AXLE_OFFSET_M
-        self.rear = xy - _AXLE_OFFSET_M * np.column_stack((np.cos(self.yaw), np.sin(self.yaw)))
+            midpoint = previous + .5 * step * math.sin(tangent - previous) / GNSS_FROM_REAR_AXLE_M
+            self.yaw[i] = previous + step * math.sin(tangent - midpoint) / GNSS_FROM_REAR_AXLE_M
+        self.curvature = np.tan(headings - self.yaw) / GNSS_FROM_REAR_AXLE_M
+        self.rear = xy - GNSS_FROM_REAR_AXLE_M * np.column_stack((np.cos(self.yaw), np.sin(self.yaw)))
 
     def project(self, x, y):
         offsets = (x, y) - self._origins
@@ -51,15 +52,18 @@ class AxleCenterPath(_Path):
     def vehicle_heading_at(self, station):
         return float(np.interp(station, self.stations, self.yaw))
 
+    def braking_curvature_at(self, station):
+        return float(np.interp(station, self.stations, self.curvature))
+
     def rear_axle_steering(self, st, *, response_length=1.45, preview=.25):
         heading = float(np.interp(st.s, self.stations, self.yaw))
         reference_x, reference_y = (float(np.interp(st.s, self.stations, self.rear[:, column])) for column in (0, 1))
-        dx = st.x - _AXLE_OFFSET_M * math.cos(st.yaw) - reference_x
-        dy = st.y - _AXLE_OFFSET_M * math.sin(st.yaw) - reference_y
+        dx = st.x - GNSS_FROM_REAR_AXLE_M * math.cos(st.yaw) - reference_x
+        dy = st.y - GNSS_FROM_REAR_AXLE_M * math.sin(st.yaw) - reference_y
         lateral = dy * math.cos(heading) - dx * math.sin(heading)
         error = _angle_difference(heading, st.yaw) - math.atan2(lateral, response_length - .10)
         curvature = float(np.interp(st.s + preview, self.stations, self.curvature))
-        return max(-1., min(1., -(curvature + error / response_length) / .25))
+        return max(-1., min(1., (curvature + error / response_length) / STEERING_CURVATURE_GAIN))
 
 
 def smooth_axle_link(static, path, guard, state, begin, end):
@@ -73,8 +77,8 @@ def smooth_axle_link(static, path, guard, state, begin, end):
             continue
         start, finish = (guard.route_pose(path, state, s) for s in (lo, hi))
         first, last = (np.array((math.cos(p.yaw), math.sin(p.yaw))) for p in (start, finish))
-        a = np.array((start.x, start.y)) - _AXLE_OFFSET_M * first
-        b = np.array((finish.x, finish.y)) - _AXLE_OFFSET_M * last
+        a = np.array((start.x, start.y)) - GNSS_FROM_REAR_AXLE_M * first
+        b = np.array((finish.x, finish.y)) - GNSS_FROM_REAR_AXLE_M * last
         chord = float(np.linalg.norm(b - a))
         curve = BPoly.from_derivatives([0., 1.], [[a, chord * start_gain * first, np.zeros(2)],
                                                 [b, chord * finish_gain * last, np.zeros(2)]])
@@ -87,7 +91,7 @@ def smooth_axle_link(static, path, guard, state, begin, end):
         peak = float(np.max(np.abs(curvature)))
         if peak > .20:
             continue
-        centers = curve(t) + _AXLE_OFFSET_M * velocity / speed[:, None]
+        centers = curve(t) + GNSS_FROM_REAR_AXLE_M * velocity / speed[:, None]
         shift = max(abs(path.project(*point)[1]) for point in centers)
         if shift > 1.8:
             continue

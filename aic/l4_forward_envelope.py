@@ -9,6 +9,7 @@ import numpy as np
 from .acceptance import _lines, _segment_hits_box, RoadObservations
 from .continuous import _angle_difference
 from .geometry import RoutePath
+from .l4_axle_geometry import GNSS_FROM_REAR_AXLE_M, STEERING_CURVATURE_GAIN
 from .parking_maneuver import NON_SOLID
 from .parking_plan import VehicleFootprint, to_local
 
@@ -17,6 +18,18 @@ LINE_MARGIN_M = .15
 OBSTACLE_MARGIN_M = .26
 REACTION_S = .16
 STOP_DECEL_MPS2 = 2.0
+
+
+def braking_pose(st, distance, curvature):
+    if abs(curvature) < 1e-5:
+        return replace(st, x=st.x + distance * math.cos(st.yaw), y=st.y + distance * math.sin(st.yaw))
+    offset = GNSS_FROM_REAR_AXLE_M
+    rear_distance = distance / math.hypot(1., offset * curvature)
+    yaw = st.yaw + rear_distance * curvature
+    c0, s0 = math.cos(st.yaw), math.sin(st.yaw)
+    c1, s1 = math.cos(yaw), math.sin(yaw)
+    return replace(st, x=st.x + (s1 - s0) / curvature + offset * (c1 - c0),
+                   y=st.y + (c0 - c1) / curvature + offset * (s1 - s0), yaw=yaw)
 
 
 class _LaneProjection:
@@ -141,10 +154,18 @@ class ForwardEnvelope:
         body = SimpleNamespace(length=self.line_car.length + distance, width=self.line_car.width)
         return self._clear_lines(center, body)
 
-    def approach_speed_cap(self, st, upper, *, decel_mps2=1.0, reaction_s=.40):
+    def approach_speed_cap(self, st, upper, *, decel_mps2=1.0, reaction_s=.40, curvature=0., arc_reaction=False):
         """Reserve room for ordinary braking from the measured pose."""
         denom = 2.0 * max(.25, float(decel_mps2))
         react = max(.10, float(reaction_s))
+        if arc_reaction:
+            # The rest of the stopping corridor is checked on the tracked path.
+            # Reserve the full service response interval at held curvature.
+            return min(upper, self.arc_clear_distance(st, react * upper, curvature) / react)
+        if abs(curvature) >= .004:
+            distance = react * upper + upper**2 / denom
+            clear = self.arc_clear_distance(st, distance, curvature)
+            return min(upper, (math.sqrt((denom * react)**2 + 4. * denom * clear) - denom * react) / 2.)
         def room(speed):
             return self.straight_sweep_clear(st, react * speed + speed**2 / denom)
 
@@ -158,6 +179,21 @@ class ForwardEnvelope:
             else:
                 upper = middle
         return lower
+
+    def arc_clear_distance(self, st, distance, curvature):
+        if distance <= 0.:
+            return 0.
+        # Keep the same spatial sampling as the live stopping rollout. Check
+        # the checked arc only once when solving for the highest fitting speed.
+        lanes = self._rollout_lane_candidates(st, distance)
+        lines = self._rollout_line_candidates(st, distance)
+        count = math.ceil(distance / .18)
+        for i in range(count + 1):
+            actual = distance * i / count
+            pose = braking_pose(st, actual, curvature)
+            if not self.legal_footprint(pose, lanes, lines):
+                return max(0., actual - distance / count)
+        return distance
 
     def _clear_lines(self, st, footprint):
         # Prospective checks have their own observer, separate from actual telemetry.
@@ -191,10 +227,10 @@ class ForwardEnvelope:
                 return s
         return None
 
-    def can_stop(self, msg, st, path, speed):
-        return self.first_stop_conflict(msg, st, path, speed) is None
+    def can_stop(self, msg, st, path, speed, *, steering=None):
+        return self.first_stop_conflict(msg, st, path, speed, steering=steering) is None
 
-    def first_stop_conflict(self, msg, st, path, speed):
+    def first_stop_conflict(self, msg, st, path, speed, *, steering=None):
         """Report the first rejected footprint or public obstacle in either stopping rollout."""
         horizon = REACTION_S + speed / STOP_DECEL_MPS2
         distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
@@ -214,6 +250,19 @@ class ForwardEnvelope:
                                 -math.radians(obj.ori_z), clearance_radius_sq))
 
         center_x, center_y = path.point_at(st.s)
+        controlled_curve = steering is not None and hasattr(path, "braking_curvature_at")
+        curvature = steering * STEERING_CURVATURE_GAIN if controlled_curve else 0.
+        source_yaw = self.route_pose(path, st, st.s).yaw if controlled_curve else st.yaw
+        reaction_distance = speed * REACTION_S
+        if controlled_curve:
+            after_reaction = braking_pose(st, reaction_distance, curvature)
+            reference = self.route_pose(path, st, st.s + reaction_distance)
+            rejoin = (after_reaction.x - reference.x, after_reaction.y - reference.y,
+                      _angle_difference(after_reaction.yaw, reference.yaw))
+            steady = max(abs(path.braking_curvature_at(st.s + fraction * distance) - curvature)
+                         for fraction in (0., .25, .5, .75, 1.)) <= .006
+        else:
+            steady = True
         # Both rollouts move by at most this arclength from the measured pose.
         # Farther segments cannot be the nearest segment of any in-lane sample.
         lanes = self._rollout_lane_candidates(st, distance)
@@ -223,13 +272,27 @@ class ForwardEnvelope:
             t = i * horizon / samples
             braking_t = max(0.0, t - REACTION_S)
             travel = speed * t - .5 * STOP_DECEL_MPS2 * braking_t**2
-            straight = replace(st, x=st.x + travel * math.cos(st.yaw), y=st.y + travel * math.sin(st.yaw))
-            # A braking rollout follows the reference with the current XY
-            # tracking error. Also retain the measured-heading rollout.
+            measured = braking_pose(st, travel, curvature)
             target = self.route_pose(path, st, st.s + travel)
-            target.x += st.x - center_x
-            target.y += st.y - center_y
-            poses = (("measured_heading", straight), ("reference_with_error", target)) if travel > 0 else (("current", st),)
+            if controlled_curve and t > REACTION_S:
+                if not steady and (math.hypot(*rejoin[:2]) > .45 or abs(rejoin[2]) > math.radians(9.)):
+                    return {"kind": "published_footprint_clearance", "prediction_s": round(REACTION_S, 3),
+                            "rollout": "held_steering_arc", "predicted_xy": [round(after_reaction.x, 3), round(after_reaction.y, 3)]}
+                weight = math.exp(-max(0., travel - reaction_distance) / 4.)
+                target.x += weight * rejoin[0]
+                target.y += weight * rejoin[1]
+                target.yaw += weight * rejoin[2]
+            else:
+                target.x += st.x - center_x
+                target.y += st.y - center_y
+                target.yaw += _angle_difference(st.yaw, source_yaw)
+            if travel <= 0.:
+                poses = (("current", st),)
+            elif steady or t <= REACTION_S:
+                measured_kind = "held_steering_arc" if controlled_curve and abs(curvature) >= .004 else "measured_heading"
+                poses = ((measured_kind, measured), ("reference_with_error", target))
+            else:
+                poses = (("reference_with_error", target),)
             for rollout, pose in poses:
                 if not self.legal_footprint(pose, lanes, lines):
                     return {"kind": "published_footprint_clearance", "prediction_s": round(t, 3),

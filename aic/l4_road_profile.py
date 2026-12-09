@@ -3,7 +3,6 @@
 from dataclasses import replace
 import math
 import time
-from types import SimpleNamespace
 
 from metacar import GearMode, VehicleControl
 import numpy as np
@@ -14,7 +13,7 @@ from .continuous import _Path, _angle_difference, _slice
 from .continuous_recovery import ContinuousSkipRetryProbe
 from .controller import VehicleState
 from .high_speed_cruise import ContinuousEchoFreshness, RouteTwoRegimeDriver
-from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
+from .l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN, smooth_axle_link
 from .l4_clean_turn_trial import FrameBacklog
 from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
 from .l4_turn_profile import L4TurnProfile
@@ -202,9 +201,8 @@ def _side_road_body_reference(static, profile, state, alignments):
     return center, guard, station
 
 
-def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, curved_link_speed=None,
-                       body_reference=None, side_link_geometry=False, alignment_overlap=False,
-                       gentle_ceiling=8.20, open_link_speed=None, first_curve_approach_speed=None):
+def build_road_profile(static, body, route, state, params, *, straight_ceiling=9.0, body_reference=None,
+                       side_link_geometry=False, alignment_overlap=False, gentle_ceiling=8.20, limit_short_links=True):
     guard = LinkedRoadEnvelope(static, body, route, state)
     adjusted = _repair_references(route, state, guard)
     guard = LinkedRoadEnvelope(static, body, adjusted, state, alignment_overlap=alignment_overlap)
@@ -239,30 +237,15 @@ def build_road_profile(static, body, route, state, params, *, straight_ceiling=9
     first_bad = guard.audit_route(profile.path, state)
     if first_bad is not None:
         raise ValueError(f"The connected road still lacks full-vehicle clearance at {first_bad:.2f} m")
-    preserve_approach = first_curve_approach_speed is not None
-    for connection, *_ in guard.connections:
-        begin = adjusted.project(*connection.pts[0])[0]
-        end = adjusted.project(*connection.pts[-1])[0]
-        tight = connection.length < 6.0
-        bend = profile.geometry.max_curvature_ahead(begin - 3.0, connection.length + 6.0) > .065
-        padding = 4.0 if tight and bend else 1.2 if tight else 0.
-        cap = 1.65 if tight and bend else 2.8 if tight else 4.8
-        if bend and curved_link_speed is not None:
-            padding, cap = 6.0, curved_link_speed
-        within = (profile.station >= begin - padding) & (profile.station <= end + padding)
-        if bend and preserve_approach:
-            approach = profile.station <= end + padding
-            profile.speed[approach] = np.minimum(profile.speed[approach], first_curve_approach_speed)
-            profile.speed[within] = np.minimum(profile.speed[within], cap)
-            preserve_approach = False
-        elif bend and open_link_speed is not None:
-            for i in np.flatnonzero(within & (profile.speed > cap)):
-                station = profile.cumulative[i]
-                pose = replace(guard.route_pose(profile.path, state, station), s=station)
-                faster = min(profile.speed[i], open_link_speed)
-                limit = faster if guard.can_stop(SimpleNamespace(obstacles=()), pose, profile.path, faster) else cap
-                profile.speed[i] = min(profile.speed[i], limit)
-        else:
+    if limit_short_links:
+        for connection, *_ in guard.connections:
+            begin = adjusted.project(*connection.pts[0])[0]
+            end = adjusted.project(*connection.pts[-1])[0]
+            tight = connection.length < 6.0
+            bend = profile.geometry.max_curvature_ahead(begin - 3.0, connection.length + 6.0) > .065
+            padding = 4.0 if tight and bend else 1.2 if tight else 0.
+            cap = 1.65 if tight and bend else 2.8 if tight else 4.8
+            within = (profile.station >= begin - padding) & (profile.station <= end + padding)
             profile.speed[within] = np.minimum(profile.speed[within], cap)
     ds = np.diff(profile.cumulative)
     squares = profile.speed**2
@@ -366,7 +349,10 @@ class L4RoadProfileDrive(TurnTask):
         profile = self.profile
         station = float(np.interp(st.s, profile.cumulative, profile.station))
         preview = profile.braking_preview_at(station, max(0., st.v))
-        clearance = profile.guard.approach_speed_cap(st, profile.limit_at(station), decel_mps2=1.5, reaction_s=.32)
+        curved = hasattr(self.path, "braking_curvature_at")
+        curvature = car.steering * STEERING_CURVATURE_GAIN if curved else 0.
+        clearance = profile.guard.approach_speed_cap(st, preview, decel_mps2=1.5, reaction_s=.32, curvature=curvature,
+                                                     arc_reaction=curved)
         speed = min(preview, clearance, self.ctrl.lon.v_cruise, self.ctrl.taper_speed(st.d_goal))
         steer = self._steering(st, dt)
         self.last_steering = steer

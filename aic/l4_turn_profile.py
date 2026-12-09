@@ -9,6 +9,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 
 from .continuous import _Path
+from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope, REACTION_S, STOP_DECEL_MPS2
 from .path_tools import PathTools, project_segment
 
@@ -26,7 +27,7 @@ TRACKING_CENTER_SHIFT_M = .20
 class L4TurnProfile:
     def __init__(self, section, state, guard: ForwardEnvelope, params, baseline_speed, *,
                  straight_ceiling=PLANNED_VELOCITY_MPS, high_speed_route=False, gentle_ceiling=8.20,
-                 high_speed_lateral_accel=1.35):
+                 high_speed_lateral_accel=1.35, axle_braking=False):
         _, raw_path, start, end = section
         self.start, self.end = start, end
         count = max(1, math.ceil((end - start) / SPACING_M))
@@ -54,6 +55,10 @@ class L4TurnProfile:
 
         self.guarded = weight > 0.
         self.path, tracking_shift = self._with_tracking_room(current, state, guard, step, weight)
+        if axle_braking:
+            axle = AxleCenterPath(self.path.pts)
+            if guard.audit_route(axle, state) is None:
+                self.path = axle
         self.geometry = PathTools(self.path, params.smooth_window)
         self.guard = guard
         self.cumulative = np.array(self.path.cum)
@@ -148,7 +153,7 @@ class L4TurnProfile:
                 cap = min(ceilings[i], math.sqrt(params.a_lat_max / curve))
                 comfort[i] = min(comfort[i], comfort_lat / curve)
                 pose = self.guard.route_pose(self.path, state, local)
-                limit = self._swept_stop_cap(pose, cap)**2
+                limit = self._swept_stop_cap(pose, cap, local)**2
             else:
                 limit = baseline**2
             squares.append(limit)
@@ -168,7 +173,12 @@ class L4TurnProfile:
             squares[i] = min(squares[i], squares[i + 1] + 2 * a_dec_plan * ds[i])
         return np.sqrt(squares)
 
-    def _swept_stop_cap(self, pose, cap):
+    def _swept_stop_cap(self, pose, cap, station):
+        curvature_at = getattr(self.path, "braking_curvature_at", None)
+        if curvature_at is not None:
+            return self.guard.approach_speed_cap(pose, cap, decel_mps2=STOP_DECEL_MPS2, reaction_s=REACTION_S,
+                                                 curvature=curvature_at(station), arc_reaction=True)
+
         def room(speed):
             distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
             return self.guard.straight_sweep_clear(pose, distance)
@@ -222,6 +232,8 @@ class L4TurnProfile:
         if pose is None:
             return None
         s, e, yaw = pose
+        if hasattr(self.path, "vehicle_heading_at"):
+            yaw = self.path.vehicle_heading_at(s)
         if abs(e) > .55 or abs((st.yaw - yaw + math.pi) % (2 * math.pi) - math.pi) > math.radians(15):
             return None
         return replace(st, s=s, e=e)
