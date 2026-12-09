@@ -8,6 +8,9 @@ from metacar import DrivingType, GearMode, LineType
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .high_speed_cruise import GearOnePlateau, NonlinearHighSpeedController
+from .l4_axle_geometry import AxleCenterPath
+from .l4_forward_envelope import ForwardEnvelope
+from .parking_plan import VehicleFootprint
 from .overtake import LaneGraph
 from .overtake15_trial import DynamicPass15
 from .overtake_task import _project
@@ -105,7 +108,11 @@ class L4DynamicOvertake(DynamicPass15):
                                    "gaps_m": [round(math.dist(a.pts[-1], b.pts[0]), 3)
                                               for a, b in zip(start_paths, paths)]}
         local = replace(st, s=self.path.project(st.x, st.y)[0])
-        return super()._setup(local, car)
+        refusal = super()._setup(local, car)
+        if not refusal:
+            self.entry_stop_path = AxleCenterPath(self.public_route.pts)
+            self.entry_guard = ForwardEnvelope(self.static, VehicleFootprint(car.length, car.width))
+        return refusal
 
     def _track_target(self, traffic, home_e):
         if self._target_track is not None:

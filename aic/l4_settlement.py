@@ -9,6 +9,7 @@ from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminal
 from .geometry import RoutePath
 from .high_speed_cruise import RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
+from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN, ROLLING_WINDOW_S,
                                MotionClockPair, bounded_forward_increment, comfortable_brake, limit_cruise_overshoot,
@@ -38,7 +39,7 @@ ROAD_TASKS = {
 }
 LANE_CHANGES = {"车辆变道", "车辆切出"}
 PARKING_NAMES = frozenset(ParallelPastTask.scene_names)
-OVERLAP_ENTRY_NAMES = PARKING_NAMES | LANE_CHANGES | {"车辆紧急停止"}
+OVERLAP_ENTRY_NAMES = PARKING_NAMES | LANE_CHANGES | {"车辆紧急停止", "复杂路况超车"}
 MAX_CRUISE_MPS = 4.8
 PASSING_CRUISE_MPS = 8.7
 
@@ -66,17 +67,26 @@ def handoff_corridor_clear(task, msg, st, section, *, wait):
     if section is None or not rolling_feedback(msg, st) or st.v > road_limit(msg) + MEASURED_SPEED_MARGIN:
         return False
     _, path, lo, hi = section
-    route = RoutePath(_slice(path, max(0., lo - 4.), hi))
-    station, error, heading = route.project(st.x, st.y)
-    if abs(error) > .60 or abs(_angle_difference(st.yaw, heading)) > math.radians(12.):
+    begin = max(0., lo - 4.)
+    end = min(hi, lo + max(30., st.v + st.v**2 / (2. * COMFORT_DECEL_MPS2) + 10.))
+    route = AxleCenterPath(_slice(path, begin, end))
+    station, error, _ = route.project(st.x, st.y)
+    if abs(error) > .60 or abs(_angle_difference(st.yaw, route.vehicle_heading_at(station))) > math.radians(12.):
         return False
     car = msg.main_vehicle
-    if min(car.length, car.width) <= 0.:
+    speed = max(.35, st.v)
+    reaction = REACTION_S + (ROLLING_WINDOW_S if wait else .12)
+    if min(car.length, car.width) <= 0. or route.length - station < reaction * speed + speed**2 / (2. * COMFORT_DECEL_MPS2):
         return False
     guard = ForwardEnvelope(task.static, VehicleFootprint(car.length, car.width))
-    return guard.can_stop(msg, replace(st, s=station, e=error), route, max(.35, st.v),
-                          reaction_s=REACTION_S + (ROLLING_WINDOW_S if wait else .12),
-                          decel=COMFORT_DECEL_MPS2)
+    return guard.can_stop(msg, replace(st, s=station, e=error), route, speed, steering=car.steering,
+                          reaction_s=reaction, decel=COMFORT_DECEL_MPS2)
+
+
+def _stop_conflict(guard, msg, state, path, speed, *, steering=None):
+    if isinstance(guard, ForwardEnvelope):
+        return guard.first_stop_conflict(msg, state, path, speed, steering=steering)
+    return guard.first_stop_conflict(msg, state, path, speed)
 
 
 def retain_rolling_gear2(driver):
@@ -700,8 +710,8 @@ class _ElementDrive:
         heading = path.vehicle_heading_at(station) if hasattr(path, "vehicle_heading_at") else heading
         local = replace(st, s=station, e=error)
         if (abs(error) > .55 or abs(_angle_difference(st.yaw, heading)) > math.radians(12.)
-                or not guard.can_stop(msg, local, path, max(.35, st.v),
-                                      steering=car.steering if hasattr(path, "braking_curvature_at") else None)
+                or _stop_conflict(guard, msg, local, path, max(.35, st.v),
+                                  steering=car.steering if hasattr(path, "braking_curvature_at") else None) is not None
                 or self.lane_change is not None and not self.lane_change.clear(msg, local)):
             return False
         controller.ctrl.lon.sync_to(st.v)
@@ -854,7 +864,7 @@ class _ElementDrive:
             self.anchor, self.since_progress = s, st.sim_t
         stalled = st.sim_t - self.since_progress > 14 and abs(st.v) < .06
         arc_steering = car.steering if profile and hasattr(path, "braking_curvature_at") else None
-        conflict = self.guard.first_stop_conflict(msg, local, path, max(st.v, .35), steering=arc_steering)
+        conflict = _stop_conflict(self.guard, msg, local, path, max(st.v, .35), steering=arc_steering)
         if conflict is not None:
             steering = arc_steering if arc_steering is not None else self.controller.last_steering if profile and st.v > .06 else 0.
             if arc_steering is not None and wall_gap <= .12 and st.v > .06:
@@ -882,8 +892,9 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="No progress in a bounded guarded attempt"), Refusal.STALLED
         self.started = True
         out = self.controller.step(msg, local, dt)
-        if not profile and st.v > cap + .1 and out.v_target > 0. and out.gap is None and self.guard.can_stop(
-                msg, local, path, st.v, reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
+        if (not profile and isinstance(self.guard, ForwardEnvelope)
+                and st.v > cap + .1 and out.v_target > 0. and out.gap is None and self.guard.can_stop(
+                    msg, local, path, st.v, reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2)):
             limit_cruise_overshoot(out, st, car, dt)
         if change is not None:
             out.vc.left_blinker_on = change.left
@@ -910,8 +921,9 @@ class _ElementDrive:
             self.tracking_stop = detail, steer
         detail, steer = self.tracking_stop
         forecast_steer = steer if hasattr(path, "braking_curvature_at") else None
-        clear = guard.can_stop(msg, local, path, max(0., local.v), steering=forecast_steer,
-                               reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2)
+        clear = isinstance(guard, ForwardEnvelope) and guard.can_stop(
+            msg, local, path, max(0., local.v), steering=forecast_steer,
+            reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2)
         control = VehicleControl(gear=car.gear, brake=comfortable_brake(local, car, 0., 1. / 30) if clear else .13,
                                  steering=steer)
         if abs(local.v) >= .06 or previous_position is None or math.dist(previous_position, (local.x, local.y)) >= .015:
@@ -940,11 +952,12 @@ class _ElementDrive:
             if not self.guard.legal_footprint(envelope):
                 return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
                                   failure="Footprint between the two SDK poses is unverified")
-        path = self.controller.path
+        path = getattr(self.controller, "entry_stop_path", self.controller.path)
+        guard = getattr(self.controller, "entry_guard", self.guard)
         local = replace(st, s=path.project(st.x, st.y)[0])
         car = msg.main_vehicle
         arc_steering = car.steering if hasattr(path, "braking_curvature_at") else None
-        conflict = self.guard.first_stop_conflict(msg, local, path, st.v, steering=arc_steering)
+        conflict = _stop_conflict(guard, msg, local, path, st.v, steering=arc_steering)
         if conflict is not None:
             return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
                               failure="Stopping corridor unverified during an SDK position timing gap")
@@ -983,6 +996,13 @@ class _ElementDrive:
             out = controller._hold(msg, st, "insufficient_time_to_finish_passing")
         else:
             out = controller.step(msg, st, dt)
+        if (controller.phase == "home" and controller.route is None and not out.failure
+                and out.v_target > 0. and st.v > out.v_target + .1):
+            path = controller.entry_stop_path
+            local = replace(st, s=path.project(st.x, st.y)[0])
+            if controller.entry_guard.can_stop(msg, local, path, st.v, steering=car.steering,
+                                               reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
+                limit_cruise_overshoot(out, st, car, dt)
         if out.failure == "awaiting_platform_after_goal" and controller._goal_on_home_lane:
             self.completed = True
             return replace(out, failure="", done=True), None

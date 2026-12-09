@@ -13,7 +13,7 @@ from types import SimpleNamespace as Data
 
 import cv2
 import numpy as np
-from metacar import DrivingType, GearMode, LineType
+from metacar import DrivingType, GearMode, LineType, ObstacleType
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -28,6 +28,8 @@ from aic.l4_junction_release import _L4StoppedCameraWitness
 from aic.signal25_camera import signal_mount
 from aic.l4_road_profile import L4RoadProfileDrive, prepare_road_profiles
 from aic.l4_roundabout_handoff import prepare_roundabout_profile
+from aic.l4_overtake_handoff import L4DynamicOvertake
+from aic.l4_settlement import ConnectedRouteEntry, L4Settlement, handoff_corridor_clear
 from aic.params import SceneParams, SPEED_LIMIT_KMH
 
 
@@ -263,6 +265,51 @@ def junction_optical_replay(archive, task):
             "last_proof": witness.proof, "exit_clearance": "not_tested_from_sparse_images"}
 
 
+def passing_handoff_replay(archive, task):
+    summary = json.loads((archive / "summary.json").read_bytes())["acceptance"]
+    natural = summary["continuous_recovery_probe"]["follow_handoff"]["settlement"]["natural_advances"][0]
+    index = natural["to"] - 1
+    element = task.elements[index]
+    section = ConnectedRouteEntry._locate_route(task.sections, element)
+    _, path, _, _ = section
+    all_rows = archive_frames(archive)
+    first = next(i for i, row in enumerate(all_rows) if row["element"] == element.name)
+    rows = [all_rows[i] for i in (first - 1, first, first + 2, first + 3)]
+    previous, pose, refreshed, active = [pose_from_row(row, path) for row in rows]
+    recovery = L4Settlement(index)
+    recovery.natural_source_pose = previous.x, previous.y
+    car = Data(gear=GearMode.DRIVE, length=4.814, width=2.18, height=1.5,
+               steering=float(rows[1]["steering_feedback"]), throttle=float(rows[1]["throttle_feedback"]),
+               brake=float(rows[1]["brake_feedback"]))
+    status = Data(sub_scene_name=element.name, end_point=element.end_point, used_time=0., time_limit=200.)
+    msg = Data(main_vehicle=car, scene_status=status, obstacles=(), trajectory=[],
+               sensor=Data(ego_rgb_cams=[], v2x_cams=[]))
+    task.observed_index = index
+    wait = recovery._natural_entry(None, task, msg, pose, 1.)
+    if wait.failure or wait.vc.gear != GearMode.DRIVE or wait.vc.throttle or wait.vc.brake > .038:
+        raise ValueError("A stale passing prefix forced a hard brake despite the checked forward corridor")
+    obstruction = Data(id="replay-vehicle", type=ObstacleType.CAR, pos_x=pose.x + 7., pos_y=pose.y,
+                       length=4.8, width=2.1, ori_z=0., vel_x=0., vel_y=0.)
+    msg.obstacles = [obstruction]
+    if handoff_corridor_clear(task, msg, pose, section, wait=True):
+        raise ValueError("The passing handoff accepted an actual obstacle in the coasting corridor")
+    msg.obstacles = ()
+    # Supply a refreshed prefix from the public route. The original dynamic
+    # prefix and full world obstacles were not retained in the frame archive.
+    msg.trajectory = [point(*path.point_at(refreshed.s + i)) for i in range(16)]
+    status.used_time = float(rows[2]["sdk_element_time_s"])
+    armed = recovery._natural_entry(None, task, msg, refreshed, 1.066)
+    drive = recovery.active
+    if armed.failure or drive is None or not isinstance(drive.controller, L4DynamicOvertake):
+        raise ValueError("The passing controller did not arm on the refreshed public prefix")
+    status.used_time = float(rows[3]["sdk_element_time_s"])
+    driven, refusal = drive.step(msg, active, 1.099)
+    if driven.failure or refusal is not None or driven.vc.gear != GearMode.DRIVE or driven.vc.brake > .038:
+        raise ValueError(f"The first active passing frame did not remain comfortable: {driven}")
+    return {"entry_speed_mps": pose.v, "stale_prefix_brake": wait.vc.brake,
+            "first_active_brake": driven.vc.brake, "rolling": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approach-archive", type=Path, required=True)
@@ -273,6 +320,7 @@ def main():
     parser.add_argument("--paired-motion-archive", type=Path)
     parser.add_argument("--opening-archive", type=Path)
     parser.add_argument("--junction-archive", type=Path)
+    parser.add_argument("--passing-handoff-archive", type=Path)
     args = parser.parse_args()
     archives = args.approach_archive, args.settled_archive
     summaries = [json.loads((archive / "summary.json").read_bytes())["acceptance"] for archive in archives]
@@ -360,8 +408,12 @@ def main():
     if args.junction_archive is not None:
         inputs.append(args.junction_archive.name)
         junction = junction_optical_replay(args.junction_archive, task)
+    passing = {}
+    if args.passing_handoff_archive is not None:
+        inputs.append(args.passing_handoff_archive.name)
+        passing = passing_handoff_replay(args.passing_handoff_archive, task)
     print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks, "paired_motion": paired,
-                      "junction_optics": junction,
+                      "junction_optics": junction, "passing_handoff": passing,
                       "opening_window": opening, "side_plan_s": side.evidence["planned_time_s"],
                       "side_limit_mps": speed_limit}, ensure_ascii=False))
 

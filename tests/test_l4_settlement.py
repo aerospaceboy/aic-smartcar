@@ -5,6 +5,7 @@ from metacar import DrivingType, GearMode, LineType, ObstacleType, VehicleContro
 
 from aic.continuous import ContinuousTask
 from aic.controller import VehicleState
+from aic.forward_envelope import ForwardEnvelope as LegacyForwardEnvelope
 from aic.geometry import RoutePath
 from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
 from aic.l4_follow_survey import _FollowEpoch
@@ -12,7 +13,7 @@ from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal, _L4StoppedCameraWitness
 from aic.l4_handoff_speed import limit_cruise_overshoot
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
-from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
+from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic, _stop_conflict
 from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
 from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
@@ -448,3 +449,22 @@ def test_l4_camera_uses_held_position_to_tolerate_zero_speed_jitter(monkeypatch)
     st.sim_t += 1. / 30
     witness.observe(msg, st, (), None, None, (), (), (), 0.)
     assert not witness.stopped_under_brake and observed[-1] == -.044
+
+def test_l4_stop_conflict_keeps_the_legacy_overtake_envelope_contract():
+    _, task, _, _ = _fixture()
+    route = RoutePath([(0., 0.), (99., 0.)])
+    pose = VehicleState(30., 0., 0., 0., 6.103, 0., 30., 0., 69., 1.)
+    guard = LegacyForwardEnvelope(task.static, VehicleFootprint(4.814, 2.18))
+    assert _stop_conflict(guard, Data(obstacles=[]), pose, route, pose.v, steering=0.) is None
+
+
+def test_l4_parking_road_approach_can_arm_above_its_target():
+    _, task, _, _ = _fixture()
+    route = RoutePath([(0., 0.), (99., 0.)])
+    pose = VehicleState(30., 0., 0., 0., 4.8, 0., 30., 0., 69., 1.)
+    controller = ParallelPastTask(route, _point(99), SceneParams(v_cruise=2.5), static=task.static)
+    guard = ForwardEnvelope(task.static, VehicleFootprint(4.814, 2.18))
+    drive = _ElementDrive(controller, guard, 1., 1., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0.)
+    assert drive.arm_rolling(Data(main_vehicle=car, obstacles=[]), pose, 1.)
+    assert controller.ctrl.lon.v_ref_lim == 4.8
