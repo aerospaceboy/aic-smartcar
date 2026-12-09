@@ -1033,6 +1033,6 @@ class _ElementDrive:
             self.completed = True
             return replace(out, failure="", done=True), None
         if out.failure in {"no_return_before_checkpoint", "insufficient_time_to_finish_passing",
-                           "lost_pass_target"} or out.failure.startswith("braking_sweep_"):
+                           "lost_pass_target", "unrecovered_sdk_backlog"} or out.failure.startswith("braking_sweep_"):
             return replace(out, failure=""), Refusal.ROUTE_UNVERIFIED
         return out, None
