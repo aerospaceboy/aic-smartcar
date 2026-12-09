@@ -42,13 +42,14 @@ def main():
     from unified_regression_queue import scene_manifest, scene_registry
 
     revision = git(root, "rev-parse", args.revision + "^{commit}")
-    runtime = checkout(root, revision, pinned=True)
+    runtime = checkout(root, revision, pinned=True, fresh=args.authorized_training)
     directory, version = scene_registry({"scene": scene})
     initial_manifest = scene_manifest(directory)
 
     def allowed(v, manifest):
         return ((v, manifest["tree_sha256"]) == (expected_version, expected_hash)
-                or (scene == "lianxu5" and v == 11))
+                or (scene == "lianxu5" and v == 11
+                    and manifest["tree_sha256"] == "732af4fc2774d7e0c76415b4e1e6c54bf3b9ebc366e42512f2a02ef13a864b84"))
 
     if not allowed(version, initial_manifest):
         raise ValueError(f"Unexpected {scene} training resource")

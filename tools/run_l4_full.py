@@ -39,7 +39,7 @@ def main():
     from unified_regression_queue import scene_manifest, scene_registry
 
     revision = git(root, "rev-parse", args.revision + "^{commit}")
-    runtime = checkout(root, revision, pinned=True)
+    runtime = checkout(root, revision, pinned=True, fresh=args.authorized_training)
     scene_dir, version = scene_registry({"scene": SCENE})
     if version != SCENE_VERSION or scene_manifest(scene_dir)["tree_sha256"] != SCENE_TREE_SHA256:
         raise ValueError("Installed L4 resource differs from the verified training resource")

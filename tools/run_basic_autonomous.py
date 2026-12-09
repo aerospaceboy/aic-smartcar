@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from uuid import uuid4
 
 from observe_training_window import supervise
 from training_worktrees import training_worktree_directory
@@ -41,10 +42,11 @@ def git(root, *args):
     return subprocess.check_output(["git","-C",str(root),*args],encoding="utf8").strip()
 
 
-def checkout(root, revision, *, pinned=False):
+def checkout(root, revision, *, pinned=False, fresh=False):
     listing = git(root, "worktree", "list", "--porcelain", "-z")
     if pinned:
-        target = training_worktree_directory(listing) / f"aic-unified-runtime-{revision[:12]}"
+        suffix = "-" + uuid4().hex[:12] if fresh else ""
+        target = training_worktree_directory(listing) / f"aic-unified-runtime-{revision[:12]}{suffix}"
     else:
         target = training_worktree_directory(listing, "baselines") / f"aic-baseline-{revision[:10]}"
     for entry in listing.split("\0\0"):
