@@ -154,3 +154,4 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[000125_lianxu5_r1](logs/l5-settlement-research/20261210-000123-094852/runs/000125_lianxu5_r1/auto_score.json)　4be0fb2，本轮无可核分回执。自然到点证据 1/14，硬线重叠 0 帧。安全跳关元素 1, 3, 4, 5, 6。控制器结束状态 safety_stop。
 
 2026-12-10　[000711_lianxu_r1](logs/l1-settlement-research/20261210-000709-148467/runs/000711_lianxu_r1/auto_score.json)　546ebc7，本轮无可核分回执。自然到点证据 2/5，硬线重叠 0 帧。安全跳关元素 3, 4, 5。控制器结束状态 terminal_platform_end_observed。
+2026-12-10　[001047_lianxu2_r1](logs/l2-settlement-research/20261210-001045-294731/runs/001047_lianxu2_r1/summary.json)。首项自然到点后，第二项交接未通过。客户端运行期间版本均为 9、文件数和总字节相同，包内容 SHA256 从 dfbb513d 变为 0f970942，运行目录留存原图、SDK 日志与源码指纹，未计分。

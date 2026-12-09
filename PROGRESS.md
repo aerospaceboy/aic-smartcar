@@ -230,3 +230,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu　000711_lianxu_r1
 
 训练版本 `546ebc7`，本轮无可核分回执，用时 146.877 秒。自然到点证据 2/5，硬线重叠 0 帧。安全跳关元素 3, 4, 5。控制器结束状态 terminal_platform_end_observed。 [原始回执](logs/l1-settlement-research/20261210-000709-148467/runs/000711_lianxu_r1/auto_score.json)
+
+## 2026-12-10　001047_lianxu2_r1
+
+首项自然到点后，第二项交接未通过。客户端运行期间版本均为 9、文件数和总字节相同，包内容 SHA256 从 dfbb513d 变为 0f970942，运行目录留存原图、SDK 日志与源码指纹，未计分。 [运行原件](logs/l2-settlement-research/20261210-001045-294731/runs/001047_lianxu2_r1/summary.json)
