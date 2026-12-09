@@ -5,6 +5,11 @@ import subprocess
 import sys
 from tempfile import mkdtemp
 
+if __package__:
+    from .training_worktrees import training_worktree_directory
+else:
+    from training_worktrees import training_worktree_directory
+
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "4ed5bb452764acb09c251d9d4c8e069a3b66dcc4"
 TAG = "train-08-stable-110-191824"
@@ -30,7 +35,7 @@ def tested_checkout():
     )
     if found.returncode:
         subprocess.run(["git", "fetch", "origin", "tag", TAG], cwd=ROOT, check=True)
-    tree = Path(mkdtemp(prefix="aic-ring08-" + REVISION[:7] + "-", dir=ROOT.parent))
+    tree = Path(mkdtemp(prefix="aic-ring08-" + REVISION[:7] + "-", dir=training_worktree_directory(listing)))
     subprocess.run(["git", "worktree", "add", "--detach", str(tree), REVISION], cwd=ROOT, check=True)
     return tree
 
