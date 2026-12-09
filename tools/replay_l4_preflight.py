@@ -89,9 +89,11 @@ def side_tail_replay(profile, goal, params, rows):
             station = float(np.interp(state.s, profile.cumulative, profile.station))
             preview = profile.braking_preview_at(station, state.v)
             feedback_steering = commands[0]
-            speed = min(preview, profile.guard.approach_speed_cap(state, preview, decel_mps2=1.5, reaction_s=.32,
-                                                                  curvature=feedback_steering * STEERING_CURVATURE_GAIN,
-                                                                  arc_reaction=True),
+            margin = .35 if preview > .65 else 0.
+            clearance = profile.guard.approach_speed_cap(state, preview + margin, decel_mps2=1.5, reaction_s=.32,
+                                                         curvature=feedback_steering * STEERING_CURVATURE_GAIN,
+                                                         arc_reaction=True)
+            speed = min(preview, max(0., clearance - margin),
                         drive.ctrl.taper_speed(math.hypot(state.x - goal.x, state.y - goal.y)))
             braking = not profile.guard.can_stop(empty, state, path, max(.35, state.v), steering=feedback_steering)
             requested = drive.last_steering if braking else drive._steering(state, step)
@@ -127,6 +129,7 @@ def main():
     parser.add_argument("--settled-archive", type=Path, required=True)
     parser.add_argument("--timing-archive", type=Path)
     parser.add_argument("--turn-timing-archive", type=Path)
+    parser.add_argument("--ring-timing-archive", type=Path)
     args = parser.parse_args()
     archives = args.approach_archive, args.settled_archive
     summaries = [json.loads((archive / "summary.json").read_bytes())["acceptance"] for archive in archives]
@@ -135,6 +138,8 @@ def main():
               if args.timing_archive is not None else None)
     turn_timing = (json.loads((args.turn_timing_archive / "summary.json").read_bytes())["acceptance"]
                    if args.turn_timing_archive is not None else timing)
+    ring_timing = (json.loads((args.ring_timing_archive / "summary.json").read_bytes())["acceptance"]
+                   if args.ring_timing_archive is not None else None)
     static = static_geometry(archives[0])
     params = SceneParams(v_cruise=5.3, a_lat_max=1.5)
     task = L4CleanTurnTrial(RoutePath.from_route(static.route), static.sub_scenes[0].end_point, params, static=static,
@@ -165,6 +170,13 @@ def main():
                 measured = turn_timing["element_evidence"][i - 1]["elapsed_s"]
                 planned = turn_timing["l4_clean_turn_trial"]["planned_time_s"]
                 seconds = max(seconds, measured + profile.evidence["planned_time_s"] - planned)
+            if i == 3 and ring_timing is not None:
+                event = ring_timing["element_evidence"][i - 1]
+                if event["outcome"] == "sdk_advanced_after_checkpoint_proximity":
+                    planned = ring_timing["continuous_recovery_probe"]["roundabout_route"]["planned_time_s"]
+                    seconds = event["elapsed_s"] + profile.evidence["planned_time_s"] - planned
+                else:
+                    event = summaries[source]["element_evidence"][i - 1]
             basis = "new sweep-checked profile plus measured execution overhead"
         if i == 9:
             checks, tail_penalty = side_tail_replay(side, item.end_point, params, rows)
@@ -191,6 +203,8 @@ def main():
         inputs.append(args.timing_archive.name)
     if args.turn_timing_archive is not None:
         inputs.append(args.turn_timing_archive.name)
+    if args.ring_timing_archive is not None:
+        inputs.append(args.ring_timing_archive.name)
     print(json.dumps({"archives": inputs, "elements": results, "side_tail": checks,
                       "side_plan_s": side.evidence["planned_time_s"], "side_limit_mps": speed_limit}, ensure_ascii=False))
 

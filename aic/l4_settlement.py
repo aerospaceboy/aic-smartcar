@@ -7,6 +7,7 @@ from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminalSkipProbe
 from .geometry import RoutePath
+from .high_speed_cruise import RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
 from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_overtake_handoff import L4DynamicOvertake
@@ -54,6 +55,12 @@ def rolling_feedback(msg, st):
 
 def rolling_control(car, note):
     return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=car.brake, steering=car.steering), note=note)
+
+
+def retain_rolling_gear2(driver):
+    driver.gear2_confirmed = True
+    driver.gear2_samples = 3
+    driver.controller.regime = "gear2"
 
 
 class ConnectedRouteEntry(L3GuardedRecovery):
@@ -210,6 +217,7 @@ class L4Settlement:
         self.active = None
         self.natural_since = None
         self.natural_source_pose = None
+        self.natural_source_gear2 = False
         self.fatal = None
         self.final_hold_since = None
         self.evidence = {"state": "parking_after_refusal", "transitions": [], "entries": [],
@@ -426,12 +434,22 @@ class L4Settlement:
             self.evidence.setdefault("rolling_refusals", []).append({"index": self.index + 1,
                                                                       "reason": "controller entry or braking envelope"})
             return self._park(msg, st, "waiting_for_natural_entry", "Moving control entry requires a checked stop")
+        if rolling and self.natural_source_gear2:
+            if isinstance(controller, L4RoadProfileDrive):
+                retain_rolling_gear2(controller.power)
+            elif isinstance(controller, L4DynamicOvertake):
+                controller.driver.regime = "gear2"
+                controller.upper_confirmed = True
+            elif isinstance(controller, _ContinuousLaneChangeDrive):
+                controller.rolling_power = RouteTwoRegimeDriver()
+                retain_rolling_gear2(controller.rolling_power)
         self.entry._rebase(task, st, position)
         self.evidence["entries"].append({"index": self.index + 1, "lane": lane, "rolling": rolling,
                                          "pose": self.entry._pose(st, msg)})
         self.refusal = None
         self.active = drive
         self.natural_since = self.natural_source_pose = None
+        self.natural_source_gear2 = False
         self.final_hold_since = None
         if current.name in PARKING_NAMES:
             task.parking_tasks[self.index] = controller
@@ -537,6 +555,13 @@ class L4Settlement:
             successor = task.elements[observed]
             if self.entry._matches(successor, msg.scene_status):
                 self.natural_source_pose = self.active.last_position
+                source = self.active.controller
+                if isinstance(source, L4RoadProfileDrive):
+                    self.natural_source_gear2 = source.power.gear2_confirmed
+                elif isinstance(source, L4DynamicOvertake):
+                    self.natural_source_gear2 = source.upper_confirmed
+                elif isinstance(source, _ContinuousLaneChangeDrive):
+                    self.natural_source_gear2 = source.rolling_power is not None
                 self.active = None
                 self.index = observed
         if observed != self.index or not self.entry._matches(task.elements[self.index], msg.scene_status):
@@ -563,11 +588,15 @@ class _ContinuousLaneChangeDrive(TurnTask):
     def __init__(self, path, goal, sp):
         super().__init__(path, goal, sp)
         self.drive = ContinuousForwardDrive()
+        self.rolling_power = None
 
     def step(self, msg, st, dt):
         out = super().step(msg, st, dt)
         out.v_target = min(out.v_target, 3.6)
-        out.vc.throttle, out.vc.brake = self.drive.step(st, msg.main_vehicle, dt, out.v_target)
+        if self.rolling_power is not None and out.vc.brake == 0.:
+            out.vc.throttle = self.rolling_power.metered_restart(st, msg.main_vehicle, out.v_target, out.vc.steering, 0., dt)
+        else:
+            out.vc.throttle, out.vc.brake = self.drive.step(st, msg.main_vehicle, dt, out.v_target)
         return out
 
 

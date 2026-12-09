@@ -303,6 +303,7 @@ class L4RoadProfileDrive(TurnTask):
         self.plateau_since = None
         self.plateau_rearmed = False
         self.last_steering = 0.0
+        self.coast_brief_backlog = False
         self.gentle_tracker = (AdaptivePurePursuit(k_v=1.05, ld_min=4.5, ld_max=11., k_steer=4.2,
                                                   max_steer_rate=1.5)
                                if profile.evidence.get("rear_axle_links") else None)
@@ -343,7 +344,8 @@ class L4RoadProfileDrive(TurnTask):
         if age > .16:
             self.plateau_since = None
             steering = self.last_steering if age <= .30 and car.gear == GearMode.DRIVE else 0.0
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.058, steering=steering),
+            brake = car.brake if self.coast_brief_backlog and age <= .24 and car.gear == GearMode.DRIVE else .058
+            return TaskOutput(VehicleControl(gear=car.gear, brake=brake, steering=steering),
                               note=f"Road telemetry age {age:.3f} s")
 
         profile = self.profile
@@ -351,8 +353,10 @@ class L4RoadProfileDrive(TurnTask):
         preview = profile.braking_preview_at(station, max(0., st.v))
         curved = hasattr(self.path, "braking_curvature_at")
         curvature = car.steering * STEERING_CURVATURE_GAIN if curved else 0.
-        clearance = profile.guard.approach_speed_cap(st, preview, decel_mps2=1.5, reaction_s=.32, curvature=curvature,
+        margin = .35 if curved and preview > .65 else 0.
+        clearance = profile.guard.approach_speed_cap(st, preview + margin, decel_mps2=1.5, reaction_s=.32, curvature=curvature,
                                                      arc_reaction=curved)
+        clearance = max(0., clearance - margin)
         speed = min(preview, clearance, self.ctrl.lon.v_cruise, self.ctrl.taper_speed(st.d_goal))
         steer = self._steering(st, dt)
         self.last_steering = steer

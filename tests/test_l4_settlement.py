@@ -8,7 +8,7 @@ from aic.controller import VehicleState
 from aic.geometry import RoutePath
 from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
-from aic.l4_junction_release import _DriveHoldSignal
+from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
 from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
 from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
@@ -17,6 +17,7 @@ from aic.params import SceneParams
 from aic.parking_parallel import ParallelPastTask
 from aic.parking_plan import VehicleFootprint
 from aic.tasks import TaskOutput
+from aic.launch_stop import HoldStop
 
 
 def _point(x, y=0):
@@ -349,4 +350,23 @@ def test_roundabout_stop_sweep_uses_the_observed_steering_arc():
     empty = Data(obstacles=[])
     assert guard.first_stop_conflict(empty, st, path, st.v)["rollout"] == "measured_heading"
     assert guard.first_stop_conflict(empty, st, path, st.v, steering=steering) is None
-    assert guard.first_stop_conflict(empty, st, path, st.v, steering=-steering)["rollout"] == "held_steering_arc"
+    assert guard.first_stop_conflict(empty, st, path, st.v, steering=math.copysign(1., -steering))["rollout"] == "held_steering_arc"
+
+
+def test_l4_junction_releases_a_temporary_hold_when_its_lane_is_clear():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (55., 0.)])
+    signal = _L4ApproachSignal(path, _point(55), SceneParams(), static=task.static)
+    signal._site = (48., "road")
+    signal._site_checked = True
+    signal.hold = HoldStop(hold_sec=5.)
+    signal.ctrl.lon._launched = True
+    car = Data(gear=GearMode.DRIVE, length=4.814, width=2.18)
+    near_neighbor = Data(type=ObstacleType.CAR, pos_x=37., pos_y=1.83, vel_x=0., vel_y=0., length=4., width=1.81)
+    msg = Data(main_vehicle=car, pose_gnss=Data(pos_x=30., pos_y=0.), obstacles=[near_neighbor], traffic_light_groups=[])
+    pose = VehicleState(30., 0., 0., 0., 0., 0., 30., 0., 25., 1.)
+    assert signal._approach_leader(msg, pose) is None
+    signal.step(msg, pose, 1 / 30)
+    assert signal.hold is None and signal.target_s > pose.s + 10. and not signal.ctrl.lon._launched
+    near_neighbor.pos_y = .20
+    assert signal._approach_leader(msg, pose)[2] is near_neighbor

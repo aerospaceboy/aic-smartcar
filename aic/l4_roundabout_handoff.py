@@ -85,8 +85,9 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
             begin, end = (profile.path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
             conflict_path = RoutePath(_slice(profile.path, begin, min(profile.path.length, end + 6.)))
             self.joins.append((begin, end, conflict_path, source, target))
-        self.clear_since = None
-        self.active_join = None
+        self.join_clear_since = {}
+        self.recently_occupied_joins = set()
+        self.coast_brief_backlog = True
         self.connector_drive = None
         self.connector_stall_since = None
         self.connector_pedal = 0.
@@ -117,27 +118,37 @@ class L4RoundaboutDrive(L4RoadProfileDrive):
 
     def step(self, msg, st, dt):
         output = super().step(msg, st, dt)
-        join = next((item for item in self.joins if item[0] - 16. <= st.s <= item[1] + 5.), None)
+        nearby = [item for item in self.joins if item[0] - 30. <= st.s <= item[1] + 5.]
+        if output.note.startswith("Road telemetry age"):
+            for item in nearby:
+                self.join_clear_since.pop(item[0], None)
+            return output
+        conflicts = {}
+        for item in nearby:
+            begin = item[0]
+            conflict = self._yield_conflict(msg, st, item)
+            if conflict is None:
+                clear_since = self.join_clear_since.setdefault(begin, st.sim_t)
+                if st.sim_t - clear_since >= .35:
+                    self.recently_occupied_joins.discard(begin)
+            else:
+                conflicts[begin] = conflict
+                self.join_clear_since.pop(begin, None)
+                self.recently_occupied_joins.add(begin)
+        join = next((item for item in nearby if item[0] - 16. <= st.s), None)
         if join is None:
-            self.active_join = self.clear_since = None
             self.connector_drive = None
             self.connector_stall_since = None
             self.connector_pedal = 0.
             return output
-        if self.active_join != join[0]:
-            self.active_join, self.clear_since = join[0], None
-        conflict = self._yield_conflict(msg, st, join)
+        conflict = conflicts.get(join[0])
         if conflict is not None:
-            self.clear_since = None
             self.connector_stall_since = None
             self.connector_pedal = 0.
             self.profile.evidence["last_roundabout_conflict"] = {**conflict, "sim_t": st.sim_t}
-        elif output.note.startswith("Road telemetry age"):
-            self.clear_since = None
-            return output
-        elif self.clear_since is None:
-            self.clear_since = st.sim_t
-        if self.clear_since is not None and st.sim_t - self.clear_since >= .35:
+        first_entry = join is self.joins[0] and st.s < join[0]
+        proven_clear = st.sim_t - self.join_clear_since.get(join[0], math.inf) >= .35
+        if conflict is None and join[0] not in self.recently_occupied_joins and (not first_entry or proven_clear):
             if .35 <= output.v_target <= 1.55:
                 if self.connector_drive is None:
                     self.connector_drive = ContinuousForwardDrive()

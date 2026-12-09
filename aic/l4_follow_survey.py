@@ -14,7 +14,7 @@ from .high_speed_cruise import RegimeAdaptiveLongitudinal, RouteTwoRegimeDriver
 from .l4_junction_release import L4JunctionRelease
 from .l4_roundabout_handoff import L4RoundaboutDrive
 from .l4_settlement import (L4_SETTLEMENT_RESEARCH, ConnectedRouteEntry, L4Settlement, _ElementDrive,
-                            rolling_control, rolling_feedback)
+                            retain_rolling_gear2, rolling_control, rolling_feedback)
 from .l4_skip_policy import Refusal
 from .l5_junction_survey import L5GuardedJunctionSurvey
 from .overtake_task import OvertakeTask, TERMINAL_BUFFER_M
@@ -38,6 +38,7 @@ _JUNCTION_MODES = {L4_FOLLOW_REUSE_JUNCTION, L4_SETTLEMENT_RESEARCH}
 _FOLLOW_NAMES = ("环岛驶入、驶出", "车辆跟随")
 _ACTUAL_SPEED_MAX = 2.20
 _CLEARANCE = .26
+_CLEAR_FOLLOW_CRUISE = 9.0
 
 
 def _junction_for_mode(mode):
@@ -70,7 +71,7 @@ class L4FollowSurvey:
         self.archived_junction_state = None
         self.evidence = {"mode": mode, "state": "awaiting_initial_recovery", "sdk_calls": 0,
                          "maximum_commanded_speed_mps": L4_FOLLOW_SURVEY_CAPS[mode],
-                         "maximum_observed_speed_guard_mps": (FollowTask.v_cruise_hint + .65
+                         "maximum_observed_speed_guard_mps": (_CLEAR_FOLLOW_CRUISE + .65
                                                               if mode == L4_SETTLEMENT_RESEARCH else _ACTUAL_SPEED_MAX),
                          "roundabout_reentry": self.ring.evidence, "driving_resumed": False}
 
@@ -269,6 +270,9 @@ class L4FollowSurvey:
         drive = _ElementDrive(controller, profile.guard, now, st.sim_t, raw)
         if rolling and not drive.arm_rolling(msg, st, now):
             return False
+        preceding_power = getattr(task, "route_driver", None)
+        if rolling and preceding_power is not None and preceding_power.gear2_confirmed:
+            retain_rolling_gear2(controller.power)
         self.ring_index, self.ring_drive = index, drive
         self.evidence["roundabout_route"] = profile.evidence
         return True
@@ -342,6 +346,9 @@ class L4FollowSurvey:
         output = follow._handoff_verified_entry(task, msg, st, control, readiness, now, rolling=rolling)
         if output is None:
             return None
+        if rolling and self.ring_drive.controller.power.gear2_confirmed:
+            retain_rolling_gear2(follow.power)
+            follow.evidence["rolling_power_regime"] = "gear2"
         entry._rebase(task, st, readiness[0])
         self.follow = follow
         self.follow.evidence.update(parked_route_epoch_verified=not rolling, rolling_route_epoch_verified=rolling,
@@ -375,13 +382,15 @@ class _FollowEpoch(RouteEpochRecovery):
         self.marking, self.lane, margin = corridor
         self.mode = mode
         self.cap = L4_FOLLOW_SURVEY_CAPS[mode]
-        self.speed_guard = self.cap + .65 if mode == L4_SETTLEMENT_RESEARCH else _ACTUAL_SPEED_MAX
+        self.speed_guard = _CLEAR_FOLLOW_CRUISE + .65 if mode == L4_SETTLEMENT_RESEARCH else _ACTUAL_SPEED_MAX
         self.power = RouteTwoRegimeDriver() if mode == L4_SETTLEMENT_RESEARCH else None
         self.launch = RollingStart() if self.power is not None else None
         self.geometry = None
         self.rolling_entry = False
         self.live_brake = 0.
         self.last_steering = 0.
+        self.departure_since = None
+        self.departure_verified = False
         self.posted_cap = math.inf
         self.evidence.update(mode=mode, full_path_lane=self.lane, sampled_margin_m=margin,
                              maximum_commanded_speed_mps=self.cap, maximum_observed_speed_guard_mps=self.speed_guard,
@@ -509,6 +518,27 @@ class _FollowEpoch(RouteEpochRecovery):
             return None
         return lead
 
+    def _leading_vehicle_left(self, msg, st, lead):
+        if self.power is None or self.leader_id is None:
+            return False
+        if lead is not None:
+            self.departure_since = None
+            self.departure_verified = False
+            return False
+        matches = [obj for obj in msg.obstacles if obj.id == self.leader_id]
+        if len(matches) == 1:
+            obj = matches[0]
+            _, lateral, heading = self.follower.path.project(obj.pos_x, obj.pos_y)
+            relative_yaw = _angle_difference(-math.radians(obj.ori_z), heading)
+            outer_half = (abs(math.cos(relative_yaw)) * obj.width + abs(math.sin(relative_yaw)) * obj.length) / 2.
+            if abs(lateral) - outer_half <= self.body.width / 2. + .35:
+                self.departure_since = None
+                self.departure_verified = False
+            else:
+                self.departure_since = st.sim_t if self.departure_since is None else self.departure_since
+                self.departure_verified = st.sim_t - self.departure_since >= .25
+        return self.departure_verified
+
     def _can_stop(self, msg, st, stop_distance):
         pose = st.x, st.y, st.yaw
         ahead = st.x + stop_distance * math.cos(st.yaw), st.y + stop_distance * math.sin(st.yaw), st.yaw
@@ -577,6 +607,7 @@ class _FollowEpoch(RouteEpochRecovery):
                         and junction.last_state.d_goal <= 2.5):
                     self.settlement = L4Settlement(next_index)
                     self.settlement.natural_source_pose = junction.last_state.x, junction.last_state.y
+                    self.settlement.natural_source_gear2 = junction.release_task.upper_confirmed
                     self.evidence["settlement"] = self.settlement.evidence
                     return self._settle(api, task, msg, st, now=now, sdk_running=sdk_running)
             if not isinstance(junction, L4JunctionRelease) or not junction.in_release_zone(local):
@@ -587,6 +618,10 @@ class _FollowEpoch(RouteEpochRecovery):
                     traffic, local.e, speed, self.body.length / 2, self.body.width / 2, .16 + speed / 2)
                 if not clear:
                     junction.evidence.setdefault("dynamic_approach_conflict", {"pose": self._pose(st, msg), "tracks": ids})
+                    if isinstance(junction, L4JunctionRelease) and msg.main_vehicle.gear == GearMode.DRIVE:
+                        junction.last_state, junction.last_clock = local, float(msg.scene_status.used_time)
+                        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09, steering=msg.main_vehicle.steering),
+                                          note="路口引道动态净空不足，保持D挡制动等待")
                     output = junction._hold_after_refusal(task, msg, st, now, "后继接近制动窗口有动态冲突")
                     self.evidence["state"] = junction.evidence["state"]
                     return output
@@ -610,7 +645,8 @@ class _FollowEpoch(RouteEpochRecovery):
         raw_clock = float(msg.scene_status.used_time)
         if isinstance(junction, L4JunctionRelease) and now == self.successor_since and rolling_feedback(msg, st):
             readiness, reason = junction.entry._entry_geometry(task, msg, st)
-            if readiness is not None and junction.arm_rolling(task, msg, st, control, readiness, now):
+            gear2 = self.power is not None and self.power.gear2_confirmed
+            if readiness is not None and junction.arm_rolling(task, msg, st, control, readiness, now, gear2=gear2):
                 self.junction_conflict_probe = OvertakeTask(junction.signal.path, junction.signal.goal,
                                                             junction.signal.sp, static=task.static)
                 self.evidence["state"] = "rolling_junction_entry"
@@ -692,12 +728,19 @@ class _FollowEpoch(RouteEpochRecovery):
         if self.stop_boundary_s > self.checkpoint_s:
             goal_ahead = self.stop_boundary_s - s
         local = replace(st, s=s, e=e, d_goal=distance)
+        lead = self._guarded_leader(msg, local, stop_distance)
+        open_road = self._leading_vehicle_left(msg, local, lead)
+        if open_road:
+            verified_end = self.follower.path.length - self.body.length / 2. - self.marking.plan_margin
+            goal_ahead = max(goal_ahead, verified_end - s)
+            local = replace(local, d_goal=goal_ahead)
+            self.evidence.setdefault("clear_lane_after_leader_departure", self._pose(local, msg))
         self.evidence["nearest_live_checkpoint_m"] = min(distance, self.evidence.get("nearest_live_checkpoint_m", math.inf))
         posted = read_speed_limit(msg)
         if posted is not None:
             self.posted_cap = min(self.posted_cap, posted * self.follower.sp.speed_ratio)
         observed_speed_max = min(self.speed_guard, self.posted_cap + .20)
-        self.follower.ctrl.lon.v_cruise = min(self.cap, self.posted_cap)
+        self.follower.ctrl.lon.v_cruise = min(_CLEAR_FOLLOW_CRUISE if open_road else self.cap, self.posted_cap)
         if not -.06 <= st.v <= observed_speed_max or abs(e) > .5 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12):
             return self._stop(msg, st, now, "跟车速度、朝向或整车制动包络保护触发")
         terminal_brake = s > self.stop_boundary_s - 4.0 and goal_ahead < stop_distance + .10
@@ -711,7 +754,6 @@ class _FollowEpoch(RouteEpochRecovery):
                 any(abs(self.follower.path.project(*point[:2])[1]) > .60 for point in live_prefix[:3])):
             return self._stop(msg, st, now, "当前SDK跟车轨迹不再覆盖现场位姿")
 
-        lead = self._guarded_leader(msg, local, stop_distance)
         if self.drive_at is None:
             new_id = lead[2].id if lead else None
             if new_id != self.leader_id:
@@ -767,7 +809,11 @@ class _FollowEpoch(RouteEpochRecovery):
         lon = self.follower.ctrl.lon
         if self.power is not None:
             if lead is None:
-                lon.v_cruise = min(lon.v_cruise, 3.6)
+                if open_road:
+                    reserve = max(0., goal_ahead - .4 - .32 * max(0., st.v))
+                    lon.v_cruise = min(lon.v_cruise, math.sqrt(2.4 * reserve))
+                else:
+                    lon.v_cruise = min(lon.v_cruise, 3.6)
             else:
                 room = max(0., lead[0] - (self.body.length + lead[2].length) / 2 - _CLEARANCE - 1.45)
                 lon.v_cruise = min(lon.v_cruise, math.sqrt(.16**2 + 2. * room) - .16)

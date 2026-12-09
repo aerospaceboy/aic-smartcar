@@ -10,12 +10,17 @@ import numpy as np
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .high_speed_cruise import RouteTwoRegimeDriver
 from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
+from .l4_settlement import retain_rolling_gear2
 from .l5_junction_survey import L5GuardedJunctionSurvey
+from .params import SPEED_LIMIT_KMH
+from .path_tools import PathTools
 from .signal18_release import SignalRelease18Task
 from .signal25_camera import signal_mount
 from .signal25_exit import ExitTraffic
-from .tasks import TaskOutput, read_speed_limit
+from .signal_wait_25 import SignalWait25Task
+from .tasks import TaskOutput, find_leader, read_speed_limit
 
 
 class _ProtectedCrossing(ForwardEnvelope):
@@ -122,6 +127,20 @@ class _ContinuousExitTraffic(ExitTraffic):
 
 
 class _DriveHoldSignal(SignalRelease18Task):
+    rolling_power = None
+
+    def _drive(self, st, dt, v_target):
+        driver = self.rolling_power
+        if (driver is not None and not self.launch.ready and self.starting and v_target >= .35
+                and self.frame_age <= .075 and self.body.gear == GearMode.DRIVE):
+            if st.v < .45:
+                steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
+                throttle = driver.metered_restart(st, self.body, v_target, steering, 0., dt)
+                return VehicleControl(gear=GearMode.DRIVE, throttle=throttle, steering=steering)
+            self.launch.ready = self.ctrl.lon._launched = True
+            self.ctrl.lon.sync_to(st.v)
+        return super()._drive(st, dt, v_target)
+
     def _wait(self, st, dt):
         if self.body.gear != GearMode.DRIVE:
             return super()._wait(st, dt)
@@ -130,12 +149,31 @@ class _DriveHoldSignal(SignalRelease18Task):
         return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=brake, steering=steering))
 
 
+class _L4ApproachSignal(SignalWait25Task):
+    def _approach_leader(self, msg, st):
+        road = self._roads.get(self._site[1]) if self._site else None
+        widths = [lane.width for lane in road.lanes if lane.width > 0.] if road is not None else []
+        lane_half = max(.5, min(1.35, min(widths, default=3.5) / 2. - .30))
+        return find_leader(msg, self.path, st.s, lane_half=lane_half)
+
+    def step(self, msg, st, dt):
+        if abs(st.v) < .08 and self.ctrl.lon._launched:
+            self.ctrl.lon.reset()
+            self.ctrl.lon.sync_to(st.v)
+        return super().step(msg, st, dt)
+
+
 class L4JunctionRelease(L5GuardedJunctionSurvey):
+    signal_task_type = _L4ApproachSignal
+
     def __init__(self):
         super().__init__()
         self.front_stop_buffer_m = SignalRelease18Task.front_stop_buffer_m
         self.observation_seconds = 35.0
         self.release_task = self.crossing_guard = self.approach_guard = None
+        self.approach_power = None
+        self.approach_geometry = None
+        self.rolling_cruise = None
         self.camera_frames = ()
         self.evidence["mode"] = "l4-protected-junction-release"
 
@@ -172,9 +210,10 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.approach_guard = ForwardEnvelope(task.static, self.body)
         return ""
 
-    def arm_rolling(self, task, msg, st, control, readiness, now):
+    def arm_rolling(self, task, msg, st, control, readiness, now, *, gear2=False):
         car = msg.main_vehicle
-        if car.gear != GearMode.DRIVE or st.v > min(5.3, task.sp.v_cruise, read_speed_limit(msg) or math.inf):
+        self.rolling_cruise = min(9.0, read_speed_limit(msg) or SPEED_LIMIT_KMH / 3.6)
+        if car.gear != GearMode.DRIVE or st.v > self.rolling_cruise:
             return False
         output = self._start_stop_line_survey(task, msg, st, control, readiness)
         if not output.failure and self.release_task is not None:
@@ -187,8 +226,17 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 self.drive_request_at = self.drive_ack_at = now
                 self.last_state, self.last_clock = local, float(msg.scene_status.used_time)
                 self.evidence["junction_rolling_entry"] = self._pose(st, msg)
+                self.approach_power = RouteTwoRegimeDriver()
+                self.approach_geometry = PathTools(self.signal.path, self.signal.sp.smooth_window)
+                if gear2:
+                    retain_rolling_gear2(self.approach_power)
+                    self.release_task.rolling_power = self.approach_power
+                    self.release_task.power.regime = "gear2"
+                    self.release_task.upper_confirmed = True
+                    self.evidence["rolling_power_regime"] = "gear2"
                 return True
         self.signal = self.release_task = self.capture = None
+        self.rolling_cruise = None
         return False
 
     def _keep_drive_hold(self, output, car):
@@ -216,7 +264,19 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         local = self._state(st)
         if not self.in_release_zone(local):
+            dt = local.sim_t - self.last_state.sim_t if self.last_state is not None else 1 / 30
+            if self.approach_power is not None:
+                zone_distance = max(0., release._site[0] - 18. - local.s - .4 * max(0., local.v))
+                self.base_cruise = min(self.rolling_cruise, math.sqrt(max(.5, release.limit - .2)**2 + 2.7 * zone_distance))
             output = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+            car = msg.main_vehicle
+            if (self.approach_power is not None and 0. < dt <= .12 and not self.refusal and not output.failure
+                    and car.gear == output.vc.gear == GearMode.DRIVE and output.v_target > 0. and output.vc.brake == 0.):
+                if local.v < .45 and self.approach_power.gear2_confirmed:
+                    output.vc.throttle = self.approach_power.metered_restart(local, car, output.v_target, output.vc.steering, 0., dt)
+                else:
+                    output.vc.throttle, output.vc.brake = self.approach_power.step(
+                        msg, local, local, car, output, upcoming_target=output.v_target, geometry=self.approach_geometry, dt=dt)
             return self._keep_drive_hold(output, msg.main_vehicle)
 
         previous = self.last_state
@@ -230,6 +290,10 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
             return self._hold_after_refusal(task, msg, st, now, self.refusal or "路口定位、速度或时钟保护触发")
         self.last_state, self.last_clock = local, status.used_time
         car = msg.main_vehicle
+        if self.approach_power is not None and self.approach_power.gear2_confirmed and release.rolling_power is None:
+            release.rolling_power = self.approach_power
+            release.power.regime = "gear2"
+            release.upper_confirmed = True
         posted = read_speed_limit(msg)
         if posted is not None:
             release.limit = min(release.limit, posted * release.sp.speed_ratio)

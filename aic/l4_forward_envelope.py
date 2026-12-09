@@ -259,10 +259,6 @@ class ForwardEnvelope:
             reference = self.route_pose(path, st, st.s + reaction_distance)
             rejoin = (after_reaction.x - reference.x, after_reaction.y - reference.y,
                       _angle_difference(after_reaction.yaw, reference.yaw))
-            steady = max(abs(path.braking_curvature_at(st.s + fraction * distance) - curvature)
-                         for fraction in (0., .25, .5, .75, 1.)) <= .006
-        else:
-            steady = True
         # Both rollouts move by at most this arclength from the measured pose.
         # Farther segments cannot be the nearest segment of any in-lane sample.
         lanes = self._rollout_lane_candidates(st, distance)
@@ -275,7 +271,7 @@ class ForwardEnvelope:
             measured = braking_pose(st, travel, curvature)
             target = self.route_pose(path, st, st.s + travel)
             if controlled_curve and t > REACTION_S:
-                if not steady and (math.hypot(*rejoin[:2]) > .45 or abs(rejoin[2]) > math.radians(9.)):
+                if math.hypot(*rejoin[:2]) > .45 or abs(rejoin[2]) > math.radians(9.):
                     return {"kind": "published_footprint_clearance", "prediction_s": round(REACTION_S, 3),
                             "rollout": "held_steering_arc", "predicted_xy": [round(after_reaction.x, 3), round(after_reaction.y, 3)]}
                 weight = math.exp(-max(0., travel - reaction_distance) / 4.)
@@ -288,7 +284,7 @@ class ForwardEnvelope:
                 target.yaw += _angle_difference(st.yaw, source_yaw)
             if travel <= 0.:
                 poses = (("current", st),)
-            elif steady or t <= REACTION_S:
+            elif not controlled_curve or t <= REACTION_S:
                 measured_kind = "held_steering_arc" if controlled_curve and abs(curvature) >= .004 else "measured_heading"
                 poses = ((measured_kind, measured), ("reference_with_error", target))
             else:

@@ -28,6 +28,8 @@ _OBSERVATION_SECONDS = 25.0
 class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
     """Observe one acknowledged skip, then stop before the verified L5 junction."""
 
+    signal_task_type = SignalWait25Task
+
     def __init__(self, *, wide_signal_view=False):
         super().__init__()
         self.evidence.update(mode=L5_JUNCTION_SURVEY, junction_crossing_authorized=False, driving_resumed=False)
@@ -128,8 +130,8 @@ class L5GuardedJunctionSurvey(ContinuousSkipRetryProbe):
         _, global_path, lo, hi = self.target_route
         path = RoutePath(_slice(global_path, lo, hi))
         local_static = SimpleNamespace(route=[Vector3(x, y, 0.0) for x, y in path.pts], roads=task.static.roads)
-        self.signal = SignalWait25Task(path, task.elements[self.target_index].end_point, task.sp, static=local_static,
-                                       front_stop_buffer_m=self.front_stop_buffer_m)
+        self.signal = self.signal_task_type(path, task.elements[self.target_index].end_point, task.sp, static=local_static,
+                                            front_stop_buffer_m=self.front_stop_buffer_m)
         local = self._state(st)
         car = msg.main_vehicle
         self.body = VehicleFootprint(car.length, car.width)

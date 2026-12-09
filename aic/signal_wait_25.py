@@ -151,6 +151,9 @@ class SignalWait25Task(StopTask):
         vc.steering = self.ctrl.pp.steering(self.path, st.s, st.v, st.yaw)
         return TaskOutput(vc, v_target=0.0)
 
+    def _approach_leader(self, msg, st):
+        return find_leader(msg, self.path, st.s)
+
     @property
     def acceptance(self):
         return {
@@ -221,12 +224,16 @@ class SignalWait25Task(StopTask):
                 self._last_wait = None
 
         # Forward collision protection may stop the candidate earlier than the line.
-        leader = find_leader(msg, self.path, st.s)
+        leader = self._approach_leader(msg, st)
         self.target_s = stop_s - car.length / 2 - self.front_stop_buffer_m
         if leader is not None:
             gap, _, obj = leader
             minimum = max(self.sp.gap_min, (car.length + max(0.0, obj.length)) / 2 + self.front_stop_buffer_m)
             self.target_s = min(self.target_s, st.s + gap - minimum)
+        if self.hold is not None and self.target_s - st.s > 1.0:
+            self.hold = None
+            self.ctrl.lon.reset()
+            self.ctrl.lon.sync_to(st.v)
         output = self._wait(st, dt) if self.hold is not None or self.target_s <= st.s else super().step(msg, st, dt)
         # A stop/hold does not end the training scene or stand in for an exit-clear signal.
         output.done = False
