@@ -220,3 +220,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 011811_lianxu5_r1 原始等待窗复核。关闭同一 PID 的训练客户端前，三个时间点的原图均显示测试结束，双 OCR 一致读得 410.00 分。 [原始回执](logs/l5-settlement-research/20261210-011808-826609/runs/011811_lianxu5_r1/auto_score.json)
 
 2026-12-10　[025244_lianxu2_r1](logs/l2-settlement-research/20261210-025242-153717/runs/025244_lianxu2_r1/auto_score.json)　47f19a5，210.00 分。实测自然到点记录 2/7，整车硬线重叠 0 帧，安全跳关 1, 3, 4, 5, 7，末状态 terminal_platform_end_observed。
+
+2026-12-10　[025531_lianxu4_r1](logs/l4-settlement-research/20261210-025529-198380/runs/025531_lianxu4_r1/auto_score.json)　28b96ff，1380.00 分。实测自然到点记录 10/12，整车硬线重叠 0 帧，安全跳关 6，末状态 executing_element。
