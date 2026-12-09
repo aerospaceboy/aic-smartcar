@@ -874,7 +874,8 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Unexpected reverse motion"), None
         if car.gear != GearMode.DRIVE and st.v >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
-        if abs(e) > .75 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12):
+        yaw_limit = math.radians(18 if isinstance(self.controller, _ContinuousLaneChangeDrive) else 12)
+        if abs(e) > .75 or abs(_angle_difference(st.yaw, yaw)) > yaw_limit:
             detail = (f"Route tracking guard triggered at s={s:.2f}, v={st.v:.3f}, "
                       f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
             return self._tracking_recovery(msg, local, previous_position, detail)

@@ -483,3 +483,21 @@ def test_l4_emergency_stop_recovers_from_gear2_stall():
         out = controller.step(msg, st, 1. / 30)
     assert controller.ctrl.lon.mode == "gear2"
     assert out.vc.throttle > .035
+
+
+def test_l4_cutout_allows_checked_12_to_18_deg_lane_change_yaw():
+    from aic.l4_settlement import _ContinuousLaneChangeDrive
+
+    _, task, _, _ = _fixture()
+    route = RoutePath([(0., 0.), (40., 0.)])
+    controller = _ContinuousLaneChangeDrive(route, _point(40), SceneParams(v_cruise=3.2))
+    guard = ForwardEnvelope(task.static, VehicleFootprint(4.814, 2.18))
+    drive = _ElementDrive(controller, guard, 1., 1., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0., length=4.814, width=2.18)
+    drive.started = True
+    drive.last_position = (13.34, -.205)
+    drive.last_motion = VehicleState(13.34, -.205, math.radians(-12.25), 0., 2.78, 0., 13.34, -.205, 26., 1.)
+    drive.last_frame_wall = 1.0
+    pose = VehicleState(13.43, -.205, math.radians(-12.25), 0., 2.78, 0., 13.43, -.205, 26., 1. + 1. / 30)
+    out, refusal = drive.step(Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=1. + 1. / 30)), pose, 1. + 1. / 30)
+    assert refusal is None and not out.failure
