@@ -191,6 +191,11 @@ def supervise(args, scene_key, argv, experiment_env, archive_name, runtime, *, a
                                "from aic import continuous\nCONTINUOUS_KEYS = continuous.CONTINUOUS_KEYS\n"
                                "CONTINUOUS_PARK_AUDIT_SCENES = getattr(continuous, 'CONTINUOUS_PARK_AUDIT_SCENES', {})")
 
+    if not args.authorized_training and sys.platform == "win32":
+        # NumPy queries the Windows version via cmd.exe if platform.uname is uncached.
+        # Prime that standard-library value before the no-child-process application audit.
+        child_code = child_code.replace('if not cfg["live"]:', 'if not cfg["live"]:\n    import platform\n    platform.uname()', 1)
+
     if desktop is not None:
         if "--no-launch" not in argv:
             raise ValueError("Official desktop supervision requires the SDK listener-only entry")
