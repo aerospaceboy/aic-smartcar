@@ -1,0 +1,57 @@
+"""Run the original L5 training scenario from a detached, fingerprinted candidate."""
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import shutil
+import sys
+
+from observe_training_window import supervise
+from run_basic_autonomous import checkout, git, matches, score_folder
+
+
+SCENE = "lianxu5"
+RESOURCE = (10, "07bc2c70fc90a3d8e449640233a26aeddd47ca75503c810cfde318caf35a72a6")
+# Rules, appendix 2, pp. 15–16 and 28–31. 2000 element points, 14 bonuses, 810s.
+SCORE_CEILING = 2000 + 14 * 10 + .1 * 810
+TIMEOUT_S = 2700
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--main-repo", type=Path, required=True)
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--authorized-training", action="store_true")
+    args = parser.parse_args()
+    root = args.main_repo.resolve(strict=True)
+    if args.authorized_training and shutil.disk_usage(root).free < 15 * 1024**3:
+        raise RuntimeError("Insufficient space for original L5 evidence")
+    sys.path.append(str(root / "tools"))
+    from unified_regression_queue import scene_manifest, scene_registry
+
+    revision = git(root, "rev-parse", args.revision + "^{commit}")
+    runtime = checkout(root, revision, pinned=True)
+    directory, version = scene_registry({"scene": SCENE})
+    if (version, scene_manifest(directory)["tree_sha256"]) != RESOURCE:
+        raise ValueError("Installed L5 training resource differs from the recorded version")
+    argv = ["--scene", SCENE, "--continuous-recovery-probe", "guarded-l5-settlement-research",
+            "--v-cruise", "5.3", "--a-lat", "1.5", "--timeout", str(TIMEOUT_S), "--settlement-wait", "18",
+            "--launch-mode", "pulse", "--rounds", "1", "--no-record", "--tag", "l5-full-settlement"]
+    attempt = root / "logs" / "l5-settlement-research" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    result = supervise(args, SCENE, argv, {}, "l5-settlement-research", runtime, attempt_dir=attempt,
+                       hard_wall_s=2 * TIMEOUT_S + 120, terminal_ack_s=30.)
+    if not args.authorized_training or result == 130:
+        return result
+    for summary_path in attempt.glob("runs/*/summary.json"):
+        summary = json.loads(summary_path.read_bytes())
+        if (summary["scene"] != SCENE or summary["code_revision"] != revision
+                or git(runtime, "rev-parse", "HEAD") != revision or not matches(runtime, summary["code_file_sha256"])):
+            raise ValueError("L5 run does not match the source fingerprint of the pinned candidate")
+        receipt = score_folder(summary_path.parent, SCORE_CEILING)
+        print(json.dumps({"run": summary_path.parent.name, "status": receipt["status"],
+                          "score": receipt.get("score"), "source": receipt.get("source")}), flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
