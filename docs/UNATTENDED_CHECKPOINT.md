@@ -28,3 +28,7 @@
 | 1-D VLA vla_TextNavParking | [20261210_002434_857233_vla_TextNavParking](../logs/vla-settlement-research/20261210-002432-513066/runs/20261210_002434_857233_vla_TextNavParking/auto_score.json)，`2fdc6fa` | 本轮无可核分回执，公开 SDK 时钟最高 99.94758 秒。公开相机原图 260 张，SDK 写入扩展 1 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 1.2690646896008317 米。结束请求状态 []，仿真结束依据 None。 下步实跑vla_IllegalParkingDetection。 |
 | 1-D VLA vla_IllegalParkingDetection | [20261210_002653_083378_vla_IllegalParkingDetection](../logs/vla-settlement-research/20261210-002650-549160/runs/20261210_002653_083378_vla_IllegalParkingDetection/auto_score.json)，`2fdc6fa` | 本轮无可核分回执，公开 SDK 时钟最高 127.939362 秒。公开相机原图 380 张，SDK 写入扩展 0 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 3.9727321246795584 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步实跑vla_ZoneComplianceCheck。 |
 | 1-D VLA vla_ZoneComplianceCheck | [20261210_002935_789340_vla_ZoneComplianceCheck](../logs/vla-settlement-research/20261210-002933-424333/runs/20261210_002935_789340_vla_ZoneComplianceCheck/auto_score.json)，`2fdc6fa` | 本轮无可核分回执，公开 SDK 时钟最高 127.918045 秒。公开相机原图 380 张，SDK 写入扩展 0 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 2.832923854244584 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步第二波优先 L5，再比较官方客户端 VLA 启动的结算结果。 |
+
+### 当前执行位置
+
+当前执行版本为 L5 第二波 `467fd27`，独立运行目录 [003216-187844](../logs/l5-settlement-research/20261210-003216-187844/config.json)。坡道在连续两帧时间与位移重新吻合前保持制动，若不吻合则停车。L3 新高 730 已冻结。VLA 第一波完成，文本导航写入了一次真实识别结果且本场无 HTTP 错误；两场检测均在零写入下出现结束请求 400，下一轮使用客户端训练入口与完整规则牌取景。
