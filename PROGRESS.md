@@ -250,3 +250,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_ZoneComplianceCheck　20261210_002935_789340_vla_ZoneComplianceCheck
 
 训练版本 `2fdc6fa`，本轮无可核分回执，公开 SDK 时钟最高 127.918045 秒。公开相机原图 380 张，SDK 写入扩展 0 帧。导航状态 stop，原因 camera_speed_or_feedback_guard，已沿已查路线前进 2.832923854244584 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-002933-424333/runs/20261210_002935_789340_vla_ZoneComplianceCheck/auto_score.json)
+
+## 2026-12-10　lianxu5　003218_lianxu5_r1
+
+训练版本 `467fd27`，本轮无可核分回执，实跑记录 548.849 秒。通过坡道并进入第 14 项，末项接管处在标记前 5.32 米，整场硬线重叠 0。泊车第一段速度 2.783 m/s 时，制动走廊与道路边界的净距降到 0.0297 米，低于 0.073 米要求，触发保护，未获得整场分。 [原始回执](logs/l5-settlement-research/20261210-003216-187844/runs/003218_lianxu5_r1/auto_score.json)
