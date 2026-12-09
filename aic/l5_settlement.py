@@ -119,14 +119,14 @@ class L5Settlement(L4Settlement):
                            and task._distance(*xy, previous) <= _GOAL_TOL)
             car = msg.main_vehicle
             gap = task._distance(*xy, current.start_point)
-            if at_previous and 3. < gap <= 2. * car.length:
+            if at_previous and gap <= 2. * car.length:
                 ready = self._connected_parking_pose(task, msg, st)
                 if ready is not None:
                     self.evidence["parking_connected_entry"] = {"origin": self.natural_source_pose, "stopped_xy": xy,
                                                                "distance_to_marker_m": gap, "lane":ready[1]}
                     return self._activate(task, msg, st, now, ready)
                 clock = msg.scene_status.used_time
-                if self.stop.ready(1., 6) and 1. <= clock < msg.scene_status.time_limit - 4.:
+                if 3. < gap and self.stop.ready(1., 6) and 1. <= clock < msg.scene_status.time_limit - 4.:
                     self.pending = _NaturalRetry(task, self.index, self.entry.moved_route, msg, st, now, self.scene_key)
                     self.evidence["transitions"].append(self.pending.evidence)
                     api.retry_level()
