@@ -16,6 +16,7 @@ from .high_speed_cruise import ContinuousEchoFreshness, HighSpeedCruiseTrial, Ro
 from .official_feedback_trial import OfficialFeedbackTrial, RollingFeedbackTrial, STAGE_SPEED_CEILING, straight_reserve
 from dataclasses import replace
 from .l4_forward_envelope import ForwardEnvelope
+from .l4_handoff_speed import DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN, road_limit
 from .l4_axle_geometry import STEERING_CURVATURE_GAIN
 from .l4_longitudinal_trial import LowSpeedDrivePacing, PedalOnsetTrial, ObservedLongitudinal, StraightCoastProbe, StraightDriveCalibration
 from .l4_opening_straight import OpeningStraight
@@ -449,7 +450,11 @@ class L4CleanTurnTrial(ContinuousTask):
         guarded = self.profile.is_guarded_ahead(st)
         ceiling = self.profile.straight_ceiling if guarded else PLANNED_VELOCITY_MPS
         overspeed_tol = .90 if self.route_driver is not None else .20
-        if st.v > ceiling + overspeed_tol:
+        hard_limit = (
+            road_limit(msg, self.speed_limit if self.speed_limit is not None else DEFAULT_ROAD_LIMIT)
+            + MEASURED_SPEED_MARGIN if self.continue_after_turn else ceiling + overspeed_tol
+        )
+        if st.v > hard_limit:
             self.trim = 0.
             return TaskOutput(self.ctrl.brake_cmd(.13), note="连续转弯实速越过实验护栏")
         if (not guarded and self.guard_pause is None and self.backlog_recovery.since is None

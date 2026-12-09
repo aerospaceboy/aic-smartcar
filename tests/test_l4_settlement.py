@@ -10,6 +10,7 @@ from aic.l4_axle_geometry import AxleCenterPath, STEERING_CURVATURE_GAIN
 from aic.l4_follow_survey import _FollowEpoch
 from aic.l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from aic.l4_junction_release import _DriveHoldSignal, _L4ApproachSignal
+from aic.l4_handoff_speed import limit_cruise_overshoot
 from aic.l4_roundabout_handoff import L4RoundaboutDrive
 from aic.l4_settlement import L4Settlement, _ElementDrive, _LaneChangeTraffic
 from aic.l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope
@@ -17,7 +18,7 @@ from aic.l4_skip_policy import decide_skip, Refusal
 from aic.params import SceneParams
 from aic.parking_parallel import ParallelPastTask
 from aic.parking_plan import VehicleFootprint
-from aic.tasks import TaskOutput
+from aic.tasks import TaskOutput, TurnTask
 from aic.launch_stop import HoldStop
 
 
@@ -44,10 +45,10 @@ def _fixture(*, parking_start=61, road_end=60):
                get_scene_static_data=lambda: static)
     recovery = L4Settlement(0, Refusal.SIGNAL_UNVERIFIED, "Observed signal did not establish permission")
 
-    def step(now, index, raw, x, *, v=0.0, gear=GearMode.PARKING, source=None, send=True, obstacles=(), sim_t=None):
+    def step(now, index, raw, x, *, v=0.0, gear=GearMode.PARKING, source=None, send=True, obstacles=(), sim_t=None, brake=1.):
         task.observed_index = task.element_index = index
         element = elements[index]
-        car = Data(gear=gear, throttle=0., brake=1., length=4.814, width=2.18)
+        car = Data(gear=gear, throttle=0., brake=brake, length=4.814, width=2.18, steering=0.)
         begin = x if source is None else source
         trajectory = [_point(begin + i) for i in range(16)]
         msg = Data(main_vehicle=car, scene_status=Data(used_time=raw, time_limit=200.,
@@ -277,7 +278,7 @@ def test_legal_tracking_stop_waits_for_stationary_clearance_before_refusing():
     msg = Data(main_vehicle=car, scene_status=Data(used_time=1.033, time_limit=200.), obstacles=[])
     pose = VehicleState(30., 0., math.radians(12.4), 0., 2., 0., 30., 0., 60., 1.033)
     out, refusal = drive.step(msg, pose, 1.033)
-    assert refusal is None and not out.failure and out.vc.brake == .13 and out.vc.steering == car.steering
+    assert refusal is None and not out.failure and 0. < out.vc.brake <= .038 and out.vc.steering == car.steering
     msg.scene_status.used_time = 1.066
     pose.sim_t = 1.066
     pose.v = 0.
@@ -288,7 +289,7 @@ def test_legal_tracking_stop_waits_for_stationary_clearance_before_refusing():
 def test_live_rolling_entry_seeds_longitudinal_and_steering_only_on_a_clear_path():
     _, task, _, _ = _fixture()
     path = RoutePath([(0., 0.), (90., 0.)])
-    pose = VehicleState(30., 0., 0., 0., 2.4, 0., 30., 0., 60., 1.)
+    pose = VehicleState(30., 0., 0., 0., 9.661, 0., 30., 0., 60., 1.)
     guard = LinkedRoadEnvelope(task.static, VehicleFootprint(4.814, 2.18), path, pose)
     controller = L4RoadProfileDrive(Data(path=path, guard=guard, evidence={}), _point(90), SceneParams())
     drive = _ElementDrive(controller, guard, 1., 1., 1.)
@@ -297,6 +298,8 @@ def test_live_rolling_entry_seeds_longitudinal_and_steering_only_on_a_clear_path
                   vel_x=0., vel_y=0., ori_z=0.)
     assert not drive.arm_rolling(Data(main_vehicle=car, obstacles=[hazard]), pose, 1.)
     assert not drive.started
+    sign = Data(type=ObstacleType.SPEED_LIMIT_SIGN, extra_info="SpeedLimit | 30")
+    assert not drive.arm_rolling(Data(main_vehicle=car, obstacles=[sign]), pose, 1.)
     assert drive.arm_rolling(Data(main_vehicle=car, obstacles=[]), pose, 1.)
     assert drive.started and controller.launch_complete
     assert controller.ctrl.lon.v_ref_lim == pose.v and controller.last_steering == car.steering
@@ -384,3 +387,47 @@ def test_l4_approach_brake_uses_measured_stopping_travel_for_the_queue():
     assert check([vehicle], 0., 8.952, body) == [(-344300, 1)]
     vehicle.offset = 4.03
     assert not check([vehicle], 0., 8.952, body)
+
+
+def test_l4_handoff_retries_when_prefix_arrives_on_second_frame():
+    recovery, _, _, step = _fixture()
+    recovery.index, recovery.refusal = 1, None
+    recovery.natural_source_pose = (30., 0.)
+    early = step(1., 1, .033, 30.5, v=5., gear=GearMode.DRIVE, source=4., brake=0.)
+    assert early.vc.gear == GearMode.DRIVE and early.vc.throttle == early.vc.brake == 0.
+    assert recovery.active is None
+    late = step(1.066, 1, .099, 30.83, v=5., gear=GearMode.DRIVE, brake=0.)
+    assert late.vc.gear == GearMode.DRIVE and recovery.active.started
+    assert recovery.evidence["entries"][-1]["rolling"]
+
+
+def test_follow_archive_peak_requests_only_ramped_service_brake():
+    pose = VehicleState(30., 0., 0., 0., 9.661, .20, 30., 0., 60., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=.013, brake=0.)
+    command = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.05), v_target=8.4)
+    limit_cruise_overshoot(command, pose, car, 1 / 30)
+    assert command.vc.gear == GearMode.DRIVE and command.vc.throttle == 0.
+    assert 0. < command.vc.brake <= .007
+
+
+def test_two_frame_sdk_delay_resumes_after_cumulative_travel_matches():
+    _, task, _, _ = _fixture()
+    path = RoutePath([(0., 0.), (90., 0.)])
+    pose = VehicleState(30., 0., 0., 0., 10., 0., 30., 0., 60., 1.)
+    guard = ForwardEnvelope(task.static, VehicleFootprint(4.814, 2.18))
+    controller = TurnTask(path, _point(90), SceneParams())
+    drive = _ElementDrive(controller, guard, 1., 1., 1.)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=0., steering=0., length=4.814, width=2.18)
+    msg = Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=1., time_limit=200.))
+    assert drive.arm_rolling(msg, pose, 1.)
+    first = VehicleState(30.96, 0., 0., 0., 10., 0., 30.96, 0., 59.04, 1.066)
+    msg.scene_status.used_time = 1.066
+    output, refusal = drive.step(msg, first, 1.11)
+    assert output.vc.throttle == 0. and not output.failure and refusal is None
+    assert drive.position_timing is not None
+    second = VehicleState(31.32, 0., 0., 0., 10., 0., 31.32, 0., 58.68, 1.132)
+    msg.scene_status.used_time = 1.132
+    output, refusal = drive.step(msg, second, 1.18)
+    assert drive.position_timing is None
+    assert drive.pose_timing_evidence[0]["recovered_t"] == 1.132
+    assert not output.failure and refusal is None

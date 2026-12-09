@@ -275,7 +275,7 @@ def prepare_road_profiles(task):
         try:
             side_road = item.name == "辅路驶入、驶出"
             results[index] = build_road_profile(task.static, body, route, initial, task.sp,
-                                               side_link_geometry=side_road,
+                                               side_link_geometry=side_road, limit_short_links=False,
                                                straight_ceiling=14.5 if side_road else 9.0,
                                                gentle_ceiling=12.0 if side_road else 8.2)
         except ValueError as error:

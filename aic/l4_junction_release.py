@@ -11,10 +11,11 @@ import numpy as np
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
 from .high_speed_cruise import RouteTwoRegimeDriver
-from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M
-from .l4_settlement import retain_rolling_gear2
+from .l4_forward_envelope import ForwardEnvelope, LINE_MARGIN_M, REACTION_S
+from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN,
+                               limit_cruise_overshoot, road_limit)
+from .l4_settlement import retain_rolling_gear2, rolling_feedback
 from .l5_junction_survey import L5GuardedJunctionSurvey
-from .params import SPEED_LIMIT_KMH
 from .path_tools import PathTools
 from .signal18_release import SignalRelease18Task
 from .signal25_camera import signal_mount
@@ -177,6 +178,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.approach_power = None
         self.approach_geometry = None
         self.rolling_cruise = None
+        self.public_limit = DEFAULT_ROAD_LIMIT
         self.camera_frames = ()
         self.evidence["mode"] = "l4-protected-junction-release"
 
@@ -214,14 +216,14 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         return ""
 
     def arm_rolling(self, task, msg, st, control, readiness, now, *, gear2=False):
-        car = msg.main_vehicle
-        self.rolling_cruise = min(9.0, read_speed_limit(msg) or SPEED_LIMIT_KMH / 3.6)
-        if car.gear != GearMode.DRIVE or st.v > self.rolling_cruise:
+        self.public_limit = road_limit(msg)
+        if not rolling_feedback(msg, st) or st.v > self.public_limit + MEASURED_SPEED_MARGIN:
             return False
         output = self._start_stop_line_survey(task, msg, st, control, readiness)
         if not output.failure and self.release_task is not None:
             local = self._state(st)
             if self._stopping_envelope_clear(msg, local, (local.x, local.y, local.yaw)):
+                self.rolling_cruise = min(8.5, self.public_limit)
                 self.signal.ctrl.lon.sync_to(st.v)
                 self.release_task.ctrl.lon.sync_to(st.v)
                 if st.v >= .45:
@@ -266,6 +268,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if release is None:
             return super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         local = self._state(st)
+        self.public_limit = road_limit(msg, self.public_limit)
         if not self.in_release_zone(local):
             dt = local.sim_t - self.last_state.sim_t if self.last_state is not None else 1 / 30
             if self.approach_power is not None:
@@ -280,6 +283,11 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 else:
                     output.vc.throttle, output.vc.brake = self.approach_power.step(
                         msg, local, local, car, output, upcoming_target=output.v_target, geometry=self.approach_geometry, dt=dt)
+            if (output.v_target > 0. and output.gap is None and local.v > self.base_cruise + .10
+                    and self.approach_guard is not None
+                    and self.approach_guard.can_stop(msg, local, self.signal.path, local.v,
+                                                      reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2)):
+                limit_cruise_overshoot(output, local, car, dt)
             return self._keep_drive_hold(output, msg.main_vehicle)
 
         previous = self.last_state
@@ -289,7 +297,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                 or not 0 < dt <= .20 or not math.isfinite(status.used_time)
                 or self.last_clock is not None and status.used_time < self.last_clock
                 or status.used_time + 4.0 >= status.time_limit
-                or not -.06 <= local.v <= release.limit + .35 or abs(local.e) > .65):
+                or not -.06 <= local.v <= self.public_limit + MEASURED_SPEED_MARGIN or abs(local.e) > .65):
             return self._hold_after_refusal(task, msg, st, now, self.refusal or "路口定位、速度或时钟保护触发")
         self.last_state, self.last_clock = local, status.used_time
         car = msg.main_vehicle
@@ -301,8 +309,14 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if posted is not None:
             release.limit = min(release.limit, posted * release.sp.speed_ratio)
         if release.rear_clearance is not None and local.s - car.length / 2 >= self.crossing_guard.mouth_s:
-            target = min(3.6, release.limit, release.ctrl.taper_speed(local.d_goal))
+            receiving_cruise = min(self.rolling_cruise or 5.3, self.public_limit * release.sp.speed_ratio)
+            release.ctrl.lon.v_cruise = receiving_cruise
+            target = min(receiving_cruise, release.ctrl.taper_speed(local.d_goal))
+            release.body, release.frame_age = car, max(0., dt)
             output = TaskOutput(release._drive(local, dt, target), v_target=target, note="L4 路口后接收车道")
+            if local.v > receiving_cruise + .10 and self.crossing_guard.can_stop(
+                    msg, local, release.path, local.v, reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
+                limit_cruise_overshoot(output, local, car, dt)
         else:
             release.traffic.frames = self.camera_frames
             output = release.step_with_camera(msg, local, dt, self.camera_frames)

@@ -9,7 +9,10 @@ from .continuous import _GOAL_TOL, _angle_difference, _slice, ContinuousTerminal
 from .geometry import RoutePath
 from .high_speed_cruise import RouteTwoRegimeDriver
 from .l3_recovery import L3GuardedRecovery
-from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_handoff_speed import (COMFORT_DECEL_MPS2, DEFAULT_ROAD_LIMIT, MEASURED_SPEED_MARGIN, ROLLING_WINDOW_S,
+                               comfortable_brake, limit_cruise_overshoot, parked_handoff_budget,
+                               pending_handoff_control, road_limit)
 from .l4_overtake_handoff import L4DynamicOvertake
 from .l4_parking_handoff import L4ParallelHandoff
 from .l4_road_profile import L4RoadProfileDrive
@@ -55,6 +58,24 @@ def rolling_feedback(msg, st):
 
 def rolling_control(car, note):
     return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=car.brake, steering=car.steering), note=note)
+
+
+def handoff_corridor_clear(task, msg, st, section, *, wait):
+    """Recheck the public successor before removing torque on a delayed SDK prefix."""
+    if section is None or not rolling_feedback(msg, st) or st.v > road_limit(msg) + MEASURED_SPEED_MARGIN:
+        return False
+    _, path, lo, hi = section
+    route = RoutePath(_slice(path, max(0., lo - 4.), hi))
+    station, error, heading = route.project(st.x, st.y)
+    if abs(error) > .60 or abs(_angle_difference(st.yaw, heading)) > math.radians(12.):
+        return False
+    car = msg.main_vehicle
+    if min(car.length, car.width) <= 0.:
+        return False
+    guard = ForwardEnvelope(task.static, VehicleFootprint(car.length, car.width))
+    return guard.can_stop(msg, replace(st, s=station, e=error), route, max(.35, st.v),
+                          reaction_s=REACTION_S + (ROLLING_WINDOW_S if wait else .12),
+                          decel=COMFORT_DECEL_MPS2)
 
 
 def retain_rolling_gear2(driver):
@@ -341,6 +362,15 @@ class L4Settlement:
         })
         return self._refuse(msg, st, reason, detail)
 
+    def _activation_refusal(self, msg, st, refusal, detail, rolling):
+        if rolling:
+            records = self.evidence.setdefault("rolling_refusals", [])
+            row = {"index": self.index + 1, "reason": detail}
+            if not records or records[-1] != row:
+                records.append(row)
+            return None
+        return self._refuse(msg, st, refusal, detail)
+
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         position, lane = readiness
         current = task.elements[self.index]
@@ -359,7 +389,7 @@ class L4Settlement:
                                                    active_element=current, guard=guard, msg=msg, st=st,
                                                    source=(lane["road"], lane["lane"]))
                 except ValueError as error:
-                    return self._refuse(msg, st, Refusal.PARKING_FAILED, str(error))
+                    return self._activation_refusal(msg, st, Refusal.PARKING_FAILED, str(error), rolling)
                 start = guard.route_pose(controller.entry_path, st, 0.)
                 end = guard.route_pose(controller.entry_path, st, controller.entry_path.length)
                 lane_change = _LaneChangeTraffic(task.static, guard, start, end, controller.entry_lane, park_sp)
@@ -374,19 +404,21 @@ class L4Settlement:
             except ValueError as error:
                 problem = str(error)
             if problem:
-                return self._refuse(msg, st, Refusal.OVERTAKE_UNBOUND, problem)
+                return self._activation_refusal(msg, st, Refusal.OVERTAKE_UNBOUND, problem, rolling)
             guard = controller.guard
             self.evidence["overtake"] = controller.maneuver_evidence()
         elif self.index in getattr(task, "later_road_profiles", {}):
             profile = task.later_road_profiles[self.index]
             if isinstance(profile, str):
-                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, profile)
+                return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED, profile, rolling)
             raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
             if not math.isfinite(limit) or not profile.evidence["planned_time_s"] + 8.0 < limit - raw:
-                return self._refuse(msg, st, Refusal.EXCEEDS_TIME, "Checked speed profile cannot fit the remaining time")
+                return self._activation_refusal(msg, st, Refusal.EXCEEDS_TIME,
+                                                "Checked speed profile cannot fit the remaining time", rolling)
             guard = profile.guard
             if (msg.main_vehicle.length, msg.main_vehicle.width) != (guard.body.length, guard.body.width):
-                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "Measured dimensions differ from the checked profile")
+                return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                                "Measured dimensions differ from the checked profile", rolling)
             self.evidence.setdefault("road_profiles", {})[self.index + 1] = profile.evidence
             controller = L4RoadProfileDrive(profile, current.end_point,
                                             replace(task.sp, v_cruise=profile.straight_ceiling, k_steer=6.0))
@@ -397,11 +429,12 @@ class L4Settlement:
                 destination = guard.lane_at(guard.route_pose(route, st, route.length))
                 guard = MarkedLaneChangeEnvelope(task.static, guard.body, source, destination)
                 if guard.dividers is None:
-                    return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The published lane pair has no shared dashed divider")
+                    return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                                    "The published lane pair has no shared dashed divider", rolling)
             raw, limit = float(msg.scene_status.used_time), float(msg.scene_status.time_limit)
             if not math.isfinite(limit) or sp.v_cruise <= 0 or route.length / sp.v_cruise >= limit - raw - 4.0:
-                return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
-                                    "Even the configured speed ceiling cannot fit the public remaining time")
+                return self._activation_refusal(msg, st, Refusal.EXCEEDS_TIME,
+                                                "Even the configured speed ceiling cannot fit the public remaining time", rolling)
             first_bad = guard.audit_route(route, st)
             if first_bad is not None and current.name in LANE_CHANGES:
                 try:
@@ -415,25 +448,25 @@ class L4Settlement:
                 except ValueError:
                     pass
             if first_bad is not None:
-                return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED,
-                                    f"Public route fails full-vehicle line or motor-lane coverage at {first_bad:.2f} m")
+                return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED, f"Public route fails full-vehicle line or motor-lane coverage at {first_bad:.2f} m", rolling)
             if current.name in LANE_CHANGES:
                 start = guard.route_pose(route, st, 0)
                 end = guard.route_pose(route, st, route.length)
                 start_lane, end_lane = guard.lane_at(start), guard.lane_at(end)
                 if start_lane is None or end_lane is None or start_lane == end_lane:
-                    return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "The public checkpoints do not verify a lane change")
+                    return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                                    "The public checkpoints do not verify a lane change", rolling)
                 if current.name == "车辆变道":
                     lane_change = _LaneChangeTraffic(task.static, guard, start, end, end_lane, sp)
             driving = _ContinuousLaneChangeDrive if current.name in LANE_CHANGES else ROAD_TASKS[current.name]
             controller = driving(route, current.end_point, sp)
         else:
-            return self._refuse(msg, st, Refusal.ROUTE_UNVERIFIED, "No guarded controller for the observed task")
+            return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                            "No guarded controller for the observed task", rolling)
         drive = _ElementDrive(controller, guard, now, st.sim_t, float(msg.scene_status.used_time), lane_change=lane_change)
         if rolling and not drive.arm_rolling(msg, st, now):
-            self.evidence.setdefault("rolling_refusals", []).append({"index": self.index + 1,
-                                                                      "reason": "controller entry or braking envelope"})
-            return self._park(msg, st, "waiting_for_natural_entry", "Moving control entry requires a checked stop")
+            return self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED,
+                                            "Moving control entry requires a checked stop", rolling)
         if rolling and self.natural_source_gear2:
             if isinstance(controller, L4RoadProfileDrive):
                 retain_rolling_gear2(controller.power)
@@ -462,27 +495,35 @@ class L4Settlement:
         raw = float(msg.scene_status.used_time)
         if self.natural_since is None:
             self.natural_since = now
+            self.natural_budget = parked_handoff_budget(st.v)
             self.stop = ParkedWindow()
             self.evidence["natural_advances"].append({"to": self.index + 1, "sdk_pose": self.entry._pose(st, msg)})
             target = task.elements[self.index]
             self.entry.target_index = self.index
             self.entry.moved_route = self.entry._locate_route(task.sections, target)
-            if (self.natural_source_pose is not None and rolling_feedback(msg, st)
-                    and math.dist(self.natural_source_pose, (st.x, st.y)) <= .25 + .20 * max(st.v, 0.)):
-                readiness, reason = self.entry._entry_geometry(task, msg, st)
-                if readiness is not None:
-                    return self._activate(task, msg, st, now, readiness, rolling=True)
-                self.evidence.setdefault("rolling_refusals", []).append({"index": self.index + 1, "reason": reason})
+        elapsed = now - self.natural_since
+        rolling = (elapsed <= ROLLING_WINDOW_S and self.natural_source_pose is not None and rolling_feedback(msg, st)
+                   and math.dist(self.natural_source_pose, (st.x, st.y)) <= .25 + (.20 + elapsed) * max(st.v, 0.))
+        if rolling:
+            readiness, reason = self.entry._entry_geometry(task, msg, st)
+            if readiness is not None:
+                action = self._activate(task, msg, st, now, readiness, rolling=True)
+                if action is not None:
+                    return action
+            else:
+                self._activation_refusal(msg, st, Refusal.ROUTE_UNVERIFIED, reason, rolling)
         control_reason = "Waiting for actual pose and a stable parked handoff after natural advance"
         self.stop.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
-        if now - self.natural_since >= 6:
+        if elapsed >= self.natural_budget:
             target = task.elements[self.index]
             if (self.stop.ready(.30, 5) and self.entry.moved_route is not None
                     and self.entry._distance_to_start(task, st, target) <= 3.0):
                 return self._refuse_stationary_entry(task, msg, st, control_reason)
             return self._park(msg, st, "natural_entry_unverified", control_reason, failure=True)
         if not self.stop.ready(.30, 5):
-            return self._park(msg, st, "waiting_for_natural_entry", control_reason)
+            self.evidence["state"] = "waiting_for_natural_entry"
+            clear = handoff_corridor_clear(task, msg, st, self.entry.moved_route, wait=rolling)
+            return TaskOutput(pending_handoff_control(msg, st, coasting=rolling, clear=clear), note=control_reason)
         self.entry.target_index = self.index
         self.entry.moved_route = self.entry._locate_route(task.sections, task.elements[self.index])
         distance = self.entry._distance_to_start(task, st, task.elements[self.index])
@@ -592,11 +633,15 @@ class _ContinuousLaneChangeDrive(TurnTask):
 
     def step(self, msg, st, dt):
         out = super().step(msg, st, dt)
-        out.v_target = min(out.v_target, 3.6)
-        if self.rolling_power is not None and out.vc.brake == 0.:
-            out.vc.throttle = self.rolling_power.metered_restart(st, msg.main_vehicle, out.v_target, out.vc.steering, 0., dt)
-        else:
-            out.vc.throttle, out.vc.brake = self.drive.step(st, msg.main_vehicle, dt, out.v_target)
+        car = msg.main_vehicle
+        if self.rolling_power is None:
+            out.vc.throttle, out.vc.brake = self.drive.step(st, car, dt, out.v_target)
+        elif out.vc.brake == 0.:
+            if st.v < 1.3 and out.v_target >= max(.35, st.v):
+                out.vc.throttle = self.rolling_power.metered_restart(st, car, out.v_target, out.vc.steering, 0., dt)
+            else:
+                out.vc.throttle, out.vc.brake = self.rolling_power.step(
+                    msg, st, st, car, out, upcoming_target=out.v_target, geometry=self.tools, dt=dt)
         return out
 
 
@@ -630,7 +675,8 @@ class _ElementDrive:
         self.anchor = 0.0
         self.started = False
         self.completed = False
-        self.posted_speed = math.inf
+        self.posted_speed = DEFAULT_ROAD_LIMIT
+        self.pose_timing_evidence = []
         self.stopped_for_geometry_since = None
         self.parking_wait_since = None
         self.parking_steering = 0.
@@ -638,9 +684,8 @@ class _ElementDrive:
     def arm_rolling(self, msg, st, now):
         car = msg.main_vehicle
         controller = self.controller
-        posted = read_speed_limit(msg)
-        cap = min(controller.ctrl.lon.v_cruise, posted if posted is not None else math.inf)
-        if not rolling_feedback(msg, st) or st.v > cap:
+        self.posted_speed = road_limit(msg)
+        if not rolling_feedback(msg, st) or st.v > self.posted_speed + MEASURED_SPEED_MARGIN:
             return False
         path = getattr(controller, "entry_stop_path", controller.path)
         guard = getattr(controller, "entry_guard", self.guard)
@@ -681,28 +726,24 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Motion or frame continuity unverified"), None
         profile = isinstance(self.controller, L4RoadProfileDrive)
         wall_gap = now - self.last_frame_wall if self.last_position is not None else 0.
-        passing_approach = (isinstance(self.controller, L4DynamicOvertake)
-                            and self.controller.phase == "home" and self.controller.route is None)
-        if (profile or passing_approach) and self.position_timing is not None:
+        timing_pending = self.position_timing is not None
+        displacement = math.dist(pose, previous_position) if previous_position is not None else 0.
+        if timing_pending or (.025 <= dt <= .14 and st.v >= 3.0 and displacement > .25 + abs(st.v) * dt):
             hold = self._check_position_timing(msg, st, dt, wall_gap)
             if hold is not None:
+                if not hold.failure:
+                    self._remember_motion(st, raw, now)
                 return hold, None
-        if self.last_position is not None:
-            displacement = math.dist(pose, self.last_position)
-            if displacement > .25 + abs(st.v) * dt:
-                if (profile or passing_approach) and .025 <= dt <= .045 and st.v >= 3.0:
-                    hold = self._check_position_timing(msg, st, dt, wall_gap)
-                    if hold is not None:
-                        return hold, None
+        if displacement > .25 + abs(st.v) * dt:
+            if not timing_pending:
                 detail = f"Position increment {displacement:.3f} m exceeds SDK step budget, receive gap {wall_gap:.3f} s"
                 if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
-                    # An interval with no trustworthy geometry for driving still
-                    # allows the settlement policy to verify a parked refusal.
                     return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
+                if .0 < wall_gap <= .16 and displacement <= .25 + abs(st.v) * max(dt, wall_gap):
+                    local = replace(st, s=self.controller.path.project(st.x, st.y)[0])
+                    return self._tracking_recovery(msg, local, previous_position, detail)
                 return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure=detail), None
-        self.last_clock, self.last_sim, self.last_position = raw, st.sim_t, pose
-        self.last_motion = st
-        self.last_frame_wall = now
+        self._remember_motion(st, raw, now)
         path = self.controller.path
         s, e, yaw = _project(path, *pose)
         if hasattr(path, "vehicle_heading_at"):
@@ -712,6 +753,10 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Vehicle footprint changed after handoff"), None
         if self.completed:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), done=True, note="Hold for platform confirmation"), None
+        self.posted_speed = road_limit(msg, self.posted_speed)
+        if self.tracking_stop is not None or (st.v > self.posted_speed + MEASURED_SPEED_MARGIN):
+            detail = f"Measured speed {st.v:.3f} m/s exceeded the published {self.posted_speed:.3f} m/s limit"
+            return self._tracking_recovery(msg, local, previous_position, detail)
         if isinstance(self.controller, ParallelPastTask):
             self.started = True
             entry = isinstance(self.controller, L4ParallelHandoff) and self.controller.entry_active
@@ -759,6 +804,10 @@ class _ElementDrive:
                         return hold, Refusal.PARKING_FAILED
                     return hold, None
                 self.parking_wait_since = None
+                if out.v_target > 0. and safety_guard.can_stop(
+                        msg, replace(local, s=station), approach, max(st.v, .35),
+                        reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
+                    limit_cruise_overshoot(out, st, car, dt)
                 self.parking_steering = out.vc.steering
             return out, None
         if not self.started and car.gear != GearMode.DRIVE:
@@ -775,7 +824,6 @@ class _ElementDrive:
             self.posted_speed = min(self.posted_speed, posted)
             cap = min(cap, posted * self.controller.sp.speed_ratio)
             self.controller.ctrl.lon.v_cruise = cap
-        allowance = .90 if isinstance(self.controller, L4RoadProfileDrive) else .20
         if (isinstance(self.controller, L4RoadProfileDrive) and -.12 <= st.v < -.06 and car.brake >= .03
                 and car.throttle <= .002 and previous_position is not None
                 and math.dist(previous_position, pose) < .015):
@@ -784,24 +832,10 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Unexpected reverse motion"), None
         if car.gear != GearMode.DRIVE and st.v >= .06:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while moving"), None
-        if self.tracking_stop is not None:
-            detail, steering = self.tracking_stop
-            control = VehicleControl(gear=car.gear, brake=.13, steering=steering)
-            if abs(st.v) >= .06 or previous_position is None or math.dist(previous_position, pose) >= .015:
-                return TaskOutput(control, note=detail), None
-            if (self.guard.legal_footprint(local)
-                    and self.guard.first_stop_conflict(msg, local, path, 0.) is None):
-                return TaskOutput(control, note=detail), Refusal.ROUTE_UNVERIFIED
-            return TaskOutput(control, failure=f"{detail}; stopped footprint or obstacle clearance unverified"), None
-        if (st.v > min(self.posted_speed + .10, cap + allowance) or abs(e) > .75
-                or abs(_angle_difference(st.yaw, yaw)) > math.radians(12)):
-            reason = (f"Route tracking or speed guard triggered at s={s:.2f}, v={st.v:.3f}, "
+        if abs(e) > .75 or abs(_angle_difference(st.yaw, yaw)) > math.radians(12):
+            detail = (f"Route tracking guard triggered at s={s:.2f}, v={st.v:.3f}, "
                       f"cross-track={e:.3f}, yaw error={math.degrees(_angle_difference(st.yaw, yaw)):.2f} deg")
-            if (profile and math.isfinite(car.steering) and abs(car.steering) <= 1.
-                    and self.guard.legal_footprint(local)):
-                self.tracking_stop = reason, car.steering
-                return TaskOutput(VehicleControl(gear=car.gear, brake=.13, steering=car.steering), note=reason), None
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure=reason), None
+            return self._tracking_recovery(msg, local, previous_position, detail)
         if not self.guard.legal_footprint(local):
             if (isinstance(self.controller, L4RoadProfileDrive) and self.guard.lane_at(local) is None
                     and self.guard._clear_lines(local, self.guard.line_car)):
@@ -841,6 +875,9 @@ class _ElementDrive:
             return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="No progress in a bounded guarded attempt"), Refusal.STALLED
         self.started = True
         out = self.controller.step(msg, local, dt)
+        if not profile and st.v > cap + .1 and out.v_target > 0. and out.gap is None and self.guard.can_stop(
+                msg, local, path, st.v, reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2):
+            limit_cruise_overshoot(out, st, car, dt)
         if change is not None:
             out.vc.left_blinker_on = change.left
             out.vc.right_blinker_on = not change.left
@@ -851,6 +888,31 @@ class _ElementDrive:
         self.completed = out.done
         return out, None
 
+    def _remember_motion(self, st, raw, now):
+        self.last_clock, self.last_sim = raw, st.sim_t
+        self.last_position, self.last_motion = (st.x, st.y), st
+        self.last_frame_wall = now
+
+    def _tracking_recovery(self, msg, local, previous_position, detail):
+        car = msg.main_vehicle
+        path = getattr(self.controller, "entry_stop_path", self.controller.path)
+        guard = getattr(self.controller, "entry_guard", self.guard)
+        local = replace(local, s=path.project(local.x, local.y)[0])
+        if self.tracking_stop is None:
+            steer = car.steering if math.isfinite(car.steering) and abs(car.steering) <= 1. else 0.
+            self.tracking_stop = detail, steer
+        detail, steer = self.tracking_stop
+        forecast_steer = steer if hasattr(path, "braking_curvature_at") else None
+        clear = guard.can_stop(msg, local, path, max(0., local.v), steering=forecast_steer,
+                               reaction_s=REACTION_S + .12, decel=COMFORT_DECEL_MPS2)
+        control = VehicleControl(gear=car.gear, brake=comfortable_brake(local, car, 0., 1. / 30) if clear else .13,
+                                 steering=steer)
+        if abs(local.v) >= .06 or previous_position is None or math.dist(previous_position, (local.x, local.y)) >= .015:
+            return TaskOutput(control, note=detail), None
+        if guard.legal_footprint(local) and guard.first_stop_conflict(msg, local, path, 0.) is None:
+            return TaskOutput(control, note=detail), Refusal.ROUTE_UNVERIFIED
+        return TaskOutput(control, failure=f"{detail}; stopped footprint or obstacle clearance unverified"), None
+
     def _check_position_timing(self, msg, st, dt, wall_gap=0.):
         """A late pose may be paired with the very next SDK timestamp once geometry is checked."""
         last = self.last_motion
@@ -860,8 +922,8 @@ class _ElementDrive:
         consistent_heading = (0. < forward and abs(lateral) <= .10 and abs(st.v - last.v) <= .40
                               and abs(_angle_difference(st.yaw, last.yaw)) <= math.radians(2.))
         timing_slack = .055 if isinstance(self.controller, L4DynamicOvertake) else .038
-        delayed_receive = .10 <= wall_gap <= .20
-        time_budget = max(dt + timing_slack, min(wall_gap, .115)) if delayed_receive else dt + timing_slack
+        delayed_receive = 0. < wall_gap <= .20
+        time_budget = max(dt + timing_slack, min(wall_gap, dt + .065)) if delayed_receive else dt + timing_slack
         if (not consistent_heading or forward > max(last.v, st.v) * time_budget + .05
                 or msg.main_vehicle.gear != GearMode.DRIVE or dt > .14):
             return None if self.position_timing is None else TaskOutput(
@@ -888,9 +950,12 @@ class _ElementDrive:
         if isinstance(self.controller, L4RoadProfileDrive):
             timing = self.controller.profile.evidence.setdefault("sdk_pose_timing", [])
             steering = self.controller.last_steering
-        else:
+        elif isinstance(self.controller, L4DynamicOvertake):
             timing = self.controller.pose_timing_evidence
             steering = self.controller.prev_steer
+        else:
+            timing = self.pose_timing_evidence
+            steering = car.steering
         if self.position_timing is None:
             self.position_timing = {"detected_t": st.sim_t, "forward_m": round(forward, 3), "dt_s": round(dt, 4),
                                     "speed_mps": round((last.v + st.v) / 2., 3), "receive_gap_s": round(wall_gap, 4)}
@@ -913,11 +978,6 @@ class _ElementDrive:
     def _passing_step(self, msg, st, dt, raw):
         car = msg.main_vehicle
         controller = self.controller
-        posted = read_speed_limit(msg)
-        if posted is not None:
-            self.posted_speed = min(self.posted_speed, posted)
-        if st.v > min(self.posted_speed + .10, controller.sp.v_cruise + .70):
-            return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Passing speed guard triggered"), None
         if car.gear != GearMode.DRIVE and abs(st.v) >= .065:
             return TaskOutput(VehicleControl(gear=car.gear, brake=.13), failure="Gear feedback changed while passing"), None
 

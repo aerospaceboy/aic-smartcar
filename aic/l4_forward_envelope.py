@@ -227,13 +227,14 @@ class ForwardEnvelope:
                 return s
         return None
 
-    def can_stop(self, msg, st, path, speed, *, steering=None):
-        return self.first_stop_conflict(msg, st, path, speed, steering=steering) is None
+    def can_stop(self, msg, st, path, speed, **rollout):
+        return self.first_stop_conflict(msg, st, path, speed, **rollout) is None
 
-    def first_stop_conflict(self, msg, st, path, speed, *, steering=None):
+    def first_stop_conflict(self, msg, st, path, speed, *, steering=None,
+                            reaction_s=REACTION_S, decel=STOP_DECEL_MPS2):
         """Report the first rejected footprint or public obstacle in either stopping rollout."""
-        horizon = REACTION_S + speed / STOP_DECEL_MPS2
-        distance = REACTION_S * speed + speed**2 / (2 * STOP_DECEL_MPS2)
+        horizon = reaction_s + speed / decel
+        distance = reaction_s * speed + speed**2 / (2 * decel)
         objects = []
         ego_radius = math.hypot(self.body.length, self.body.width) / 2
         for obj in msg.obstacles:
@@ -253,7 +254,7 @@ class ForwardEnvelope:
         controlled_curve = steering is not None and hasattr(path, "braking_curvature_at")
         curvature = steering * STEERING_CURVATURE_GAIN if controlled_curve else 0.
         source_yaw = self.route_pose(path, st, st.s).yaw if controlled_curve else st.yaw
-        reaction_distance = speed * REACTION_S
+        reaction_distance = speed * reaction_s
         if controlled_curve:
             after_reaction = braking_pose(st, reaction_distance, curvature)
             reference = self.route_pose(path, st, st.s + reaction_distance)
@@ -266,13 +267,13 @@ class ForwardEnvelope:
         samples = max(1, math.ceil(distance / .18), math.ceil(horizon / .06))
         for i in range(samples + 1):
             t = i * horizon / samples
-            braking_t = max(0.0, t - REACTION_S)
-            travel = speed * t - .5 * STOP_DECEL_MPS2 * braking_t**2
+            braking_t = max(0.0, t - reaction_s)
+            travel = speed * t - .5 * decel * braking_t**2
             measured = braking_pose(st, travel, curvature)
             target = self.route_pose(path, st, st.s + travel)
-            if controlled_curve and t > REACTION_S:
+            if controlled_curve and t > reaction_s:
                 if math.hypot(*rejoin[:2]) > .45 or abs(rejoin[2]) > math.radians(9.):
-                    return {"kind": "published_footprint_clearance", "prediction_s": round(REACTION_S, 3),
+                    return {"kind": "published_footprint_clearance", "prediction_s": round(reaction_s, 3),
                             "rollout": "held_steering_arc", "predicted_xy": [round(after_reaction.x, 3), round(after_reaction.y, 3)]}
                 weight = math.exp(-max(0., travel - reaction_distance) / 4.)
                 target.x += weight * rejoin[0]
@@ -284,7 +285,7 @@ class ForwardEnvelope:
                 target.yaw += _angle_difference(st.yaw, source_yaw)
             if travel <= 0.:
                 poses = (("current", st),)
-            elif not controlled_curve or t <= REACTION_S:
+            elif not controlled_curve or t <= reaction_s:
                 measured_kind = "held_steering_arc" if controlled_curve and abs(curvature) >= .004 else "measured_heading"
                 poses = ((measured_kind, measured), ("reference_with_error", target))
             else:
