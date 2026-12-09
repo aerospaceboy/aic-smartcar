@@ -192,3 +192,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[015242_lianxu5_r1](logs/l5-settlement-research/20261210-015239-789365/runs/015242_lianxu5_r1/auto_score.json)　01c6724，本轮无可核分回执。实测自然到点记录 2/14，整车硬线重叠 100 帧，安全跳关 1, 3, 4, 5, 6，末状态 safety_stop。
 
 2026-12-10　[015837_lianxu2_r1](logs/l2-settlement-research/20261210-015834-914195/runs/015837_lianxu2_r1/auto_score.json)　5fe1385，本轮无可核分回执。实测自然到点记录 2/7，整车硬线重叠 0 帧，安全跳关 1, 3, 4, 5, 7，末状态 terminal_platform_end_observed。
+
+2026-12-10　[020115_lianxu3_r1](logs/l3-settlement-research/20261210-020113-132985/runs/020115_lianxu3_r1/auto_score.json)　5fe1385，本轮无可核分回执。实测自然到点记录 4/8，整车硬线重叠 0 帧，安全跳关 2, 3，末状态 safety_stop。
