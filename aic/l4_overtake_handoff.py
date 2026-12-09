@@ -1,6 +1,7 @@
 """Reuse the trained dynamic pass over a measured continuation of both lanes."""
 
 from dataclasses import replace
+from itertools import zip_longest
 import math
 
 from metacar import DrivingType, GearMode, LineType
@@ -12,8 +13,9 @@ from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope
 from .parking_plan import VehicleFootprint
 from .overtake import LaneGraph
-from .overtake15_trial import DynamicPass15
-from .overtake_task import _project
+from .overtake14_trial import LateralPath
+from .overtake15_trial import DynamicPass15, PassingRoute
+from .overtake_task import LANE_GAP_BUFFER_M, _project
 
 
 def _parallel_pair(graph, right):
@@ -47,7 +49,8 @@ class L4DynamicOvertake(DynamicPass15):
         super().__init__(path, goal, sp, static=static)
         self.published_seam = None
         self.public_route = route
-        self.group_search_index = 0
+        self.compact_search_index = 0
+        self.compact_window_vetoes = {"between_group": {}, "clear_behind_group": {}}
         self.first_target = None
         self.sensor_evidence = None
         self.pose_timing_evidence = []
@@ -131,42 +134,111 @@ class L4DynamicOvertake(DynamicPass15):
         self.first_target = {"track": leader.track, "gap_m": round(leader.gap, 3), "t_s": history[-1][0]}
         return leader
 
-    def search(self, st, s, e, traffic, leader, cap):
-        if any(not math.isfinite(obj.speed) or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
-               for obj in traffic):
-            self.last_veto = "unconfirmed_public_vehicle_motion"
-            return False
-        if super().search(st, s, e, traffic, leader, cap):
-            return True
-        if self.phase not in {"home", "out", "pass"} or self._pass_seen:
-            return False
+    def compact_route(self, st, s, e, anchor, pace, offset, outward_scale, return_scale):
+        """Two heading-continuous legs with no fixed straight dwell after leaving the home lane."""
+        angle = _angle_difference(st.yaw, self.yaw)
+        closing_speed = pace - max(0., anchor.speed)
+        if abs(angle) > .30 or closing_speed < .5:
+            return None
+        target_lane = self.centers[1]
+        body = self.guard.body
+        body_half_width = (abs(math.cos(angle)) * body.width + abs(math.sin(angle)) * body.length) / 2.
+        in_left_lane = (self.phase in {"out", "pass"}
+                        and abs(target_lane - e) + body_half_width <= self.widths[1] / 2. - .10)
+        outward_end = s
+        legs = []
+        if not in_left_lane:
+            if target_lane - e < .38:
+                return None
+            outward_length = max(12., outward_scale * pace * math.sqrt(5.8 * abs(target_lane - e) / 3.15))
+            legs.append(LateralPath(s, outward_length, e, target_lane, math.tan(angle)))
+            outward_end += outward_length
+        lateral_start = e if in_left_lane else target_lane
+        lateral_scale = math.sqrt(5.8 * abs(lateral_start - self.home) / 3.15)
+        return_length = max(11., return_scale * pace * lateral_scale)
+        body_gap = self.guard.body.length / 2 + anchor.half_length + LANE_GAP_BUFFER_M
+        catch_time = max(0., anchor.gap + body_gap) / closing_speed
+        return_start = max(outward_end, s + anchor.gap + max(0., anchor.speed) * catch_time + offset)
+        return_end = return_start + return_length
+        if return_end + self.guard.body.length / 2 + .45 > self.finish:
+            return None
+        immediate_slope = math.tan(angle) if not legs and return_start <= s + 1.e-6 else 0.
+        legs.append(LateralPath(return_start, return_length, lateral_start, self.home, immediate_slope))
+        return PassingRoute(tuple(legs), 1, return_start, return_end, pace, outward_end, pace)
 
-        # In dense traffic, the next verified return can be beyond a group of
-        # vehicles. Keep the original leader and every other body in the rollout.
+    def compact_windows(self, st, s, e, traffic, leader, cap):
+        """Generate both return goals using current lane membership and reachable pace."""
+        if self.phase not in {"home", "out", "pass"}:
+            return
         ahead = sorted((obj for obj in traffic if obj.vehicle and obj.track != leader.track
                         and self.finish > s + obj.gap > s + max(0., leader.gap)
                         and abs(obj.offset - self.home) + obj.half_width <= self.widths[0] / 2),
                        key=lambda obj: obj.gap)
         if not ahead:
+            return
+        front = ahead[0]
+        gap_speeds = tuple(dict.fromkeys(min(v, cap) for v in (4.8, 5.0, 5.3, 5.55, 5.8) if cap >= 4.8))
+        group_speeds = tuple(dict.fromkeys(min(v, cap) for v in (6.0, 6.8, 7.4, 8.0, cap) if cap >= 5.8))
+        beyond_shapes = ((5., .90, .90), (7., .90, 1.02), (3., 1.0, 1.05),
+                         (5., 1.0, 1.12), (8., 1.02, .90), (0., 1.0, 1.1))
+        gap_shapes = ((8., 1.3, 1.12), (7., 1.1, 1.1), (6., 1.2, 1.18),
+                      (5., 1.06, 1.0), (3., 1.14, .97), (0., .95, .92))
+        beyond = (("clear_behind_group", anchor, front, pace, *shape)
+                  for pace in group_speeds for anchor in ahead[:2] for shape in beyond_shapes)
+        between = (("between_group", leader, front, pace, *shape)
+                   for pace in gap_speeds for shape in gap_shapes)
+        # Allocate the search budget to both alternatives even during short traffic openings.
+        for whole_group, one_car in zip_longest(beyond, between):
+            if whole_group is not None:
+                yield whole_group
+            if one_car is not None:
+                yield one_car
+
+    def compact_window_veto(self, mode, route, st, s, e, traffic, leader, anchor, front):
+        veto = self.assess(route, st, s, e, traffic, leader)
+        if veto:
+            return veto
+        if not self.static_clear(route, st, s, e):
+            return "future_hard_line"
+        if mode == "clear_behind_group":
+            # The second car is also fully behind at the latest forecast time.
+            foremost = s + anchor.gap + max(0., anchor.speed) * self.rollout["latest_s"]
+            separation = self.guard.body.length / 2 + anchor.half_length + LANE_GAP_BUFFER_M
+            if route.end < foremost + separation:
+                return "incomplete_group_pass"
+        else:
+            # The second car must remain in front of the merged vehicle.
+            earliest = max(0., route.end - s) / max(.2, st.v, route.cap)
+            front_rear = s + front.gap - front.half_length
+            front_rear += min(0., front.speed) * self.rollout["latest_s"] + max(0., front.speed) * earliest
+            if route.end + self.guard.body.length / 2 > front_rear:
+                return "return_not_between_group"
+        return None
+
+    def search(self, st, s, e, traffic, leader, cap):
+        if any(not math.isfinite(obj.speed) or abs(obj.speed) > 40. or abs(obj.lateral_speed) > 15.
+               for obj in traffic):
+            self.last_veto = "unconfirmed_public_vehicle_motion"
             return False
-        paces = tuple(dict.fromkeys(min(v, cap) for v in (6.2, 6.8, 7.4, 8.0, cap)))
-        length = self.guard.body.length
-        candidates = [(obj, pace, length * multiple) for obj in ahead for pace in paces
-                      for multiple in (1.25, 2., 3., .5, 0.)]
-        for _ in range(min(6, len(candidates))):
-            reference, pace, offset = candidates[self.group_search_index % len(candidates)]
-            self.group_search_index += 1
-            route = self.make_route(st, s, e, 1, reference, pace, offset)
-            if route is None or self.assess(route, st, s, e, traffic, leader):
+        windows = tuple(self.compact_windows(st, s, e, traffic, leader, cap))
+        for _ in range(min(18, len(windows))):
+            mode, anchor, front, pace, offset, outward_scale, return_scale = windows[self.compact_search_index % len(windows)]
+            self.compact_search_index += 1
+            route = self.compact_route(st, s, e, anchor, pace, offset, outward_scale, return_scale)
+            if route is None:
+                veto = "compact_geometry_or_time_budget"
+            else:
+                veto = self.compact_window_veto(mode, route, st, s, e, traffic, leader, anchor, front)
+            if veto:
+                counts = self.compact_window_vetoes[mode]
+                counts[veto] = counts.get(veto, 0) + 1
                 continue
-            if not self.static_clear(route, st, s, e):
-                continue
-            self.accept_window(route, st, s, traffic, self.rollout, "clear_behind_group")
-            self.window_events[-1]["return_anchor_track"] = reference.track
+            self.accept_window(route, st, s, traffic, self.rollout, mode)
+            self.window_events[-1]["return_anchor_track"] = anchor.track
             if self.phase == "home":
                 self._event("out", st, s, e, leader)
             return True
-        return False
+        return super().search(st, s, e, traffic, leader, cap)
 
     def approach_speed(self, st, s, e, traffic, cap, half_width):
         base = super().approach_speed(st, s, e, traffic, cap, half_width)
@@ -208,4 +280,5 @@ class L4DynamicOvertake(DynamicPass15):
         details["sensor_geometry"] = self.sensor_evidence
         details["sdk_pose_timing"] = self.pose_timing_evidence
         details["gear1_plateau_recoveries"] = self.drive_plateau.recoveries
+        details["compact_window_vetoes"] = self.compact_window_vetoes
         return details

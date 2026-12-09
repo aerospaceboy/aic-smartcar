@@ -501,3 +501,28 @@ def test_l4_cutout_allows_checked_12_to_18_deg_lane_change_yaw():
     pose = VehicleState(13.43, -.205, math.radians(-12.25), 0., 2.78, 0., 13.43, -.205, 26., 1. + 1. / 30)
     out, refusal = drive.step(Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=1. + 1. / 30)), pose, 1. + 1. / 30)
     assert refusal is None and not out.failure
+
+
+def test_l4_overtake_accepts_compact_group_pass_before_road_end():
+    from aic.l4_overtake_handoff import L4DynamicOvertake
+
+    _, task, _, _ = _fixture()
+    route = RoutePath([(0., 0.), (335.8, 0.)])
+    ov = L4DynamicOvertake(route, _point(325.), SceneParams(v_cruise=8.7), static=task.static)
+    ov.centers = (0., 3.5)
+    ov.widths = (3.5, 3.5)
+    ov.lane_ids = ("28", "29")
+    ov.home = 0.
+    ov.finish = 335.8
+    ov.yaw = 0.
+    ov.edges = (-1.75, 5.25)
+    ov.road_end = 335.8
+    ov.guard = Data(body=VehicleFootprint(4.814, 2.18))
+    ov.static_clear = lambda r, st, s, e: r.end <= 335.8
+    s0 = 250.
+    st = VehicleState(s0, 0., 0., 0., 7., 0., s0, 0., 75., 10.)
+    t2 = Data(id=-1, track=2, gap=282.8 - s0, offset=.29, speed=0., lateral_speed=0., half_length=2., half_width=.91, vehicle=True, length=4.)
+    t4 = Data(id=-2, track=4, gap=307.8 - s0, offset=.28, speed=0., lateral_speed=0., half_length=2., half_width=.91, vehicle=True, length=4.)
+    t3 = Data(id=-3, track=3, gap=297.8 - s0, offset=-3.72, speed=0., lateral_speed=0., half_length=2., half_width=.91, vehicle=True, length=4.)
+    assert any(ov.search(st, s0, 0., [t2, t4, t3], t2, 8.7) for _ in range(8))
+    assert ov.window_events[-1]["cause"] in {"clear_behind_group", "between_group"}
