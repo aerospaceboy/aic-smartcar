@@ -8,6 +8,43 @@ from aic.l5_settlement import L5Settlement
 from aic.tasks import TaskOutput
 
 
+def test_unsigned_crossing_yields_to_observed_cross_traffic(monkeypatch):
+    from metacar import ObstacleType
+    from aic.lower_junction_turn import UnsignedJunctionDrive, L4RoadProfileDrive
+
+    drive = UnsignedJunctionDrive.__new__(UnsignedJunctionDrive)
+    drive.profile = Data(guard=Data(crossings=[(0., 0., 0., 42., 2.)]))
+    car = Data(gear=GearMode.DRIVE)
+    crossing = Data(type=ObstacleType.CAR, pos_x=16., pos_y=20., vel_x=0., vel_y=-3., width=2., length=4.5)
+    msg = Data(main_vehicle=car, obstacles=[crossing])
+    st = VehicleState(-7., 0., 0., 0., 1., 0., 0., 0., 100., 11.)
+    monkeypatch.setattr(L4RoadProfileDrive, "step", lambda *args: "release")
+    assert drive.step(msg, st, .04).vc.brake > 0
+    msg.obstacles = []
+    st.sim_t += .04
+    assert drive.step(msg, st, .04).vc.brake > 0
+    st.sim_t += 1.1
+    assert drive.step(msg, st, .04) == "release"
+
+
+def test_parallel_bay_brakes_for_an_obstacle_in_its_projected_approach():
+    from metacar import ObstacleType
+    from aic.geometry import RoutePath
+    from aic.lower_parallel_road import BayEntranceRoad
+
+    road = BayEntranceRoad.__new__(BayEntranceRoad)
+    road.path = RoutePath([(0., 0.), (60., 0.)])
+    st = Data(x=15., y=0., yaw=0., v=2.5)
+    obj = Data(type=ObstacleType.CAR, pos_x=23., pos_y=0., width=2., length=4.5, ori_z=0.)
+    msg = Data(main_vehicle=Data(length=4.814, width=2.18), obstacles=[obj])
+    maneuver = Data(braking_decel=1.10, feedback_delay_s=.7)
+    assert road.speed_before_parked_vehicles(msg, st, maneuver, 2.5) == 0.
+    obj.pos_y = 4.2
+    assert 0. < road.speed_before_parked_vehicles(msg, st, maneuver, 2.5) < 1.2
+    msg.obstacles = []
+    assert road.speed_before_parked_vehicles(msg, st, maneuver, 2.5) == 2.5
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

@@ -12,6 +12,7 @@ from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .lower_parallel_road import BayEntranceRoad
+from .lower_junction_turn import UnsignedJunctionDrive, unsigned_profile
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
@@ -358,9 +359,15 @@ class LowerLevelSettlement(L5Settlement):
         controller.maneuver.acceptance["marking_audit"] = marking.evidence
         controller.lane_tools = PathTools(marking.path,smooth_window=controller.sp.smooth_window)
         controller.lane_goal_s = marking.path.project(controller.goal.x,controller.goal.y)[0]
+        controller.unrestricted_parking_approach = controller.ctrl.lon.v_cruise
         return result
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        controller = self.active.controller if self.active is not None else None
+        if (isinstance(controller, ParallelPastTask) and isinstance(controller.maneuver.marking, BayEntranceRoad)
+                and controller.maneuver.plan is None and controller.maneuver.stationary is None):
+            controller.ctrl.lon.v_cruise = controller.maneuver.marking.speed_before_parked_vehicles(
+                msg, st, controller.maneuver, controller.unrestricted_parking_approach)
         action = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         watch = self.active.lane_change if self.active is not None else None
         if (not action.failure and self.fatal is None and self.refusal is None
@@ -412,6 +419,14 @@ class LowerLevelSettlement(L5Settlement):
                     body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=False)
             except ValueError as error:
                 profiles[index] = str(error)
+            if self.scene_key == "lianxu" and element.name == "连续转弯" and isinstance(profiles[index], str):
+                try:
+                    profiles[index] = unsigned_profile(task.static,VehicleFootprint(VEH_LEN,VEH_W),
+                                                       RoutePath(_slice(path,lo,hi)),state,task.sp)
+                except ValueError as error:
+                    profiles[index] += f"; {error}"
+                else:
+                    self.profile_drivers = {**self.profile_drivers, element.name: UnsignedJunctionDrive}
         self.evidence["profile_preflight"] = [
             {"element": index + 1, "name": task.elements[index].name,
              **({"refusal": p} if isinstance(p, str) else {"planned_time_s": p.evidence["planned_time_s"]})}

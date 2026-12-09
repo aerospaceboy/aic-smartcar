@@ -1,11 +1,39 @@
 """Bind a parallel-parking approach across a short, one-sided bay entrance."""
 
+import math
+
+from .parking_maneuver import obstacle_shapes
 from .parking_marking import ParkingMarkingAudit, _oriented_border
 from .parking_parallel import ParallelRoad
+from .parking_plan import VehicleFootprint, to_local
 from .params import VEH_LEN
 
 
 class BayEntranceRoad(ParallelRoad):
+    def speed_before_parked_vehicles(self, msg, st, maneuver, upper):
+        """Approach a row slowly enough to preserve its early service-brake margin."""
+        pose = st.x, st.y, st.yaw
+        objects = obstacle_shapes(msg, pose)
+        if not objects:
+            return upper
+        car = msg.main_vehicle
+        body = VehicleFootprint(car.length, car.width)
+        station, _, _ = self.path.project(st.x, st.y)
+        look = 1.5 + .8*abs(st.v) + st.v**2/(2*maneuver.braking_decel)
+        room = math.inf
+        for distance in (0., look / 2., look):
+            s = min(station + distance, self.path.length)
+            x, y = self.path.point_at(s)
+            prev = self.path.point_at(max(0., s - .15))
+            next_xy = self.path.point_at(min(self.path.length, s + .15))
+            heading = math.atan2(next_xy[1] - prev[1], next_xy[0] - prev[0])
+            reference = pose if not distance else (x, y, heading)
+            clearance = min(body.aabb_overlap(to_local(reference, polygon)) for polygon in objects)
+            room = min(room, clearance)
+        acceleration = maneuver.braking_decel
+        lag = acceleration*maneuver.feedback_delay_s
+        return min(upper, math.sqrt(lag**2 + 2*acceleration*max(0.,room-1.50))-lag)
+
     def __init__(self, path, chain):
         ParkingMarkingAudit.__init__(self, path, chain)
         self.middle, self.right, self.solid = [], [], []
