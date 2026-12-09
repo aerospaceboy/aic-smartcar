@@ -1,11 +1,12 @@
 """Vertical parking speed planning for continuous roads with close boundaries."""
 
+import json
 import math
 
 import numpy as np
 from metacar import GearMode
 
-from .park23_space import AXLE_OFFSET
+from .park23_space import AXLE_OFFSET, Leg
 from .park23_trial import SweptParking23, physical_objects
 
 
@@ -15,6 +16,7 @@ class ContinuousSweptParking(SweptParking23):
     def prepare(self, msg, st, body, objects):
         if not super().prepare(msg, st, body, objects):
             return False
+        self._give_approach_braking_room(body)
         self.speed_profiles = []
         for leg in self.legs:
             pts = leg.samples
@@ -38,6 +40,47 @@ class ContinuousSweptParking(SweptParking23):
         self.preview_at = -math.inf
         self.preview_leg = None
         return True
+
+    def _give_approach_braking_room(self, body):
+        """Keep the certified staging pose but allow extra stopping room on the lead-in."""
+        if len(self.legs) != 2 or self.legs[0].gear < 0 or self.legs[1].gear > 0:
+            return
+        design = self.acceptance["plan"]
+        original = design["certificates"][0]
+        if min(original) >= .45:
+            return
+        lead = self.legs[0]
+        points = lead.samples
+        u = lead.station/lead.length
+        blend = (4.*u*(1.-u))**3
+        nx, ny = -np.sin(points[:,2]), np.cos(points[:,2])
+        best, certificate = lead, original
+        for peak in (.35,.55,.75,.88):
+            shape = blend * np.exp(-((u-peak)/.30)**2)
+            for fraction in (-.62,-.41,-.21,.21,.41,.62):
+                shift = fraction*body.width*shape
+                x, y = points[:,0]+nx*shift, points[:,1]+ny*shift
+                station = np.r_[0.,np.cumsum(np.hypot(np.diff(x),np.diff(y)))]
+                dx, dy = (np.gradient(coord,station,edge_order=2) for coord in (x,y))
+                yaw = np.unwrap(np.arctan2(dy,dx))
+                curvature = np.gradient(yaw,station,edge_order=2)
+                if np.max(abs(curvature)) > .245:
+                    continue
+                other = Leg.sampled(1, np.column_stack((x,y,yaw,curvature)))
+                proof = self.space.certificate(other)
+                if proof and min(proof) > min(certificate):
+                    best, certificate = other, proof
+        if min(certificate) < min(original)+.06:
+            return
+        self.legs[0] = best
+        design["original_lead_certificate_m"] = list(original)
+        design["certificates"][0] = certificate
+        self.acceptance["checked_lengths_m"][0] = best.length
+        path = self.archive/"park23-plan.json"
+        archive = json.loads(path.read_bytes())
+        archive["legs"][0]["samples"] = np.column_stack((best.station,best.samples)).tolist()
+        archive["design"] = design
+        path.write_text(json.dumps(archive),encoding="utf8")
 
     def _stopping_preview(self, leg, st, car, objects, cap):
         samples = leg.samples
