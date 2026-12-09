@@ -334,3 +334,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_IllegalParkingDetection_03　20261210_022758_256207_vla_IllegalParkingDetection_03
 
 训练版本 `3758e3d`，本轮无可核分回执，公开 SDK 时钟最高 135.93 秒。复核首启新增的三个地图文件，前后其余文件逐一匹配。SDK 写入 0 次，状态 reverse_staging_feedback_guard，取景前进 0.00 米，结束请求状态 [400, 400, 400, 400]。 [原始回执](logs/vla-settlement-research/20261210-022755-830723/runs/20261210_022758_256207_vla_IllegalParkingDetection_03/auto_score.json)
+
+## 2026-12-10　vla_TextNavParking_04　20261210_023047_362225_vla_TextNavParking_04
+
+训练版本 `3758e3d`，本轮无可核分回执，公开 SDK 时钟最高 99.93488 秒。公开相机原图 540 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 2.061463534581155 米。结束请求状态 []，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-023044-511591/runs/20261210_023047_362225_vla_TextNavParking_04/auto_score.json)
