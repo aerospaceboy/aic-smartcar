@@ -171,3 +171,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[005350_lianxu5_r1](logs/l5-settlement-research/20261210-005347-826747/runs/005350_lianxu5_r1/auto_score.json)　1aeb323，本轮无可核分回执。坡道末端制动期间读到反向速度，控制器触发保护后温和关窗。实跑 248.49 秒，硬线 0 帧，未到末项。已针对上轮实录的泊车位置降低提前制动速度，尚无该版末项实跑结果。
 
 2026-12-10　[20261210_010651_054375_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-010648-080946/runs/20261210_010651_054375_vla_IllegalParkingDetection/auto_score.json)　15427d0，本轮无可核分回执。监听和官方客户端子进程均有记录，75 秒内没有完成 SDK 握手，未取得首帧。此轮只记录启动超时。
+
+2026-12-10　[20261210_010903_506754_vla_IllegalParkingDetection](logs/vla-settlement-research/20261210-010901-046685/runs/20261210_010903_506754_vla_IllegalParkingDetection/auto_score.json)　15427d0，本轮无可核分回执。公开相机原图 650 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 8.618411617417001 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。
