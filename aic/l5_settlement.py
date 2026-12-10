@@ -2,9 +2,10 @@
 
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
-from metacar import GearMode, VehicleControl
+from metacar import GearMode, ObstacleType, VehicleControl
 
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
@@ -19,7 +20,7 @@ from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _Eleme
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
-from .parking_maneuver import obstacle_shapes
+from .parking_maneuver import NON_SOLID, obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .parking_marking import _oriented_border, _signed_clearance
 from .park23_space import AXLE_OFFSET, approach, axle_pose
@@ -92,6 +93,72 @@ class _SlopeReceiveDrive(_ElementDrive):
             out.vc.brake = .13
             out.failure = out.failure or "The next SDK timestamp did not account for the slope displacement"
         return out
+
+
+class _ShortChangeTraffic:
+    """Use the checked vehicle path for stationary objects behind a short change's start."""
+
+    def __init__(self, traffic, leg, body, evidence):
+        self.traffic, self.left, self.evidence = traffic, traffic.left, evidence
+        rear_x, rear_y, yaw, _ = leg.samples.T
+        self.x = rear_x[0] + AXLE_OFFSET * math.cos(yaw[0])
+        self.y = rear_y[0] + AXLE_OFFSET * math.sin(yaw[0])
+        self.heading = yaw[0]
+        self.cosine, self.sine = math.cos(yaw[0]), math.sin(yaw[0])
+        dx = rear_x + AXLE_OFFSET * np.cos(yaw) - self.x
+        dy = rear_y + AXLE_OFFSET * np.sin(yaw) - self.y
+        self.forward = dx * self.cosine + dy * self.sine
+        self.lateral = -dx * self.sine + dy * self.cosine
+        c, s = np.abs(np.cos(yaw - yaw[0])), np.abs(np.sin(yaw - yaw[0]))
+        self.half_x = (body.length * c + body.width * s) / 2.
+        self.half_y = (body.length * s + body.width * c) / 2.
+        # Cover the vehicle's travel and rotation between adjacent swept poses.
+        corner_radius = AXLE_OFFSET + math.hypot(body.length, body.width) / 2.
+        self.sample_margin = float(np.max(np.diff(leg.station) + corner_radius * abs(np.diff(np.unwrap(yaw)))))
+        self.snapshot = None
+        self.last_time = None
+        self.rear_gaps = {}
+
+    def _rear_gap(self, shape):
+        ox, oy, heading, length, width = shape
+        dx, dy = ox - self.x, oy - self.y
+        x = dx * self.cosine + dy * self.sine
+        if x >= 0.:
+            return -math.inf
+        y = -dx * self.sine + dy * self.cosine
+        angle = -math.radians(heading) - self.heading
+        c, s = abs(math.cos(angle)), abs(math.sin(angle))
+        # Separation on either start-frame axis bounds the oriented-box gap.
+        longitudinal = abs(self.forward - x) - self.half_x - (length * c + width * s) / 2.
+        lateral = abs(self.lateral - y) - self.half_y - (length * s + width * c) / 2.
+        return float(np.min(np.maximum(longitudinal, lateral))) - self.sample_margin
+
+    def clear(self, msg, state):
+        solids = [obj for obj in msg.obstacles if obj.type not in NON_SOLID]
+        shapes = [(o.pos_x, o.pos_y, o.ori_z, o.length, o.width) for o in solids]
+        if (not solids or any(o.type != ObstacleType.STATIC or o.vel_x != 0. or o.vel_y != 0. for o in solids)
+                or any(not all(map(math.isfinite, shape)) or min(shape[3:]) <= 0. for shape in shapes)):
+            self.snapshot = None
+            return self.traffic.clear(msg, state)
+        now = state.sim_t
+        snapshot = tuple(sorted(shapes))
+        if self.snapshot != snapshot or self.last_time is None or not 0. < now - self.last_time <= .20:
+            self.snapshot, self.since = snapshot, now
+            self.rear_gaps = {shape: self._rear_gap(shape) for shape in snapshot}
+        self.last_time = now
+        if now - self.since < .40:
+            return self.traffic.clear(msg, state)
+        retained = []
+        for obj, shape in zip(solids, shapes):
+            gap = self.rear_gaps[shape]
+            if gap <= .35:
+                retained.append(obj)
+            else:
+                self.evidence["rear_static_clearance"] = {
+                    "xy_m": list(shape[:2]), "dimensions_m": list(shape[3:]),
+                    "heading_sdk_deg": obj.ori_z, "minimum_swept_gap_m": round(gap, 3)}
+        # The driving and stopping guards still receive every raw SDK obstacle.
+        return self.traffic.clear(SimpleNamespace(obstacles=retained), state)
 
 
 class _ParkedLaneChangeDrive(_ElementDrive):
@@ -521,6 +588,21 @@ class L5Settlement(L4Settlement):
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
         unfit = getattr(task,"later_road_profiles",{}).get(self.index)
+        if (self.natural_since is not None and self.natural_source_pose is not None and self.index > 0
+                and task.elements[self.index - 1].name == "车辆变道"
+                and self.index - 1 in task.elements_completed and current.name == "环形转弯"
+                and self.entry.moved_route is not None and self.entry._matches(current, msg.scene_status)
+                and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)
+                and unfit is not None and not isinstance(unfit, str)):
+            remaining = msg.scene_status.time_limit - msg.scene_status.used_time
+            if math.isfinite(remaining) and unfit.evidence["planned_time_s"] + 8.0 >= remaining:
+                previous = task.elements[self.index - 1].end_point
+                if math.dist(self.natural_source_pose, (previous.x, previous.y)) <= _GOAL_TOL:
+                    arrival = self._parked_lane_change_arrival(task, msg, st)
+                    if arrival is not None:
+                        self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
+                        return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
+                                            "Checked speed profile cannot fit the remaining time")
         if (isinstance(unfit,str) and self.natural_source_pose is not None and self.entry.moved_route is not None
                 and self.natural_since is not None and self.stop.ready(.30,5)
                 and RouteEpochRecovery._park_feedback(msg,st) and self.entry._matches(current,msg.scene_status)):
@@ -560,6 +642,39 @@ class L5Settlement(L4Settlement):
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
         return super()._natural_entry(api, task, msg, st, now)
+
+    def _parked_lane_change_arrival(self, task, msg, st):
+        """Identify a stopped arrival on the receiving lane before its next route marker."""
+        section, path, lo, hi = self.entry.moved_route
+        car = msg.main_vehicle
+        points = RouteEpochRecovery._prefix(msg)
+        if (section != 0 or not points or math.dist(points[0][:2], (st.x, st.y)) > 3.
+                or not all(math.isfinite(v) and v > 0. for v in (car.length, car.width))):
+            return None
+        body = VehicleFootprint(car.length, car.width)
+        guard = ForwardEnvelope(task.static, body)
+        marker = guard.route_pose(path, st, lo)
+        lane = guard.lane_at(marker)
+        if lane is None or guard.lane_at(st) != lane or not guard.legal_footprint(st):
+            return None
+        preview = guard.route_pose(path, st, min(hi, lo + 2. * car.length))
+        if guard.lane_at(preview) != lane or not guard.legal_footprint(preview):
+            return None
+        center = next(reference for road, number, _, reference, _ in guard.lanes if (road, number) == lane)
+        station, error, yaw = center.project(st.x, st.y)
+        marker_s, _, marker_yaw = center.project(marker.x, marker.y)
+        if (not 0. <= marker_s - station <= car.length / 2.
+                or abs(error) > .55 or abs(_angle_difference(st.yaw, yaw)) > math.radians(8.)
+                or abs(_angle_difference(marker.yaw, marker_yaw)) > math.radians(8.)):
+            return None
+        positions = [center.project(x, y) for x, y, _ in points]
+        if (any(abs(e) > .75 for _, e, _ in positions)
+                or any(not -.05 <= b[0] - a[0] <= 1.8 for a, b in zip(positions, positions[1:]))
+                or positions[-1][0] < marker_s + car.length
+                or not guard.can_stop(msg, replace(st, s=station), center, 0.)):
+            return None
+        return {"road_lane": list(lane), "before_marker_m": round(marker_s - station, 3),
+                "lane_offset_m": round(error, 3), "parked_xy": [st.x, st.y]}
 
     def _connected_parking_pose(self, task, msg, st):
         _, path, lo, hi = self.entry.moved_route
@@ -626,7 +741,7 @@ class L5Settlement(L4Settlement):
             "published_source": source, "published_destination": destination,
             "parking_origin_xy": [st.x, st.y], "length_m": round(reference.length, 3),
             "closest_checkpoint_m": round(math.dist(nearest, (goal.x, goal.y)), 3)}
-        return reference
+        return reference, leg
 
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         element = task.elements[self.index]
@@ -642,8 +757,9 @@ class L5Settlement(L4Settlement):
                     self.transfer_attempt = None
                 return action
         if not rolling and element.name == "车辆变道":
-            approach_path = self._short_dashed_approach(task, msg, st)
-            if approach_path is not None:
+            approach_plan = self._short_dashed_approach(task, msg, st)
+            if approach_plan is not None:
+                approach_path, leg = approach_plan
                 published = self.entry.moved_route
                 self.entry.moved_route = 0, approach_path, 0., approach_path.length
                 try:
@@ -654,6 +770,10 @@ class L5Settlement(L4Settlement):
                     control = self.active.controller
                     control.sp = replace(control.sp, v_cruise=min(2.2, control.sp.v_cruise))
                     control.ctrl.lon.v_cruise = min(2.2, control.ctrl.lon.v_cruise)
+                    if self.active.lane_change is not None:
+                        self.active.lane_change = _ShortChangeTraffic(
+                            self.active.lane_change, leg, self.active.guard.body,
+                            self.evidence["short_dashed_approaches"][self.index + 1])
                 return out
         if element.name in self.vertical_parking:
             if rolling:
