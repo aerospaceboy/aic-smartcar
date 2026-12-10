@@ -866,9 +866,17 @@ class L5Settlement(L4Settlement):
 
     def prepare(self, task):
         self.entry.bind(task)
-        profiles = prepare_road_profiles(task, roads=self.profiled_roads)
+        profiles = prepare_road_profiles(task, roads=self.profiled_roads - {"匝道行驶"})
         for index, element in enumerate(task.elements):
-            if element.name == "丁字路口通行":
+            if element.name == "匝道行驶":
+                section = self.entry._locate_route(task.sections, element)
+                if section is not None:
+                    _, path, lo, hi = section
+                    try:
+                        profiles[index] = _l5_ramp_profile(task, RoutePath(_slice(path, lo, hi)))
+                    except ValueError as error:
+                        profiles[index] = str(error)
+            elif element.name == "丁字路口通行":
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
                     _, path, lo, hi = section

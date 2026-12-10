@@ -56,18 +56,24 @@ def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatc
     route = RoutePath(points)
     link = RoutePath(points[1:4])
     source, target = ("approach", "through"), ("ramp", "in")
-    profile = Data(path=AxleCenterPath(points), evidence={}, guard=Data(
+    profile = Data(path=AxleCenterPath(points), evidence={"planned_time_s": 20.}, guard=Data(
         connections=[(link, 1.8, (), source, target)]))
 
     def build(static, body, reference, state, params, **kwargs):
-        assert reference is route
+        assert reference.pts == route.pts
         assert kwargs == {"body_reference": AxleCenterPath, "alignment_overlap": True,
                           "limit_short_links": True}
         return profile
 
     monkeypatch.setattr(l5_settlement, "build_road_profile", build)
-    result = l5_settlement._l5_ramp_profile(Data(static=object(), sp=object()), route)
-    entry = result.evidence["rear_axle_links"][0]
+    task = Data(static=object(), sp=object(), sections=(), elements=[Data(name="匝道行驶")])
+    settlement = L5Settlement()
+    monkeypatch.setattr(settlement.entry, "bind", lambda _: None)
+    monkeypatch.setattr(settlement.entry, "_locate_route", lambda *_: (0, route, 0., route.length))
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", lambda *args, **kwargs: {})
+    settlement.prepare(task)
+    assert task.later_road_profiles[0] is profile
+    entry = profile.evidence["rear_axle_links"][0]
     assert (entry["source"], entry["target"]) == (source, target)
     assert entry["steering_start_m"] == 6.
     assert profile.path.project(*points[3])[0] < entry["steering_end_m"] < route.length
