@@ -390,6 +390,7 @@ class L5JunctionRelease(L4JunctionRelease):
         if not reason and self.release_task is not None:
             if self.verify_crossroad_strip:
                 self.release_task.traffic = _L5CrossroadExitTraffic()
+                self.observation_seconds = 65.0
             self.receiving_geometry = PathTools(self.release_task.path, task.sp.smooth_window)
             self.receiving_pursuit = AdaptivePurePursuit(k_v=.8, ld_min=7., ld_max=15., k_steer=6., max_steer_rate=.65)
             self.receiving_yaw_sample = None
@@ -423,7 +424,8 @@ class L5JunctionRelease(L4JunctionRelease):
         # Track the signed route inside the receiving lane. A bounded bias
         # toward lane centre leaves clearance on the shoulder side; the yaw
         # rate anticipates the delayed steering response after the signal.
-        error = local.e + max(-.22, min(.22, route_offset))
+        bias_scale = max(0., 1. - abs(local.e) / .45)
+        error = local.e + bias_scale * max(-.22, min(.22, route_offset))
         preview = max(10., 2.6 * abs(local.v))
         heading_error = _angle_difference(local.yaw, tangent)
         demand = .62 * (heading_error + .65 * self.receiving_yaw_rate + math.atan2(error, preview))
@@ -860,17 +862,9 @@ class L5Settlement(L4Settlement):
 
     def prepare(self, task):
         self.entry.bind(task)
-        profiles = prepare_road_profiles(task, roads=self.profiled_roads - {"匝道行驶"})
+        profiles = prepare_road_profiles(task, roads=self.profiled_roads)
         for index, element in enumerate(task.elements):
-            if element.name == "匝道行驶":
-                section = self.entry._locate_route(task.sections, element)
-                if section is not None:
-                    _, path, lo, hi = section
-                    try:
-                        profiles[index] = _l5_ramp_profile(task, RoutePath(_slice(path, lo, hi)))
-                    except ValueError as error:
-                        profiles[index] = str(error)
-            elif element.name == "丁字路口通行":
+            if element.name == "丁字路口通行":
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
                     _, path, lo, hi = section
