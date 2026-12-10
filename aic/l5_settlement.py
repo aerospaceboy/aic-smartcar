@@ -162,7 +162,9 @@ class L5Settlement(L4Settlement):
             if rolling:
                 return None
             directory, geometry, _ = self.capture_settings
-            self.parker = ContinuousSweptParking(geometry, element.end_point, directory)
+            approach_route = self.entry.moved_route[1] if self.scene_key == "lianxu" else None
+            self.parker = ContinuousSweptParking(geometry, element.end_point, directory,
+                                                 approach_route=approach_route)
             self.park_readiness = readiness
             self.park_times = st.sim_t, st.sim_t
             self.entry._rebase(task, st, readiness[0])

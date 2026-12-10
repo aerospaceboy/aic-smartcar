@@ -122,7 +122,7 @@ class SweptParking23:
         if math.hypot(slot.x-self.goal.x,slot.y-self.goal.y)>max(slot.length,slot.width)/2:
             raise ValueError("visible slot does not match published checkpoint")
         self.space=Space(self.geometry,slot,(st.x,st.y,st.yaw),body,objects)
-        self.legs,info=plan(self.space,(st.x,st.y,st.yaw))
+        self.legs,info=self.plan_maneuver((st.x,st.y,st.yaw))
         entry = self.legs[-1].samples
         centers = np.column_stack((entry[:, 0] + AXLE_OFFSET * np.cos(entry[:, 2]),
                                    entry[:, 1] + AXLE_OFFSET * np.sin(entry[:, 2]), entry[:, 2]))
@@ -137,6 +137,9 @@ class SweptParking23:
         self.initial_lock_position = (st.x, st.y)
         self.event("initial_park",st)
         return True
+
+    def plan_maneuver(self, pose):
+        return plan(self.space, pose)
 
     def stop_corridor(self,pose,speed,gear,k,feedback,objects):
         rear=axle_pose(pose)

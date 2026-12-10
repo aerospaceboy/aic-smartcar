@@ -204,7 +204,7 @@ class Space:
         return (low_r,low_o) if low_r>=ROAD_CLEARANCE and low_o>=OBJECT_CLEARANCE else None
 
 
-def plan(space,start):
+def plan(space,start,*,forward_approach=approach):
     terminal=space.terminal()
     if terminal is None:
         raise ValueError("no whole-body terminal with road and obstacle margins")
@@ -233,7 +233,7 @@ def plan(space,start):
                         proof=space.certificate(entry)
                         if proof is None:
                             continue
-                        lead=approach(rear,stage)
+                        lead=forward_approach(rear,stage)
                         if lead is None:
                             continue
                         lead_proof=space.certificate(lead)

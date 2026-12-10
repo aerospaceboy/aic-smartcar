@@ -60,6 +60,29 @@ def test_l1_unsigned_turn_checks_the_stopped_handoff_on_the_connected_approach(m
     assert drive.profile_drivers[turn.name] is settlement.UnsignedJunctionDrive
 
 
+def test_l1_parking_alignment_preserves_the_full_approach_clearance(tmp_path):
+    from aic.continuous_park23 import ContinuousSweptParking
+    from aic.geometry import RoutePath
+    from aic.park23_space import Space, approach, axle_pose
+    from aic.parking_plan import VehicleFootprint
+
+    geometry = {"roads": [{"lanes": [{"borders": [
+        {"kind": "SIDE_LINE", "xy": [(-5., y), (90., y)]} for y in (-2.25, 2.25)
+    ]}]}]}
+    pose = (0., 0., math.radians(10.))
+    stage = (80., 0., 0.)
+    goal = Data(x=81., y=0.)
+    path = RoutePath([(0., 0.), (90., 0.)])
+    park = ContinuousSweptParking(geometry, goal, tmp_path, approach_route=path)
+    park.space = Space(geometry, goal, pose, VehicleFootprint(4.814, 2.18), [])
+    rear = axle_pose(pose)
+    assert park.space.certificate(approach(rear, stage)) is None
+    aligned = park._mapped_approach(rear, stage)
+    assert aligned is not None and park.space.certificate(aligned) is not None
+    park.space.objects = [(35., 0., 0., 4.5, 2.)]
+    assert park._mapped_approach(rear, stage) is None
+
+
 def test_parallel_bay_brakes_for_an_obstacle_in_its_projected_approach():
     from metacar import ObstacleType
     from aic.geometry import RoutePath

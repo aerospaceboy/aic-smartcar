@@ -5,12 +5,43 @@ import math
 import numpy as np
 from metacar import GearMode
 
-from .park23_space import AXLE_OFFSET
+from .park23_space import AXLE_OFFSET, Leg, approach, axle_pose, plan
 from .park23_trial import SweptParking23
 
 
 class ContinuousSweptParking(SweptParking23):
     """Retain the scene-23 path, live sweeps and hold, and brake before narrow bends."""
+
+    def __init__(self, geometry, goal, directory, *, approach_route=None):
+        super().__init__(geometry, goal, directory)
+        self.approach_route = approach_route
+
+    def plan_maneuver(self, pose):
+        try:
+            return super().plan_maneuver(pose)
+        except ValueError as error:
+            if self.approach_route is None or str(error) != "no swept-safe approach and insertion in either direction":
+                raise
+        return plan(self.space, pose, forward_approach=self._mapped_approach)
+
+    def _mapped_approach(self, rear, stage):
+        path = self.approach_route
+        center = (rear[0] + AXLE_OFFSET * math.cos(rear[2]), rear[1] + AXLE_OFFSET * math.sin(rear[2]))
+        station = path.project(*center)[0]
+        for body_lengths in (1., 1.5, 2.5):
+            sample = station + body_lengths * self.space.body.length
+            if sample + .3 >= path.length:
+                break
+            before, after = path.point_at(sample - .3), path.point_at(sample + .3)
+            heading = math.atan2(after[1] - before[1], after[0] - before[0])
+            junction = axle_pose((*path.point_at(sample), heading))
+            align = approach(rear, junction)
+            tail = approach(junction, stage)
+            if align is not None and tail is not None:
+                joined = Leg.sampled(1, np.vstack((align.samples, tail.samples[1:])))
+                if self.space.certificate(joined) is not None:
+                    return joined
+        return None
 
     def prepare(self, msg, st, body, objects):
         if not super().prepare(msg, st, body, objects):
