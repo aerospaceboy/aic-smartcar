@@ -129,6 +129,43 @@ def test_ramp_requires_fresh_rest_feedback_after_a_single_gear_engagement_spike(
     assert out.failure and out.vc.throttle == 0.
 
 
+def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_capture(monkeypatch):
+    import math
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+
+    candidate = L5Settlement()
+    candidate.index = candidate.entry.target_index = 1
+    path = RoutePath([(0., 0.), (10., 0.), (30., 0.)])
+    candidate.entry.moved_route = (0, path, 10., 30.)
+    candidate.natural_since, candidate.natural_source_pose = 5., (8.2, 0.)
+    candidate.evidence["natural_advances"].append(
+        {"to": 2, "sdk_pose": {"xy_m": [8.244, 0.], "speed_mps": 3.656}})
+    candidate.stop = Data(ready=lambda *_: True, last=None)
+    marker = Data(x=10., y=0.)
+    elements = [Data(name="车辆直行", end_point=marker), Data(name="环岛驶入、驶出", start_point=marker)]
+    task = Data(elements=elements, elements_completed={0}, later_road_profiles={1: object()},
+                _distance=lambda x, y, pt: math.hypot(x - pt.x, y - pt.y))
+    car = Data(length=4.814, width=2.18, gear=GearMode.PARKING, brake=1., throttle=0.)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=3.))
+    stopped = VehicleState(13.565, .19, 0., 0., 0., 0., 13.565, .19, 16.435, 8.)
+    lane = {"road": "approach", "lane": "through"}
+
+    def entry_geometry(task, message, pose, *, start_limit_m):
+        assert math.isclose(start_limit_m, car.length)
+        return ((pose.s, pose.e, pose.yaw), lane), ""
+
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", entry_geometry)
+    monkeypatch.setattr(candidate, "_activate", lambda *args: "activate")
+    monkeypatch.setattr(L4Settlement, "_natural_entry", lambda *args: "original entry")
+    assert candidate._natural_entry(None, task, msg, stopped, 8.) == "activate"
+    assert candidate.evidence["parked_roundabout_entry"]["distance_past_marker_m"] == 3.565
+    assert candidate._natural_entry(None, task, msg, replace(stopped, x=14.9), 8.) == "original entry"
+    assert candidate._natural_entry(None, task, msg, replace(stopped, y=.8), 8.) == "original entry"
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", lambda *args, **kwargs: (None, "conflict"))
+    assert candidate._natural_entry(None, task, msg, stopped, 8.) == "original entry"
+
+
 def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     from aic.geometry import RoutePath
     from aic.l5_settlement import _UnsignedApproachDrive

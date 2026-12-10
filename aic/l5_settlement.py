@@ -1030,6 +1030,13 @@ class L5Settlement(L4Settlement):
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
         unfit = getattr(task,"later_road_profiles",{}).get(self.index)
+        if (current.name == "环岛驶入、驶出" and self.index > 0 and self.natural_since is not None
+                and self.index - 1 in task.elements_completed and task.elements[self.index - 1].name == "车辆直行"
+                and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)
+                and unfit is not None and not isinstance(unfit, str)):
+            action = self._receive_parked_roundabout(task, msg, st, now)
+            if action is not None:
+                return action
         slope_handoff = (current.name == "上下坡驻车" and self.index > 0
                          and self.natural_source_pose is not None
                          and task.elements[self.index - 1].name == "绿灯禁行"
@@ -1134,6 +1141,39 @@ class L5Settlement(L4Settlement):
             brake = .13 if action.failure else .065
             return replace(action, vc=VehicleControl(gear=GearMode.DRIVE, brake=brake))
         return action
+
+    def _receive_parked_roundabout(self, task, msg, st, now):
+        section = self.entry.moved_route
+        current = task.elements[self.index]
+        if section is None or section[0] != 0 or self.natural_source_pose is None:
+            return None
+        previous = task.elements[self.index - 1]
+        if task._distance(*self.natural_source_pose, previous.end_point) > _GOAL_TOL:
+            return None
+        advance = self.evidence["natural_advances"][-1]
+        origin, speed = advance["sdk_pose"]["xy_m"], advance["sdk_pose"]["speed_mps"]
+        car = msg.main_vehicle
+        if (advance["to"] != self.index + 1 or not all(map(math.isfinite, origin))
+                or not all(math.isfinite(v) and v > 0. for v in (speed, car.length, car.width))
+                or task._distance(*origin, current.start_point) > 3.):
+            return None
+        distance = self.entry._distance_to_start(task, st, current)
+        capture = .55 * speed + speed ** 2 / 2.4
+        traveled = math.dist(origin, (st.x, st.y))
+        if not 3. < distance <= min(car.length, capture, traveled) or traveled > capture:
+            return None
+        _, path, lo, hi = section
+        projected = project_segment(path, st.x, st.y, lo, min(hi, lo + car.length))
+        if projected is None or projected[0] - lo <= 3. or abs(projected[1]) > .45:
+            return None
+        readiness, _ = self.entry._entry_geometry(task, msg, st, start_limit_m=min(car.length, capture))
+        if readiness is None:
+            return None
+        self.evidence["parked_roundabout_entry"] = {
+            "distance_past_marker_m": round(projected[0] - lo, 3),
+            "measured_braking_travel_m": round(traveled, 3), "arrival_speed_mps": speed, "lane": readiness[1],
+        }
+        return self._activate(task, msg, st, now, readiness)
 
     def _finish_straight_park_window(self, task, msg, st, now):
         """Allow a completed bend's straight successor to finish confirming Park."""
