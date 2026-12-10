@@ -79,47 +79,6 @@ def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
     assert why is not None and not drive.verified_departure
 
 
-def test_short_change_verifies_rear_static_clearance_and_keeps_real_conflicts():
-    from dataclasses import replace
-    from metacar import ObstacleType
-    from aic.geometry import RoutePath
-    from aic.l4_settlement import _LaneChangeTraffic
-    from aic.l5_settlement import _ShortChangeTraffic
-    from aic.params import SceneParams
-    from aic.park23_space import approach, axle_pose
-    from aic.parking_plan import VehicleFootprint
-
-    start = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 15., 0.)
-    end = replace(start, x=15., y=-3.62)
-    lane = RoutePath([(-12., end.y), (35., end.y)])
-    body = VehicleFootprint(4.814, 2.18)
-    guard = Data(body=body, lanes=[("road", "target", 1.875, lane, None)])
-    baseline = _LaneChangeTraffic(Data(roads=[]), guard, start, end, ("road", "target"), SceneParams())
-    leg = approach(axle_pose((0., 0., 0.)), axle_pose((end.x, end.y, 0.)))
-    evidence = {}
-    survey = _ShortChangeTraffic(baseline, leg, body, evidence)
-
-    def obstacle(x, y, kind=ObstacleType.STATIC, speed=0.):
-        return Data(id=-1, type=kind, pos_x=x, pos_y=y, vel_x=speed, vel_y=0.,
-                    ori_z=0., length=4., width=1.81)
-
-    rear, ahead = obstacle(-2.14, -4.20), obstacle(14.06, -.10)
-    msg = Data(obstacles=[rear, ahead])
-    assert not baseline.clear(msg, start)
-    for i in range(8):
-        clear = survey.clear(msg, replace(start, sim_t=i / 10.))
-        assert clear == (i >= 4)
-    assert evidence["rear_static_clearance"]["minimum_swept_gap_m"] > .35
-    closing_car = obstacle(-6., end.y, ObstacleType.CAR, speed=3.)
-    msg.obstacles.append(closing_car)
-    assert not survey.clear(msg, replace(start, sim_t=.8))
-    # The public ID is shared. A different shape encroaching on the sweep
-    # stays blocked even after enough frames to confirm that it is stationary.
-    msg.obstacles[:] = [obstacle(-.3, -1.8), ahead]
-    for i in range(9, 16):
-        assert not survey.clear(msg, replace(start, sim_t=i / 10.))
-
-
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
