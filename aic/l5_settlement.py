@@ -196,6 +196,7 @@ def _unsigned_approach_profile(task, route):
     guard = LinkedRoadEnvelope(task.static, body, route, state, alignment_overlap=True)
     roads = {road.id: road for road in task.static.roads}
     arms = set()
+    axle_turns = []
     points, cursor = [], 0.
     for link, _, _, source, target in guard.connections:
         a, b = roads[source[0]], roads[target[0]]
@@ -214,10 +215,11 @@ def _unsigned_approach_profile(task, route):
         result = smooth_axle_link(task.static, local, guard, state, lo - start, hi - start)
         if result is None:
             raise ValueError("No whole-body turn fits the directed junction")
-        _, before, after, curve = result
+        shift, before, after, curve = result
         if start + before < cursor:
             raise ValueError("Overlapping junction turns")
         points.extend([*_slice(route, cursor, start + before), *curve.pts[1:-1]])
+        axle_turns.append((source, target, shift, curve.pts[0], curve.pts[-1]))
         cursor = start + after
     if not arms:
         raise ValueError("No verified unsigned junction connection")
@@ -225,6 +227,14 @@ def _unsigned_approach_profile(task, route):
     profile = build_road_profile(task.static, body, RoutePath(points), state, task.sp, body_reference=AxleCenterPath,
                                  alignment_overlap=True, straight_ceiling=8., gentle_ceiling=6.5,
                                  limit_short_links=False)
+    # Use the same rear-axle tracker that the road controller uses for its
+    # fitted connectors. Project bounds onto the final audited path because
+    # fitting and lane centring both change its station coordinates.
+    for source, target, shift, begin, end in axle_turns:
+        profile.evidence.setdefault("rear_axle_links", []).append({
+            "source": source, "target": target, "maximum_offset_m": round(shift, 3),
+            "steering_start_m": round(max(0., profile.path.project(*begin)[0] - 3.5), 3),
+            "steering_end_m": round(min(profile.path.length, profile.path.project(*end)[0] + 2.), 3)})
     for link, _, _, _, _ in profile.guard.connections:
         lo, hi = (profile.path.project(*p)[0] for p in (link.pts[0], link.pts[-1]))
         distance = np.maximum(0., lo - body.length - profile.station)
