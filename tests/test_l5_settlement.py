@@ -40,8 +40,7 @@ def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(m
     path = RoutePath([(0., 0.), (50., 0.)])
     guard = Data(legal_footprint=lambda _: True, can_stop=lambda *args: True)
     traffic = Data(clear=lambda *args: False)
-    drive_type = getattr(settlement, "element_drivers", {}).get("车辆变道", _ElementDrive)
-    drive = drive_type(Data(path=path), guard, 1., 1., 2., lane_change=traffic)
+    drive = _ElementDrive(Data(path=path), guard, 1., 1., 2., lane_change=traffic)
     car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
     msg = Data(main_vehicle=car, scene_status=Data(used_time=2.033))
     state = VehicleState(15., .16, 0., 0., .011, .27, 15., .16, 31., 1.033)
@@ -51,7 +50,15 @@ def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(m
         control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
         return TaskOutput(control, note="Waiting for a clear receiving lane"), None
 
+    def activate(self, *args, **kwargs):
+        self.active = drive
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE))
+
     monkeypatch.setattr(_ElementDrive, "step", wait_for_lane)
+    monkeypatch.setattr(l5_settlement.L5Settlement, "_activate", activate)
+    settlement.index = 0
+    settlement._activate(Data(elements=[Data(name="车辆变道")]), msg, state, 1.033, None)
+    drive = settlement.active
     out, refused = drive.step(msg, state, 1.033)
     assert refused is None and out.vc.gear == GearMode.PARKING
     msg.scene_status.used_time = 2.066
