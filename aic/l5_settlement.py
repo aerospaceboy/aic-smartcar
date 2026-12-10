@@ -288,6 +288,8 @@ class _ParkedLaneChangeDrive(_L5TimedDrive):
 
 
 class L5JunctionRelease(L4JunctionRelease):
+    slope_successor = False
+
     def _bind(self, task, msg, st):
         reason = super()._bind(task, msg, st)
         if not reason and self.release_task is not None:
@@ -296,6 +298,7 @@ class L5JunctionRelease(L4JunctionRelease):
             self.receiving_yaw_sample = None
             self.receiving_yaw_rate = 0.
             self.handoff_pace = math.inf
+            self.receiving_restart_pedal = 0.
         return reason
 
     def _receiving_steering(self, release, local, dt):
@@ -345,6 +348,25 @@ class L5JunctionRelease(L4JunctionRelease):
             self.evidence["receiving_handoff_pace_frames"] = self.evidence.get("receiving_handoff_pace_frames", 0) + 1
         target = self.receiving_target
         control = super()._receiving_control(release, local, dt, target)
+        car = release.body
+        if (self.slope_successor and .025 <= dt <= .075 and abs(local.v) < .06 and target >= .35
+                and 1.4 < local.d_goal <= 2. * car.length
+                and car.gear == control.gear == GearMode.DRIVE
+                and 0. <= car.brake < .015 and control.brake == 0. and control.throttle > 0.
+                and math.isfinite(local.a)):
+            # The posted crawl target can leave the normal throttle below
+            # the launch threshold. Meter the pedal as for a guarded road launch.
+            if local.a > .8:
+                self.receiving_restart_pedal = max(0., self.receiving_restart_pedal - .015)
+            else:
+                self.receiving_restart_pedal = min(.034, self.receiving_restart_pedal + .024 * min(dt, .05))
+            if self.receiving_restart_pedal > control.throttle:
+                control.throttle = self.receiving_restart_pedal
+                self.evidence.setdefault("slope_receiving_restart", {
+                    "sim_t": round(local.sim_t, 3), "goal_distance_m": round(local.d_goal, 3),
+                    "target_mps": round(target, 3)})
+        else:
+            self.receiving_restart_pedal = 0.
         # The public receiving lane only needs low gear. During telemetry delay
         # a shift pulse can arrive after the crossing controller has released it.
         if local.v > 2.8 and control.throttle > .035:
@@ -1102,6 +1124,8 @@ class L5Settlement(L4Settlement):
         if element.name not in self.junction_names or self.index in self.unsigned_junctions:
             return super()._activate(task, msg, st, now, readiness, rolling=rolling)
         controller = L5JunctionRelease()
+        controller.slope_successor = (element.name == "绿灯禁行" and self.index + 1 < len(task.elements)
+                                      and task.elements[self.index + 1].name == "上下坡驻车")
         controller.target_index = controller.entry.target_index = self.index
         controller.target_route = controller.entry.moved_route = self.entry.moved_route
         if element.name == "十字路口通行" and self.prefix_running == self.index:

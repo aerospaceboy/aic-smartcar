@@ -346,6 +346,37 @@ def test_natural_slope_handoff_requires_a_verified_service_brake_hold_when_park_
     assert candidate.evidence["parked_slope_entry"]["hold"] == "service_brake"
 
 
+def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.l5_settlement import L5JunctionRelease
+
+    controller = L5JunctionRelease()
+    controller.slope_successor = True
+    controller.handoff_pace = 1.05
+    controller.receiving_restart_pedal = 0.
+    car = Data(gear=GearMode.DRIVE, length=4.814, brake=0.)
+    release = Data(body=car, _drive=lambda *args:
+                   VehicleControl(gear=GearMode.DRIVE, throttle=.0205))
+    still = VehicleState(2106.048, -5.753, .0023, 0., .001, -.03, 3102.483, .327, 6.956, 520.)
+    monkeypatch.setattr(controller, "_receiving_steering", lambda *args: 0.)
+    for i in range(45):
+        out = controller._receiving_control(release, replace(still, sim_t=520. + i / 30.), 1. / 30., 4.)
+        assert .0205 <= out.throttle <= .034
+    assert out.throttle == .034 and controller.receiving_target == 1.05
+    assert controller.evidence["slope_receiving_restart"]["goal_distance_m"] == 6.956
+    out = controller._receiving_control(release, replace(still, a=1.), 1. / 30., 4.)
+    assert out.throttle == .0205
+
+    car.brake = .03
+    for _ in range(45):
+        assert controller._receiving_control(release, still, 1. / 30., 4.).throttle == .0205
+    car.brake = 0.
+    controller.slope_successor = False
+    for _ in range(45):
+        assert controller._receiving_control(release, still, 1. / 30., 4.).throttle == .0205
+
+
 def test_l5_roundabout_selects_the_mapped_axle_fit_before_the_whole_body_audit(monkeypatch):
     from aic.geometry import RoutePath
     from aic import l4_roundabout_handoff, l5_settlement
