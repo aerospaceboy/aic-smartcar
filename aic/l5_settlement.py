@@ -1053,6 +1053,13 @@ class L5Settlement(L4Settlement):
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
         if current.name == "车辆直行":
             self._finish_straight_park_window(task, msg, st, now)
+        budget = getattr(self, "natural_budget", None)
+        if (self.natural_since is not None and budget is not None and budget < 12.0
+                and now - self.natural_since >= budget - .10
+                and (RouteEpochRecovery._park_feedback(msg, st) or stopped_in_drive)):
+            self.natural_budget = min(12.0, budget + 1.0)
+        step_now = (max(now, self.stop.last[0] + 1e-4)
+                    if self.stop.last is not None and now <= self.stop.last[0] else now)
         section = self.entry.moved_route
         if (slope_handoff and section is not None and section[0] == 0 and self.natural_since is not None
                 and now - self.natural_since <= ROLLING_WINDOW_S):
@@ -1060,11 +1067,11 @@ class L5Settlement(L4Settlement):
             approach = self._slope_approach_start(task, car, st, path, start)
             self.entry.moved_route = 0, path, approach, end
             try:
-                action = super()._natural_entry(api, task, msg, st, now)
+                action = super()._natural_entry(api, task, msg, st, step_now)
             finally:
                 self.entry.moved_route = section
         else:
-            action = super()._natural_entry(api, task, msg, st, now)
+            action = super()._natural_entry(api, task, msg, st, step_now)
         if stopped_in_drive and self.active is None and action.vc.gear == GearMode.PARKING:
             brake = .13 if action.failure else .065
             return replace(action, vc=VehicleControl(gear=GearMode.DRIVE, brake=brake))
