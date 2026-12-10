@@ -140,7 +140,44 @@ class L5JunctionRelease(L4JunctionRelease):
         if not reason and self.release_task is not None:
             self.receiving_geometry = PathTools(self.release_task.path, task.sp.smooth_window)
             self.receiving_pursuit = AdaptivePurePursuit(k_v=.8, ld_min=7., ld_max=15., k_steer=6., max_steer_rate=.65)
+            self.receiving_yaw_sample = None
+            self.receiving_yaw_rate = 0.
         return reason
+
+    def _receiving_steering(self, release, local, dt):
+        lane = release._downstream.path
+        center = release.path.point_at(local.s)
+        station, route_offset, heading = lane.project(*center)
+        reference = release.path.point_at(max(0., local.s - 4.))
+        ahead = release.path.point_at(min(release.path.length, local.s + 7.))
+        tangent = math.atan2(ahead[1] - reference[1], ahead[0] - reference[0])
+        prior_sample = self.receiving_yaw_sample
+        self.receiving_yaw_sample = local.sim_t, local.yaw
+        if prior_sample is None or not 0. < local.sim_t - prior_sample[0] <= .12:
+            self.receiving_yaw_rate = 0.
+        else:
+            elapsed = local.sim_t - prior_sample[0]
+            measured = _angle_difference(local.yaw, prior_sample[1]) / elapsed
+            self.receiving_yaw_rate += (1. - math.exp(-elapsed / .25)) * (measured - self.receiving_yaw_rate)
+
+        if (station < .5 or station > lane.length - .5 or abs(route_offset) > .65
+                or abs(_angle_difference(tangent, heading)) > math.radians(3.)
+                or self.receiving_geometry.max_curvature_ahead(local.s, 12.) > .015):
+            return self.receiving_pursuit.steering(
+                release.path, self.receiving_geometry, local.s, local.v, local.yaw, dt, x=local.x, y=local.y)
+
+        # Track the signed route inside the receiving lane. A bounded bias
+        # toward lane centre leaves clearance on the shoulder side; the yaw
+        # rate anticipates the delayed steering response after the signal.
+        error = local.e + max(-.22, min(.22, route_offset))
+        preview = max(10., 2.6 * abs(local.v))
+        heading_error = _angle_difference(local.yaw, tangent)
+        demand = .62 * (heading_error + .65 * self.receiving_yaw_rate + math.atan2(error, preview))
+        previous = self.receiving_pursuit.prev_steer
+        delta = max(-.42 * dt, min(.42 * dt, demand - previous))
+        self.receiving_pursuit.prev_steer = max(-.35, min(.35, previous + delta))
+        self.evidence["receiving_heading_control_frames"] = self.evidence.get("receiving_heading_control_frames", 0) + 1
+        return self.receiving_pursuit.prev_steer
 
     def _receiving_control(self, release, local, dt, target):
         control = super()._receiving_control(release, local, dt, target)
@@ -149,8 +186,7 @@ class L5JunctionRelease(L4JunctionRelease):
         if local.v > 2.8 and control.throttle > .035:
             control.throttle = .035
             self.evidence["receiving_pedal_limited_frames"] = self.evidence.get("receiving_pedal_limited_frames",0) + 1
-        control.steering = self.receiving_pursuit.steering(
-            release.path, self.receiving_geometry, local.s, local.v, local.yaw, dt, x=local.x, y=local.y)
+        control.steering = self._receiving_steering(release, local, dt)
         return control
 
 

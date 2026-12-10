@@ -165,3 +165,28 @@ def test_slope_endpoint_brakes_through_zero_but_fails_on_actual_drift(monkeypatc
     feedback.brake = .05
     out, _ = drive.step(msg, measured, 1.034)
     assert out.failure
+
+
+def test_l5_receiving_steering_damps_yaw_before_the_route_error_changes_sign():
+    import math
+    from dataclasses import replace
+    from aic.controller import VehicleState
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import L5JunctionRelease
+    from aic.path_tools import AdaptivePurePursuit, PathTools
+
+    route = RoutePath([(0., -.44), (50., -.44), (100., -.44)])
+    lane = RoutePath([(0., 0.), (50., 0.), (100., 0.)])
+    release = Data(path=route, _downstream=Data(path=lane))
+    junction = L5JunctionRelease()
+    junction.receiving_geometry = PathTools(route, 5)
+    junction.receiving_pursuit = AdaptivePurePursuit()
+    junction.receiving_yaw_sample, junction.receiving_yaw_rate = None, 0.
+    st = VehicleState(x=20., y=-.44, yaw=0., ori_z_deg=0., v=4.8, a=0., s=20., e=0., d_goal=80., sim_t=10.)
+    assert junction._receiving_steering(release, st, .04) < 0.
+    # The body starts rotating toward lane centre. Arrest that rotation
+    # before the lateral error can overshoot the lane.
+    for i in range(1, 10):
+        st = replace(st, yaw=math.radians(.3 * i), sim_t=10. + .04 * i)
+        command = junction._receiving_steering(release, st, .04)
+    assert 0. < command < .12
