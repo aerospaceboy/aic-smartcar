@@ -961,6 +961,45 @@ def test_l5_first_public_route_sample_precedes_the_restart_marker():
     assert other.extended is None
 
 
+def test_l5_parked_service_entry_spans_public_ramp_successor():
+    from metacar import DrivingType, LineType
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import OpeningRouteEntry
+    from aic.parking_plan import VehicleFootprint
+
+    def road(name, x0, x1, previous=(), following=()):
+        def points(y, start=x0, end=x1):
+            return [Data(x=start, y=y), Data(x=end, y=y)]
+
+        lane = Data(
+            id=name, width=4., path_points=points(0.),
+            left_border=Data(type=LineType.DASH_LINE, path_points=points(2., x1, x0)),
+            right_border=Data(type=LineType.SIDE_LINE, path_points=points(-2.)),
+        )
+        return Data(
+            id=name, lanes=[lane], driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
+            predecessor_ids=previous, successor_ids=following,
+        )
+
+    ramp = road("ramp", 0., 9.95, following=["service"])
+    service = road("service", 10., 50., previous=["ramp"])
+    task = Data(
+        static=Data(roads=[ramp, service]), path=RoutePath([(0., 0.), (50., 0.)]),
+        elements=[Data(name="匝道行驶"), Data(name="辅路驶入、驶出")],
+        elements_completed={0},
+    )
+    entry = OpeningRouteEntry()
+    entry.target_index = 1
+    state = VehicleState(10.5, .2, 0., 0., 0., 0., 0., 0., 0., 1.)
+    body = VehicleFootprint()
+    assert entry._entry_lane(task, state, body) == {
+        "road": "service", "lane": "service", "min_border_clearance_m": .71,
+        "verified_predecessor_lane": ["ramp", "ramp"],
+    }
+    service.predecessor_ids = []
+    assert entry._entry_lane(task, state, body) is None
+
+
 def test_slope_endpoint_brakes_through_zero_but_fails_on_actual_drift(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl

@@ -832,6 +832,66 @@ class OpeningRouteEntry(ConnectedRouteEntry):
             return math.dist((st.x, st.y), self.extended[1].pts[0])
         return super()._distance_to_start(task, st, element)
 
+    def _entry_lane(self, task, st, body):
+        lane = super()._entry_lane(task, st, body)
+        index = self.target_index
+        if (lane is not None or index is None or index == 0 or abs(st.v) >= .06
+                or task.elements[index].name != "辅路驶入、驶出"
+                or task.elements[index - 1].name != "匝道行驶"
+                or index - 1 not in task.elements_completed):
+            return lane
+
+        guard = ForwardEnvelope(task.static, body)
+        dx = .5 * body.length * math.cos(st.yaw)
+        dy = .5 * body.length * math.sin(st.yaw)
+        source = guard.lane_at(replace(st, x=st.x - dx, y=st.y - dy))
+        receiving = guard.lane_at(replace(st, x=st.x + dx, y=st.y + dy))
+        if (source is None or receiving is None or source[0] == receiving[0]
+                or guard.lane_at(st) != receiving or not guard.legal_footprint(st)):
+            return None
+
+        roads = {road.id: road for road in task.static.roads}
+        before, after = roads[source[0]], roads[receiving[0]]
+        if after.id not in before.successor_ids or before.id not in after.predecessor_ids:
+            return None
+        approach = next(item for item in before.lanes if item.id == source[1])
+        exit_lane = next(item for item in after.lanes if item.id == receiving[1])
+        approach_axis = RoutePath.from_route(approach.path_points)
+        exit_axis = RoutePath.from_route(exit_lane.path_points)
+        approach_end, exit_start = approach_axis.pts[-1], exit_axis.pts[0]
+        approach_yaw = guard.route_pose(approach_axis, st, approach_axis.length).yaw
+        exit_yaw = guard.route_pose(exit_axis, st, 0.).yaw
+        if (math.dist(approach_end, exit_start) > .40
+                or abs(_angle_difference(approach_yaw, exit_yaw)) > math.radians(12.)
+                or abs(_angle_difference(st.yaw, exit_yaw)) > math.radians(12.)):
+            return None
+
+        incoming = [list(_oriented_border(edge, approach_axis))
+                    for edge in (approach.left_border, approach.right_border)]
+        outgoing = [list(_oriented_border(edge, exit_axis))
+                    for edge in (exit_lane.left_border, exit_lane.right_border)]
+        for a, b in zip(incoming, outgoing):
+            if not a or not b:
+                return None
+            # Border samples can run against the SDK lane heading.
+            a_end = min((a[0][0], a[-1][1]), key=lambda p: math.dist(p, approach_end))
+            b_start = min((b[0][0], b[-1][1]), key=lambda p: math.dist(p, exit_start))
+            if math.dist(a_end, b_start) > .40:
+                return None
+
+        corner_margins = []
+        for corner in body.corners(st.x, st.y, st.yaw):
+            gaps = [[_signed_clearance(corner, border) for border in edges] for edges in (incoming, outgoing)]
+            margin = max((min(pair) for pair in gaps if all(value is not None for value in pair)), default=0.)
+            if margin < .15:
+                return None
+            corner_margins.append(margin)
+        return {
+            "road": receiving[0], "lane": receiving[1],
+            "min_border_clearance_m": round(min(corner_margins), 3),
+            "verified_predecessor_lane": list(source),
+        }
+
 
 class ParkedLaneEntry(ConnectedRouteEntry):
     """Verify a smooth approach from a parked relocation inside its reported motor lane."""
