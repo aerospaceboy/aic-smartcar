@@ -121,6 +121,9 @@ class _L5TimedDrive(_ElementDrive):
 class _L5SlopeStopDrive(_L4EmergencyStopDrive):
     """Transfer a moving slope approach into the existing terminal stop controller."""
 
+    grade_origin = None
+    grade = 0.
+
     def step(self, msg, st, dt):
         fallback = self.fallback
         if fallback is not None and isinstance(fallback.ctrl.lon, RegimeAdaptiveLongitudinal):
@@ -133,8 +136,38 @@ class _L5SlopeStopDrive(_L4EmergencyStopDrive):
             # The usual StopTask starts with a stationary launch sequence.
             # Here the vehicle is already climbing with confirmed drive feedback.
             self.fallback.ctrl.lon = deepcopy(self.ctrl.lon)
-            return self.fallback.step(msg, st, dt)
+            out = self.fallback.step(msg, st, dt)
+        self._maintain_uphill_drive(msg, st, dt, out)
         return out
+
+    def _maintain_uphill_drive(self, msg, st, dt, out):
+        height = getattr(getattr(msg, "pose_gnss", None), "pos_z", math.nan)
+        if not all(map(math.isfinite, (height, st.s, st.sim_t, st.v, st.a))):
+            self.grade_origin = None
+            self.grade = 0.
+            return
+        sample = st.s, height, st.sim_t
+        if self.grade_origin is None:
+            self.grade_origin = sample
+            return
+        old_s, old_height, old_time = self.grade_origin
+        travel, elapsed = st.s - old_s, st.sim_t - old_time
+        if not 0. < elapsed <= .90 or not -.02 <= travel <= 2.:
+            self.grade_origin = sample
+            self.grade = 0.
+        elif travel >= .25:
+            self.grade = (height - old_height) / travel
+            self.grade_origin = sample
+        car = msg.main_vehicle
+        if (self.fallback is not None and self.fallback.hold is None and self.tracker._last is None
+                and isinstance(self.fallback.ctrl.lon, RegimeAdaptiveLongitudinal)
+                and self.fallback.ctrl.lon.mode == "gear2"
+                and .10 <= self.grade <= .27 and .12 < st.v < 3.2 and st.a < .25
+                and out.v_target - st.v > .65 and 0. < out.vc.throttle < .145 and not out.failure
+                and car.gear == out.vc.gear == GearMode.DRIVE and car.brake <= .002 and out.vc.brake == 0.
+                and 0. <= car.throttle < .145 and 0. < dt <= .20):
+            # Increase only while the measured slope and drivetrain still need torque.
+            out.vc.throttle = max(out.vc.throttle, min(.145, car.throttle + .20 * min(dt, .05)))
 
 
 class _RampDriveEngagement(_L5TimedDrive):

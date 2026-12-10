@@ -160,6 +160,41 @@ def test_l5_slope_keeps_moving_drive_feedback_when_the_previous_leader_has_expir
             assert out is original and drive.fallback.ctrl.lon is None
 
 
+def test_l5_slope_adds_bounded_torque_only_while_the_measured_grade_needs_it():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _L5SlopeStopDrive
+    from aic.params import SceneParams
+
+    path = RoutePath([(0., 0.), (50., 0.)])
+    drive = _L5SlopeStopDrive(path, Data(x=50., y=0.), SceneParams())
+    drive.ctrl.lon.mode = "gear2"
+    drive.fallback = Data(hold=None, ctrl=drive.ctrl)
+    car = Data(gear=GearMode.DRIVE, throttle=.107, brake=0.)
+    msg = Data(main_vehicle=car, pose_gnss=Data(pos_z=2.621))
+    first = VehicleState(35.8, 0., 0., 0., 2.58, -.51, 35.8, 0., 14.2, 60.)
+    throttle = VehicleControl(gear=GearMode.DRIVE, throttle=.107)
+    out = TaskOutput(throttle, v_target=4.8)
+    drive._maintain_uphill_drive(msg, first, .033, out)
+    assert out.vc.throttle == .107
+
+    msg.pose_gnss.pos_z = 2.672
+    rising = replace(first, x=36.08, s=36.08, v=2.51, sim_t=60.12)
+    drive._maintain_uphill_drive(msg, rising, .033, out)
+    assert .107 < out.vc.throttle < .115
+    car.throttle, out.vc.throttle = .143, .107
+    drive._maintain_uphill_drive(msg, replace(rising, x=36.15, s=36.15, sim_t=60.15), .033, out)
+    assert out.vc.throttle == .145
+
+    stop = TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.06), v_target=0.)
+    drive._maintain_uphill_drive(msg, replace(rising, sim_t=60.18), .033, stop)
+    assert stop.vc.throttle == 0. and stop.vc.brake == .06
+    resumed = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.107), v_target=4.8)
+    drive._maintain_uphill_drive(msg, replace(rising, x=36.37, s=36.37, sim_t=60.25), .033, resumed)
+    assert resumed.vc.throttle == .107
+
+
 def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_capture(monkeypatch):
     import math
     from dataclasses import replace
