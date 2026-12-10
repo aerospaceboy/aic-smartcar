@@ -8,6 +8,7 @@ from metacar import GearMode, VehicleControl
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
 from .controller import VehicleState
+from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
@@ -370,6 +371,21 @@ class _L3ReceivingLaneStop:
         return TaskOutput(control, note="Stay stopped while checking receiving traffic"), None
 
 
+class _L3FollowingDrive(FollowTask):
+    """Keep the observed drive response across a verified rolling handoff."""
+
+    def inherit_upper_response(self, speed):
+        self.ctrl.lon = RegimeAdaptiveLongitudinal(self.ctrl.lon)
+        self.ctrl.lon.sync_to(speed)
+        self.ctrl.lon._launched = speed >= .45
+        self.ctrl.lon.mode = "gear2"
+
+    def step(self, msg, st, dt):
+        if isinstance(self.ctrl.lon, RegimeAdaptiveLongitudinal):
+            self.ctrl.lon.observe_drive_feedback(msg.main_vehicle, st.v, st.a)
+        return super().step(msg, st, dt)
+
+
 class LowerLevelSettlement(L5Settlement):
     """Use measured public elements for the three original shorter continuous roads."""
 
@@ -384,14 +400,19 @@ class LowerLevelSettlement(L5Settlement):
             raise ValueError("Unsupported continuous road")
         self.scene_key = scene
         super().__init__()
+        if scene == "lianxu3":
+            self.road_tasks = {**self.road_tasks, "车辆跟随": _L3FollowingDrive}
         self.entry = _OpeningEntry()
         self.evidence.update(scene=scene)
 
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
+        upper_response = rolling and self.natural_source_gear2
         out = super()._activate(task, msg, st, now, readiness, rolling=rolling)
-        if (self.scene_key == "lianxu3" and task.elements[self.index].name == "车辆变道"
-                and self.active is not None and self.refusal is None):
-            self.active = _L3ReceivingLaneStop(self.active)
+        if self.scene_key == "lianxu3" and self.active is not None and self.refusal is None:
+            if task.elements[self.index].name == "车辆变道":
+                self.active = _L3ReceivingLaneStop(self.active)
+            elif upper_response and isinstance(self.active.controller, _L3FollowingDrive):
+                self.active.controller.inherit_upper_response(st.v)
         return out
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):

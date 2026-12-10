@@ -250,6 +250,40 @@ def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section
     assert entry._locate_route(task.sections, follow)[2] == 31.
 
 
+def test_l3_following_retains_confirmed_ramp_response_and_acc_braking(monkeypatch):
+    import math
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import LowerLevelSettlement
+    from aic.params import SceneParams
+
+    path = RoutePath([(2244.5, -105.), (2244.5, -165.)])
+    goal = Data(x=2244.5, y=-165.)
+    element = Data(name="车辆跟随")
+    task = Data(elements=[element])
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE, brake=0., throttle=.017))
+    state = VehicleState(2244.52, -112.28, -math.pi / 2., 90., 1.75, -.07, 7.28, .012, 52.72, 3.347)
+
+    def activate(self, *args, **kwargs):
+        controller = self.road_tasks[element.name](path, goal, SceneParams(v_cruise=4.8))
+        self.active = Data(controller=controller)
+        self.natural_source_gear2 = False
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE))
+
+    monkeypatch.setattr(L5Settlement, "_activate", activate)
+    settlement = LowerLevelSettlement("lianxu3")
+    settlement.index = 0
+    settlement.natural_source_gear2 = True
+    settlement._activate(task, msg, state, state.sim_t, None, rolling=True)
+    follow = settlement.active.controller
+    assert follow.ctrl.lon.mode == "gear2"
+    follow.tracker.update = lambda *_: (44.163, 4.8)
+    assert follow.step(msg, state, .033).vc.throttle > .03
+    follow.tracker.update = lambda *_: (1., 0.)
+    out = follow.step(msg, state, .033)
+    assert out.vc.brake >= .13 and out.vc.throttle == 0.
+
+
 def test_l3_turn_uses_the_unsigned_crossing_audit_after_the_normal_profile_refuses(monkeypatch):
     from aic import l5_settlement as settlement
     from aic.geometry import RoutePath
