@@ -161,13 +161,17 @@ class _L5SlopeStopDrive(_L4EmergencyStopDrive):
         car = msg.main_vehicle
         fallback = self.fallback
         lon = self.ctrl.lon if fallback is None else fallback.ctrl.lon
+        # Once the extra pedal is verified, keep it during the terminal
+        # speed taper while the vehicle is still decelerating uphill.
+        pedal_applied = .123 <= car.throttle <= .145 and st.a < 0.
+        speed_deficit = .20 if pedal_applied else .45
         if (self.stopper is None and (fallback is None or fallback.hold is None)
                 and self.tracker._last is None and out.gap is None
                 and isinstance(lon, RegimeAdaptiveLongitudinal) and lon.mode == "gear2"
                 and .10 <= self.grade <= .27 and .12 < st.v < 4.60 and st.a < .25
-                and out.v_target - st.v > .45 and 0. < out.vc.throttle < .145 and not out.failure
+                and out.v_target - st.v > speed_deficit and 0. < out.vc.throttle < .145 and not out.failure
                 and car.gear == out.vc.gear == GearMode.DRIVE and car.brake <= .002 and out.vc.brake == 0.
-                and 0. <= car.throttle < .145 and 0. < dt <= .20):
+                and 0. <= car.throttle <= .145 and 0. < dt <= .20):
             # Increase only while the measured slope and drivetrain still need torque.
             out.vc.throttle = max(out.vc.throttle, min(.145, car.throttle + .20 * min(dt, .05)))
 
