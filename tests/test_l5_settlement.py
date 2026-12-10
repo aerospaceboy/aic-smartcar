@@ -59,6 +59,34 @@ def test_transfer_from_unsigned_approach_requires_continuous_motion_and_the_inco
     assert candidate.junction.evidence["unsigned_approach_transfer"]["incoming_lane"] == list(lane)
 
 
+def test_crossroad_prefix_preserves_the_checked_rolling_entry_before_the_published_start(monkeypatch):
+    from aic.geometry import RoutePath
+    from aic import l5_settlement
+
+    candidate = L5Settlement()
+    published = RoutePath([(0., 0.), (4., 0.), (200., 0.)])
+    opening = Data(name="连续转弯")
+    crossing = Data(name="十字路口通行")
+    nominal = (0, published, 4., 200.)
+    monkeypatch.setattr(l5_settlement.ConnectedRouteEntry, "_locate_route",
+                        lambda self, sections, element: nominal if element is crossing else None)
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", lambda *args, **kwargs: {})
+    probe = Data(_find_site=lambda *args: (180., "incoming"), _receiving_lane=lambda *args: object())
+    monkeypatch.setattr(l5_settlement.L5JunctionRelease, "signal_task_type", lambda *args, **kwargs: probe)
+    guard = Data(route_pose=lambda *args: None, lane_at=lambda st: ("incoming", "lane"),
+                 legal_footprint=lambda st: True)
+    monkeypatch.setattr(l5_settlement, "_unsigned_approach_profile",
+                        lambda task, path: Data(path=path, guard=guard, evidence={"planned_time_s": 40.}))
+    task = Data(static=Data(roads=[]), sp=object(), sections=(), elements=[opening, crossing])
+    crossing.end_point = Data(x=200., y=0.)
+    candidate.prepare(task)
+    section = candidate.entry._locate_route(task.sections, crossing)
+    prefix, _, _ = candidate.signal_prefixes[1]
+    assert section[2] < 2.123 < nominal[2]
+    assert prefix.path.pts[0] == published.point_at(section[2])
+    assert candidate.entry._locate_route(task.sections, opening) is None
+
+
 def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
     from dataclasses import replace
     from aic.geometry import RoutePath

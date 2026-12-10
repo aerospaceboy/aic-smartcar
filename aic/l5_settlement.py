@@ -263,7 +263,7 @@ def _unsigned_approach_profile(task, route):
     return profile
 
 
-def _approach_before_signal(task, element, route):
+def _approach_before_signal(task, element, route, *, entry_overlap=0.):
     body = VehicleFootprint(VEH_LEN, VEH_W)
     state = VehicleState(*([0.] * 10))
     probe = L5JunctionRelease.signal_task_type(route, element.end_point, task.sp, static=task.static)
@@ -275,8 +275,19 @@ def _approach_before_signal(task, element, route):
     end = site[0] - 70.
     if end <= 8. * body.length:
         return None
-    path = centered_receiving_lane(task.static, body, RoutePath(_slice(route, 0., end)), state)
+    path = RoutePath(_slice(route, 0., end))
+    if not entry_overlap:
+        path = centered_receiving_lane(task.static, body, path, state)
     profile = _unsigned_approach_profile(task, path)
+    if entry_overlap:
+        # The preceding vehicle must already be in the same checked motor
+        # lane throughout the short overlap into this SDK element.
+        poses = [profile.guard.route_pose(profile.path, state, s)
+                 for s in (0., entry_overlap / 2., entry_overlap)]
+        opening_lane = profile.guard.lane_at(poses[0])
+        if opening_lane is None or not all(profile.guard.lane_at(pose) == opening_lane
+                                           and profile.guard.legal_footprint(pose) for pose in poses):
+            raise ValueError("The public signal entry overlap does not stay in one checked lane")
     station = profile.path.length - 4. * body.length
     pose = profile.guard.route_pose(profile.path, state, station)
     lane = profile.guard.lane_at(pose)
@@ -311,6 +322,7 @@ class OpeningRouteEntry(ConnectedRouteEntry):
     def __init__(self):
         super().__init__()
         self.opening = self.extended = None
+        self.signal_openings = {}
 
     def bind(self, task):
         self.opening = task.elements[0]
@@ -322,6 +334,8 @@ class OpeningRouteEntry(ConnectedRouteEntry):
     def _locate_route(self, sections, element):
         if element is self.opening and self.extended is not None:
             return self.extended
+        if id(element) in self.signal_openings:
+            return self.signal_openings[id(element)]
         return super()._locate_route(sections, element)
 
     def _distance_to_start(self, task, st, element):
@@ -443,9 +457,20 @@ class L5Settlement(L4Settlement):
             elif element.name == "十字路口通行":
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
-                    _, path, lo, hi = section
+                    section_index, path, lo, hi = section
+                    start = max(0., lo - VEH_LEN / 2.)
+                    prefix = None
+                    if section_index == 0 and start < lo:
+                        try:
+                            prefix = _approach_before_signal(task, element, RoutePath(_slice(path, start, hi)),
+                                                             entry_overlap=lo - start)
+                        except ValueError as error:
+                            self.evidence.setdefault("signal_overlap_refusals", {})[index + 1] = str(error)
+                        if prefix is not None:
+                            self.entry.signal_openings[id(element)] = section_index, path, start, hi
                     try:
-                        prefix = _approach_before_signal(task, element, RoutePath(_slice(path, lo, hi)))
+                        if prefix is None:
+                            prefix = _approach_before_signal(task, element, RoutePath(_slice(path, lo, hi)))
                     except ValueError as error:
                         self.evidence.setdefault("signal_prefix_refusals", {})[index + 1] = str(error)
                     else:
