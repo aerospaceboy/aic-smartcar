@@ -1,5 +1,7 @@
 """Attach a supervised SDK run to the official desktop training launcher."""
 import json
+import ctypes
+from ctypes import wintypes
 from pathlib import Path
 import subprocess
 import time
@@ -23,6 +25,36 @@ def _same_path(value, expected):
     return value and Path(value).resolve() == expected
 
 
+def _close_primary_window(pid):
+    """Send WM_CLOSE once to the owned Unity main window, excluding its secondary camera display."""
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user.EnumWindows.argtypes = (callback_type, wintypes.LPARAM)
+    user.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    user.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+    user.IsWindowVisible.argtypes = (wintypes.HWND,)
+    user.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+    windows = []
+    @callback_type
+    def collect(hwnd, _):
+        owner, title = wintypes.DWORD(), ctypes.create_unicode_buffer(128)
+        user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(hwnd):
+            user.GetWindowTextW(hwnd, title, len(title))
+            if title.value == "SmartCar":
+                windows.append(hwnd)
+        return True
+    user.EnumWindows(collect, 0)
+    if len(windows) != 1:
+        return None
+    hwnd, = windows
+    owner = wintypes.DWORD()
+    user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+    if owner.value == pid and user.PostMessageW(hwnd, 0x0010, 0, 0):
+        return int(hwnd)
+    return None
+
+
 class DesktopTrainingClient:
     def __init__(self, launcher_pid, launcher_path, scene, attempt, save):
         launcher = _processes(f"ProcessId={int(launcher_pid)}")
@@ -34,6 +66,7 @@ class DesktopTrainingClient:
         self.save = save
         self.client = None
         self.next_process_check = 0.0
+        self.close_window = None
 
     def discover(self):
         if time.monotonic() < self.next_process_check:
@@ -63,11 +96,15 @@ class DesktopTrainingClient:
             return "natural_or_already_closed"
         if not request:
             return None
-        subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True, timeout=8)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if _processes(f"ProcessId={pid}") != [self.client]:
                 return "gentle_desktop_close"
+            if self.close_window is None:
+                self.close_window = _close_primary_window(pid)
+                if self.close_window is not None:
+                    self.save(self.attempt/"primary-close.json", {"pid": pid, "hwnd": self.close_window,
+                              "title": "SmartCar", "message": "WM_CLOSE", "post_count": 1})
             time.sleep(0.25)
         return "desktop_client_still_running"
 
