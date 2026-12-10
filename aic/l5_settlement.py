@@ -468,6 +468,12 @@ class LowerLevelSettlement(L5Settlement):
             except ValueError as error:
                 profiles[index] = str(error)
             if element.name == "连续转弯" and isinstance(profiles[index], str):
+                if self.scene_key == "lianxu" and index and task.elements[index - 1].name == "车辆直行":
+                    previous = self.entry._locate_route(task.sections, task.elements[index - 1])
+                    if previous is not None and previous[1] is path and 0. <= lo - previous[3] <= VEH_LEN / 2.:
+                        # Audit the published approach as well as the turn. A verified
+                        # stopped handoff can be just upstream of the turn marker.
+                        lo = max(previous[2], lo - VEH_LEN / 2.)
                 try:
                     profiles[index] = unsigned_profile(task.static,VehicleFootprint(VEH_LEN,VEH_W),
                                                        RoutePath(_slice(path,lo,hi)),state,task.sp)

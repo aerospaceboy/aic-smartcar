@@ -1,3 +1,4 @@
+import math
 from types import SimpleNamespace as Data
 
 from metacar import GearMode
@@ -25,6 +26,38 @@ def test_unsigned_crossing_yields_to_observed_cross_traffic(monkeypatch):
     assert drive.step(msg, st, .04).vc.brake > 0
     st.sim_t += 1.1
     assert drive.step(msg, st, .04) == "release"
+
+
+def test_l1_unsigned_turn_checks_the_stopped_handoff_on_the_connected_approach(monkeypatch):
+    from aic import l5_settlement as settlement
+    from aic.geometry import RoutePath
+    from aic.l4_forward_envelope import ForwardEnvelope
+    from aic.overtake_task import _project
+    from aic.params import SceneParams
+
+    path = RoutePath([(40., 0.), (20., 0.), (0., 0.)])
+    straight = Data(name="车辆直行", start_point=Data(x=40., y=0.), end_point=Data(x=21., y=0.))
+    turn = Data(name="连续转弯", start_point=Data(x=20., y=0.), end_point=Data(x=0., y=0.))
+    task = Data(elements=[straight, turn], sections=[Data(path=path)], static=object(),
+                sp=SceneParams(), later_road_profiles={0: Data(evidence={"planned_time_s": 2.})})
+    monkeypatch.setattr(settlement.L5Settlement, "prepare", lambda *_: None)
+
+    def without_unsigned_junction(*args, **kwargs):
+        raise ValueError("Requires the unsigned crossing audit")
+
+    def check_route(static, body, route, state, params):
+        pose = VehicleState(20.471, 0., math.pi, 180., 0., 0., 0., 0., 20.471, 0.)
+        station, _, _ = _project(route, pose.x, pose.y)
+        predicted = ForwardEnvelope.route_pose(route, pose, station + .02)
+        assert station > 0. and predicted.x < pose.x
+        assert math.isclose(abs(predicted.yaw), pose.yaw)
+        return Data(evidence={"planned_time_s": 5.})
+
+    monkeypatch.setattr(settlement, "build_road_profile", without_unsigned_junction)
+    monkeypatch.setattr(settlement, "unsigned_profile", check_route)
+    drive = settlement.LowerLevelSettlement("lianxu")
+    drive.prepare(task)
+    assert drive.profile_drivers[turn.name] is settlement.UnsignedJunctionDrive
 
 
 def test_parallel_bay_brakes_for_an_obstacle_in_its_projected_approach():
