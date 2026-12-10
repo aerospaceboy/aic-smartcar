@@ -574,3 +574,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu5　172747_lianxu5_r1
 
 训练版本 `259e7f1`，本轮无可核分回执，实跑记录 386.093 秒。辅路候选同版第二轮未达到12，无结算。09、11、12各两轮均由旧07交接阻断，三个单点候选各自保留，920分冻结继续有效。 [原始回执](logs/l5-settlement-research/20261210-172745-541991/runs/172747_lianxu5_r1/auto_score.json)
+
+## 2026-12-10　vla_TextNavParking_03　20261210_173819_898610_vla_TextNavParking_03
+
+训练版本 `a6628ed`，本轮无可核分回执，公开 SDK 时钟最高 99.98065 秒。通过阴影误停点，行进8.19m抵达公开立面观察位，已通过SDK写入1次规范文本；实际未到西入口（距建筑公开中心47.97m），100s时钟重置、无Code5，此轮HTTP 400未出现但仍无分。 [原始回执](logs/vla-settlement-research/20261210-173817-093266/runs/20261210_173819_898610_vla_TextNavParking_03/auto_score.json)
