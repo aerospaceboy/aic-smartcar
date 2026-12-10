@@ -97,3 +97,4 @@ L5 新高 410.00，冻结 `train-l5-410-023322`。[原始回执](../logs/l5-sett
 | 2·L5 路口至坡道自然交接 | [094752_lianxu5_r1](../logs/l5-settlement-research/20261210-094750-499926/runs/094752_lianxu5_r1/auto_score.json)，`ec90594` | 700.00 分，实跑记录 1040.886 秒。实测自然到点记录 5/14，整车硬线重叠 0 帧，安全跳关 3, 4, 5, 6, 9, 10, 11, 12, 14，末状态 terminal_platform_end_observed。 下步验证在真实油门回落前预留制动距离，以及坡道、丁字路口和整场结算。 |
 
 L5 新高 700.00，冻结 `train-l5-700-094752`。[原始回执](../logs/l5-settlement-research/20261210-094750-499926/runs/094752_lianxu5_r1/auto_score.json)
+| 2 VLA vla_TextNavParking_03 | [20261210_100752_407750_vla_TextNavParking_03](../logs/vla-settlement-research/20261210-100749-508423/runs/20261210_100752_407750_vla_TextNavParking_03/auto_score.json)，`2e10fad` | 本轮无可核分回执，公开 SDK 时钟最高 99.93341 秒。公开相机原图 540 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 3.929000000000002 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 下步检查各样题回执后轮换 L5 与 L4。 |
