@@ -578,3 +578,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_TextNavParking_03　20261210_173819_898610_vla_TextNavParking_03
 
 训练版本 `a6628ed`，本轮无可核分回执，公开 SDK 时钟最高 99.98065 秒。通过阴影误停点，行进8.19m抵达公开立面观察位，已通过SDK写入1次规范文本；实际未到西入口（距建筑公开中心47.97m），100s时钟重置、无Code5，此轮HTTP 400未出现但仍无分。 [原始回执](logs/vla-settlement-research/20261210-173817-093266/runs/20261210_173819_898610_vla_TextNavParking_03/auto_score.json)
+
+## 2026-12-10　vla_IllegalParkingDetection_03　20261210_174456_758930_vla_IllegalParkingDetection_03
+
+训练版本 `b3bbd50`，本轮无可核分回执，公开 SDK 时钟最高 135.901688 秒。直接转弯避免原倒车准备卡死，行驶3.61m。停在(2.350,2.754)，速度0.181m/s时光学路面比例0.969，未达到固定相机验收，0次提交；退出HTTP 400且无Code5。 [原始回执](logs/vla-settlement-research/20261210-174454-350428/runs/20261210_174456_758930_vla_IllegalParkingDetection_03/auto_score.json)
