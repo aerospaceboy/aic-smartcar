@@ -1,5 +1,6 @@
 """Candidate L5 training dispatch using public element identity and verified route handoffs."""
 
+from copy import deepcopy
 import math
 from dataclasses import replace
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ from metacar import GearMode, ObstacleType, VehicleControl
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
 from .controller import VehicleState
+from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_forward_envelope import OBSTACLE_MARGIN_M, ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_handoff_speed import MotionClockPair, ROLLING_WINDOW_S
@@ -17,7 +19,7 @@ from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, _SkipTransition, rolling_control, rolling_feedback
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, _ElementDrive, _L4EmergencyStopDrive, _NaturalRetry, _SkipTransition, rolling_control, rolling_feedback
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
@@ -113,6 +115,25 @@ class _L5TimedDrive(_ElementDrive):
                 return TaskOutput(brake, note=timing_failure), Refusal.ROUTE_UNVERIFIED
             return TaskOutput(brake, failure=timing_failure), None
         return TaskOutput(brake, note=timing_failure), None
+
+
+class _L5SlopeStopDrive(_L4EmergencyStopDrive):
+    """Transfer a moving slope approach into the existing terminal stop controller."""
+
+    def step(self, msg, st, dt):
+        fallback = self.fallback
+        if fallback is not None and isinstance(fallback.ctrl.lon, RegimeAdaptiveLongitudinal):
+            fallback.ctrl.lon.v_cruise = min(fallback.ctrl.lon.v_cruise, self.ctrl.lon.v_cruise)
+            fallback.ctrl.lon.observe_drive_feedback(msg.main_vehicle, st.v, st.a)
+        out = super().step(msg, st, dt)
+        if (fallback is None and self.fallback is not None and self.fallback.hold is None
+                and not self._seen_leader and self.ctrl.lon._launched and out.v_target > 0.
+                and msg.main_vehicle.gear == GearMode.DRIVE and st.v > .06):
+            # The usual StopTask starts with a stationary launch sequence.
+            # Here the vehicle is already climbing with confirmed drive feedback.
+            self.fallback.ctrl.lon = deepcopy(self.ctrl.lon)
+            return self.fallback.step(msg, st, dt)
+        return out
 
 
 class _SlopeReceiveDrive(_ElementDrive):
@@ -719,7 +740,7 @@ class L5Settlement(L4Settlement):
     scene_key = "lianxu5"
     mode = "guarded-l5-settlement-research"
     owns_control = True
-    road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
+    road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": _L5SlopeStopDrive}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
     profile_drivers = {"环岛驶入、驶出": _L5RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}

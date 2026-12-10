@@ -467,6 +467,31 @@ def test_slope_handoff_checks_the_published_prefix_while_the_car_is_still_rollin
     assert candidate.entry.moved_route == section
 
 
+def test_slope_terminal_stop_keeps_the_moving_drive_controller_state():
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+    from aic.params import SceneParams
+
+    path = RoutePath([(0., 0.), (100., 0.)])
+    goal = Data(x=100., y=0.)
+    slope = L5Settlement.road_tasks["上下坡驻车"](path, goal, SceneParams(v_cruise=4.8))
+    drive = slope.ctrl.lon
+    drive.mode = "gear2"
+    drive._launched = True
+    drive.sync_to(4.8)
+    car = Data(gear=GearMode.DRIVE, throttle=.107, brake=0.)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=71.956), obstacles=[])
+    before = VehicleState(85.976, .0, .0, .0, 2.542, -.51, 85.976, .0, 14.024, 71.956)
+    current = replace(before, x=86.059, s=86.059, v=2.524, a=-.54, d_goal=13.941, sim_t=71.989)
+    approach = slope.step(msg, before, 1. / 30.)
+    assert approach.vc.throttle > .08 and slope.fallback is None
+    msg.scene_status.used_time = current.sim_t
+    stop = slope.step(msg, current, 1. / 30.)
+    assert stop.v_target == 4.8 and stop.vc.throttle > .08 and stop.vc.brake == 0.
+    assert slope.fallback.ctrl.lon is not drive
+    assert slope.fallback.ctrl.lon._launched and slope.fallback.ctrl.lon.mode == "gear2"
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
@@ -575,7 +600,7 @@ def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     assert issubclass(candidate.profile_drivers["环岛驶入、驶出"], L4RoundaboutDrive)
     assert "环形转弯" in candidate.profiled_roads
     assert "绿灯禁行" in candidate.junction_names
-    assert candidate.road_tasks["上下坡驻车"] is L4Settlement.road_tasks["车辆紧急停止"]
+    assert issubclass(candidate.road_tasks["上下坡驻车"], L4Settlement.road_tasks["车辆紧急停止"])
     assert _SkipTransition(8, candidate.scene_key).scene == "lianxu5"
     assert _SkipTransition(8).scene == "lianxu4"
 
