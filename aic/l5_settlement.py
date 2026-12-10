@@ -142,6 +142,7 @@ class L5JunctionRelease(L4JunctionRelease):
             self.receiving_pursuit = AdaptivePurePursuit(k_v=.8, ld_min=7., ld_max=15., k_steer=6., max_steer_rate=.65)
             self.receiving_yaw_sample = None
             self.receiving_yaw_rate = 0.
+            self.handoff_pace = math.inf
         return reason
 
     def _receiving_steering(self, release, local, dt):
@@ -180,6 +181,16 @@ class L5JunctionRelease(L4JunctionRelease):
         return self.receiving_pursuit.prev_steer
 
     def _receiving_control(self, release, local, dt, target):
+        # The last acceleration can continue for several seconds after the
+        # first zero-pedal command. Reserve that travel before the checkpoint
+        # so the next published element can receive a slow, stoppable car.
+        lag_travel = 3.2 * max(1.5, local.v)
+        speed = math.sqrt(1.05**2 + 1.4 * max(0., local.d_goal - lag_travel - 2.))
+        self.handoff_pace = min(self.handoff_pace, speed)
+        self.receiving_target = min(target, self.handoff_pace)
+        if self.receiving_target < target:
+            self.evidence["receiving_handoff_pace_frames"] = self.evidence.get("receiving_handoff_pace_frames", 0) + 1
+        target = self.receiving_target
         control = super()._receiving_control(release, local, dt, target)
         # The public receiving lane only needs low gear. During telemetry delay
         # a shift pulse can arrive after the crossing controller has released it.
@@ -188,6 +199,13 @@ class L5JunctionRelease(L4JunctionRelease):
             self.evidence["receiving_pedal_limited_frames"] = self.evidence.get("receiving_pedal_limited_frames",0) + 1
         control.steering = self._receiving_steering(release, local, dt)
         return control
+
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        self.receiving_target = None
+        out = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        if self.receiving_target is not None and out.v_target > 0.:
+            out.v_target = min(out.v_target, self.receiving_target)
+        return out
 
 
 def _unsigned_approach_profile(task, route):
