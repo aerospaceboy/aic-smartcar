@@ -129,6 +129,37 @@ def test_ramp_requires_fresh_rest_feedback_after_a_single_gear_engagement_spike(
     assert out.failure and out.vc.throttle == 0.
 
 
+def test_l5_slope_keeps_moving_drive_feedback_when_the_previous_leader_has_expired(monkeypatch):
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _L4EmergencyStopDrive
+    from aic.l5_settlement import _L5SlopeStopDrive
+    from aic.params import SceneParams
+
+    def begin_stop(self, msg, state, dt):
+        self.fallback = Data(hold=None, ctrl=Data(lon=None), step=lambda *_: recovered)
+        return original
+
+    original = TaskOutput(VehicleControl(gear=GearMode.DRIVE), v_target=4.8)
+    recovered = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.06), v_target=4.8)
+    monkeypatch.setattr(_L4EmergencyStopDrive, "step", begin_stop)
+    path = RoutePath([(0., 0.), (50., 0.)])
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE))
+    state = VehicleState(36.05, .15, 0., 0., 2.509, -.684, 36.05, .15, 13.944, 66.176)
+
+    for record in (None, (48., 0., 2., 0., 66.)):
+        drive = _L5SlopeStopDrive(path, Data(x=50., y=0.), SceneParams())
+        drive._seen_leader = True
+        drive.tracker._last = record
+        drive.ctrl.lon._launched = True
+        out = drive.step(msg, state, 1. / 30.)
+        if record is None:
+            assert out is recovered and drive.fallback.ctrl.lon._launched
+            assert drive.fallback.ctrl.lon is not drive.ctrl.lon
+        else:
+            assert out is original and drive.fallback.ctrl.lon is None
+
+
 def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_capture(monkeypatch):
     import math
     from dataclasses import replace

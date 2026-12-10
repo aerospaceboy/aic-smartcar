@@ -128,7 +128,7 @@ class _L5SlopeStopDrive(_L4EmergencyStopDrive):
             fallback.ctrl.lon.observe_drive_feedback(msg.main_vehicle, st.v, st.a)
         out = super().step(msg, st, dt)
         if (fallback is None and self.fallback is not None and self.fallback.hold is None
-                and not self._seen_leader and self.ctrl.lon._launched and out.v_target > 0.
+                and self.tracker._last is None and self.ctrl.lon._launched and out.v_target > 0.
                 and msg.main_vehicle.gear == GearMode.DRIVE and st.v > .06):
             # The usual StopTask starts with a stationary launch sequence.
             # Here the vehicle is already climbing with confirmed drive feedback.
