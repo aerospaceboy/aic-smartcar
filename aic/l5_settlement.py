@@ -305,6 +305,22 @@ class _UnsignedApproachDrive(L4RoundaboutDrive):
         return super()._yield_conflict(msg, st, join)
 
 
+class _L5RoundaboutDrive(L4RoundaboutDrive):
+    def _yield_conflict(self, msg, st, join):
+        conflict = super()._yield_conflict(msg, st, join)
+        if conflict is None:
+            return None
+        # Some public obstacles share an ID. Keep the shapes needed to
+        # distinguish the object which blocked the connector.
+        conflict["public_matches"] = [
+            {"type": obj.type.name, "xy_m": [obj.pos_x, obj.pos_y],
+             "velocity_mps": [obj.vel_x, obj.vel_y], "heading_sdk_deg": obj.ori_z,
+             "dimensions_m": [obj.length, obj.width]}
+            for obj in msg.obstacles if obj.id == conflict["id"]
+        ]
+        return conflict
+
+
 class OpeningRouteEntry(ConnectedRouteEntry):
     """Bind the first element to the published route prefix on an original course start."""
 
@@ -404,7 +420,7 @@ class L5Settlement(L4Settlement):
     road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
     element_drivers = {"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
-    profile_drivers = {"环岛驶入、驶出": L4RoundaboutDrive}
+    profile_drivers = {"环岛驶入、驶出": _L5RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}
     junction_names = {"绿灯禁行", "丁字路口通行", "十字路口通行"}
 
@@ -454,7 +470,7 @@ class L5Settlement(L4Settlement):
                             self.signal_prefixes[index] = prefix
                             self.profile_drivers = {**self.profile_drivers, element.name: _UnsignedApproachDrive}
             elif element.name == "环岛驶入、驶出":
-                profiles[index] = prepare_roundabout_profile(task)
+                profiles[index] = prepare_roundabout_profile(task, fit_mapped_turns=True)
             elif ((element is self.entry.opening and self.entry.extended is not None and element.name in self.profiled_roads)
                   or (element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str))):
                 # Audit the entire opening prefix or the rear-axle reference on a legal ramp.
