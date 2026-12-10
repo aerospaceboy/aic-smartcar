@@ -958,6 +958,16 @@ class L5Settlement(L4Settlement):
                 return None
             # Keep the verified route prefix around the stopped chassis.
             self.entry.moved_route = 0, path, max(start, pose[0] - 3.), end
+        elif service_brake:
+            begin = max(0., start - min(3., car.length / 2.))
+            approach = project_segment(path, st.x, st.y, begin, start)
+            # The SDK can advance before the chassis reaches the next marker.
+            # Include the contiguous published approach in the entry audit.
+            if (approach is not None and begin < approach[0] < start and abs(approach[1]) <= .55
+                    and abs(_angle_difference(st.yaw, approach[2])) <= math.radians(8.)):
+                previous = task.elements[self.index - 1].end_point
+                if task._distance(*self.natural_source_pose, previous) <= _GOAL_TOL:
+                    self.entry.moved_route = 0, path, begin, end
         try:
             readiness, reason = self.entry._entry_geometry(task, msg, st, start_limit_m=max(3., capture))
             if readiness is None:

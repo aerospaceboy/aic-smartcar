@@ -346,6 +346,55 @@ def test_natural_slope_handoff_requires_a_verified_service_brake_hold_when_park_
     assert candidate.evidence["parked_slope_entry"]["hold"] == "service_brake"
 
 
+def test_slope_handoff_receives_a_braked_car_just_before_the_public_marker(monkeypatch):
+    from dataclasses import replace
+    from metacar import DrivingType, LineType, VehicleControl
+    from aic.geometry import RoutePath
+
+    def point(x, y):
+        return Data(x=x, y=y, z=0.)
+
+    lane = Data(id="220", width=3.75, path_points=[point(0., .46), point(290., .46)],
+                left_border=Data(type=LineType.DASH_LINE, path_points=[point(0., 2.335), point(290., 2.335)]),
+                right_border=Data(type=LineType.SIDE_LINE, path_points=[point(0., -1.415), point(290., -1.415)]))
+    road = Data(id="97", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED, lanes=[lane], stop_line=[])
+    path = RoutePath([(0., 0.), (10., 0.), (283.22, 0.)])
+    source = Data(name="绿灯禁行", end_point=point(9., .08))
+    slope = Data(name="上下坡驻车", start_point=point(10., .08), end_point=point(283.22, .08))
+    task = Data(path=path, static=Data(roads=[road]), elements=[source, slope], elements_completed={0},
+                _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    car = Data(length=4.814, width=2.18, gear=GearMode.DRIVE, throttle=0., brake=.065, steering=0.)
+    msg = Data(main_vehicle=car, scene_status=Data(sub_scene_name=slope.name, end_point=slope.end_point,
+                                                  used_time=1.5),
+               trajectory=[point(9.083 + i, 0.) for i in range(20)], obstacles=[])
+    st = VehicleState(9.083, .235, .0021, .12, .017, 1.069, 9.083, .235, 274.137, 2.5)
+    candidate = L5Settlement()
+    candidate.index = candidate.entry.target_index = 1
+    candidate.natural_since, candidate.natural_budget = 1., 6.
+    candidate.natural_source_pose = 8.016, .237
+    section = candidate.entry.moved_route = 0, path, 10., path.length
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 1.728}}]
+
+    def activate(task, msg, current, now, ready, *, rolling):
+        assert rolling and ready[0][0] < section[2] and ready[1]["lane"] == lane.id
+        candidate.active = object()
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=car.brake))
+
+    monkeypatch.setattr(candidate, "_activate", activate)
+    assert candidate.entry._entry_geometry(task, msg, st)[1] == "当前姿态或方向与SDK路线不一致"
+    msg.trajectory.reverse()
+    assert candidate._receive_parked_slope(task, msg, st, 2.5, service_brake=True) is None
+    msg.trajectory.reverse()
+    for i in range(12):
+        msg.scene_status.used_time = 1.5 + i / 30.
+        out = candidate._natural_entry(None, task, msg, replace(st, sim_t=2.5 + i / 30.), 2.5 + i / 30.)
+        if candidate.active is not None:
+            break
+    assert candidate.active is not None and out.vc.brake == .065 and out.vc.throttle == 0.
+    assert candidate.entry.moved_route == section
+    assert candidate.evidence["parked_slope_entry"]["distance_past_marker_m"] == -.917
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
