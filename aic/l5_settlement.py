@@ -349,7 +349,8 @@ class L5JunctionRelease(L4JunctionRelease):
         target = self.receiving_target
         control = super()._receiving_control(release, local, dt, target)
         car = release.body
-        if (self.slope_successor and .025 <= dt <= .075 and abs(local.v) < .06 and target >= .35
+        restart_speed = min(.55, .60 * target) if self.receiving_restart_pedal > 0. else .14
+        if (self.slope_successor and .025 <= dt <= .075 and -.02 <= local.v < restart_speed and target >= .35
                 and 1.4 < local.d_goal <= 2. * car.length
                 and car.gear == control.gear == GearMode.DRIVE
                 and 0. <= car.brake < .015 and control.brake == 0. and control.throttle > 0.

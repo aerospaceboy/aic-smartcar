@@ -365,6 +365,13 @@ def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_l
         assert .0205 <= out.throttle <= .034
     assert out.throttle == .034 and controller.receiving_target == 1.05
     assert controller.evidence["slope_receiving_restart"]["goal_distance_m"] == 6.956
+    for measured_speed in (.052, .107, .068, .103):
+        creeping = replace(still, v=measured_speed, a=-.12)
+        assert controller._receiving_control(release, creeping, 1. / 30., 4.).throttle == .034
+    assert controller._receiving_control(release, replace(still, v=.55), 1. / 30., 4.).throttle == .0205
+    assert controller.receiving_restart_pedal == 0.
+    for _ in range(45):
+        controller._receiving_control(release, still, 1. / 30., 4.)
     out = controller._receiving_control(release, replace(still, a=1.), 1. / 30., 4.)
     assert out.throttle == .0205
 
