@@ -29,6 +29,41 @@ def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
     assert calls == [False, False, True]
 
 
+def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic import l5_settlement
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+
+    settlement = l5_settlement.LowerLevelSettlement("lianxu3")
+    path = RoutePath([(0., 0.), (50., 0.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *args: True)
+    traffic = Data(clear=lambda *args: False)
+    drive_type = getattr(settlement, "element_drivers", {}).get("车辆变道", _ElementDrive)
+    drive = drive_type(Data(path=path), guard, 1., 1., 2., lane_change=traffic)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=2.033))
+    state = VehicleState(15., .16, 0., 0., .011, .27, 15., .16, 31., 1.033)
+
+    def wait_for_lane(self, message, st, now):
+        self._remember_motion(st, message.scene_status.used_time, now)
+        control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+        return TaskOutput(control, note="Waiting for a clear receiving lane"), None
+
+    monkeypatch.setattr(_ElementDrive, "step", wait_for_lane)
+    out, refused = drive.step(msg, state, 1.033)
+    assert refused is None and out.vc.gear == GearMode.PARKING
+    msg.scene_status.used_time = 2.066
+    echoed = replace(state, sim_t=1.066, v=-.078)
+    out, refused = drive.step(msg, echoed, 1.066)
+    assert not out.failure and refused is None and out.vc.throttle == 0. and out.vc.brake == .13
+    msg.scene_status.used_time = 2.099
+    moved = replace(echoed, sim_t=1.099, x=14.95)
+    out, refused = drive.step(msg, moved, 1.099)
+    assert out.failure and refused is None and out.vc.brake == .13
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

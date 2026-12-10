@@ -3,7 +3,7 @@
 import math
 from dataclasses import replace
 
-from metacar import GearMode
+from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
@@ -13,15 +13,15 @@ from .l4_forward_envelope import ForwardEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
 from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .route_epoch_recovery import RouteEpochRecovery
-from .tasks import FollowTask
+from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
+from .tasks import FollowTask, TaskOutput
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -275,6 +275,51 @@ class _OpeningEntry(ConnectedRouteEntry):
         return super()._distance_to_start(task, st, element)
 
 
+class _L3ReceivingLaneStop(_ElementDrive):
+    """Wait for confirmed Park before evaluating a new merge gap from rest."""
+
+    park_window = None
+
+    def step(self, msg, st, now):
+        car = msg.main_vehicle
+        if self.park_window is None:
+            out, refusal = super().step(msg, st, now)
+            if (out.note == "Waiting for a clear receiving lane" and abs(st.v) < .06
+                    and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
+                self.park_origin = st
+                self.park_window = ParkedWindow()
+                return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Confirm Park while the receiving lane is occupied"), None
+            return out, refusal
+
+        raw = float(msg.scene_status.used_time)
+        origin = self.park_origin
+        control = VehicleControl(gear=car.gear, brake=.13)
+        valid = (0. < st.sim_t - self.last_sim <= .20 and 0. < raw - self.last_clock <= .20
+                 and 0. < now - self.last_frame_wall <= .25
+                 and math.dist((st.x, st.y), (origin.x, origin.y)) <= .025
+                 and abs(_angle_difference(st.yaw, origin.yaw)) <= math.radians(1.)
+                 and -.085 <= st.v <= .12 and car.throttle <= .002 and car.brake >= .02
+                 and car.gear in (GearMode.DRIVE, GearMode.PARKING))
+        path = self.controller.path
+        local = replace(st, s=path.project(st.x, st.y)[0]) if valid else st
+        if not valid or not self.guard.legal_footprint(local) or not self.guard.can_stop(msg, local, path, abs(st.v)):
+            return TaskOutput(control, failure="Receiving-lane stop lost confirmed pose, brake or clearance"), None
+        self._remember_motion(st, raw, now)
+        self.park_window.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if abs(st.v) < .06:
+            control = VehicleControl(gear=GearMode.PARKING)
+        if self.park_window.ready(.60, 8):
+            if self.lane_change.clear(msg, local):
+                self.park_window = None
+                self.started = False
+                self.drive_at = now
+            elif st.sim_t - origin.sim_t >= 3.:
+                return TaskOutput(control, note="Receiving lane stayed obstructed after a verified stop"), Refusal.STALLED
+        elif st.sim_t - origin.sim_t >= 4.:
+            return TaskOutput(control, failure="Park feedback was not confirmed at the receiving-lane stop"), None
+        return TaskOutput(control, note="Stay stopped while checking receiving traffic"), None
+
+
 class LowerLevelSettlement(L5Settlement):
     """Use measured public elements for the three original shorter continuous roads."""
 
@@ -291,6 +336,8 @@ class LowerLevelSettlement(L5Settlement):
         super().__init__()
         self.entry = _OpeningEntry()
         self.evidence.update(scene=scene)
+        if scene == "lianxu3":
+            self.element_drivers = {"车辆变道": _L3ReceivingLaneStop}
 
     def prepare(self, task):
         self.entry.bind(task)
