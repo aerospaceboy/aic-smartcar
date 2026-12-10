@@ -858,3 +858,24 @@ def test_l5_natural_entry_extends_wall_budget_when_sim_clock_lags():
     out = candidate._natural_entry(None, task, msg, st, now=7.01)
     assert not out.failure
     assert candidate.natural_budget == 8.0
+
+
+def test_l5_slope_receiving_steering_corrects_the_measured_outward_drift_early():
+    import math
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import L5JunctionRelease
+    from aic.path_tools import AdaptivePurePursuit, PathTools
+
+    route = RoutePath([(0., -.46), (80., -.46)])
+    lane = RoutePath([(0., 0.), (80., 0.)])
+    release = Data(path=route, _downstream=Data(path=lane))
+    junction = L5JunctionRelease()
+    junction.receiving_geometry = PathTools(route, 5)
+    junction.receiving_pursuit = AdaptivePurePursuit()
+    junction.receiving_pursuit.prev_steer = .0596
+    junction.receiving_yaw_sample, junction.receiving_yaw_rate = None, 0.
+    junction.slope_successor = True
+    state = VehicleState(27.096, -.089, math.radians(3.14), 356.86,
+                         3.184, 0., 27.096, .371, 20.9, 482.566)
+
+    assert .0596 < junction._receiving_steering(release, state, .033) <= .0596 + .42 * .033

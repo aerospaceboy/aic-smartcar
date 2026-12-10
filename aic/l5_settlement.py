@@ -428,6 +428,10 @@ class L5JunctionRelease(L4JunctionRelease):
         error = local.e + bias_scale * max(-.22, min(.22, route_offset))
         preview = max(10., 2.6 * abs(local.v))
         heading_error = _angle_difference(local.yaw, tangent)
+        lateral_speed = local.v * math.sin(heading_error)
+        if self.slope_successor and error * lateral_speed > 0.:
+            # Lead the steering correction while the chassis is still drifting out.
+            error += max(-.30, min(.30, 1.2 * lateral_speed))
         demand = .62 * (heading_error + .65 * self.receiving_yaw_rate + math.atan2(error, preview))
         previous = self.receiving_pursuit.prev_steer
         delta = max(-.42 * dt, min(.42 * dt, demand - previous))
