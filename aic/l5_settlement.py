@@ -137,6 +137,55 @@ class _L5SlopeStopDrive(_L4EmergencyStopDrive):
         return out
 
 
+class _RampDriveEngagement(_L5TimedDrive):
+    """Check measured rest through the first Drive feedback on the ramp."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.parked_frame = None
+        self.engagement = None
+        self.stationary = ParkedWindow()
+
+    def step(self, msg, st, now):
+        car = msg.main_vehicle
+        raw = float(msg.scene_status.used_time)
+        if self.engagement is None:
+            action, refusal = super().step(msg, st, now)
+            if action.note == "Await Drive feedback" and RouteEpochRecovery._park_feedback(msg, st):
+                self.parked_frame = st, raw, now
+            if action.failure != "Initial Drive feedback is not stationary" or self.parked_frame is None:
+                return action, refusal
+            origin, prior_raw, prior_wall = self.parked_frame
+            if (not 0. < st.sim_t - origin.sim_t <= .205 or not 0. < raw - prior_raw <= .205
+                    or not 0. < now - prior_wall <= .25):
+                return action, refusal
+            self.engagement = origin, now
+        else:
+            origin, entered = self.engagement
+            if (not 0. < st.sim_t - self.last_sim <= .20 or not 0. < raw - self.last_clock <= .20
+                    or not 0. < now - self.last_frame_wall <= .25 or now - entered > 1.2):
+                return TaskOutput(VehicleControl(gear=car.gear, brake=.13),
+                                  failure="Ramp Drive engagement lost fresh stationary feedback"), None
+
+        path = self.controller.path
+        local = replace(st, s=path.project(st.x, st.y)[0])
+        if (not all(map(math.isfinite, (st.x, st.y, st.yaw, st.v, st.a, car.brake, car.throttle)))
+                or car.gear != GearMode.DRIVE or not 0. <= car.throttle <= .002 or not .02 <= car.brake <= 1.
+                or abs(st.v) > .20 or math.dist((origin.x, origin.y), (st.x, st.y)) > .025
+                or abs(_angle_difference(st.yaw, origin.yaw)) > math.radians(1.)
+                or not self.guard.legal_footprint(local) or not self.guard.can_stop(msg, local, path, abs(st.v))):
+            return TaskOutput(VehicleControl(gear=car.gear, brake=.13),
+                              failure="Ramp moved or lost its stopping clearance while engaging Drive"), None
+        stationary = abs(st.v) < .06 and abs(st.a) <= .35
+        self.stationary.add(now, st, stationary, raw)
+        if self.stationary.ready(.18, 6):
+            self.engagement = self.parked_frame = None
+            return super().step(msg, st, now)
+        self._remember_motion(st, raw, now)
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.09),
+                          note="Verify stationary ramp Drive feedback under service brake"), None
+
+
 class _SlopeReceiveDrive(_ElementDrive):
     """Check delayed slope poses and keep the endpoint brake applied through the zero crossing."""
 
@@ -845,7 +894,8 @@ class L5Settlement(L4Settlement):
     junction_names = {"绿灯禁行", "丁字路口通行", "十字路口通行"}
     element_drivers = dict.fromkeys(profiled_roads | {"环岛驶入、驶出", "复杂路况超车", "车辆切出"}
                                     | junction_names, _L5TimedDrive)
-    element_drivers.update({"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive})
+    element_drivers.update({"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive,
+                            "匝道行驶": _RampDriveEngagement})
 
     def __init__(self):
         super().__init__(0)

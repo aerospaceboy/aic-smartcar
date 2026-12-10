@@ -79,6 +79,56 @@ def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatc
     assert profile.path.project(*points[3])[0] < entry["steering_end_m"] < route.length
 
 
+def test_ramp_requires_fresh_rest_feedback_after_a_single_gear_engagement_spike(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _L5TimedDrive
+
+    def base_step(self, msg, state, now):
+        car = msg.main_vehicle
+        self._remember_motion(state, msg.scene_status.used_time, now)
+        brake = VehicleControl(gear=GearMode.DRIVE, brake=.06)
+        if car.gear == GearMode.PARKING:
+            return TaskOutput(brake, note="Await Drive feedback"), None
+        if abs(state.v) >= .06:
+            return TaskOutput(brake, failure="Initial Drive feedback is not stationary"), None
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.007), note="Normal launch"), None
+
+    monkeypatch.setattr(_L5TimedDrive, "step", base_step)
+    path = RoutePath([(0., 0.), (40., 0.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *_: True)
+    driver = L5Settlement.element_drivers["匝道行驶"]
+
+    def verified_hold():
+        drive = driver(Data(path=path), guard, 9.95, 9.95, 1.25)
+        car = Data(gear=GearMode.PARKING, throttle=0., brake=1.)
+        msg = Data(main_vehicle=car, scene_status=Data(used_time=1.30))
+        stop = VehicleState(1., 0., 0., 0., -.003, 0., 1., 0., 39., 10.)
+        drive.step(msg, stop, 10.)
+        car.gear, car.brake = GearMode.DRIVE, .06
+        msg.scene_status.used_time = 1.499
+        spike = replace(stop, x=1.001, v=-.071, sim_t=10.199)
+        out, refusal = drive.step(msg, spike, 10.21)
+        assert refusal is None and not out.failure and out.vc.brake >= .06 and out.vc.throttle == 0.
+        return drive, msg, stop
+
+    drive, msg, stop = verified_hold()
+    for sample in range(1, 8):
+        raw = 1.499 + .033 * sample
+        msg.scene_status.used_time = raw
+        out, refusal = drive.step(msg, replace(stop, sim_t=raw + 8.7), raw + 8.711)
+        assert refusal is None and not out.failure
+        if sample < 7:
+            assert out.vc.throttle == 0.
+    assert out.note == "Normal launch"
+
+    drive, msg, stop = verified_hold()
+    msg.scene_status.used_time = 1.532
+    out, _ = drive.step(msg, replace(stop, x=1.04, sim_t=10.232), 10.243)
+    assert out.failure and out.vc.throttle == 0.
+
+
 def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     from aic.geometry import RoutePath
     from aic.l5_settlement import _UnsignedApproachDrive
