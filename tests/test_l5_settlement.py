@@ -109,6 +109,23 @@ def test_l5_pose_clock_pairs_bounded_forward_motion_and_preserves_the_braking_ve
             assert driver.position_timing is None
 
 
+def test_l5_clock_pair_waits_for_a_second_correction_inside_a_bounded_window():
+    from dataclasses import replace
+    from aic.l4_handoff_speed import MotionClockPair
+    from aic.l5_settlement import _L5ClockPair
+
+    first = VehicleState(.578, 0., 0., 0., 7.331, 0., 0., 0., 40., 1.)
+    pair = _L5ClockPair(MotionClockPair(first, .578, .034, 7.415, .062), 1.)
+    second = replace(first, v=7.211, sim_t=1.078)
+    third = replace(second, v=7.119, sim_t=1.178)
+    fourth = replace(third, v=7.05, sim_t=1.249)
+    assert not pair.add(second, .725, .078, first.v)
+    assert not pair.add(third, .505, .10, second.v)
+    assert not pair.expired(third)
+    assert pair.add(fourth, .235, .071, third.v)
+    assert pair.expired(replace(fourth, sim_t=1.261))
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

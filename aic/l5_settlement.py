@@ -11,6 +11,7 @@ from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_handoff_speed import MotionClockPair
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
@@ -28,6 +29,19 @@ from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
 from .tasks import TaskOutput
 
 
+class _L5ClockPair(MotionClockPair):
+    def __init__(self, pair, received_at):
+        self.prior = pair.prior
+        self.error = pair.error
+        self.received_at = received_at
+
+    def expired(self, st):
+        # A second timestamp can account for the remaining motion after the
+        # first correction. Bound both elapsed time and outstanding travel.
+        budget = .05 + .10 * max(abs(st.v), self.prior["speed_mps"])
+        return st.sim_t - self.prior["detected_t"] >= .26 or abs(self.error) > budget
+
+
 class _L5TimedDrive(_ElementDrive):
     """Pair a delayed public position with the next SDK timestamp."""
 
@@ -43,6 +57,13 @@ class _L5TimedDrive(_ElementDrive):
         super()._remember_motion(st, raw, now)
 
     def _check_position_timing(self, msg, st, dt, wall_gap=0.):
+        pending = self.position_timing
+        received_at = self.last_frame_wall + wall_gap
+        if pending is not None and (not 0. < wall_gap <= .16
+                                    or received_at - pending.received_at > .32
+                                    or st.sim_t - pending.prior["detected_t"] > .26):
+            return TaskOutput(VehicleControl(gear=msg.main_vehicle.gear, brake=.13),
+                              failure="SDK position timing did not recover")
         allowance = None
         prior = self.last_motion
         if (self.position_timing is None and .075 <= self.preceding_receive_gap <= .16
@@ -51,7 +72,10 @@ class _L5TimedDrive(_ElementDrive):
             # The parent still checks direction, the full swept body and the
             # braking forecast before it creates a timestamp pair.
             allowance = min(self.preceding_receive_gap, dt + .075)
-        return super()._check_position_timing(msg, st, dt, wall_gap, timing_allowance=allowance)
+        hold = super()._check_position_timing(msg, st, dt, wall_gap, timing_allowance=allowance)
+        if pending is None and self.position_timing is not None:
+            self.position_timing = _L5ClockPair(self.position_timing, received_at)
+        return hold
 
     def step(self, msg, st, now):
         car = msg.main_vehicle
