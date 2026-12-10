@@ -376,6 +376,18 @@ class LowerLevelSettlement(L5Settlement):
             self.active = _L3ReceivingLaneStop(self.active)
         return out
 
+    def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        out = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
+        current = self.index
+        if (self.scene_key == "lianxu3" and out.note == "L4 路口后接收车道" and not out.failure
+                and current + 1 < len(task.elements) and task.elements[current + 1].name == "匝道行驶"
+                and out.vc.gear == msg.main_vehicle.gear == GearMode.DRIVE
+                and out.vc.throttle == 0. and 0. < out.vc.brake < .018
+                and msg.main_vehicle.brake <= .002 and st.v > out.v_target + .15 and st.a > .15):
+            # The requested service brake is still below the actuator deadband.
+            out.vc.brake = .018
+        return out
+
     def prepare(self, task):
         self.entry.bind(task, following_approach=self.scene_key == "lianxu3")
         super().prepare(task)

@@ -194,6 +194,26 @@ def test_l3_turn_uses_the_unsigned_crossing_audit_after_the_normal_profile_refus
     assert task.later_road_profiles[0] == "No mapped lane through the intersection"
 
 
+def test_l3_ramp_handoff_can_apply_the_requested_brake_above_the_deadband(monkeypatch):
+    from metacar import VehicleControl
+    from aic.l5_settlement import LowerLevelSettlement
+
+    def receive(*args, **kwargs):
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.0067), v_target=5.3,
+                          note="L4 路口后接收车道")
+
+    monkeypatch.setattr(L5Settlement, "step", receive)
+    settlement = LowerLevelSettlement("lianxu3")
+    settlement.index = 0
+    task = Data(elements=[Data(name="十字路口通行"), Data(name="匝道行驶")])
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE, brake=0.))
+    st = VehicleState(1780.4, 3.888, 0., 0., 5.533, .657, 0., 0., 18.6, 445.558)
+    out = settlement.step(None, task, msg, st, None, now=st.sim_t, sdk_running=True)
+    assert out.vc.throttle == 0. and out.vc.brake == .018
+    task.elements[1].name = "车辆直行"
+    assert settlement.step(None, task, msg, st, None, now=st.sim_t, sdk_running=True).vc.brake == .0067
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
