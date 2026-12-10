@@ -275,14 +275,8 @@ def _approach_before_signal(task, element, route):
     end = site[0] - 70.
     if end <= 8. * body.length:
         return None
-    prefix = RoutePath(_slice(route, 0., end))
-    try:
-        # The previous element hands off on the public reference. Preserve
-        # that entry pose when its complete approach passes the body audit.
-        profile = _unsigned_approach_profile(task, prefix)
-    except ValueError:
-        centered = centered_receiving_lane(task.static, body, prefix, state)
-        profile = _unsigned_approach_profile(task, centered)
+    path = centered_receiving_lane(task.static, body, RoutePath(_slice(route, 0., end)), state)
+    profile = _unsigned_approach_profile(task, path)
     station = profile.path.length - 4. * body.length
     pose = profile.guard.route_pose(profile.path, state, station)
     lane = profile.guard.lane_at(pose)
