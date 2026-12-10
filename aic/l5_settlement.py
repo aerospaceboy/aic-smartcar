@@ -159,11 +159,13 @@ class _L5SlopeStopDrive(_L4EmergencyStopDrive):
             self.grade = (height - old_height) / travel
             self.grade_origin = sample
         car = msg.main_vehicle
-        if (self.fallback is not None and self.fallback.hold is None and self.tracker._last is None
-                and isinstance(self.fallback.ctrl.lon, RegimeAdaptiveLongitudinal)
-                and self.fallback.ctrl.lon.mode == "gear2"
-                and .10 <= self.grade <= .27 and .12 < st.v < 3.2 and st.a < .25
-                and out.v_target - st.v > .65 and 0. < out.vc.throttle < .145 and not out.failure
+        fallback = self.fallback
+        lon = self.ctrl.lon if fallback is None else fallback.ctrl.lon
+        if (self.stopper is None and (fallback is None or fallback.hold is None)
+                and self.tracker._last is None and out.gap is None
+                and isinstance(lon, RegimeAdaptiveLongitudinal) and lon.mode == "gear2"
+                and .10 <= self.grade <= .27 and .12 < st.v < 4.60 and st.a < .25
+                and out.v_target - st.v > .45 and 0. < out.vc.throttle < .145 and not out.failure
                 and car.gear == out.vc.gear == GearMode.DRIVE and car.brake <= .002 and out.vc.brake == 0.
                 and 0. <= car.throttle < .145 and 0. < dt <= .20):
             # Increase only while the measured slope and drivetrain still need torque.

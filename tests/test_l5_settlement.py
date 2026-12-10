@@ -223,6 +223,35 @@ def test_l5_slope_adds_bounded_torque_only_while_the_measured_grade_needs_it():
     assert resumed.vc.throttle == .107
 
 
+def test_l5_slope_torque_compensation_can_start_before_terminal_stop_control():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _L5SlopeStopDrive
+    from aic.params import SceneParams
+
+    path = RoutePath([(2112., -5.962), (2387.22, -5.962)])
+    drive = _L5SlopeStopDrive(path, Data(x=2387.22, y=-5.962), SceneParams())
+    drive.ctrl.lon.mode = "gear2"
+    car = Data(gear=GearMode.DRIVE, throttle=.103, brake=0.)
+    msg = Data(main_vehicle=car, pose_gnss=Data(pos_z=.77))
+    origin = VehicleState(2361.82, -5.962, 0., 0., 4.32, -.45, 249.82, .148, 25.4, 65.274)
+    base = VehicleControl(gear=GearMode.DRIVE, throttle=.103)
+    out = TaskOutput(base, v_target=4.8)
+    drive._maintain_uphill_drive(msg, origin, .033, out)
+    assert out.vc.throttle == .103
+
+    msg.pose_gnss.pos_z = .829
+    climbing = replace(origin, x=2362.20, s=250.20, v=4.275, d_goal=25.02, sim_t=65.364)
+    drive._maintain_uphill_drive(msg, climbing, .033, out)
+    assert drive.fallback is None and .103 < out.vc.throttle < .115
+
+    out.gap = 20.
+    out.vc.throttle = .103
+    drive._maintain_uphill_drive(msg, replace(climbing, sim_t=65.397), .033, out)
+    assert out.vc.throttle == .103
+
+
 def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_capture(monkeypatch):
     import math
     from dataclasses import replace
