@@ -248,8 +248,24 @@ class _OpeningEntry(ConnectedRouteEntry):
 
     opening = None
     section = None
+    following_prefix = None
 
-    def bind(self, task):
+    def bind(self, task, *, following_approach=False):
+        self.following_prefix = None
+        if following_approach:
+            self.task = task
+            for index, current in enumerate(task.elements[1:], 1):
+                previous = task.elements[index - 1]
+                if current.name != "车辆跟随" or previous.name != "匝道行驶":
+                    continue
+                source = super()._locate_route(task.sections, previous)
+                receiving = super()._locate_route(task.sections, current)
+                if source is None or receiving is None or source[1] is not receiving[1]:
+                    continue
+                number, path, lo, hi = receiving
+                if 0. <= lo - source[3] <= 3.:
+                    begin = max(source[2], source[3] - VEH_LEN / 2.)
+                    self.following_prefix = current, index - 1, (number, path, begin, hi)
         self.opening = task.elements[0]
         if super()._locate_route(task.sections, self.opening) is not None or not task.sections:
             return
@@ -267,6 +283,10 @@ class _OpeningEntry(ConnectedRouteEntry):
     def _locate_route(self, sections, element):
         if self.section is not None and element is self.opening:
             return self.section
+        if self.following_prefix is not None:
+            target, previous, approach = self.following_prefix
+            if element is target and previous in self.task.elements_completed:
+                return approach
         return super()._locate_route(sections, element)
 
     def _distance_to_start(self, task, st, element):
@@ -356,7 +376,7 @@ class LowerLevelSettlement(L5Settlement):
         return out
 
     def prepare(self, task):
-        self.entry.bind(task)
+        self.entry.bind(task, following_approach=self.scene_key == "lianxu3")
         super().prepare(task)
         state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
         for index, element in enumerate(task.elements):

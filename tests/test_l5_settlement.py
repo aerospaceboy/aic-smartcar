@@ -23,7 +23,7 @@ def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
     task = SimpleNamespace(elements=[SimpleNamespace(name="环岛驶入、驶出")])
     for scene in ("lianxu", "lianxu2", "lianxu3"):
         candidate = l5_settlement.LowerLevelSettlement(scene)
-        monkeypatch.setattr(candidate.entry, "bind", lambda task: None)
+        monkeypatch.setattr(candidate.entry, "bind", lambda task, **kwargs: None)
         candidate.prepare(task)
         assert task.later_road_profiles[0].evidence["planned_time_s"] == 106.
     assert calls == [False, False, True]
@@ -142,6 +142,27 @@ def test_l3_keeps_the_park_request_pending_across_the_drive_echo(monkeypatch):
     msg.scene_status.used_time = 2.167
     out, _ = drive.step(msg, replace(state, x=14.986, v=-.07, sim_t=10.167), 10.167)
     assert out.failure and out.vc.throttle == 0.
+
+
+def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section():
+    import math
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _OpeningEntry
+    from aic.params import VEH_LEN
+
+    path = RoutePath([(0., 0.), (30., 0.), (90., 0.)])
+    ramp = Data(name="匝道行驶", start_point=Data(x=0., y=0.), end_point=Data(x=30., y=0.))
+    follow = Data(name="车辆跟随", start_point=Data(x=31., y=0.), end_point=Data(x=90., y=0.))
+    task = Data(elements=[ramp, follow], sections=[Data(path=path)], elements_completed=set())
+    entry = _OpeningEntry()
+    entry.bind(task, following_approach=True)
+    assert entry._locate_route(task.sections, follow)[2] == 31.
+    task.elements_completed.add(0)
+    _, reference, lo, hi = entry._locate_route(task.sections, follow)
+    assert reference is path and math.isclose(lo, 30. - VEH_LEN / 2.) and hi == 90.
+    assert lo < 29.5 < 31.
+    entry.bind(task)
+    assert entry._locate_route(task.sections, follow)[2] == 31.
 
 
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
