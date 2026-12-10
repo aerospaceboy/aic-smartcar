@@ -66,6 +66,7 @@ def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatc
         return profile
 
     monkeypatch.setattr(l5_settlement, "build_road_profile", build)
+    monkeypatch.setattr(l5_settlement, "centered_receiving_lane", lambda static, body, route, state: route)
     task = Data(static=object(), sp=object(), sections=(), elements=[Data(name="匝道行驶")])
     settlement = L5Settlement()
     monkeypatch.setattr(settlement.entry, "bind", lambda _: None)
@@ -77,6 +78,33 @@ def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatc
     assert (entry["source"], entry["target"]) == (source, target)
     assert entry["steering_start_m"] == 6.
     assert profile.path.project(*points[3])[0] < entry["steering_end_m"] < route.length
+
+
+def test_l5_ramp_centering_preserves_the_stopped_approach_clearance():
+    from dataclasses import replace
+    from metacar import DrivingType, LineType
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _l5_ramp_profile
+    from aic.overtake_task import _project
+    from aic.params import SceneParams
+
+    def points(y):
+        return [Data(x=x, y=y) for x in (0., 30., 60.)]
+
+    lane = Data(id="receiving", width=3.5, path_points=points(0.), left_lane_id=None, right_lane_id=None,
+                left_border=Data(type=LineType.SIDE_LINE, path_points=points(1.75)),
+                right_border=Data(type=LineType.SIDE_LINE, path_points=points(-1.75)))
+    road = Data(id="ramp", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED, lanes=[lane],
+                predecessor_ids=[], successor_ids=[])
+    task = Data(static=Data(roads=[road]), sp=SceneParams())
+    route = RoutePath([(float(x), .25) for x in range(50)])
+    profile = _l5_ramp_profile(task, route)
+    assert profile.evidence["ramp_entry_center_shift_m"] == .25
+    parked = VehicleState(2.142, -.25, 0., 0., 0., 0., 0., 0., 46.858, 1.45)
+    s, e, _ = _project(profile.path, parked.x, parked.y)
+    parked = replace(parked, s=s, e=e)
+    assert abs(parked.e) < .3
+    assert profile.guard.can_stop(Data(obstacles=()), parked, profile.path, .35, steering=0.)
 
 
 def test_ramp_requires_fresh_rest_feedback_after_a_single_gear_engagement_spike(monkeypatch):

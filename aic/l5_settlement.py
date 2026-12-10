@@ -903,7 +903,8 @@ class ParkedLaneEntry(ConnectedRouteEntry):
 def _l5_ramp_profile(task, route):
     body = VehicleFootprint(VEH_LEN, VEH_W)
     initial = VehicleState(*([0.] * 10))
-    profile = build_road_profile(task.static, body, route, initial, task.sp,
+    centered = centered_receiving_lane(task.static, body, route, initial)
+    profile = build_road_profile(task.static, body, centered, initial, task.sp,
                                  body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=True)
     links = []
     for connection, _, _, source, target in profile.guard.connections:
@@ -913,6 +914,7 @@ def _l5_ramp_profile(task, route):
                           "steering_start_m": max(0., start - 4.),
                           "steering_end_m": min(profile.path.length, finish + 4.)})
     profile.evidence["rear_axle_links"] = links
+    profile.evidence["ramp_entry_center_shift_m"] = round(math.dist(route.pts[0], centered.pts[0]), 3)
     return profile
 
 
