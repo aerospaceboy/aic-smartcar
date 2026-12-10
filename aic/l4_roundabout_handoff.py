@@ -13,7 +13,7 @@ from .controller import VehicleState
 from .geometry import RoutePath
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_forward_envelope import ForwardEnvelope
-from .l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope, build_road_profile
+from .l4_road_profile import L4RoadProfileDrive, LinkedRoadEnvelope, _repair_references, build_road_profile
 from .park21_service import ContinuousForwardDrive
 from .parking_maneuver import NON_SOLID
 from .params import VEH_LEN, VEH_W
@@ -54,7 +54,37 @@ def _ring_route(static, body, path, state):
     return checked, changes
 
 
-def prepare_roundabout_profile(task):
+def _mapped_roundabout_route(static, body, route, state):
+    """Fit the axle across the mapped joins and keep the published hard boundaries."""
+    guard = LinkedRoadEnvelope(static, body, route, state, alignment_overlap=True)
+    route = _repair_references(route, state, guard)
+    guard = LinkedRoadEnvelope(static, body, route, state, alignment_overlap=True)
+    points, changes = [], []
+    cursor = 0.
+    for link, _, _, source, receiver in guard.connections:
+        begin, end = (route.project(*xy)[0] for xy in (link.pts[0], link.pts[-1]))
+        entry, exit_pose = (guard.route_pose(route, state, s) for s in (begin, end))
+        start, finish = max(0., begin - 13.), min(route.length, end + 15.)
+        local = RoutePath(_slice(route, start, finish))
+        angle = abs(math.remainder(exit_pose.yaw - entry.yaw, 2. * math.pi))
+        if angle < math.radians(16.) and guard.audit_route(local, state) is None:
+            continue
+        fit = smooth_axle_link(static, local, guard, state, begin - start, end - start,
+                               alignment_overlap=True)
+        if fit is None:
+            continue
+        shift, lo, hi, curve = fit
+        if start + lo < cursor:
+            raise ValueError("Overlapping axle fits at successive roundabout joins")
+        points.extend([*_slice(route, cursor, start + lo), *curve.pts[1:-1]])
+        cursor = start + hi
+        changes.append({"source": source, "receiver": receiver, "route_deviation_m": round(shift, 3),
+                        "entry_xy": curve.pts[0], "exit_xy": curve.pts[-1]})
+    points.extend(_slice(route, cursor, route.length))
+    return RoutePath(points), changes
+
+
+def prepare_roundabout_profile(task, *, fit_mapped_turns=False):
     ring = next((element for element in task.elements if element.name == "环岛驶入、驶出"), None)
     section = ContinuousSkipRetryProbe._locate_route(task.sections, ring) if ring is not None else None
     if section is None:
@@ -66,12 +96,19 @@ def prepare_roundabout_profile(task):
     # before the SDK spawn point and the vehicle brakes in the new element.
     route = RoutePath(_slice(path, max(0., lo - 3.0), hi))
     try:
-        route, connectors = _ring_route(task.static, body, route, state)
+        fit = _mapped_roundabout_route if fit_mapped_turns else _ring_route
+        route, connectors = fit(task.static, body, route, state)
         profile = build_road_profile(task.static, body, route, state, task.sp, straight_ceiling=7.2,
                                      body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=False)
     except ValueError as error:
         return str(error)
     profile.evidence["roundabout_connectors"] = connectors
+    if fit_mapped_turns:
+        profile.evidence["rear_axle_links"] = [
+            {"source": link["source"], "target": link["receiver"],
+             "steering_start_m": round(max(0., profile.path.project(*link["entry_xy"])[0] - 3.5), 3),
+             "steering_end_m": round(min(profile.path.length, profile.path.project(*link["exit_xy"])[0] + 2.), 3)}
+            for link in connectors]
     return profile
 
 

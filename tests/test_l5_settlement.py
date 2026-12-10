@@ -251,9 +251,41 @@ def test_parked_lane_change_arrival_separates_lateral_offset_from_distance_befor
     assert candidate._parked_lane_change_arrival(Data(static=static), msg, origin) is None
 
 
+def test_l5_roundabout_selects_the_mapped_axle_fit_before_the_whole_body_audit(monkeypatch):
+    from aic.geometry import RoutePath
+    from aic import l4_roundabout_handoff, l5_settlement
+
+    route = RoutePath([(0., 0.), (30., 0.), (60., 10.)])
+    element = Data(name="环岛驶入、驶出")
+    task = Data(elements=[element], sections=[], static=object(), sp=object())
+    mapped_connector = {"source": ("entry", "lane"), "receiver": ("circle", "lane"),
+                        "entry_xy": (6., 0.), "exit_xy": (30., 0.)}
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", lambda *args, **kwargs: {})
+    monkeypatch.setattr(l4_roundabout_handoff.ContinuousSkipRetryProbe, "_locate_route",
+                        lambda *args: (0, route, 3., route.length))
+    def refused(*args):
+        raise ValueError("side line clearance")
+
+    monkeypatch.setattr(l4_roundabout_handoff, "_ring_route", refused)
+    monkeypatch.setattr(l4_roundabout_handoff, "_mapped_roundabout_route",
+                        lambda *args: (route, [mapped_connector]), raising=False)
+
+    def check(static, body, checked, state, params, *, body_reference, alignment_overlap, **kwargs):
+        assert checked is route and alignment_overlap
+        assert body_reference is l4_roundabout_handoff.AxleCenterPath
+        return Data(path=checked, evidence={"planned_time_s": 20.})
+
+    monkeypatch.setattr(l4_roundabout_handoff, "build_road_profile", check)
+    assert l4_roundabout_handoff.prepare_roundabout_profile(task) == "side line clearance"
+    l5_settlement.L5Settlement().prepare(task)
+    evidence = task.later_road_profiles[0].evidence
+    assert evidence["roundabout_connectors"] == [mapped_connector]
+    assert evidence["rear_axle_links"][0]["target"] == ("circle", "lane")
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
-    assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
+    assert issubclass(candidate.profile_drivers["环岛驶入、驶出"], L4RoundaboutDrive)
     assert "环形转弯" in candidate.profiled_roads
     assert "绿灯禁行" in candidate.junction_names
     assert candidate.road_tasks["上下坡驻车"] is L4Settlement.road_tasks["车辆紧急停止"]
