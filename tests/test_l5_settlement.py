@@ -8,6 +8,45 @@ from aic.l5_settlement import L5Settlement
 from aic.tasks import TaskOutput
 
 
+def test_crossroad_exit_uses_a_visibly_clear_road_strip_when_the_only_car_is_in_the_near_adjacent_lane():
+    import math
+    import numpy as np
+    from aic.l4_junction_release import _ContinuousExitTraffic, _L4StoppedCameraWitness
+    from aic.l5_settlement import _L5CrossroadExitTraffic
+    from aic.signal25_exit import Track
+
+    camera = Data(id="front", fov=66.009, image_width=640, image_height=480,
+                  orientation=Data(ori_x=0., ori_y=0., ori_z=0.),
+                  position=Data(x=1.67, y=0., z=1.91),
+                  intrinsic_matrix=[369.5041, 0., 320., 0., 369.5041, 240., 0., 0., 1.])
+    ego = Data(width=2.18, length=4.814)
+    fixture = Data(type=Data(name="STATIC"), pos_x=2990.33, pos_y=-520.22, ori_z=0., length=10.62, width=.42)
+    car = Data(id=7, type=Data(name="CAR"), pos_x=2997.86, pos_y=-526.42, ori_z=89.22,
+               length=4., width=1.81, height=1.53)
+    msg = Data(sensor=Data(ego_rgb_cams=[camera]), main_vehicle=ego, obstacles=[fixture, car])
+    state = VehicleState(2994.399, -475.986, -math.pi / 2, 90., .01, 0., 94.727, .019, 74.013, 691.455)
+    optics = _L4StoppedCameraWitness()
+    optics.established = optics.arm_clear = True
+    optics.road_view = state.sim_t
+    im = np.full((480, 640, 3), 176, dtype=np.uint8)
+    im[330:352, 308:332] = 138
+    im[246:254, 287:298] = 45
+    args = msg, state, (2994.38, -520.), -math.pi / 2, -40., 3.75, 3.6, fixture, optics
+    anchor = Track(car, car.pos_x, car.pos_y, state.sim_t, 0., 0., 1.)
+    for probe, expected in ((_ContinuousExitTraffic(), "coverage_unverified"), (_L5CrossroadExitTraffic(), "clear")):
+        probe.frames = [Data(id="front", frame=im)]
+        probe.tracks = [anchor]
+        result = probe.evaluate(*args)
+        assert result["status"] == expected
+    assert result["optical_depth_witness"]["road_strip_depth_m"] > result["storage"]
+    im[251:256, 316:326] = 35
+    assert probe.evaluate(*args)["status"] == "coverage_unverified"
+    im[251:256, 316:326] = 176
+    car.pos_x = 2994.4
+    probe.tracks = [Track(car, car.pos_x, car.pos_y, state.sim_t, 0., 0., 1.)]
+    assert probe.evaluate(*args)["status"] == "occupied"
+
+
 def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     from aic.geometry import RoutePath
     from aic.l5_settlement import _UnsignedApproachDrive

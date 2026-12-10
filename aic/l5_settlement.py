@@ -5,6 +5,7 @@ import math
 from dataclasses import replace
 from types import SimpleNamespace
 
+import cv2
 import numpy as np
 from metacar import GearMode, ObstacleType, VehicleControl
 
@@ -15,7 +16,7 @@ from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_forward_envelope import OBSTACLE_MARGIN_M, ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_handoff_speed import MotionClockPair, ROLLING_WINDOW_S
-from .l4_junction_release import L4JunctionRelease
+from .l4_junction_release import L4JunctionRelease, _ContinuousExitTraffic
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
@@ -308,12 +309,87 @@ class _ParkedLaneChangeDrive(_L5TimedDrive):
         return held, Refusal.ROUTE_UNVERIFIED if st.sim_t-self.survey_start >= 8. else None
 
 
+class _L5CrossroadExitTraffic(_ContinuousExitTraffic):
+    """Read an unoccluded receiving strip in the same view as a registered adjacent vehicle."""
+
+    def evaluate(self, msg, st, origin, yaw, line, lane_width, speed, mast, optics):
+        result = super().evaluate(msg, st, origin, yaw, line, lane_width, speed, mast, optics)
+        if (result["status"] != "coverage_unverified" or mast is None or not optics.established
+                or st.sim_t - optics.road_view > .55 or abs(st.e) > .45):
+            return result
+        along = math.cos(yaw), math.sin(yaw)
+        left = -along[1], along[0]
+        reach = result["storage"] + 5.
+        for track in self.tracks:
+            car = track.obj
+            if (track.t != st.sim_t or track.age < .40 or car.type.name not in {"CAR", "BUS", "TRUCK"}
+                    or math.hypot(track.vx, track.vy) > .30
+                    or not all(math.isfinite(v) and v > 0. for v in (car.width, car.height, car.length))):
+                continue
+            dx, dy = track.x - origin[0], track.y - origin[1]
+            depth, offset = dx * along[0] + dy * along[1], dx * left[0] + dy * left[1]
+            angle = -math.radians(car.ori_z) - yaw
+            across = (abs(math.sin(angle)) * car.length + abs(math.cos(angle)) * car.width) / 2.
+            if (not 0. < depth < result["storage"] or abs(offset) > 1.2 * lane_width
+                    or abs(offset) - across <= lane_width / 2. + .30):
+                continue
+            witness = self._visible_vehicle(msg, st, optics, track)
+            if witness is None:
+                continue
+            proof = self._visible_road_strip(msg, st, optics, origin, along, left, reach, witness)
+            if proof is not None:
+                result.update(status="clear", observed_beyond=[round(reach, 2)], optical_depth_witness=proof)
+                return result
+        return result
+
+    def _visible_road_strip(self, msg, st, optics, origin, along, left, reach, witness):
+        cam = next((c for c in msg.sensor.ego_rgb_cams if c.id == witness["camera_id"]), None)
+        sample = next((f for f in self.frames if f.id == witness["camera_id"]), None)
+        if cam is None or sample is None:
+            return None
+        half = msg.main_vehicle.width / 2. + .20
+        points = [optics._project(cam, st, (origin[0] + d * along[0] + e * left[0],
+                                           origin[1] + d * along[1] + e * left[1]))
+                  for d, e in ((0., -half), (0., half), (reach, half), (reach, -half))]
+        if any(p is None or not (3 <= p[0] < cam.image_width - 3 and 3 <= p[1] < cam.image_height - 3)
+               for p in points):
+            return None
+        if min(p[1] for p in points[:2]) - max(p[1] for p in points[2:]) < 4.:
+            return None
+        polygon = np.rint(np.asarray(points)[:, :2]).astype(np.int32)
+        frame = sample.frame
+        mask = np.zeros(frame.shape[:2], np.uint8)
+        cv2.fillConvexPoly(mask, polygon, 1)
+        x0, y0, x1, y1 = witness["pixel_box"]
+        if np.any(mask[y0:y1, x0:x1]):
+            return None
+        pixels = frame[mask.astype(bool)].astype(float)
+        if len(pixels) < 70:
+            return None
+        # Compare the whole projected polygon with decoded foreground asphalt.
+        # A connected bright/dark or strongly colored region cannot certify
+        # visible pavement, even when the public occupancy report is empty.
+        road_luma = float(np.median(frame[330:352, 308:332]))
+        luma = pixels.mean(axis=1)
+        paved = ((max(105., road_luma - 26.) <= luma) & (luma <= min(224., road_luma + 73.))
+                 & (np.ptp(pixels, axis=1) <= 48.))
+        anomalies = mask.copy()
+        anomalies[mask.astype(bool)] = ~paved
+        _, _, regions, _ = cv2.connectedComponentsWithStats(anomalies)
+        if paved.mean() < .90 or any(regions[1:, cv2.CC_STAT_AREA] >= 6):
+            return None
+        return {**witness, "road_strip_polygon_px": polygon.tolist(), "road_strip_depth_m": round(reach, 2)}
+
+
 class L5JunctionRelease(L4JunctionRelease):
     slope_successor = False
+    verify_crossroad_strip = False
 
     def _bind(self, task, msg, st):
         reason = super()._bind(task, msg, st)
         if not reason and self.release_task is not None:
+            if self.verify_crossroad_strip:
+                self.release_task.traffic = _L5CrossroadExitTraffic()
             self.receiving_geometry = PathTools(self.release_task.path, task.sp.smooth_window)
             self.receiving_pursuit = AdaptivePurePursuit(k_v=.8, ld_min=7., ld_max=15., k_steer=6., max_steer_rate=.65)
             self.receiving_yaw_sample = None
@@ -1200,6 +1276,7 @@ class L5Settlement(L4Settlement):
         if element.name not in self.junction_names or self.index in self.unsigned_junctions:
             return super()._activate(task, msg, st, now, readiness, rolling=rolling)
         controller = L5JunctionRelease()
+        controller.verify_crossroad_strip = element.name == "十字路口通行"
         controller.slope_successor = (element.name == "绿灯禁行" and self.index + 1 < len(task.elements)
                                       and task.elements[self.index + 1].name == "上下坡驻车")
         controller.target_index = controller.entry.target_index = self.index
