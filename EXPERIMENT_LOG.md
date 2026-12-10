@@ -260,3 +260,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[093008_lianxu2_r1](logs/l2-settlement-research/20261210-093006-285992/runs/093008_lianxu2_r1/auto_score.json)　5c6efc7，430.00 分。实测自然到点记录 4/7，整车硬线重叠 0 帧，安全跳关 3, 5, 7，末状态 terminal_platform_end_observed。
 
 2026-12-10　[093549_lianxu5_r1](logs/l5-settlement-research/20261210-093547-527759/runs/093549_lianxu5_r1/auto_score.json)　30c22a4，本轮无可核分回执。实测自然到点记录 3/14，整车硬线重叠 0 帧，安全跳关 3, 4, 5，末状态 natural_entry_unverified。
+
+2026-12-10　[20261210_094425_512233_vla_ZoneComplianceCheck_02](logs/vla-settlement-research/20261210-094422-442987/runs/20261210_094425_512233_vla_ZoneComplianceCheck_02/auto_score.json)　994ece3，本轮无可核分回执。公开相机原图 550 张，SDK 写入扩展 0 帧。导航状态 stop，原因 wall_deadline，已沿已查路线前进 2.686236861951905 米。结束请求状态 [400]，仿真结束依据 None。
