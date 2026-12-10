@@ -289,6 +289,39 @@ def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_captu
     assert candidate._natural_entry(None, task, msg, stopped, 8.) == "original entry"
 
 
+def test_l5_wider_reverse_parking_entry_requires_checked_braking_room(monkeypatch, tmp_path):
+    import numpy as np
+    from aic import continuous_park23
+    from aic.park23_space import Leg
+
+    lead = Leg.sampled(1, np.array([[0., 0., 0., 0.], [1., 0., 0., 0.]]))
+    original = Leg.sampled(-1, np.array([[1., 0., 0., 0.], [0., 0., 0., 0.]]))
+    wider = Leg.sampled(-1, np.array([[1., 0., 0., 0.], [.4, .2, 0., .1], [0., 0., 0., 0.]]))
+    car = continuous_park23.ContinuousSweptParking({}, Data(x=0., y=0.), tmp_path)
+    car.legs = [lead, original]
+    car.acceptance["plan"] = {"certificates": [(0.40, 1.), (.152, 1.)]}
+    car.space = Data(
+        certificate=lambda leg: (.152 if leg is original else .323, 1.),
+        clearances=lambda poses, _: (np.full(len(poses), .323), np.ones(len(poses))),
+    )
+
+    def find_wider(space, _):
+        assert space.certificate(original) is None
+        return [lead, wider], {"certificates": [space.certificate(lead), space.certificate(wider)]}
+
+    monkeypatch.setattr(continuous_park23, "plan", find_wider)
+    state = Data(x=0., y=0., yaw=0.)
+    car.stop_corridor = lambda *_: (.134, 1.)
+    assert not car._give_reverse_braking_room(state, [])
+    assert car.legs[-1] is original
+
+    car.stop_corridor = lambda *_: (.273, 1.)
+    assert car._give_reverse_braking_room(state, [])
+    assert car.legs[-1] is wider
+    assert car.acceptance["plan"]["original_entry_certificate_m"] == (.152, 1.)
+    assert np.allclose(car.entry_clearance, .25)
+
+
 def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     from aic.geometry import RoutePath
     from aic.l5_settlement import _UnsignedApproachDrive

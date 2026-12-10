@@ -6,8 +6,25 @@ import math
 import numpy as np
 from metacar import GearMode
 
-from .park23_space import AXLE_OFFSET, Leg
+from .park23_space import AXLE_OFFSET, Leg, plan
 from .park23_trial import SweptParking23, physical_objects
+
+
+class _ReverseEntrySpace:
+    def __init__(self, space):
+        self.space = space
+        self.checked = 0
+
+    def terminal(self):
+        return self.space.terminal()
+
+    def certificate(self, leg):
+        self.checked += 1
+        if self.checked > 96:
+            raise ValueError("No wider insertion in the bounded parking search")
+        proof = self.space.certificate(leg)
+        minimum = .26 if leg.gear < 0 else .20
+        return proof if proof and min(proof) >= minimum else None
 
 
 class ContinuousSweptParking(SweptParking23):
@@ -16,7 +33,16 @@ class ContinuousSweptParking(SweptParking23):
     def prepare(self, msg, st, body, objects):
         if not super().prepare(msg, st, body, objects):
             return False
+        changed_entry = self._give_reverse_braking_room(st, objects)
         self._give_approach_braking_room(body)
+        if changed_entry:
+            record = {
+                "columns": ["arc_length", "rear_x", "rear_y", "yaw", "curvature"],
+                "design": self.acceptance["plan"],
+                "legs": [{"gear": leg.gear,
+                          "samples": np.column_stack((leg.station, leg.samples)).tolist()} for leg in self.legs],
+            }
+            (self.archive / "park23-plan.json").write_text(json.dumps(record), encoding="utf8")
         self.speed_profiles = []
         for leg in self.legs:
             pts = leg.samples
@@ -39,6 +65,35 @@ class ContinuousSweptParking(SweptParking23):
         self.acceptance["protective_speed_frames"] = 0
         self.preview_at = -math.inf
         self.preview_leg = None
+        return True
+
+    def _give_reverse_braking_room(self, st, objects):
+        original = self.acceptance["plan"]
+        if len(self.legs) != 2 or self.legs[-1].gear >= 0 or min(original["certificates"][-1]) >= .26:
+            return False
+        try:
+            legs, design = plan(_ReverseEntrySpace(self.space), (st.x, st.y, st.yaw))
+        except ValueError:
+            return False
+        if legs[-1].gear >= 0:
+            return False
+        entry = legs[-1].samples
+        centers = np.column_stack((entry[:, 0] + AXLE_OFFSET * np.cos(entry[:, 2]),
+                                   entry[:, 1] + AXLE_OFFSET * np.sin(entry[:, 2]), entry[:, 2]))
+        # Include the existing .24 m/s allowance for a pending torque command.
+        sampled = np.unique(np.r_[np.arange(0, len(entry), 2), len(entry) - 1])
+        for i in sampled:
+            curve = entry[i, 3]
+            angle = abs(curve) / .262 if abs(curve) <= .157 else .6 + (abs(curve) - .157) / .36
+            feedback = -math.copysign(min(.98, angle), curve)
+            road, neighbor = self.stop_corridor(centers[i], .48, -1, curve, feedback, objects)
+            if road < .135 or neighbor < .17:
+                return False
+        road, neighbors = self.space.clearances(centers, objects)
+        self.legs = legs
+        self.entry_clearance = np.minimum(road - .073, neighbors - .105)
+        design["original_entry_certificate_m"] = original["certificates"][-1]
+        self.acceptance.update(plan=design, checked_lengths_m=[leg.length for leg in legs])
         return True
 
     def _give_approach_braking_room(self, body):
