@@ -7,6 +7,7 @@ from metacar import GearMode
 
 from .continuous import _angle_difference
 from .l4_forward_envelope import ForwardEnvelope
+from .l4_handoff_speed import MotionClockPair
 from .parking_plan import VehicleFootprint
 from .path_tools import project_segment
 
@@ -16,6 +17,35 @@ class BrakedSpawn:
         self.last = None
         self.invalid = False
         self.guard = self.lane = self.first = None
+        self.clock_pair = None
+
+    def _timing_verified(self, previous, st, car, move, evidence, *, recover_clock):
+        dt = st.sim_t - previous.sim_t
+        if not 0. < dt <= .20 or st.v > previous.v + .18:
+            return False
+        speed = max(abs(previous.v), abs(st.v))
+        ordinary = move <= .18 + dt * speed
+        if self.clock_pair is not None:
+            pair = self.clock_pair
+            if not (car.brake >= .9 and .06 <= dt <= .14 and ordinary and not pair.expired(st)
+                    and pair.add(st, move, dt, previous.v)):
+                return False
+            self.clock_pair = None
+            evidence["braked_spawn_clock_pair"] = pair.prior
+            return True
+        if ordinary:
+            return True
+        dx, dy = st.x - previous.x, st.y - previous.y
+        forward = dx * math.cos(previous.yaw) + dy * math.sin(previous.yaw)
+        lateral = dy * math.cos(previous.yaw) - dx * math.sin(previous.yaw)
+        if (not recover_clock or "braked_spawn_clock_pair" in evidence or car.brake < .9 or not .025 <= dt <= .05
+                or not 0. < st.v < previous.v - .4 or not 0. < forward <= .05 + speed * (dt + .055)
+                or abs(lateral) > .10 or abs(_angle_difference(st.yaw, previous.yaw)) > math.radians(2.)):
+            return False
+        # Keep braking and wait for the next SDK frame to account for the extra travel.
+        self.clock_pair = MotionClockPair(st, forward, dt, previous.v, 0.)
+        self.clock_pair.prior["receive_gap_s"] = None
+        return True
 
     def start_limit(self, task, msg, st, transition):
         if self.invalid:
@@ -42,12 +72,12 @@ class BrakedSpawn:
             return 3.
         previous = self.last or st
         move = math.dist((previous.x, previous.y), xy)
-        if self.last is not None:
-            dt = st.sim_t - previous.sim_t
-            if (not 0. < dt <= .20 or move > .18 + dt * max(abs(previous.v), abs(st.v))
-                    or st.v > previous.v + .18):
-                self.invalid = True
-                return 3.
+        recover_clock = (target.name == "丁字路口通行"
+                         and transition.evidence.get("mode") == "retry_after_natural_advance")
+        if self.last is not None and not self._timing_verified(
+                previous, st, car, move, transition.evidence, recover_clock=recover_clock):
+            self.invalid = True
+            return 3.
         count = max(1, math.ceil(move / .15))
         for i in range(1, count + 1):
             t = i / count
@@ -57,7 +87,7 @@ class BrakedSpawn:
                 self.invalid = True
                 return 3.
         self.last = st
-        if distance > 3. and transition._park_feedback(msg, st):
+        if self.clock_pair is None and distance > 3. and transition._park_feedback(msg, st):
             transition.evidence["braked_spawn"] = {"arrival_xy": self.first, "parked_xy": xy,
                                                     "start_distance_m": round(distance, 3), "lane": self.lane}
             return 6.

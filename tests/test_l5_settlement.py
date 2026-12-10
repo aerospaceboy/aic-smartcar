@@ -492,6 +492,36 @@ def test_slope_terminal_stop_keeps_the_moving_drive_controller_state():
     assert slope.fallback.ctrl.lon._launched and slope.fallback.ctrl.lon.mode == "gear2"
 
 
+def test_braked_spawn_pairs_one_displacement_with_the_next_sdk_clock():
+    from copy import deepcopy
+    from aic.geometry import RoutePath
+    from aic.l5_braked_spawn import BrakedSpawn
+
+    path = RoutePath([(0., 0.), (40., 0.)])
+    car = Data(length=4.814, width=2.18, gear=GearMode.PARKING, throttle=0., brake=1.)
+    task = Data(elements=[Data(name="丁字路口通行", start_point=Data(x=0., y=0.))])
+    transition = Data(target_index=0, target_route=(0, path, 0., 40.),
+                      evidence={"request_pose": {"xy_m": [-140., 0.]}, "mode": "retry_after_natural_advance"},
+                      _park_feedback=lambda *args: False)
+    msg = Data(main_vehicle=car)
+    old = VehicleState(3.022, 0., 0., 0., 8.006, -1.792, 3.022, 0., 456., 573.187)
+    delayed = VehicleState(3.668, 0., 0., 0., 5.543, -73.909, 3.668, 0., 456., 573.220)
+    resumed = VehicleState(3.822, 0., 0., 0., 4.56, -9.83, 3.822, 0., 456., 573.320)
+    probe = BrakedSpawn()
+    probe.first, probe.last, probe.lane = (.517, 0.), old, ("71", "156")
+    probe.guard = Data(lane_at=lambda st: ("71", "156"), legal_footprint=lambda st: True)
+    unpaired = deepcopy(probe)
+
+    assert probe.start_limit(task, msg, delayed, transition) == 3.
+    assert not probe.invalid and "braked_spawn_clock_pair" not in transition.evidence
+    assert probe.start_limit(task, msg, resumed, transition) == 3.
+    assert not probe.invalid and "braked_spawn_clock_pair" in transition.evidence
+
+    assert unpaired.start_limit(task, msg, delayed, transition) == 3.
+    assert unpaired.start_limit(task, msg, old, transition) == 3.
+    assert unpaired.invalid
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
