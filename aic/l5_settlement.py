@@ -247,6 +247,29 @@ class L5Settlement(L4Settlement):
 
 
 class _OpeningEntry(ConnectedRouteEntry):
+    def _project_entry_prefix(self, task, points, path, lo, hi):
+        limited = super()._project_entry_prefix(task, points, path, lo, hi)
+        index = self.target_index
+        if (all(p is not None and abs(p[1]) <= .60 for p in limited) or index is None or index == 0
+                or index - 1 not in task.elements_completed or task.elements[index].name != "连续转弯"):
+            return limited
+        # The SDK includes a short tail of the just-completed road in some
+        # fresh previews. Verify the entire tail on the same directed section.
+        previous = self._locate_route(task.sections, task.elements[index - 1])
+        if previous is None or previous[1] is not path or abs(previous[3] - lo) > 3.:
+            return limited
+        samples = points[:20]
+        if len(samples) < 5 or any(not .05 < math.hypot(b.x - a.x, b.y - a.y) <= 1.8
+                                   for a, b in zip(samples, samples[1:])):
+            return limited
+        start = max(previous[2], lo - VEH_LEN / 2.)
+        result = [project_segment(path, p.x, p.y, start, min(hi, lo + 28.)) for p in samples]
+        if (any(p is None or abs(p[1]) > .35 for p in result)
+                or not start < result[0][0] < lo < result[-1][0] - 2.
+                or any(b[0] <= a[0] for a, b in zip(result, result[1:]))):
+            return limited
+        return result
+
     """Accept a first route sample ahead of the spawn marker on the same directed line."""
 
     opening = None
