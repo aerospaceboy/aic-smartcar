@@ -836,3 +836,25 @@ def test_l5_receiving_steering_damps_yaw_before_the_route_error_changes_sign():
         st = replace(st, yaw=math.radians(.3 * i), sim_t=10. + .04 * i)
         command = junction._receiving_steering(release, st, .04)
     assert 0. < command < .12
+
+
+def test_l5_natural_entry_extends_wall_budget_when_sim_clock_lags():
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import L5Settlement
+
+    candidate = L5Settlement()
+    candidate.index = candidate.entry.target_index = 1
+    candidate.natural_since, candidate.natural_budget = 1.0, 6.0
+    candidate.natural_source_pose = (2.0, 0.0)
+    path = RoutePath([(0., 0.), (4., 0.), (60., 0.)])
+    candidate.entry.moved_route = (0, path, 4., 60.)
+    task = Data(elements=[Data(name="连续转弯", end_point=Data(x=3., y=0.)),
+                          Data(name="车辆直行", start_point=Data(x=4., y=0.))],
+                elements_completed={0}, sections=(), static=Data(roads=[]),
+                _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.035, steering=0., length=4.814, width=2.18)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=2.74, time_limit=100.), obstacles=[])
+    st = VehicleState(3.98, 0.0, 0.0, 0.0, 0.009, 0.0, 3.98, 0.0, 56.0, 188.17)
+    out = candidate._natural_entry(None, task, msg, st, now=7.01)
+    assert not out.failure
+    assert candidate.natural_budget == 8.0

@@ -1054,10 +1054,12 @@ class L5Settlement(L4Settlement):
         if current.name == "车辆直行":
             self._finish_straight_park_window(task, msg, st, now)
         budget = getattr(self, "natural_budget", None)
-        if (self.natural_since is not None and budget is not None and budget < 12.0
+        sim_used = float(getattr(msg.scene_status, "used_time", 0.0))
+        if (self.natural_since is not None and budget is not None and budget < 18.0
                 and now - self.natural_since >= budget - .10
-                and (RouteEpochRecovery._park_feedback(msg, st) or stopped_in_drive)):
-            self.natural_budget = min(12.0, budget + 1.0)
+                and (sim_used < 6.0 or abs(st.v) < .08
+                     or RouteEpochRecovery._park_feedback(msg, st) or stopped_in_drive)):
+            self.natural_budget = min(18.0, budget + 2.0)
         step_now = (max(now, self.stop.last[0] + 1e-4)
                     if self.stop.last is not None and now <= self.stop.last[0] else now)
         section = self.entry.moved_route
