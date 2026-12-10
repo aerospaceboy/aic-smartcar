@@ -14,12 +14,14 @@ from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, _SkipTransition, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
 from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
+from .parking_marking import _oriented_border, _signed_clearance
+from .park23_space import AXLE_OFFSET, approach, axle_pose
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import RouteEpochRecovery
 from .tasks import TaskOutput
@@ -136,6 +138,73 @@ class OpeningRouteEntry(ConnectedRouteEntry):
         return super()._distance_to_start(task, st, element)
 
 
+class ParkedLaneEntry(ConnectedRouteEntry):
+    """Verify a smooth approach from a parked relocation inside its reported motor lane."""
+
+    def _entry_pose(self, task, msg, st, path, start, end):
+        self.alignment = None
+        pose = super()._entry_pose(task, msg, st, path, start, end)
+        name = task.elements[self.target_index].name
+        if pose is not None or name not in {"复杂路况超车", "十字路口通行", "丁字路口通行", "绿灯禁行"}:
+            return pose
+        if not RouteEpochRecovery._park_feedback(msg, st):
+            return None
+        pose = project_segment(path, st.x, st.y, start, end)
+        car = msg.main_vehicle
+        if (pose is None or not all(math.isfinite(v) and v > 0 for v in (car.length, car.width))
+                or math.dist((st.x, st.y), path.point_at(pose[0])) > min(1.50, car.width * .85)
+                or abs(_angle_difference(st.yaw, pose[2])) > math.radians(4.)):
+            return None
+        target_s = pose[0] + 12. * car.length
+        if target_s + car.length >= self.moved_route[3]:
+            return None
+        body = VehicleFootprint(car.length, car.width)
+        guard = ForwardEnvelope(task.static, body)
+        lane = super()._entry_lane(task, st, body)
+        if lane is None or lane.get("min_border_clearance_m", 0.) < .20:
+            return None
+        target = guard.route_pose(path, st, target_s)
+        lead = approach(axle_pose((st.x, st.y, st.yaw)), axle_pose((target.x, target.y, target.yaw)))
+        if lead is None:
+            return None
+        road = next(r for r in task.static.roads if r.id == lane["road"])
+        selected = next(l for l in road.lanes if l.id == lane["lane"])
+        center = RoutePath.from_route(selected.path_points)
+        borders = [list(_oriented_border(b, center)) for b in (selected.left_border, selected.right_border)]
+        shapes = obstacle_shapes(msg, (st.x, st.y, st.yaw))
+        points = []
+        samples = []
+        minimum = math.inf
+        for i in (*range(0, len(lead.samples) - 1, 2), len(lead.samples) - 1):
+            x, y, yaw, _ = lead.samples[i]
+            xy = float(x + AXLE_OFFSET * math.cos(yaw)), float(y + AXLE_OFFSET * math.sin(yaw))
+            sample = replace(st, x=xy[0], y=xy[1], yaw=float(yaw))
+            # Keep the entry lane's 0.15 m whole-body clearance, plus a
+            # sampling allowance; a longer approach limits corner swing.
+            gaps = [_signed_clearance(c, b) for c in body.corners(*xy, yaw) for b in borders]
+            if (any(g is None or g < .16 for g in gaps)
+                    or any(body.aabb_overlap(to_local((*xy, yaw), o)) < .30 for o in shapes)):
+                return None
+            minimum = min(minimum, *gaps)
+            samples.append(sample)
+            if not points or math.dist(points[-1], xy) >= .45 or i == len(lead.samples) - 1:
+                points.append(xy)
+        span = lead.length + body.length
+        checked = guard._checked_footprints(samples, guard._rollout_lane_candidates(st, span),
+                                            guard._rollout_line_candidates(st, span))
+        if not all(checked) or not guard.can_stop(msg, replace(st, s=0.), RoutePath(points), 0.):
+            return None
+        self.alignment = {"approach_xy": points, "join_s": target_s,
+                          "offset_m": round(pose[1], 3), "minimum_border_m": round(minimum, 3)}
+        return pose
+
+    def _entry_lane(self, task, st, body):
+        lane = super()._entry_lane(task, st, body)
+        if lane is not None and self.alignment is not None:
+            lane = {**lane, "parked_alignment": self.alignment}
+        return lane
+
+
 class L5Settlement(L4Settlement):
     scene_key = "lianxu5"
     mode = "guarded-l5-settlement-research"
@@ -204,6 +273,12 @@ class L5Settlement(L4Settlement):
 
     def configure_capture(self, directory, geometry, save_image):
         self.capture_settings = directory, geometry, save_image
+
+    def _advance_pending(self, api, task, msg, st, now, sdk_running):
+        if isinstance(self.pending, _SkipTransition) and self.pending.request_at is None and self.pending.target_route is None:
+            if not isinstance(self.pending.entry, ParkedLaneEntry):
+                self.pending.entry = ParkedLaneEntry()
+        return super()._advance_pending(api, task, msg, st, now, sdk_running)
 
     @property
     def capture(self):
@@ -292,6 +367,12 @@ class L5Settlement(L4Settlement):
         controller = L5JunctionRelease()
         controller.target_index = controller.entry.target_index = self.index
         controller.target_route = controller.entry.moved_route = self.entry.moved_route
+        alignment = readiness[1].get("parked_alignment")
+        if alignment is not None and not rolling:
+            _, path, _, end = self.entry.moved_route
+            points = alignment["approach_xy"] + _slice(path, alignment["join_s"], end)[1:]
+            approach_path = RoutePath(points)
+            controller.target_route = (0, approach_path, 0., approach_path.length)
         directory, geometry, save_image = self.capture_settings
         controller.configure_capture(directory / f"element-{self.index + 1:02d}", geometry, save_image)
         controller.receive_camera(self.camera_frames)
