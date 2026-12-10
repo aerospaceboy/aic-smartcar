@@ -313,9 +313,11 @@ class _L3ReceivingLaneStop:
             if (out.note == "Waiting for a clear receiving lane" and abs(st.v) < .06
                     and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
                 self.park_origin = st
+                self.service_stop = ParkedWindow()
                 self.park_window = ParkedWindow()
                 self.receiving_window = ParkedWindow()
-                return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Confirm Park while the receiving lane is occupied"), None
+                control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+                return TaskOutput(control, note="Settling on the service brake before Park"), None
             return out, refusal
 
         raw = float(msg.scene_status.used_time)
@@ -334,6 +336,17 @@ class _L3ReceivingLaneStop:
         if not valid or not self.guard.legal_footprint(local) or not self.guard.can_stop(msg, local, path, abs(st.v)):
             return TaskOutput(control, failure="Receiving-lane stop lost confirmed pose, brake or clearance"), None
         self.drive._remember_motion(st, raw, now)
+        if self.service_stop is not None:
+            stationary = (car.gear == GearMode.DRIVE and car.brake >= .08
+                          and abs(st.v) <= .02 and abs(st.a) <= .2)
+            self.service_stop.add(now, st, stationary, raw)
+            if self.service_stop.ready(.20, 6):
+                self.service_stop = None
+                request = VehicleControl(gear=GearMode.PARKING, brake=.13)
+                return TaskOutput(request, note="Confirm Park while the receiving lane is occupied"), None
+            if st.sim_t - origin.sim_t >= 1.2:
+                return TaskOutput(control, failure="Service-brake standstill was not confirmed before Park"), None
+            return TaskOutput(control, note="Settling on the service brake before Park"), None
         self.park_window.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
         # Keep the Park request pending through the Drive echo. Countermanding
         # it before the actual gear changes causes repeated brake engagement.

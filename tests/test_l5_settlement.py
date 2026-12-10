@@ -29,7 +29,7 @@ def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
     assert calls == [False, False, True]
 
 
-def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(monkeypatch):
+def test_l3_lane_change_keeps_braking_and_rejects_displacement_before_park(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
     from aic import l5_settlement
@@ -60,7 +60,7 @@ def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(m
     settlement._activate(Data(elements=[Data(name="车辆变道")]), msg, state, 1.033, None)
     drive = settlement.active
     out, refused = drive.step(msg, state, 1.033)
-    assert refused is None and out.vc.gear == GearMode.PARKING
+    assert refused is None and out.vc.gear == GearMode.DRIVE and out.vc.brake == .13
     msg.scene_status.used_time = 2.066
     echoed = replace(state, sim_t=1.066, v=-.078)
     out, refused = drive.step(msg, echoed, 1.066)
@@ -94,10 +94,15 @@ def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
     car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
     msg = Data(main_vehicle=car, scene_status=Data(used_time=2.))
     stopped = VehicleState(15., .16, 0., 0., 0., 0., 15., .16, 31., 10.)
-    assert drive.step(msg, stopped, 10.)[0].vc.gear == GearMode.PARKING
+    assert drive.step(msg, stopped, 10.)[0].vc.gear == GearMode.DRIVE
+    for sample in range(1, 9):
+        elapsed = sample / 30.
+        msg.scene_status.used_time = 2. + elapsed
+        out, _ = drive.step(msg, replace(stopped, sim_t=10. + elapsed), 10. + elapsed)
+    assert out.vc.gear == GearMode.PARKING
     car.gear, car.brake = GearMode.PARKING, 1.
 
-    for sample in range(1, 65):
+    for sample in range(9, 66):
         elapsed = sample / 30.
         msg.scene_status.used_time = 2. + elapsed
         out, refusal = drive.step(msg, replace(stopped, sim_t=10. + elapsed), 10. + elapsed)
@@ -132,16 +137,58 @@ def test_l3_keeps_the_park_request_pending_across_the_drive_echo(monkeypatch):
     car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
     msg = Data(main_vehicle=car, scene_status=Data(used_time=2.))
     state = VehicleState(15., .16, 0., 0., .035, 0., 15., .16, 31., 10.)
-    assert drive.step(msg, state, 10.)[0].vc.gear == GearMode.PARKING
-    for sample, speed in enumerate((.062, -.084, .088, -.092), 1):
+    assert drive.step(msg, state, 10.)[0].vc.gear == GearMode.DRIVE
+    for sample in range(1, 9):
+        t = sample / 30.
+        msg.scene_status.used_time = 2. + t
+        out, _ = drive.step(msg, replace(state, v=0., sim_t=10. + t), 10. + t)
+    assert out.vc.gear == GearMode.PARKING
+    for sample, speed in enumerate((.062, -.084, .088, -.092), 9):
         t = sample / 30.
         msg.scene_status.used_time = 2. + t
         out, refusal = drive.step(msg, replace(state, x=15.002, v=speed, sim_t=10. + t), 10. + t)
         assert refusal is None and not out.failure and out.vc.gear == GearMode.PARKING
         assert out.vc.throttle == 0. and out.vc.brake == .13
-    msg.scene_status.used_time = 2.167
-    out, _ = drive.step(msg, replace(state, x=14.986, v=-.07, sim_t=10.167), 10.167)
+    msg.scene_status.used_time = 2. + 13. / 30.
+    out, _ = drive.step(msg, replace(state, x=14.986, v=-.07, sim_t=10. + 13. / 30.), 10. + 13. / 30.)
     assert out.failure and out.vc.throttle == 0.
+
+
+def test_l3_does_not_request_park_during_the_measured_braking_creep():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    path = RoutePath([(0., 0.), (0., 50.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *_: True)
+    base = _ElementDrive(Data(path=path), guard, 599.9, 599.9, 34.6)
+    drive = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=34.915))
+    origin = VehicleState(0., 15., 0., 1.50, .048, .84, 15., 0., 31., 600.219)
+
+    def wait_for_lane(msg, state, now):
+        base._remember_motion(state, msg.scene_status.used_time, now)
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
+                          note="Waiting for a clear receiving lane"), None
+
+    base.step = wait_for_lane
+    out, _ = drive.step(msg, origin, origin.sim_t)
+    assert out.vc.gear == GearMode.DRIVE and out.vc.brake == .13
+
+    speeds = (.079, .081, .03, *([0.] * 8))
+    for i, speed in enumerate(speeds, 1):
+        elapsed = i / 30.
+        msg.scene_status.used_time = 34.915 + elapsed
+        state = replace(origin, y=15. + min(i, 3) * .003, v=speed, a=0., sim_t=origin.sim_t + elapsed)
+        out, _ = drive.step(msg, state, state.sim_t)
+        assert not out.failure and out.vc.throttle == 0. and out.vc.brake == .13
+        if out.vc.gear == GearMode.PARKING:
+            assert i >= 10
+            break
+    assert out.vc.gear == GearMode.PARKING
 
 
 def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section():
