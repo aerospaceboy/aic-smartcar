@@ -270,3 +270,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[101117_lianxu3_r1](logs/l3-settlement-research/20261210-101114-574326/runs/101117_lianxu3_r1/auto_score.json)　5c6efc7，本轮无可核分回执。实测自然到点记录 5/8，整车硬线重叠 0 帧，安全跳关 2，末状态 safety_stop。
 
 2026-12-10　[101943_lianxu5_r1](logs/l5-settlement-research/20261210-101940-982937/runs/101943_lianxu5_r1/auto_score.json)　49eeccc，本轮无可核分回执。实测自然到点记录 4/14，整车硬线重叠 0 帧，安全跳关 3, 4, 5, 6，末状态 natural_entry_unverified。
+
+2026-12-10　[103342_lianxu5_r1](logs/l5-settlement-research/20261210-103340-367134/runs/103342_lianxu5_r1/auto_score.json)　ec90594，本轮无可核分回执。未改控制器。01 自然到点后，02 第 6.019 秒在 s=813.779、e=-0.051 米、yaw=357.42°、v=0 保持 P 挡，出现自然交接等待超时。首次公开障碍采集未行至 04。

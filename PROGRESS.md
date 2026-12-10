@@ -462,3 +462,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu5　101943_lianxu5_r1
 
 训练版本 `49eeccc`，本轮无可核分回执，实跑记录 513.533 秒。实测自然到点记录 4/14，整车硬线重叠 0 帧，安全跳关 3, 4, 5, 6，末状态 natural_entry_unverified。 [原始回执](logs/l5-settlement-research/20261210-101940-982937/runs/101943_lianxu5_r1/auto_score.json)
+
+## 2026-12-10　lianxu5　103342_lianxu5_r1
+
+训练版本 `ec90594`，本轮无可核分回执，实跑记录 185.627 秒。未改控制器。01 自然到点后，02 第 6.019 秒在 s=813.779、e=-0.051 米、yaw=357.42°、v=0 保持 P 挡，出现自然交接等待超时。首次公开障碍采集未行至 04。 [原始回执](logs/l5-settlement-research/20261210-103340-367134/runs/103342_lianxu5_r1/auto_score.json)
