@@ -416,6 +416,16 @@ class LowerLevelSettlement(L5Settlement):
         return out
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        source = self.active
+        if (self.scene_key == "lianxu3" and sdk_running and source is not None and source.started
+                and isinstance(source.controller, _L3FollowingDrive) and self.pending is None
+                and self.refusal is None and self.fatal is None and task.observed_index == self.index + 1
+                and task.observed_index < len(task.elements)):
+            target = task.elements[task.observed_index]
+            if target.name == "车辆变道" and self.entry._matches(target, msg.scene_status):
+                drivetrain = source.controller.ctrl.lon
+                self.natural_source_gear2 = (
+                    isinstance(drivetrain, RegimeAdaptiveLongitudinal) and drivetrain.mode == "gear2")
         out = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         current = self.index
         if (self.scene_key == "lianxu3" and out.note == "L4 路口后接收车道" and not out.failure

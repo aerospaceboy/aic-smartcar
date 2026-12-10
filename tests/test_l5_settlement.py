@@ -284,6 +284,41 @@ def test_l3_following_retains_confirmed_ramp_response_and_acc_braking(monkeypatc
     assert out.vc.brake >= .13 and out.vc.throttle == 0.
 
 
+def test_l3_lane_change_can_inherit_confirmed_following_response(monkeypatch):
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import LowerLevelSettlement
+    from aic.params import SceneParams
+
+    following = Data(name="车辆跟随")
+    goal = Data(x=2249., y=-204.)
+    lane_change = Data(name="车辆变道", end_point=goal)
+    task = Data(elements=[following, lane_change], observed_index=1)
+    msg = Data(scene_status=Data(sub_scene_name=lane_change.name, end_point=goal))
+    state = VehicleState(2244.512, -164.093, -1.57, 90., 1.92, 0., 0., .092, 40., 1.)
+    candidate = LowerLevelSettlement("lianxu3")
+    drive = candidate.road_tasks[following.name](
+        RoutePath([(2244.5, -105.), (2244.5, -165.)]), Data(x=2244.5, y=-165.), SceneParams())
+    drive.inherit_upper_response(state.v)
+    candidate.active = Data(controller=drive, started=True)
+    candidate.index = 0
+    captured = []
+
+    def consume_handoff(self, *args, **kwargs):
+        captured.append(self.natural_source_gear2)
+        self.natural_source_gear2 = False
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE))
+
+    monkeypatch.setattr(L5Settlement, "step", consume_handoff)
+    candidate.step(None, task, msg, state, None, now=1., sdk_running=True)
+    msg.scene_status.sub_scene_name = following.name
+    candidate.step(None, task, msg, state, None, now=1., sdk_running=True)
+    drive.ctrl.lon.mode = "gear1"
+    msg.scene_status.sub_scene_name = lane_change.name
+    candidate.step(None, task, msg, state, None, now=1., sdk_running=True)
+    assert captured == [True, False, False]
+
+
 def test_l3_turn_uses_the_unsigned_crossing_audit_after_the_normal_profile_refuses(monkeypatch):
     from aic import l5_settlement as settlement
     from aic.geometry import RoutePath
