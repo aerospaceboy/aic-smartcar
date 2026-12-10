@@ -951,6 +951,8 @@ class L5Settlement(L4Settlement):
                     self.evidence["transitions"].append(self.pending.evidence)
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
+        if current.name == "车辆直行":
+            self._finish_straight_park_window(task, msg, st, now)
         section = self.entry.moved_route
         if (slope_handoff and section is not None and section[0] == 0 and self.natural_since is not None
                 and now - self.natural_since <= ROLLING_WINDOW_S):
@@ -967,6 +969,30 @@ class L5Settlement(L4Settlement):
             brake = .13 if action.failure else .065
             return replace(action, vc=VehicleControl(gear=GearMode.DRIVE, brake=brake))
         return action
+
+    def _finish_straight_park_window(self, task, msg, st, now):
+        """Allow a completed bend's straight successor to finish confirming Park."""
+        if (self.index == 0 or self.natural_since is None or self.natural_source_pose is None
+                or "straight_park_feedback_extension" in self.evidence
+                or now - self.natural_since < self.natural_budget
+                or self.index - 1 not in task.elements_completed or not self.stop.first
+                or not RouteEpochRecovery._park_feedback(msg, st)):
+            return
+        previous = task.elements[self.index - 1]
+        if (previous.name != "连续转弯"
+                or task._distance(*self.natural_source_pose, previous.end_point) > _GOAL_TOL):
+            return
+        first_wall, first_sim, parked_xy, first_clock = self.stop.first
+        sdk_span = min(self.stop.last[1] - first_sim, self.stop.last[3] - first_clock)
+        if (self.stop.count < 5 or sdk_span < .30 or now - first_wall >= .30
+                or math.dist((st.x, st.y), parked_xy) > .015):
+            return
+        readiness, _ = self.entry._entry_geometry(task, msg, st)
+        if readiness is not None:
+            self.natural_budget += .40
+            self.evidence["straight_park_feedback_extension"] = {
+                "sdk_span_s": round(sdk_span, 3), "receive_span_s": round(now - first_wall, 3),
+            }
 
     def _slope_approach_start(self, task, car, st, path, start):
         """Include a short part of the same published route before the slope marker."""

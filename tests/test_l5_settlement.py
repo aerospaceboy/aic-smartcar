@@ -522,6 +522,41 @@ def test_braked_spawn_pairs_one_displacement_with_the_next_sdk_clock():
     assert unpaired.invalid
 
 
+def test_straight_handoff_finishes_the_existing_park_feedback_window(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+
+    candidate = L5Settlement()
+    candidate.index = candidate.entry.target_index = 1
+    candidate.natural_since, candidate.natural_budget = 1., 6.
+    candidate.natural_source_pose = 2.085, .117
+    path = RoutePath([(0., 0.), (4., 0.), (60., 0.)])
+    section = candidate.entry.moved_route = 0, path, 4., 60.
+    source = Data(name="连续转弯", end_point=Data(x=3., y=0.))
+    target = Data(name="车辆直行", start_point=Data(x=4., y=0.))
+    task = Data(elements=[source, target], elements_completed={0}, sections=(),
+                _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    car = Data(gear=GearMode.PARKING, throttle=0., brake=1.)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=5.965))
+    st = VehicleState(3.963, .021, -.048, 2.77, 0., 0., 3.963, .021, 56.04, 10.)
+    for index in range(15):
+        candidate.stop.add(6.781 + index * .014, replace(st, sim_t=9.5 + index / 30.),
+                           True, 5.465 + index / 30.)
+
+    monkeypatch.setattr(candidate.entry, "_locate_route", lambda *args: section)
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", lambda *args: ((st.s, {}), ""))
+    monkeypatch.setattr(candidate, "_activate", lambda *args: TaskOutput(VehicleControl(gear=GearMode.PARKING),
+                                                                        note="parked controller armed"))
+    first = candidate._natural_entry(None, task, msg, st, 7.001)
+    assert not first.failure and first.vc.gear == GearMode.PARKING
+    assert first.note != "parked controller armed"
+    msg.scene_status.used_time = 6.065
+    armed = candidate._natural_entry(None, task, msg, replace(st, sim_t=10.1), 7.101)
+    assert armed.note == "parked controller armed"
+    assert candidate.evidence["straight_park_feedback_extension"]["sdk_span_s"] >= .30
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
