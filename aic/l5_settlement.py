@@ -24,8 +24,70 @@ from .parking_plan import VehicleFootprint, to_local
 from .parking_marking import _oriented_border, _signed_clearance
 from .park23_space import AXLE_OFFSET, approach, axle_pose
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .route_epoch_recovery import RouteEpochRecovery
+from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
 from .tasks import TaskOutput
+
+
+class _L5TimedDrive(_ElementDrive):
+    """Pair a delayed public position with the next SDK timestamp."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.preceding_receive_gap = 0.
+        self.unverified_timing_stop = None
+        self.timing_parked = ParkedWindow()
+
+    def _remember_motion(self, st, raw, now):
+        if self.last_motion is not None:
+            self.preceding_receive_gap = now - self.last_frame_wall
+        super()._remember_motion(st, raw, now)
+
+    def _check_position_timing(self, msg, st, dt, wall_gap=0.):
+        allowance = None
+        prior = self.last_motion
+        if (self.position_timing is None and .075 <= self.preceding_receive_gap <= .16
+                and 0. < wall_gap <= .08 and .025 <= dt <= .06 and prior is not None):
+            # Use the just-observed backlog to bound the provisional sample.
+            # The parent still checks direction, the full swept body and the
+            # braking forecast before it creates a timestamp pair.
+            allowance = min(self.preceding_receive_gap, dt + .075)
+        return super()._check_position_timing(msg, st, dt, wall_gap, timing_allowance=allowance)
+
+    def step(self, msg, st, now):
+        car = msg.main_vehicle
+        raw = float(msg.scene_status.used_time)
+        timing_failure = "Stopping corridor unverified during an SDK position timing gap"
+        if self.unverified_timing_stop is None:
+            result, refusal = super().step(msg, st, now)
+            if result.failure != timing_failure:
+                return result, refusal
+            self.unverified_timing_stop = st.sim_t, now
+            self._remember_motion(st, raw, now)
+            self.pose_timing_evidence.append({"detected_t": round(st.sim_t, 3), "xy_m": [st.x, st.y],
+                                              "speed_mps": st.v, "reason": timing_failure})
+            return replace(result, failure="", note=timing_failure), None
+        dt = st.sim_t - self.last_sim
+        dx = math.dist(self.last_position, (st.x, st.y))
+        brake = VehicleControl(gear=car.gear, brake=.13)
+        begin_sim, begin_wall = self.unverified_timing_stop
+        if (not all(map(math.isfinite, (st.x, st.y, st.yaw, st.v, st.a, raw, dt, car.throttle, car.brake)))
+                or not 0. < dt <= .20 or not 0. < raw - self.last_clock <= .20
+                or dx > .25 + max(abs(st.v), abs(self.last_motion.v)) * dt
+                or st.sim_t - begin_sim > 6. or now - begin_wall > 8.):
+            return TaskOutput(brake, failure=timing_failure), None
+        self._remember_motion(st, raw, now)
+        if abs(st.v) < .06 and car.throttle <= .002:
+            brake = VehicleControl(gear=GearMode.PARKING)
+        self.timing_parked.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if self.timing_parked.ready(.35, 6):
+            path = getattr(self.controller, "entry_stop_path", self.controller.path)
+            guard = getattr(self.controller, "entry_guard", self.guard)
+            local = replace(st, s=path.project(st.x, st.y)[0])
+            if self.guard.legal_footprint(st) and guard.can_stop(msg, local, path, 0.):
+                self.pose_timing_evidence[-1]["parked_and_clear_t"] = round(st.sim_t, 3)
+                return TaskOutput(brake, note=timing_failure), Refusal.ROUTE_UNVERIFIED
+            return TaskOutput(brake, failure=timing_failure), None
+        return TaskOutput(brake, note=timing_failure), None
 
 
 class _SlopeReceiveDrive(_ElementDrive):
@@ -94,7 +156,7 @@ class _SlopeReceiveDrive(_ElementDrive):
         return out
 
 
-class _ParkedLaneChangeDrive(_ElementDrive):
+class _ParkedLaneChangeDrive(_L5TimedDrive):
     """Observe the requested receiving lane under a parking lock before asking for Drive."""
 
     def __init__(self, *args, **kwargs):
@@ -402,11 +464,13 @@ class L5Settlement(L4Settlement):
     mode = "guarded-l5-settlement-research"
     owns_control = True
     road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
-    element_drivers = {"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
     profile_drivers = {"环岛驶入、驶出": L4RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}
     junction_names = {"绿灯禁行", "丁字路口通行", "十字路口通行"}
+    element_drivers = dict.fromkeys(profiled_roads | {"环岛驶入、驶出", "复杂路况超车", "车辆切出"}
+                                    | junction_names, _L5TimedDrive)
+    element_drivers.update({"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive})
 
     def __init__(self):
         super().__init__(0)
@@ -750,6 +814,8 @@ class L5Settlement(L4Settlement):
                 return action
         if isinstance(self.active, _SlopeReceiveDrive):
             self.evidence["slope_pose_timing"] = self.active.pose_timing_evidence
+        if isinstance(self.active, _L5TimedDrive) and self.active.pose_timing_evidence:
+            self.evidence.setdefault("parked_position_timing", {})[self.index + 1] = self.active.pose_timing_evidence
         if self.parker is not None:
             start, previous = self.park_times
             status = msg.scene_status

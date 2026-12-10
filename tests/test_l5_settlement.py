@@ -79,6 +79,36 @@ def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
     assert why is not None and not drive.verified_departure
 
 
+def test_l5_pose_clock_pairs_bounded_forward_motion_and_preserves_the_braking_veto():
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _L5TimedDrive
+
+    path = RoutePath([(0., 0.), (40., 0.)])
+    body = Data(length=4.814, width=2.18)
+    car = Data(gear=GearMode.DRIVE, steering=0., brake=0., throttle=0.,
+               length=body.length, width=body.width)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=1.), obstacles=[])
+    start = VehicleState(1., 0., 0., 0., 4.783, 0., 1., 0., 39., 1.)
+    late = replace(start, x=1.479, sim_t=1.034)
+    caught_up = replace(late, x=1.638, sim_t=1.134)
+    for obstructed in (False, True):
+        guard = Data(body=body, legal_footprint=lambda state: True,
+                     first_stop_conflict=lambda *args: {"kind": "obstacle"} if obstructed else None)
+        driver = _L5TimedDrive(Data(path=path), guard, 0., 0., 0.)
+        driver._remember_motion(replace(start, x=.839, sim_t=.965), .965, .873)
+        driver._remember_motion(start, 1., 1.)
+        assert driver._check_position_timing(msg, replace(late, x=3.), .034, .033) is None
+        hold, refusal = driver.step(msg, late, 1.033)
+        assert not hold.vc.throttle and hold.vc.brake > 0. and refusal is None
+        if obstructed:
+            assert driver.unverified_timing_stop and not hold.failure and driver.position_timing is None
+        else:
+            assert driver.position_timing is not None
+            assert driver._check_position_timing(msg, caught_up, .10, .02) is None
+            assert driver.position_timing is None
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
