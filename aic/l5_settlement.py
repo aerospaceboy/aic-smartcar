@@ -400,14 +400,22 @@ class _ParkedLaneChangeDrive(_L5TimedDrive):
 class _L5CrossroadExitTraffic(_ContinuousExitTraffic):
     """Read an unoccluded receiving strip in the same view as a registered adjacent vehicle."""
 
+    def __init__(self):
+        super().__init__()
+        self.last_strip = None
+
     def evaluate(self, msg, st, origin, yaw, line, lane_width, speed, mast, optics):
         result = super().evaluate(msg, st, origin, yaw, line, lane_width, speed, mast, optics)
         if (result["status"] != "coverage_unverified" or mast is None or not optics.established
                 or st.sim_t - optics.road_view > .55 or abs(st.e) > .45):
+            self.last_strip = None
             return result
         along = math.cos(yaw), math.sin(yaw)
         left = -along[1], along[0]
         reach = result["storage"] + 5.
+        fresh_image = any(sample.frame is not None for sample in self.frames)
+        if fresh_image:
+            self.last_strip = None
         for track in self.tracks:
             car = track.obj
             if (track.t != st.sim_t or track.age < .40 or car.type.name not in {"CAR", "BUS", "TRUCK"}
@@ -421,13 +429,27 @@ class _L5CrossroadExitTraffic(_ContinuousExitTraffic):
             if (not 0. < depth < result["storage"] or abs(offset) > 1.2 * lane_width
                     or abs(offset) - across <= lane_width / 2. + .30):
                 continue
-            witness = self._visible_vehicle(msg, st, optics, track)
-            if witness is None:
-                continue
-            proof = self._visible_road_strip(msg, st, optics, origin, along, left, reach, witness)
+            key = car.id, optics.identity, origin, yaw, line, lane_width, reach
+            proof = None
+            if fresh_image:
+                witness = self._visible_vehicle(msg, st, optics, track)
+                if witness is not None:
+                    proof = self._visible_road_strip(msg, st, optics, origin, along, left, reach, witness)
+                if proof is not None:
+                    self.last_strip = key, st, (track.x, track.y), proof
+            elif self.last_strip is not None:
+                previous_key, sample, anchor, checked = self.last_strip
+                if (key == previous_key and 0. < st.sim_t - sample.sim_t <= .35
+                        and math.dist((st.x, st.y), (sample.x, sample.y)) <= .18
+                        and abs(_angle_difference(st.yaw, sample.yaw)) <= .008
+                        and math.dist((track.x, track.y), anchor) <= .10):
+                    proof = checked
             if proof is not None:
-                result.update(status="clear", observed_beyond=[round(reach, 2)], optical_depth_witness=proof)
+                image_time = self.last_strip[1].sim_t
+                result.update(status="clear", observed_beyond=[round(reach, 2)],
+                              optical_depth_witness={**proof, "camera_sim_t": round(image_time, 3)})
                 return result
+        self.last_strip = None
         return result
 
     def _visible_road_strip(self, msg, st, optics, origin, along, left, reach, witness):
