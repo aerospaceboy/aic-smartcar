@@ -300,11 +300,13 @@ class _L3ReceivingLaneStop:
         raw = float(msg.scene_status.used_time)
         origin = self.park_origin
         control = VehicleControl(gear=car.gear, brake=.13)
+        dx, dy = st.x - origin.x, st.y - origin.y
+        along = dx * math.cos(origin.yaw) + dy * math.sin(origin.yaw)
         valid = (0. < st.sim_t - self.last_sim <= .20 and 0. < raw - self.last_clock <= .20
                  and 0. < now - self.last_frame_wall <= .25
-                 and math.dist((st.x, st.y), (origin.x, origin.y)) <= .025
+                 and math.hypot(dx, dy) <= .025 and along >= -.012
                  and abs(_angle_difference(st.yaw, origin.yaw)) <= math.radians(1.)
-                 and -.085 <= st.v <= .12 and car.throttle <= .002 and car.brake >= .02
+                 and abs(st.v) <= .12 and car.throttle <= .002 and car.brake >= .02
                  and car.gear in (GearMode.DRIVE, GearMode.PARKING))
         path = self.controller.path
         local = replace(st, s=path.project(st.x, st.y)[0]) if valid else st
@@ -312,8 +314,9 @@ class _L3ReceivingLaneStop:
             return TaskOutput(control, failure="Receiving-lane stop lost confirmed pose, brake or clearance"), None
         self.drive._remember_motion(st, raw, now)
         self.park_window.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
-        if abs(st.v) < .06:
-            control = VehicleControl(gear=GearMode.PARKING)
+        # Keep the Park request pending through the Drive echo. Countermanding
+        # it before the actual gear changes causes repeated brake engagement.
+        control = VehicleControl(gear=GearMode.PARKING, brake=.13 if abs(st.v) >= .06 else 0.)
         parked = self.park_window.ready(.60, 8)
         self.receiving_window.add(now, st, parked and self.lane_change.clear(msg, local), raw)
         if parked:

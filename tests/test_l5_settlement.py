@@ -112,6 +112,38 @@ def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
     assert out.note == "Await Drive feedback"
 
 
+def test_l3_keeps_the_park_request_pending_across_the_drive_echo(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    def wait_for_lane(self, msg, st, now):
+        self._remember_motion(st, msg.scene_status.used_time, now)
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
+                          note="Waiting for a clear receiving lane"), None
+
+    monkeypatch.setattr(_ElementDrive, "step", wait_for_lane)
+    path = RoutePath([(0., 0.), (50., 0.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *_: True)
+    base = _ElementDrive(Data(path=path), guard, 9.96, 9.96, 1.96, lane_change=Data(clear=lambda *_: False))
+    drive = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=2.))
+    state = VehicleState(15., .16, 0., 0., .035, 0., 15., .16, 31., 10.)
+    assert drive.step(msg, state, 10.)[0].vc.gear == GearMode.PARKING
+    for sample, speed in enumerate((.062, -.084, .088, -.092), 1):
+        t = sample / 30.
+        msg.scene_status.used_time = 2. + t
+        out, refusal = drive.step(msg, replace(state, x=15.002, v=speed, sim_t=10. + t), 10. + t)
+        assert refusal is None and not out.failure and out.vc.gear == GearMode.PARKING
+        assert out.vc.throttle == 0. and out.vc.brake == .13
+    msg.scene_status.used_time = 2.167
+    out, _ = drive.step(msg, replace(state, x=14.986, v=-.07, sim_t=10.167), 10.167)
+    assert out.failure and out.vc.throttle == 0.
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
