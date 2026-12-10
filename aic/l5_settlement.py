@@ -9,7 +9,7 @@ from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _
 from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath
-from .l4_forward_envelope import ForwardEnvelope
+from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
@@ -346,8 +346,66 @@ class L5Settlement(L4Settlement):
             return None
         return pose, {"road": lane[0], "lane": lane[1], "continued_public_preview": True}
 
+    def _short_dashed_approach(self, task, msg, st):
+        if not RouteEpochRecovery._park_feedback(msg, st):
+            return None
+        _, path, lo, hi = self.entry.moved_route
+        car = msg.main_vehicle
+        if not 2. * car.length < hi - lo < 8. * car.length:
+            return None
+        route = RoutePath(_slice(path, lo, hi))
+        body = VehicleFootprint(car.length, car.width)
+        lanes = ForwardEnvelope(task.static, body)
+        target = lanes.route_pose(route, st, route.length)
+        source = lanes.lane_at(st)
+        destination = lanes.lane_at(target)
+        if source is None or destination is None or source == destination:
+            return None
+        guard = MarkedLaneChangeEnvelope(task.static, body, source, destination)
+        if guard.dividers is None or guard.audit_route(route, st) is None:
+            return None
+        lane = next(item[3] for item in guard.lanes if item[:2] == destination)
+        goal = task.elements[self.index].end_point
+        station, _, _ = lane.project(goal.x, goal.y)
+        # Match the receiving lane heading before braking at the checkpoint.
+        # The SDK checkpoint remains the goal for the controller.
+        stop = guard.route_pose(lane, st, min(lane.length, station + car.width / 2.))
+        if math.dist((stop.x, stop.y), (goal.x, goal.y)) >= _GOAL_TOL:
+            return None
+        leg = approach(axle_pose((st.x, st.y, st.yaw)), axle_pose((stop.x, stop.y, stop.yaw)))
+        if leg is None:
+            return None
+        points = [(x + AXLE_OFFSET * math.cos(yaw), y + AXLE_OFFSET * math.sin(yaw))
+                  for x, y, yaw, _ in leg.samples]
+        adjusted = AxleCenterPath(points)
+        reference = RoutePath(points)
+        nearest = reference.point_at(reference.project(goal.x, goal.y)[0])
+        if (math.dist(nearest, (goal.x, goal.y)) > .65 or guard.audit_route(adjusted, st) is not None
+                or guard.audit_route(reference, st) is not None
+                or not guard.can_stop(msg, replace(st, s=0.), reference, 0.)):
+            return None
+        self.evidence.setdefault("short_dashed_approaches", {})[self.index + 1] = {
+            "published_source": source, "published_destination": destination,
+            "parking_origin_xy": [st.x, st.y], "length_m": round(reference.length, 3),
+            "closest_checkpoint_m": round(math.dist(nearest, (goal.x, goal.y)), 3)}
+        return reference
+
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         element = task.elements[self.index]
+        if not rolling and element.name == "车辆变道":
+            approach_path = self._short_dashed_approach(task, msg, st)
+            if approach_path is not None:
+                published = self.entry.moved_route
+                self.entry.moved_route = 0, approach_path, 0., approach_path.length
+                try:
+                    out = super()._activate(task, msg, st, now, readiness)
+                finally:
+                    self.entry.moved_route = published
+                if self.active is not None and self.refusal is None:
+                    control = self.active.controller
+                    control.sp = replace(control.sp, v_cruise=min(2.2, control.sp.v_cruise))
+                    control.ctrl.lon.v_cruise = min(2.2, control.ctrl.lon.v_cruise)
+                return out
         if element.name in self.vertical_parking:
             if rolling:
                 return None
