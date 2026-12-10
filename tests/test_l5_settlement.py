@@ -285,6 +285,67 @@ def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_bra
     assert candidate.evidence["parked_slope_entry"]["distance_past_marker_m"] == 5.859
 
 
+def test_natural_slope_handoff_requires_a_verified_service_brake_hold_when_park_never_acks(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+
+    candidate = L5Settlement()
+    candidate.index = 1
+    candidate.natural_since = 1.
+    candidate.natural_source_pose = (1.2, -.08)
+    path = RoutePath([(0., 0.), (40., 0.)])
+    candidate.entry.moved_route = 0, path, 3., 40.
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 3.997}}]
+    current = Data(name="上下坡驻车", start_point=Data(x=3., y=0.))
+    task = Data(elements=[Data(name="绿灯禁行"), current], elements_completed={0},
+                _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.01, steering=0., length=4.814, width=2.18)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=0.))
+    state = VehicleState(3.928, .087, .0115, 0., .012, 1.44, 3.928, .167, 36., 1.)
+    readiness = ((3.928, .087, 0.), {"road": "receiving", "lane": "right"})
+    checked = []
+    clear = False
+
+    def verify(task, msg, st, *, start_limit_m):
+        checked.append(st)
+        return (readiness, "") if clear else (None, "unverified SDK preview")
+
+    def activate(task, msg, st, now, ready, *, rolling):
+        assert ready is readiness and rolling
+        candidate.active = object()
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=car.brake))
+
+    monkeypatch.setattr(L4Settlement, "_natural_entry",
+                        lambda *args: TaskOutput(VehicleControl(gear=GearMode.PARKING)))
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", verify)
+    monkeypatch.setattr(candidate, "_activate", activate)
+
+    def step(t, state):
+        msg.scene_status.used_time = t
+        return candidate._natural_entry(None, task, msg, replace(state, sim_t=1. + t), 1. + t)
+
+    for i in range(8):
+        out = step(.05 * i, state)
+        assert out.vc.gear == GearMode.DRIVE and out.vc.brake == .065 and out.vc.throttle == 0.
+    assert not checked
+
+    car.brake = .038
+    for i in range(8, 15):
+        step(.05 * i, state)
+    displaced = replace(state, x=state.x + .020)
+    step(.75, displaced)
+    assert not candidate.slope_brake_stop.ready(.30, 5)
+    for i in range(16, 23):
+        step(.05 * i, displaced)
+    assert checked and candidate.active is None
+    assert candidate.evidence["slope_brake_entry_refusal"] == "unverified SDK preview"
+    clear = True
+    out = step(1.15, displaced)
+    assert candidate.active is not None and out.vc.brake == .038 and out.vc.throttle == 0.
+    assert candidate.evidence["parked_slope_entry"]["hold"] == "service_brake"
+
+
 def test_l5_roundabout_selects_the_mapped_axle_fit_before_the_whole_body_audit(monkeypatch):
     from aic.geometry import RoutePath
     from aic import l4_roundabout_handoff, l5_settlement

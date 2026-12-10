@@ -17,7 +17,7 @@ from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, _SkipTransition, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, _SkipTransition, rolling_control, rolling_feedback
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
@@ -720,6 +720,7 @@ class L5Settlement(L4Settlement):
         self.signal_prefixes = {}
         self.prefix_running = None
         self.transfer_attempt = None
+        self.slope_brake_stop = ParkedWindow()
 
     def prepare(self, task):
         self.entry.bind(task)
@@ -829,13 +830,30 @@ class L5Settlement(L4Settlement):
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
         unfit = getattr(task,"later_road_profiles",{}).get(self.index)
-        if (current.name == "上下坡驻车" and self.index > 0 and self.natural_since is not None
-                and self.natural_source_pose is not None and self.stop.ready(.30, 5)
-                and task.elements[self.index - 1].name == "绿灯禁行"
-                and self.index - 1 in task.elements_completed and RouteEpochRecovery._park_feedback(msg, st)):
-            action = self._receive_parked_slope(task, msg, st, now)
-            if action is not None:
-                return action
+        slope_handoff = (current.name == "上下坡驻车" and self.index > 0
+                         and self.natural_source_pose is not None
+                         and task.elements[self.index - 1].name == "绿灯禁行"
+                         and self.index - 1 in task.elements_completed)
+        car = msg.main_vehicle
+        stopped_in_drive = (slope_handoff and car.gear == GearMode.DRIVE
+                            and abs(st.v) < .06 and 0. <= car.throttle <= .002)
+        if slope_handoff and self.natural_since is not None:
+            if self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st):
+                action = self._receive_parked_slope(task, msg, st, now)
+                if action is not None:
+                    return action
+            # A Park request may leave a stopped vehicle in Drive. Confirm
+            # the actual brake hold before using the guarded Drive entry.
+            stopped = (stopped_in_drive and .03 <= car.brake <= .13
+                       and all(map(math.isfinite, (st.x, st.y, st.yaw, st.sim_t, st.a))))
+            window = self.slope_brake_stop
+            if window.first is not None and math.dist((st.x, st.y), window.first[2]) > .015:
+                window = self.slope_brake_stop = ParkedWindow()
+            window.add(now, st, stopped, float(msg.scene_status.used_time))
+            if window.ready(.30, 5) and rolling_feedback(msg, st):
+                action = self._receive_parked_slope(task, msg, st, now, service_brake=True)
+                if action is not None:
+                    return action
         if (self.natural_since is not None and self.natural_source_pose is not None and self.index > 0
                 and task.elements[self.index - 1].name == "车辆变道"
                 and self.index - 1 in task.elements_completed and current.name == "环形转弯"
@@ -889,9 +907,13 @@ class L5Settlement(L4Settlement):
                     self.evidence["transitions"].append(self.pending.evidence)
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
-        return super()._natural_entry(api, task, msg, st, now)
+        action = super()._natural_entry(api, task, msg, st, now)
+        if stopped_in_drive and self.active is None and action.vc.gear == GearMode.PARKING:
+            brake = .13 if action.failure else .065
+            return replace(action, vc=VehicleControl(gear=GearMode.DRIVE, brake=brake))
+        return action
 
-    def _receive_parked_slope(self, task, msg, st, now):
+    def _receive_parked_slope(self, task, msg, st, now, *, service_brake=False):
         section = self.entry.moved_route
         recent = self.evidence["natural_advances"][-1]
         car = msg.main_vehicle
@@ -903,26 +925,29 @@ class L5Settlement(L4Settlement):
         capture = min(4. * car.length, .55 * speed + speed**2 / 2.4)
         walked = math.dist(self.natural_source_pose, (st.x, st.y))
         distance = self.entry._distance_to_start(task, st, task.elements[self.index])
-        if not 3. < distance <= walked <= capture:
+        if walked > capture or (distance > 3. and distance > walked) or (distance <= 3. and not service_brake):
             return None
-        pose = project_segment(path, st.x, st.y, start, min(end, start + capture))
-        if (pose is None or pose[0] - start <= 3. or abs(pose[1]) > .55
-                or abs(_angle_difference(st.yaw, pose[2])) > math.radians(8.)):
-            return None
-        # Retain the published route prefix around the stopped chassis.
-        # The shared entry verifier still checks the live SDK preview,
-        # the two lane borders, the hard lines, and the live obstacles.
-        self.entry.moved_route = 0, path, max(start, pose[0] - 3.), end
-        try:
-            readiness, _ = self.entry._entry_geometry(task, msg, st, start_limit_m=capture)
-            if readiness is None:
+        pose = None
+        if distance > 3.:
+            pose = project_segment(path, st.x, st.y, start, min(end, start + capture))
+            if (pose is None or pose[0] - start <= 3. or abs(pose[1]) > .55
+                    or abs(_angle_difference(st.yaw, pose[2])) > math.radians(8.)):
                 return None
-            action = self._activate(task, msg, st, now, readiness)
+            # Keep the verified route prefix around the stopped chassis.
+            self.entry.moved_route = 0, path, max(start, pose[0] - 3.), end
+        try:
+            readiness, reason = self.entry._entry_geometry(task, msg, st, start_limit_m=max(3., capture))
+            if readiness is None:
+                if service_brake:
+                    self.evidence["slope_brake_entry_refusal"] = reason
+                return None
+            action = (self._activate(task, msg, st, now, readiness, rolling=True) if service_brake
+                      else self._activate(task, msg, st, now, readiness))
             if action is not None and self.active is not None and self.refusal is None:
                 self.evidence["parked_slope_entry"] = {
-                    "distance_past_marker_m": round(pose[0] - start, 3),
+                    "distance_past_marker_m": round((pose or readiness[0])[0] - start, 3),
                     "braking_travel_m": round(walked, 3), "initial_speed_mps": speed,
-                    "lane": readiness[1],
+                    "lane": readiness[1], "hold": "service_brake" if service_brake else "parking",
                 }
             return action
         finally:
