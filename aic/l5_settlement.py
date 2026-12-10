@@ -24,7 +24,7 @@ from .parking_plan import VehicleFootprint, to_local
 from .parking_marking import _oriented_border, _signed_clearance
 from .park23_space import AXLE_OFFSET, approach, axle_pose
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .route_epoch_recovery import RouteEpochRecovery
+from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
 from .tasks import TaskOutput
 
 
@@ -132,6 +132,53 @@ class _ParkedLaneChangeDrive(_ElementDrive):
         self._remember_motion(st,raw,now)
         held = TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Survey the receiving lane with the parking lock engaged")
         return held, Refusal.ROUTE_UNVERIFIED if st.sim_t-self.survey_start >= 8. else None
+
+
+class _PassingTimingStop(_ElementDrive):
+    """Hold the timing veto through a checked stationary SDK handoff."""
+
+    timing_failure = "Stopping corridor unverified during an SDK position timing gap"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.timing_stop = None
+        self.parked = ParkedWindow()
+
+    def step(self, msg, st, now):
+        raw = float(msg.scene_status.used_time)
+        if self.timing_stop is None:
+            action, refusal = super().step(msg, st, now)
+            if action.failure != self.timing_failure:
+                return action, refusal
+            self.timing_stop = st.sim_t, now
+            self.controller.pose_timing_evidence.append({
+                "detected_t": round(st.sim_t, 3), "xy_m": [st.x, st.y], "speed_mps": st.v,
+                "reason": self.timing_failure})
+            self._remember_motion(st, raw, now)
+            return replace(action, failure="", note=self.timing_failure), None
+        car = msg.main_vehicle
+        dt = st.sim_t - self.last_sim
+        dx = math.dist(self.last_position, (st.x, st.y))
+        neutral = VehicleControl(gear=car.gear, brake=.13)
+        begin_sim, begin_wall = self.timing_stop
+        if (not all(map(math.isfinite, (st.x, st.y, st.yaw, st.v, st.a, raw, dt, car.throttle, car.brake)))
+                or not 0. < dt <= .20 or not 0. < raw - self.last_clock <= .20
+                or dx > .25 + max(abs(st.v), abs(self.last_motion.v)) * dt
+                or st.sim_t - begin_sim > 6. or now - begin_wall > 8.):
+            return TaskOutput(neutral, failure=self.timing_failure), None
+        self._remember_motion(st, raw, now)
+        if abs(st.v) < .06 and car.throttle <= .002:
+            neutral = VehicleControl(gear=GearMode.PARKING)
+        self.parked.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
+        if self.parked.ready(.35, 6):
+            path = self.controller.entry_stop_path
+            guard = self.controller.entry_guard
+            local = replace(st, s=path.project(st.x, st.y)[0])
+            if self.guard.legal_footprint(st) and guard.can_stop(msg, local, path, 0.):
+                self.controller.pose_timing_evidence[-1]["parked_and_clear_t"] = round(st.sim_t, 3)
+                return TaskOutput(neutral, note=self.timing_failure), Refusal.ROUTE_UNVERIFIED
+            return TaskOutput(neutral, failure=self.timing_failure), None
+        return TaskOutput(neutral, note=self.timing_failure), None
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -402,7 +449,8 @@ class L5Settlement(L4Settlement):
     mode = "guarded-l5-settlement-research"
     owns_control = True
     road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
-    element_drivers = {"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive}
+    element_drivers = {"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive,
+                       "复杂路况超车": _PassingTimingStop}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
     profile_drivers = {"环岛驶入、驶出": L4RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}
