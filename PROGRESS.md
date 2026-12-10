@@ -454,3 +454,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_TextNavParking_03　20261210_100752_407750_vla_TextNavParking_03
 
 训练版本 `2e10fad`，本轮无可核分回执，公开 SDK 时钟最高 99.93341 秒。公开相机原图 540 张，SDK 写入扩展 1 帧。导航状态 stop，原因 public_scene_or_clock_changed，已沿已查路线前进 3.929000000000002 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-100749-508423/runs/20261210_100752_407750_vla_TextNavParking_03/auto_score.json)
+
+## 2026-12-10　lianxu3　101117_lianxu3_r1
+
+训练版本 `5c6efc7`，本轮无可核分回执，实跑记录 429.409 秒。实测自然到点记录 5/8，整车硬线重叠 0 帧，安全跳关 2，末状态 safety_stop。 [原始回执](logs/l3-settlement-research/20261210-101114-574326/runs/101117_lianxu3_r1/auto_score.json)
