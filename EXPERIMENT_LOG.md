@@ -336,3 +336,5 @@ L4 104744双跳后接管跟车，451帧前车证据，实速2.204触发2.20护�
 2026-12-10　[20261210_175816_517486_vla_IllegalParkingDetection_03](logs/vla-settlement-research/20261210-175813-895475/runs/20261210_175816_517486_vla_IllegalParkingDetection_03/auto_score.json)　2860cc6，本轮无可核分回执。沿路径投影的相机净空回放通过。实跑驻车起步后6.039s遇到实测速度0.587m/s、加速度6.674m/s²，原加速度保护在行驶0.121m处介入；无贴纸结果写入、无Code5，关闭HTTP 400四次。
 
 2026-12-10　[20261210_180235_832879_vla_IllegalParkingDetection_03](logs/vla-settlement-research/20261210-180233-477556/runs/20261210_180235_832879_vla_IllegalParkingDetection_03/auto_score.json)　9c60661，本轮无可核分回执。限0.70m/s、油门上限0.018并启闭环，仍在首次低速移动时反馈0.661m/s及7.051m/s²，安全停车；行进0.009m，0次SDK写入，无Code5。本轮客户端退出没有400但仍无分。
+
+2026-12-10　[20261210_180559_134838_vla_ZoneComplianceCheck_03](logs/vla-settlement-research/20261210-180556-525653/runs/20261210_180559_134838_vla_ZoneComplianceCheck_03/auto_score.json)　c08d1f2，本轮无可核分回执。03样题在5.172s反馈速度0.685m/s、加速度5.415m/s²，原运动保护停在0.021m。无合格规则或贴纸提交、无Code5、无HTTP400。02样题虽核验规则并生成巡检，未得到地面放行。
