@@ -26,6 +26,39 @@ def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     assert drive._yield_conflict(public, state, join) is None
 
 
+def test_transfer_from_unsigned_approach_requires_continuous_motion_and_the_incoming_lane(monkeypatch):
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+
+    candidate = L5Settlement()
+    candidate.index = candidate.prefix_running = 0
+    path = RoutePath([(0., 0.), (100., 0.), (150., 0.)])
+    lane = ("in", "lane")
+    guard = Data(body=Data(length=4.8), lane_at=lambda st: lane,
+                 can_stop=lambda *args: True, legal_footprint=lambda st: True)
+    candidate.signal_prefixes[0] = Data(path=path, guard=guard), 50., lane
+    candidate.entry.moved_route = (0, path, 0., 150.)
+    previous = VehicleState(50., 0., 0., 0., 3., 0., 50., 0., 100., 1.)
+    current = replace(previous, x=50.1, sim_t=1.033)
+    candidate.active = Data(last_motion=previous, last_sim=1., last_clock=10., position_timing=None,
+                            started=True, controller=Data(power=Data(gear2_confirmed=True)))
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE), scene_status=Data(used_time=10.033))
+    calls = []
+    def activate(task, message, state, now, readiness, *, rolling):
+        calls.append((readiness, rolling, candidate.entry.moved_route))
+        candidate.junction = Data(evidence={})
+        return "transfer"
+    monkeypatch.setattr(candidate, "_activate", activate)
+    assert candidate._transfer_signal_prefix(None, msg, replace(current, x=55.), 2.) is None
+    guard.lane_at = lambda st: ("other", "lane")
+    assert candidate._transfer_signal_prefix(None, msg, current, 2.) is None
+    guard.lane_at = lambda st: lane
+    assert candidate._transfer_signal_prefix(None, msg, current, 2.) == "transfer"
+    assert len(calls) == 1 and calls[0][1] and calls[0][2][2] > 0.
+    assert candidate.entry.moved_route[2] == 0.
+    assert candidate.junction.evidence["unsigned_approach_transfer"]["incoming_lane"] == list(lane)
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

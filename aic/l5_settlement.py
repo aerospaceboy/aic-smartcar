@@ -143,8 +143,8 @@ def _unsigned_approach_profile(task, route):
             raise ValueError("Overlapping junction turns")
         points.extend([*_slice(route, cursor, start + before), *curve.pts[1:-1]])
         cursor = start + after
-    if not points:
-        raise ValueError("No verified unsigned turning connection")
+    if not arms:
+        raise ValueError("No verified unsigned junction connection")
     points.extend(_slice(route, cursor, route.length))
     profile = build_road_profile(task.static, body, RoutePath(points), state, task.sp, body_reference=AxleCenterPath,
                                  alignment_overlap=True, straight_ceiling=8., gentle_ceiling=6.5,
@@ -157,6 +157,28 @@ def _unsigned_approach_profile(task, route):
     profile.evidence.update(unsigned_approach_roads=sorted(arms),
                             planned_time_s=round(profile.travel_time(profile.cumulative, profile.speed), 3))
     return profile
+
+
+def _approach_before_signal(task, element, route):
+    body = VehicleFootprint(VEH_LEN, VEH_W)
+    state = VehicleState(*([0.] * 10))
+    probe = L5JunctionRelease.signal_task_type(route, element.end_point, task.sp, static=task.static)
+    site = probe._find_site(state, body)
+    if site is None or probe._receiving_lane(*site) is None:
+        return None
+    # Leave room to measure the approach, stop at the line and observe the
+    # signal. The takeover must already lie on the actual incoming road.
+    end = site[0] - 70.
+    if end <= 8. * body.length:
+        return None
+    path = centered_receiving_lane(task.static, body, RoutePath(_slice(route, 0., end)), state)
+    profile = _unsigned_approach_profile(task, path)
+    station = profile.path.length - 4. * body.length
+    pose = profile.guard.route_pose(profile.path, state, station)
+    lane = profile.guard.lane_at(pose)
+    if lane is None or lane[0] != site[1] or not profile.guard.legal_footprint(pose):
+        return None
+    return profile, station, lane
 
 
 class _UnsignedApproachDrive(L4RoundaboutDrive):
@@ -294,6 +316,9 @@ class L5Settlement(L4Settlement):
         self.park_times = None
         self.park_readiness = None
         self.unsigned_junctions = set()
+        self.signal_prefixes = {}
+        self.prefix_running = None
+        self.transfer_attempt = None
 
     def prepare(self, task):
         self.entry.bind(task)
@@ -311,6 +336,19 @@ class L5Settlement(L4Settlement):
                         profiles[index] = profile
                         self.profile_drivers = {**self.profile_drivers, element.name: _UnsignedApproachDrive}
                         self.unsigned_junctions.add(index)
+            elif element.name == "十字路口通行":
+                section = self.entry._locate_route(task.sections, element)
+                if section is not None:
+                    _, path, lo, hi = section
+                    try:
+                        prefix = _approach_before_signal(task, element, RoutePath(_slice(path, lo, hi)))
+                    except ValueError as error:
+                        self.evidence.setdefault("signal_prefix_refusals", {})[index + 1] = str(error)
+                    else:
+                        if prefix is not None:
+                            profiles[index] = prefix[0]
+                            self.signal_prefixes[index] = prefix
+                            self.profile_drivers = {**self.profile_drivers, element.name: _UnsignedApproachDrive}
             elif element.name == "环岛驶入、驶出":
                 profiles[index] = prepare_roundabout_profile(task)
             elif ((element is self.entry.opening and self.entry.extended is not None and element.name in self.profiled_roads)
@@ -471,6 +509,17 @@ class L5Settlement(L4Settlement):
 
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         element = task.elements[self.index]
+        if self.index in self.signal_prefixes and self.prefix_running != self.index:
+            profile, _, _ = self.signal_prefixes[self.index]
+            station, lateral, yaw = profile.path.project(st.x, st.y)
+            if (station <= profile.guard.body.length and abs(lateral) <= .55
+                    and abs(_angle_difference(st.yaw, yaw)) <= math.radians(8.)
+                    and profile.guard.legal_footprint(st)):
+                action = super()._activate(task, msg, st, now, readiness, rolling=rolling)
+                if self.active is not None and getattr(self.active.controller, "profile", None) is profile:
+                    self.prefix_running = self.index
+                    self.transfer_attempt = None
+                return action
         if not rolling and element.name == "车辆变道":
             approach_path = self._short_dashed_approach(task, msg, st)
             if approach_path is not None:
@@ -532,7 +581,52 @@ class L5Settlement(L4Settlement):
         self.natural_source_gear2 = False
         return action
 
+    def _transfer_signal_prefix(self, task, msg, st, now):
+        profile, switch, lane = self.signal_prefixes[self.index]
+        station = profile.path.project(st.x, st.y)[0]
+        if station < switch:
+            return None
+        previous = self.active.last_motion
+        dt = st.sim_t - self.active.last_sim
+        if (previous is None or self.active.position_timing is not None or not 0. < dt <= .12
+                or not all(map(math.isfinite, (st.x, st.y, st.yaw, st.v, st.a, msg.scene_status.used_time)))
+                or msg.scene_status.used_time < self.active.last_clock
+                or math.dist((st.x, st.y), (previous.x, previous.y)) > .25 + max(0., st.v) * dt):
+            return None
+        parked = RouteEpochRecovery._park_feedback(msg, st)
+        if self.transfer_attempt is not None and (not parked or self.transfer_attempt == "parked"):
+            return None
+        if profile.guard.lane_at(st) != lane or not profile.guard.legal_footprint(st):
+            return None
+        section, path, lo, hi = self.entry.moved_route
+        pos = project_segment(path, st.x, st.y, lo, hi)
+        if (pos is None or abs(pos[1]) > .55 or abs(_angle_difference(pos[2], st.yaw)) > math.radians(8.)
+                or not profile.guard.can_stop(msg, replace(st, s=station), profile.path, max(.35, st.v))):
+            return None
+        if not parked and (st.v < .45 or not self.active.started):
+            return None
+        self.transfer_attempt = "parked" if parked else "rolling"
+        self.natural_source_gear2 = not parked and self.active.controller.power.gear2_confirmed
+        original = self.entry.moved_route
+        self.entry.moved_route = section, path, max(lo, pos[0] - 2. * profile.guard.body.length), hi
+        try:
+            result = self._activate(task, msg, st, now, (pos, {"road": lane[0], "lane": lane[1]}), rolling=not parked)
+        finally:
+            self.entry.moved_route = original
+        if self.junction is not None:
+            self.junction.evidence["unsigned_approach_transfer"] = {
+                "station_m": round(station, 3), "incoming_lane": list(lane), "xy": [st.x, st.y],
+                "speed_mps": st.v, "mode": self.transfer_attempt}
+            self.prefix_running = None
+        return result
+
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        if (self.active is not None and self.index == self.prefix_running and not self.fatal and not self.refusal
+                and self.pending is None and sdk_running and api.get_scene_static_data() is task.static
+                and task.observed_index == self.index and self.entry._matches(task.elements[self.index], msg.scene_status)):
+            action = self._transfer_signal_prefix(task, msg, st, now)
+            if action is not None:
+                return action
         if isinstance(self.active, _SlopeReceiveDrive):
             self.evidence["slope_pose_timing"] = self.active.pose_timing_evidence
         if self.parker is not None:
