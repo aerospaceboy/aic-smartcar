@@ -430,6 +430,43 @@ def test_slope_braking_rollout_is_measured_from_the_same_sdk_frame_as_entry_spee
     assert candidate._receive_parked_slope(task, msg, stopped, 8., service_brake=True) is None
 
 
+def test_slope_handoff_checks_the_published_prefix_while_the_car_is_still_rolling(monkeypatch):
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic import l4_settlement
+
+    candidate = L5Settlement()
+    candidate.index = candidate.entry.target_index = 1
+    candidate.natural_since, candidate.natural_budget = 1., 6.
+    candidate.natural_source_pose = 8.009, .229
+    path = RoutePath([(0., 0.), (10., 0.), (283.22, 0.)])
+    section = candidate.entry.moved_route = 0, path, 10., path.length
+    source = Data(name="绿灯禁行", end_point=Data(x=9., y=.08))
+    slope = Data(name="上下坡驻车", start_point=Data(x=10., y=.08))
+    task = Data(elements=[source, slope], elements_completed={0},
+                _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    car = Data(length=4.814, width=2.18, gear=GearMode.DRIVE, throttle=0., brake=0., steering=0.)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=.034))
+    st = VehicleState(8.082, .229, .0019, .11, 1.105, .12, 8.082, .229, 275.1, 2.034)
+
+    def verify(task, msg, state):
+        _, reference, start, end = candidate.entry.moved_route
+        pose = candidate.entry._entry_pose(task, msg, state, reference, start, min(end, start + 6.))
+        return (None, "outside published entry") if pose is None else ((pose, {"lane": "220"}), "")
+
+    def activate(task, msg, state, now, ready, *, rolling):
+        assert rolling and ready[0][0] < section[2]
+        result = TaskOutput(VehicleControl(gear=GearMode.DRIVE), note="rolling")
+        candidate.active = object()
+        return result
+
+    monkeypatch.setattr(l4_settlement, "handoff_corridor_clear", lambda *args, **kwargs: False)
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", verify)
+    monkeypatch.setattr(candidate, "_activate", activate)
+    assert candidate._natural_entry(None, task, msg, st, 1.034).note == "rolling"
+    assert candidate.entry.moved_route == section
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl

@@ -12,7 +12,7 @@ from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
 from .l4_forward_envelope import OBSTACLE_MARGIN_M, ForwardEnvelope, MarkedLaneChangeEnvelope
-from .l4_handoff_speed import MotionClockPair
+from .l4_handoff_speed import MotionClockPair, ROLLING_WINDOW_S
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
 from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane, unsigned_profile
@@ -930,11 +930,32 @@ class L5Settlement(L4Settlement):
                     self.evidence["transitions"].append(self.pending.evidence)
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
-        action = super()._natural_entry(api, task, msg, st, now)
+        section = self.entry.moved_route
+        if (slope_handoff and section is not None and section[0] == 0 and self.natural_since is not None
+                and now - self.natural_since <= ROLLING_WINDOW_S):
+            _, path, start, end = section
+            approach = self._slope_approach_start(task, car, st, path, start)
+            self.entry.moved_route = 0, path, approach, end
+            try:
+                action = super()._natural_entry(api, task, msg, st, now)
+            finally:
+                self.entry.moved_route = section
+        else:
+            action = super()._natural_entry(api, task, msg, st, now)
         if stopped_in_drive and self.active is None and action.vc.gear == GearMode.PARKING:
             brake = .13 if action.failure else .065
             return replace(action, vc=VehicleControl(gear=GearMode.DRIVE, brake=brake))
         return action
+
+    def _slope_approach_start(self, task, car, st, path, start):
+        """Include a short part of the same published route before the slope marker."""
+        begin = max(0., start - min(3., car.length / 2.))
+        pose = project_segment(path, st.x, st.y, begin, start)
+        if (pose is None or not begin < pose[0] < start or abs(pose[1]) > .55
+                or abs(_angle_difference(st.yaw, pose[2])) > math.radians(8.)):
+            return start
+        previous = task.elements[self.index - 1].end_point
+        return begin if task._distance(*self.natural_source_pose, previous) <= _GOAL_TOL else start
 
     def _receive_parked_slope(self, task, msg, st, now, *, service_brake=False):
         section = self.entry.moved_route
@@ -964,15 +985,7 @@ class L5Settlement(L4Settlement):
             # Keep the verified route prefix around the stopped chassis.
             self.entry.moved_route = 0, path, max(start, pose[0] - 3.), end
         elif service_brake:
-            begin = max(0., start - min(3., car.length / 2.))
-            approach = project_segment(path, st.x, st.y, begin, start)
-            # The SDK can advance before the chassis reaches the next marker.
-            # Include the contiguous published approach in the entry audit.
-            if (approach is not None and begin < approach[0] < start and abs(approach[1]) <= .55
-                    and abs(_angle_difference(st.yaw, approach[2])) <= math.radians(8.)):
-                previous = task.elements[self.index - 1].end_point
-                if task._distance(*self.natural_source_pose, previous) <= _GOAL_TOL:
-                    self.entry.moved_route = 0, path, begin, end
+            self.entry.moved_route = 0, path, self._slope_approach_start(task, car, st, path, start), end
         try:
             readiness, reason = self.entry._entry_geometry(task, msg, st, start_limit_m=max(3., capture))
             if readiness is None:
