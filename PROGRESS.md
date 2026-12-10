@@ -390,3 +390,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　lianxu3　080322_lianxu3_r1
 
 训练版本 `467b539`，本轮无可核分回执，实跑记录 378.195 秒。实测自然到点记录 4/8，整车硬线重叠 0 帧，安全跳关 2, 5，末状态 safety_stop。 [原始回执](logs/l3-settlement-research/20261210-080320-839518/runs/080322_lianxu3_r1/auto_score.json)
+
+## 2026-12-10　lianxu5　081059_lianxu5_r1
+
+训练版本 `074d9a4`，400.00 分，实跑记录 744.381 秒。实测自然到点记录 3/14，整车硬线重叠 84 帧，安全跳关 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14，末状态 terminal_platform_end_observed。 [原始回执](logs/l5-settlement-research/20261210-081056-752175/runs/081059_lianxu5_r1/auto_score.json)
