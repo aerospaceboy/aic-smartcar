@@ -167,7 +167,7 @@ def test_l3_does_not_request_park_during_the_measured_braking_creep():
     drive = _L3ReceivingLaneStop(base)
     car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
     msg = Data(main_vehicle=car, scene_status=Data(used_time=34.915))
-    origin = VehicleState(0., 15., 0., 1.50, .048, .84, 15., 0., 31., 600.219)
+    origin = VehicleState(0., 15., 1.50, 274.06, .048, .84, 15., 0., 31., 600.219)
 
     def wait_for_lane(msg, state, now):
         base._remember_motion(state, msg.scene_status.used_time, now)
@@ -189,6 +189,44 @@ def test_l3_does_not_request_park_during_the_measured_braking_creep():
             assert i >= 10
             break
     assert out.vc.gear == GearMode.PARKING
+
+
+def test_l3_braked_pose_confirms_standstill_during_alternating_speed_feedback():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    path = RoutePath([(2244.866, -190.), (2244.866, -100.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *_: True)
+    base = _ElementDrive(Data(path=path), guard, 591., 591., 21.)
+    drive = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=21.567))
+    origin = VehicleState(2244.866, -172.742, 1.523, 272.72, .017, 0., 18., 0., 31., 591.349)
+
+    def wait_for_lane(msg, state, now):
+        base._remember_motion(state, msg.scene_status.used_time, now)
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13),
+                          note="Waiting for a clear receiving lane"), None
+
+    base.step = wait_for_lane
+    assert drive.step(msg, origin, origin.sim_t)[0].vc.gear == GearMode.DRIVE
+    for i, speed in enumerate((-.016, .015, .051, -.051, .054, -.067, .065, -.062), 1):
+        elapsed = i / 30.
+        msg.scene_status.used_time = 21.567 + elapsed
+        state = replace(origin, y=origin.y - .001 * (i % 2), v=speed, a=3.9, sim_t=origin.sim_t + elapsed)
+        out, _ = drive.step(msg, state, state.sim_t)
+        assert not out.failure and out.vc.throttle == 0. and out.vc.brake == .13
+        if i < 7:
+            assert out.vc.gear == GearMode.DRIVE
+        if out.vc.gear == GearMode.PARKING:
+            break
+    assert out.vc.gear == GearMode.PARKING
+    msg.scene_status.used_time += 1. / 30.
+    moved = replace(state, y=origin.y - .02, v=-.065, sim_t=state.sim_t + 1. / 30.)
+    assert drive.step(msg, moved, moved.sim_t)[0].failure
 
 
 def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section():

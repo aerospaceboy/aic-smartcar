@@ -335,10 +335,15 @@ class _L3ReceivingLaneStop:
         local = replace(st, s=path.project(st.x, st.y)[0]) if valid else st
         if not valid or not self.guard.legal_footprint(local) or not self.guard.can_stop(msg, local, path, abs(st.v)):
             return TaskOutput(control, failure="Receiving-lane stop lost confirmed pose, brake or clearance"), None
+        previous_pose = self.last_position
+        dt = st.sim_t - self.last_sim
         self.drive._remember_motion(st, raw, now)
         if self.service_stop is not None:
+            xy = st.x, st.y
+            first = self.service_stop.first
             stationary = (car.gear == GearMode.DRIVE and car.brake >= .08
-                          and abs(st.v) <= .02 and abs(st.a) <= .2)
+                          and math.dist(xy, previous_pose) <= min(.0025, .075 * dt)
+                          and (first is None or math.dist(xy, first[2]) <= .004))
             self.service_stop.add(now, st, stationary, raw)
             if self.service_stop.ready(.20, 6):
                 self.service_stop = None
