@@ -416,7 +416,7 @@ def _unsigned_approach_profile(task, route):
     return profile
 
 
-def _approach_before_signal(task, element, route):
+def _approach_before_signal(task, element, route, *, entry_overlap=0.):
     body = VehicleFootprint(VEH_LEN, VEH_W)
     state = VehicleState(*([0.] * 10))
     probe = L5JunctionRelease.signal_task_type(route, element.end_point, task.sp, static=task.static)
@@ -428,14 +428,78 @@ def _approach_before_signal(task, element, route):
     end = site[0] - 70.
     if end <= 8. * body.length:
         return None
-    path = centered_receiving_lane(task.static, body, RoutePath(_slice(route, 0., end)), state)
+    path = RoutePath(_slice(route, 0., end))
+    if not entry_overlap:
+        path = centered_receiving_lane(task.static, body, path, state)
     profile = _unsigned_approach_profile(task, path)
+    if entry_overlap:
+        # The preceding vehicle must already be in the same checked motor
+        # lane throughout the short overlap into this SDK element.
+        poses = [profile.guard.route_pose(profile.path, state, s)
+                 for s in (0., entry_overlap / 2., entry_overlap)]
+        opening_lane = profile.guard.lane_at(poses[0])
+        if opening_lane is None or not all(profile.guard.lane_at(pose) == opening_lane
+                                           and profile.guard.legal_footprint(pose) for pose in poses):
+            raise ValueError("The public signal entry overlap does not stay in one checked lane")
     station = profile.path.length - 4. * body.length
     pose = profile.guard.route_pose(profile.path, state, station)
     lane = profile.guard.lane_at(pose)
     if lane is None or lane[0] != site[1] or not profile.guard.legal_footprint(pose):
         return None
     return profile, station, lane
+
+
+def _center_crossing_on_receiving_lane(task, element, section, state, car):
+    """Blend a straight signed approach onto the independently mapped lane axis."""
+    _, path, start, end = section
+    route = RoutePath(_slice(path, start, end))
+    probe = L5JunctionRelease.signal_task_type(route, element.end_point, task.sp, static=task.static)
+    local = replace(state, s=route.project(state.x, state.y)[0])
+    site = probe._find_site(local, car)
+    receiving = probe._receiving_lane(*site) if site else None
+    if receiving is None:
+        return None
+    stop, road = site
+    mouth = receiving.path.pts[0]
+    sample = receiving.path.point_at(min(4., receiving.path.length))
+    heading = math.atan2(sample[1] - mouth[1], sample[0] - mouth[0])
+    normal = -math.sin(heading), math.cos(heading)
+
+    def offset(point):
+        return sum((a - b) * n for a, b, n in zip(point, mouth, normal))
+
+    line = route.point_at(stop)
+    incoming = []
+    for lane in probe._roads[road].lanes:
+        if len(lane.path_points) < 2:
+            continue
+        first, last = lane.path_points[-2:]
+        terminal = last.x, last.y
+        yaw = math.atan2(last.y - first.y, last.x - first.x)
+        if (math.dist(terminal, line) <= .75 and abs(offset(terminal)) <= .15
+                and abs(_angle_difference(yaw, heading)) <= math.radians(3.)):
+            incoming.append(lane)
+    if len(incoming) != 1 or abs(offset(line)) > .75:
+        return None
+    finish = stop - 3. * car.length
+    begin = max(local.s + car.length, finish - 8. * car.length)
+    if finish - begin < 4. * car.length:
+        return None
+    points = []
+    for station, xy in zip(route.cum, route.pts):
+        share = max(0., min(1., (station - begin) / (finish - begin)))
+        lateral = offset(xy)
+        if share and abs(lateral) > .75:
+            return None
+        blend = share**3 * (10. + share * (-15. + 6. * share))
+        points.append(tuple(v - blend * lateral * n for v, n in zip(xy, normal)))
+    centered = RoutePath(points)
+    body = VehicleFootprint(car.length, car.width)
+    guard = ForwardEnvelope(task.static, body)
+    fit = RoutePath(_slice(centered, begin, stop - body.length))
+    if guard.audit_route(fit, state) is not None:
+        return None
+    return (0, centered, 0., centered.length), round(offset(line), 3)
 
 
 class _UnsignedApproachDrive(L4RoundaboutDrive):
@@ -464,6 +528,7 @@ class OpeningRouteEntry(ConnectedRouteEntry):
     def __init__(self):
         super().__init__()
         self.opening = self.extended = None
+        self.signal_openings = {}
 
     def bind(self, task):
         self.opening = task.elements[0]
@@ -475,6 +540,8 @@ class OpeningRouteEntry(ConnectedRouteEntry):
     def _locate_route(self, sections, element):
         if element is self.opening and self.extended is not None:
             return self.extended
+        if id(element) in self.signal_openings:
+            return self.signal_openings[id(element)]
         return super()._locate_route(sections, element)
 
     def _distance_to_start(self, task, st, element):
@@ -598,9 +665,20 @@ class L5Settlement(L4Settlement):
             elif element.name == "十字路口通行":
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
-                    _, path, lo, hi = section
+                    section_index, path, lo, hi = section
+                    start = max(0., lo - VEH_LEN / 2.)
+                    prefix = None
+                    if section_index == 0 and start < lo:
+                        try:
+                            prefix = _approach_before_signal(task, element, RoutePath(_slice(path, start, hi)),
+                                                             entry_overlap=lo - start)
+                        except ValueError as error:
+                            self.evidence.setdefault("signal_overlap_refusals", {})[index + 1] = str(error)
+                        if prefix is not None:
+                            self.entry.signal_openings[id(element)] = section_index, path, start, hi
                     try:
-                        prefix = _approach_before_signal(task, element, RoutePath(_slice(path, lo, hi)))
+                        if prefix is None:
+                            prefix = _approach_before_signal(task, element, RoutePath(_slice(path, lo, hi)))
                     except ValueError as error:
                         self.evidence.setdefault("signal_prefix_refusals", {})[index + 1] = str(error)
                     else:
@@ -882,6 +960,12 @@ class L5Settlement(L4Settlement):
         controller = L5JunctionRelease()
         controller.target_index = controller.entry.target_index = self.index
         controller.target_route = controller.entry.moved_route = self.entry.moved_route
+        if element.name == "十字路口通行" and self.prefix_running == self.index:
+            centered = _center_crossing_on_receiving_lane(task, element, controller.target_route, st,
+                                                          msg.main_vehicle)
+            if centered is not None:
+                controller.target_route, measured = centered
+                controller.evidence["receiving_axis_correction_m"] = measured
         alignment = readiness[1].get("parked_alignment")
         if alignment is not None and not rolling:
             _, path, _, end = self.entry.moved_route
