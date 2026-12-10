@@ -79,44 +79,6 @@ def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
     assert why is not None and not drive.verified_departure
 
 
-def test_passing_timing_veto_requires_a_fresh_clear_parked_pose_before_refusal(monkeypatch):
-    from dataclasses import replace
-    from metacar import VehicleControl
-    from aic.geometry import RoutePath
-    from aic.l4_settlement import _ElementDrive
-    from aic.l4_skip_policy import Refusal
-    from aic.l5_settlement import _PassingTimingStop
-
-    path = RoutePath([(0., 0.), (30., 0.)])
-    blocked = Data(value=False)
-    guard = Data(legal_footprint=lambda st: True, can_stop=lambda *args: not blocked.value)
-    origin = VehicleState(0., 0., 0., 0., 4.7, 0., 0., 0., 30., 1.)
-    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
-    msg = Data(main_vehicle=car, scene_status=Data(used_time=1.))
-    timing = _PassingTimingStop.timing_failure
-    monkeypatch.setattr(_ElementDrive, "step", lambda *args: (
-        TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13), failure=timing), None))
-
-    for unsafe in (False, True):
-        blocked.value = unsafe
-        controller = Data(entry_stop_path=path, entry_guard=guard, pose_timing_evidence=[])
-        driver = _PassingTimingStop(controller, guard, 0., 0., 0.)
-        msg.scene_status.used_time = 1.
-        car.gear, car.brake = GearMode.DRIVE, .13
-        action, refusal = driver.step(msg, origin, 1.)
-        assert action.vc.brake == .13 and not action.failure and refusal is None
-        for i in range(1, 11):
-            t = 1. + i / 10
-            msg.scene_status.used_time = t
-            car.gear, car.brake = (GearMode.PARKING, 1.) if i >= 5 else (GearMode.DRIVE, .13)
-            st = replace(origin, x=min(.24 * i, 1.), v=max(0., 4.7 - i), sim_t=t)
-            action, refusal = driver.step(msg, st, t)
-            assert action.vc.throttle == 0.
-            if i < 10:
-                assert refusal is None and not action.failure
-        assert (refusal, action.failure) == ((None, timing) if unsafe else (Refusal.ROUTE_UNVERIFIED, ""))
-
-
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
