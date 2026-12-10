@@ -59,6 +59,30 @@ def test_transfer_from_unsigned_approach_requires_continuous_motion_and_the_inco
     assert candidate.junction.evidence["unsigned_approach_transfer"]["incoming_lane"] == list(lane)
 
 
+def test_signal_approach_keeps_the_public_entry_when_the_unsigned_prefix_is_checked(monkeypatch):
+    from aic.geometry import RoutePath
+    from aic import l5_settlement
+
+    route = RoutePath([(0., 0.), (50., 0.), (200., 0.)])
+    probe = Data(_find_site=lambda *args: (180., "incoming"), _receiving_lane=lambda *args: object())
+    monkeypatch.setattr(l5_settlement.L5JunctionRelease, "signal_task_type", lambda *args, **kwargs: probe)
+    centered = RoutePath([(0., -.62), (50., 0.), (110., 0.)])
+    monkeypatch.setattr(l5_settlement, "centered_receiving_lane", lambda *args: centered)
+    guard = Data(route_pose=lambda *args: None, lane_at=lambda st: ("incoming", "lane"),
+                 legal_footprint=lambda st: True)
+    attempts = []
+
+    def checked_profile(task, path):
+        attempts.append(path.pts[0])
+        return Data(path=path, guard=guard)
+
+    monkeypatch.setattr(l5_settlement, "_unsigned_approach_profile", checked_profile)
+    task, element = Data(static=object(), sp=object()), Data(end_point=object())
+    profile, _, _ = l5_settlement._approach_before_signal(task, element, route)
+    assert profile.path.pts[0] == route.pts[0]
+    assert attempts == [(0., 0.)]
+
+
 def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
     from dataclasses import replace
     from aic.geometry import RoutePath
