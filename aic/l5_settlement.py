@@ -939,14 +939,19 @@ class L5Settlement(L4Settlement):
     def _receive_parked_slope(self, task, msg, st, now, *, service_brake=False):
         section = self.entry.moved_route
         recent = self.evidence["natural_advances"][-1]
+        arrival = recent["sdk_pose"]
         car = msg.main_vehicle
-        speed = recent["sdk_pose"]["speed_mps"]
+        speed, origin = arrival["speed_mps"], arrival["xy_m"]
         if (section is None or section[0] != 0 or recent["to"] != self.index + 1
-                or not all(math.isfinite(v) and v > 0. for v in (speed, car.length, car.width))):
+                or not all(math.isfinite(v) and v > 0. for v in (speed, car.length, car.width))
+                or not all(map(math.isfinite, origin))
+                or task._distance(*origin, task.elements[self.index].start_point) > 3.):
             return None
         _, path, start, end = section
         capture = min(4. * car.length, .55 * speed + speed**2 / 2.4)
-        walked = math.dist(self.natural_source_pose, (st.x, st.y))
+        # The previous controller can hold its last accepted pose after a
+        # protection trips. Measure travel from the frame that supplied speed.
+        walked = math.dist(origin, (st.x, st.y))
         distance = self.entry._distance_to_start(task, st, task.elements[self.index])
         if walked > capture or (distance > 3. and distance > walked) or (distance <= 3. and not service_brake):
             return None
@@ -979,7 +984,7 @@ class L5Settlement(L4Settlement):
             if action is not None and self.active is not None and self.refusal is None:
                 self.evidence["parked_slope_entry"] = {
                     "distance_past_marker_m": round((pose or readiness[0])[0] - start, 3),
-                    "braking_travel_m": round(walked, 3), "initial_speed_mps": speed,
+                    "braking_travel_m": round(walked, 3), "braking_origin_xy": origin, "initial_speed_mps": speed,
                     "lane": readiness[1], "hold": "service_brake" if service_brake else "parking",
                 }
             return action

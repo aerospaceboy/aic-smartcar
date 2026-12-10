@@ -260,7 +260,7 @@ def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_bra
     candidate.index = 1
     candidate.natural_source_pose = (3.3, .03)
     candidate.entry.moved_route = 0, path, 5., 60.
-    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 4.634}}]
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 4.634, "xy_m": [3.35, .03]}}]
     msg = Data(main_vehicle=Data(length=4.814, width=2.18))
     task = Data(elements=[None, Data(start_point=Data(x=5., y=0.))],
                 _distance=lambda x, y, p: abs(x - p.x))
@@ -296,7 +296,7 @@ def test_natural_slope_handoff_requires_a_verified_service_brake_hold_when_park_
     candidate.natural_source_pose = (1.2, -.08)
     path = RoutePath([(0., 0.), (40., 0.)])
     candidate.entry.moved_route = 0, path, 3., 40.
-    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 3.997}}]
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 3.997, "xy_m": [1.25, -.08]}}]
     current = Data(name="上下坡驻车", start_point=Data(x=3., y=0.))
     task = Data(elements=[Data(name="绿灯禁行"), current], elements_completed={0},
                 _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
@@ -373,7 +373,7 @@ def test_slope_handoff_receives_a_braked_car_just_before_the_public_marker(monke
     candidate.natural_since, candidate.natural_budget = 1., 6.
     candidate.natural_source_pose = 8.016, .237
     section = candidate.entry.moved_route = 0, path, 10., path.length
-    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 1.728}}]
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 1.728, "xy_m": [8.072, .237]}}]
 
     def activate(task, msg, current, now, ready, *, rolling):
         assert rolling and ready[0][0] < section[2] and ready[1]["lane"] == lane.id
@@ -393,6 +393,41 @@ def test_slope_handoff_receives_a_braked_car_just_before_the_public_marker(monke
     assert candidate.active is not None and out.vc.brake == .065 and out.vc.throttle == 0.
     assert candidate.entry.moved_route == section
     assert candidate.evidence["parked_slope_entry"]["distance_past_marker_m"] == -.917
+
+
+def test_slope_braking_rollout_is_measured_from_the_same_sdk_frame_as_entry_speed(monkeypatch):
+    from aic.geometry import RoutePath
+
+    path = RoutePath([(0., 0.), (30., 0.), (60., 0.)])
+    candidate = L5Settlement()
+    candidate.index = 1
+    candidate.natural_source_pose = 10.166, .655
+    section = candidate.entry.moved_route = (0, path, 22., path.length)
+    observed = {"xy_m": [20.196, .872], "speed_mps": 4.725}
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": observed}]
+    slope = Data(start_point=Data(x=22., y=.08))
+    task = Data(elements=[None, slope], _distance=lambda x, y, p: ((x - p.x)**2 + (y - p.y)**2)**.5)
+    msg = Data(main_vehicle=Data(length=4.814, width=2.18))
+    stopped = VehicleState(29.681, .230, .0836, 4.79, .017, 1.069, 29.681, .230, 32., 7.)
+    ready = ((29.681, .230, 0.), {"road": "97", "lane": "220"})
+    checked = []
+
+    def verify(*args, **kwargs):
+        checked.append(candidate.entry.moved_route[2])
+        return ready, ""
+
+    def activate(*args, **kwargs):
+        assert kwargs["rolling"]
+        candidate.active = object()
+        return "activate"
+
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", verify)
+    monkeypatch.setattr(candidate, "_activate", activate)
+    assert candidate._receive_parked_slope(task, msg, stopped, 8., service_brake=True) == "activate"
+    assert checked == [26.681] and candidate.entry.moved_route == section
+    assert candidate.evidence["parked_slope_entry"]["braking_travel_m"] == 9.507
+    observed["xy_m"] = [28., .30]
+    assert candidate._receive_parked_slope(task, msg, stopped, 8., service_brake=True) is None
 
 
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
