@@ -317,6 +317,39 @@ def test_l5_roundabout_selects_the_mapped_axle_fit_before_the_whole_body_audit(m
     assert evidence["rear_axle_links"][0]["target"] == ("circle", "lane")
 
 
+def test_roundabout_exit_requires_a_confirmed_static_shape_and_a_clear_whole_body_sweep():
+    from dataclasses import replace
+    from metacar import ObstacleType
+    from aic.geometry import RoutePath
+    from aic.l4_forward_envelope import ForwardEnvelope
+    from aic.l5_settlement import _L5RoundaboutDrive
+    from aic.parking_plan import VehicleFootprint
+
+    path = RoutePath([(0., 0.), (30., 0.)])
+    body = VehicleFootprint(4.814, 2.18)
+    guard = Data(body=body, route_pose=ForwardEnvelope.route_pose)
+    drive = object.__new__(_L5RoundaboutDrive)
+    drive.profile = Data(path=path, guard=guard, evidence={})
+    drive.exit_static_since, drive.exit_static_gaps, drive.exit_static_time = {}, {}, None
+    join = (12., 20., RoutePath([(12., 0.), (26., 0.)]), ("ring", "lane"), ("exit", "lane"))
+    drive.joins = [join]
+    state = VehicleState(8., 0., 0., 0., 0., 0., 8., 0., 22., 0.)
+    cone = Data(id=-1, type=ObstacleType.STATIC, pos_x=19., pos_y=3.7, vel_x=0., vel_y=0.,
+                ori_z=0., length=.26, width=.26)
+    msg = Data(obstacles=[cone])
+    for i in range(6):
+        result = drive._yield_conflict(msg, replace(state, sim_t=i / 10.), join)
+        assert (result is None) == (i >= 4)
+    evidence = drive.profile.evidence["exit_static_sweep"]
+    assert evidence["minimum_gap_m"] > evidence["required_gap_m"]
+    assert msg.obstacles == [cone]
+    cone.vel_x = .1
+    assert drive._yield_conflict(msg, replace(state, sim_t=.6), join) is not None
+    cone.vel_x, cone.pos_y = 0., 0.
+    for i in range(7, 14):
+        assert drive._yield_conflict(msg, replace(state, sim_t=i / 10.), join) is not None
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert issubclass(candidate.profile_drivers["环岛驶入、驶出"], L4RoundaboutDrive)

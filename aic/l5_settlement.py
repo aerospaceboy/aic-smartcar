@@ -11,7 +11,7 @@ from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _
 from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath, smooth_axle_link
-from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_forward_envelope import OBSTACLE_MARGIN_M, ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_handoff_speed import MotionClockPair
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, LinkedRoadEnvelope, build_road_profile, prepare_road_profiles
@@ -523,10 +523,69 @@ class _UnsignedApproachDrive(L4RoundaboutDrive):
 
 
 class _L5RoundaboutDrive(L4RoundaboutDrive):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.exit_static_since = {}
+        self.exit_static_gaps = {}
+        self.exit_static_time = None
+
+    def _exit_swept_gap(self, st, join, shape):
+        x, y, heading, length, width = shape
+        body = self.profile.guard.body
+        obstacle = VehicleFootprint(length, width).corners(x, y, -math.radians(heading))
+        path = self.profile.path
+        first, last = max(0., join[0] - 30.), min(path.length, join[1] + 6.)
+        stations = np.linspace(first, last, math.ceil((last - first) / .20) + 1)
+        poses = (self.profile.guard.route_pose(path, st, s) for s in stations)
+        return min(body.aabb_overlap(to_local((p.x, p.y, p.yaw), obstacle)) for p in poses)
+
+    def _checked_exit_obstacles(self, msg, st, join, obstacle_id):
+        now = st.sim_t
+        static = {}
+        for obj in msg.obstacles:
+            if obj.id != obstacle_id or obj.type != ObstacleType.STATIC or obj.vel_x != 0. or obj.vel_y != 0.:
+                continue
+            shape = obj.pos_x, obj.pos_y, obj.ori_z, obj.length, obj.width
+            if all(map(math.isfinite, shape)) and min(shape[3:]) > 0.:
+                static[id(obj)] = shape
+        if self.exit_static_time is None or not 0. < now - self.exit_static_time <= .20:
+            self.exit_static_since.clear()
+            self.exit_static_gaps.clear()
+        self.exit_static_time = now
+        self.exit_static_since = {shape: self.exit_static_since.get(shape, now) for shape in static.values()}
+        self.exit_static_gaps = {shape: gap for shape, gap in self.exit_static_gaps.items() if shape in self.exit_static_since}
+
+        body = self.profile.guard.body
+        # Include the live tracking bounds and the maximum body displacement
+        # between adjacent sweep samples as well as the ordinary obstacle margin.
+        margin = OBSTACLE_MARGIN_M + .75 + math.hypot(body.length, body.width) * math.sin(math.radians(6.)) + .22
+        excluded = set()
+        for identity, shape in static.items():
+            if now - self.exit_static_since[shape] < .40:
+                continue
+            if shape not in self.exit_static_gaps:
+                self.exit_static_gaps[shape] = self._exit_swept_gap(st, join, shape)
+            gap = self.exit_static_gaps[shape]
+            if gap >= margin:
+                excluded.add(identity)
+                self.profile.evidence.setdefault("exit_static_sweep", {
+                    "xy_m": list(shape[:2]), "minimum_gap_m": round(gap, 3),
+                    "required_gap_m": round(margin, 3),
+                })
+        return [obj for obj in msg.obstacles if id(obj) not in excluded]
+
     def _yield_conflict(self, msg, st, join):
         conflict = super()._yield_conflict(msg, st, join)
         if conflict is None:
             return None
+        if self.joins and join is self.joins[-1] and conflict["reason"] == "occupied_roundabout_yield_window":
+            # Only change the exit admission forecast. The live braking
+            # envelope continues to receive the original obstacle message.
+            obstacles = self._checked_exit_obstacles(msg, st, join, conflict["id"])
+            if len(obstacles) < len(msg.obstacles):
+                conflict = super()._yield_conflict(SimpleNamespace(obstacles=obstacles), st, join)
+                if conflict is None:
+                    return None
         # Some public obstacles share an ID. Keep the shapes needed to
         # distinguish the object which blocked the connector.
         conflict["public_matches"] = [
