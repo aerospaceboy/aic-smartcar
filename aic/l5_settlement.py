@@ -94,6 +94,46 @@ class _SlopeReceiveDrive(_ElementDrive):
         return out
 
 
+class _ParkedLaneChangeDrive(_ElementDrive):
+    """Observe the requested receiving lane under a parking lock before asking for Drive."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.survey_start = self.clear_since = None
+        self.verified_departure = False
+
+    def step(self, msg, st, now):
+        if (self.verified_departure or self.started or self.lane_change is None
+                or (self.survey_start is None and msg.main_vehicle.gear != GearMode.PARKING)):
+            return super().step(msg, st, now)
+        raw = float(msg.scene_status.used_time)
+        dt = st.sim_t-self.last_sim
+        car = msg.main_vehicle
+        if (not 0. < dt <= .20 or raw < self.last_clock or not math.isfinite(raw)
+                or not all(map(math.isfinite,(st.x,st.y,st.yaw,st.v,st.a,car.brake,car.throttle)))
+                or car.gear != GearMode.PARKING or car.throttle > .002 or car.brake < .02 or abs(st.v) >= .06
+                or (self.last_position is not None and math.dist(self.last_position,(st.x,st.y)) > .025)):
+            return TaskOutput(VehicleControl(gear=msg.main_vehicle.gear,brake=.13),
+                              failure="Parking lock or pose changed during lane observation"), None
+        if self.survey_start is None:
+            self.survey_start = st.sim_t
+        path = self.controller.path
+        local = replace(st,s=path.project(st.x,st.y)[0])
+        if (RouteEpochRecovery._park_feedback(msg,st) and self.guard.legal_footprint(local) and self.guard.can_stop(msg,local,path,0.)
+                and self.lane_change.clear(msg,local)):
+            if self.clear_since is None:
+                self.clear_since = st.sim_t
+            if st.sim_t-self.clear_since >= .40:
+                self.verified_departure = True
+                self.drive_at = now
+                return super().step(msg, st, now)
+        else:
+            self.clear_since = None
+        self._remember_motion(st,raw,now)
+        held = TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Survey the receiving lane with the parking lock engaged")
+        return held, Refusal.ROUTE_UNVERIFIED if st.sim_t-self.survey_start >= 8. else None
+
+
 class L5JunctionRelease(L4JunctionRelease):
     def _bind(self, task, msg, st):
         reason = super()._bind(task, msg, st)
@@ -298,7 +338,7 @@ class L5Settlement(L4Settlement):
     mode = "guarded-l5-settlement-research"
     owns_control = True
     road_tasks = {**L4Settlement.road_tasks, "上下坡驻车": ROAD_TASKS["车辆紧急停止"]}
-    element_drivers = {"上下坡驻车": _SlopeReceiveDrive}
+    element_drivers = {"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive}
     vertical_parking = frozenset(_VERTICAL_PARKING_NAMES)
     profile_drivers = {"环岛驶入、驶出": L4RoundaboutDrive}
     profiled_roads = PROFILED_ROADS | {"连续转弯", "车辆直行", "环形转弯"}
@@ -416,6 +456,23 @@ class L5Settlement(L4Settlement):
 
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
+        unfit = getattr(task,"later_road_profiles",{}).get(self.index)
+        if (isinstance(unfit,str) and self.natural_source_pose is not None and self.entry.moved_route is not None
+                and self.natural_since is not None and self.stop.ready(.30,5)
+                and RouteEpochRecovery._park_feedback(msg,st) and self.entry._matches(current,msg.scene_status)):
+            advance = self.evidence["natural_advances"][-1]
+            speed = advance["sdk_pose"]["speed_mps"]
+            distance = self.entry._distance_to_start(task,st,current)
+            travelled = math.dist(self.natural_source_pose,(st.x,st.y))
+            capture = min(2.*msg.main_vehicle.length,.5+.35*speed+speed**2/3.)
+            if (advance["to"] == self.index+1 and math.isfinite(speed) and 0. <= speed
+                    and 3. < distance <= capture and travelled <= capture):
+                ready,_ = self.entry._entry_geometry(task,msg,st,start_limit_m=capture)
+                if ready is not None:
+                    self.evidence.setdefault("parked_after_natural_braking",{})[self.index+1] = {
+                        "distance_to_marker_m":round(distance,3), "measured_travel_m":round(travelled,3),
+                        "initial_speed_mps":speed, "lane":ready[1]}
+                    return self._refuse(msg,st,Refusal.ROUTE_UNVERIFIED,unfit)
         if (self.natural_since is not None and current.name in self.vertical_parking
                 and self.natural_source_pose is not None and self.index > 0 and self.index - 1 in task.elements_completed
                 and self.entry._matches(current, msg.scene_status) and self.entry.moved_route is not None

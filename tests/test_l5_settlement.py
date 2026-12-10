@@ -59,6 +59,26 @@ def test_transfer_from_unsigned_approach_requires_continuous_motion_and_the_inco
     assert candidate.junction.evidence["unsigned_approach_transfer"]["incoming_lane"] == list(lane)
 
 
+def test_lane_change_waits_in_park_for_cross_traffic_before_requesting_drive():
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _ParkedLaneChangeDrive
+
+    path = RoutePath([(0.,0.),(4.,0.)])
+    guard = Data(legal_footprint=lambda st: True, can_stop=lambda *args: True)
+    change = Data(clear=lambda *args: False)
+    drive = _ParkedLaneChangeDrive(Data(path=path),guard,0.,0.,0.,lane_change=change)
+    car = Data(gear=GearMode.PARKING,throttle=0.,brake=1.)
+    msg = Data(main_vehicle=car,scene_status=Data(used_time=.04))
+    origin = VehicleState(0.,0.,0.,0.,0.,0.,0.,0.,4.,.04)
+    for i in range(1,204):
+        st = replace(origin,sim_t=.04*i)
+        msg.scene_status.used_time = st.sim_t
+        out,why = drive.step(msg,st,st.sim_t)
+        assert out.vc.gear == GearMode.PARKING and out.vc.throttle == 0. and not out.failure
+    assert why is not None and not drive.verified_departure
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
