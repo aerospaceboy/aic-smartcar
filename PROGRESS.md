@@ -586,3 +586,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_ZoneComplianceCheck_02　20261210_174955_886228_vla_ZoneComplianceCheck_02
 
 训练版本 `c08d1f2`，本轮无可核分回执，公开 SDK 时钟最高 135.8654 秒。R02得到7帧有效一致核验，R01读取红色小轿车但仅1票。已生成36.207m公开区域巡检段，起点(31.938,-2.734)，未通过地面/视野检查，未进入巡检。0次结果写入，客户端退出有4次400，未收到Code5。 [原始回执](logs/vla-settlement-research/20261210-174953-005014/runs/20261210_174955_886228_vla_ZoneComplianceCheck_02/auto_score.json)
+
+## 2026-12-10　vla_IllegalParkingDetection_03　20261210_175816_517486_vla_IllegalParkingDetection_03
+
+训练版本 `2860cc6`，本轮无可核分回执，公开 SDK 时钟最高 135.896362 秒。沿路径投影的相机净空回放通过。实跑驻车起步后6.039s遇到实测速度0.587m/s、加速度6.674m/s²，原加速度保护在行驶0.121m处介入；无贴纸结果写入、无Code5，关闭HTTP 400四次。 [原始回执](logs/vla-settlement-research/20261210-175813-895475/runs/20261210_175816_517486_vla_IllegalParkingDetection_03/auto_score.json)
