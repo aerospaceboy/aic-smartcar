@@ -8,6 +8,24 @@ from aic.l5_settlement import L5Settlement
 from aic.tasks import TaskOutput
 
 
+def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _UnsignedApproachDrive
+
+    drive = object.__new__(_UnsignedApproachDrive)
+    drive.roads = {"approach", "exit"}
+    drive.profile = Data(guard=Data(body=Data(length=4.9, width=2.1)))
+    path = RoutePath([(0., 0.), (12., 0.)])
+    join = (10., 22., path, None, None)
+    state = Data(x=-2., y=0., s=8.)
+    signal = Data(id="lamp", road_id="exit", position=Data(x=5., y=4.))
+    public = Data(traffic_light_groups=[Data(traffic_lights=[signal])], obstacles=[])
+    assert drive._yield_conflict(public, state, join)["reason"] == "signal_present_at_public_junction"
+    assert drive._yield_conflict(Data(obstacles=[]), state, join)["reason"] == "missing_public_signal_groups"
+    signal.position.x = 120.
+    assert drive._yield_conflict(public, state, join) is None
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
