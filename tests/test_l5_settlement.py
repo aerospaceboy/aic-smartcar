@@ -47,6 +47,32 @@ def test_crossroad_exit_uses_a_visibly_clear_road_strip_when_the_only_car_is_in_
     assert probe.evaluate(*args)["status"] == "occupied"
 
 
+def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatch):
+    from aic import l5_settlement
+    from aic.geometry import RoutePath
+    from aic.l4_axle_geometry import AxleCenterPath
+
+    points = [(0., 0.), (10., 0.), (19., 1.), (28., 6.), (40., 10.)]
+    route = RoutePath(points)
+    link = RoutePath(points[1:4])
+    source, target = ("approach", "through"), ("ramp", "in")
+    profile = Data(path=AxleCenterPath(points), evidence={}, guard=Data(
+        connections=[(link, 1.8, (), source, target)]))
+
+    def build(static, body, reference, state, params, **kwargs):
+        assert reference is route
+        assert kwargs == {"body_reference": AxleCenterPath, "alignment_overlap": True,
+                          "limit_short_links": True}
+        return profile
+
+    monkeypatch.setattr(l5_settlement, "build_road_profile", build)
+    result = l5_settlement._l5_ramp_profile(Data(static=object(), sp=object()), route)
+    entry = result.evidence["rear_axle_links"][0]
+    assert (entry["source"], entry["target"]) == (source, target)
+    assert entry["steering_start_m"] == 6.
+    assert profile.path.project(*points[3])[0] < entry["steering_end_m"] < route.length
+
+
 def test_unsigned_turn_yields_to_a_reported_signal_on_a_crossing_arm():
     from aic.geometry import RoutePath
     from aic.l5_settlement import _UnsignedApproachDrive

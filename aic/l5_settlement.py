@@ -812,6 +812,22 @@ class ParkedLaneEntry(ConnectedRouteEntry):
         return lane
 
 
+def _l5_ramp_profile(task, route):
+    body = VehicleFootprint(VEH_LEN, VEH_W)
+    initial = VehicleState(*([0.] * 10))
+    profile = build_road_profile(task.static, body, route, initial, task.sp,
+                                 body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=True)
+    links = []
+    for connection, _, _, source, target in profile.guard.connections:
+        start, finish = (profile.path.project(*xy)[0] for xy in (connection.pts[0], connection.pts[-1]))
+        if start < finish:
+            links.append({"source": source, "target": target,
+                          "steering_start_m": max(0., start - 4.),
+                          "steering_end_m": min(profile.path.length, finish + 4.)})
+    profile.evidence["rear_axle_links"] = links
+    return profile
+
+
 class L5Settlement(L4Settlement):
     scene_key = "lianxu5"
     mode = "guarded-l5-settlement-research"
@@ -844,9 +860,17 @@ class L5Settlement(L4Settlement):
 
     def prepare(self, task):
         self.entry.bind(task)
-        profiles = prepare_road_profiles(task, roads=self.profiled_roads)
+        profiles = prepare_road_profiles(task, roads=self.profiled_roads - {"匝道行驶"})
         for index, element in enumerate(task.elements):
-            if element.name == "丁字路口通行":
+            if element.name == "匝道行驶":
+                section = self.entry._locate_route(task.sections, element)
+                if section is not None:
+                    _, path, lo, hi = section
+                    try:
+                        profiles[index] = _l5_ramp_profile(task, RoutePath(_slice(path, lo, hi)))
+                    except ValueError as error:
+                        profiles[index] = str(error)
+            elif element.name == "丁字路口通行":
                 section = self.entry._locate_route(task.sections, element)
                 if section is not None:
                     _, path, lo, hi = section
