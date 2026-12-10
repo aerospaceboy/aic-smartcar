@@ -430,3 +430,7 @@ L5 103613，guarded-route-epoch-retry。完成前4个检查点，第5元素主�
 ## 2026-12-10　vla_ZoneComplianceCheck_02　20261210_091801_792495_vla_ZoneComplianceCheck_02
 
 训练版本 `5102edf`，本轮无可核分回执，公开 SDK 时钟最高 135.918991 秒。公开相机原图 550 张，SDK 写入扩展 0 帧。导航状态 stop，原因 measured_motion_guard，已沿已查路线前进 0.0 米。结束请求状态 [400, 400, 400, 400]，仿真结束依据 None。 [原始回执](logs/vla-settlement-research/20261210-091758-587513/runs/20261210_091801_792495_vla_ZoneComplianceCheck_02/auto_score.json)
+
+## 2026-12-10　lianxu5　092133_lianxu5_r1
+
+训练版本 `414af2e`，本轮无可核分回执，实跑记录 368.621 秒。实测自然到点记录 3/14，整车硬线重叠 0 帧，安全跳关 3, 4, 5，末状态 natural_entry_unverified。 [原始回执](logs/l5-settlement-research/20261210-092131-318972/runs/092133_lianxu5_r1/auto_score.json)
