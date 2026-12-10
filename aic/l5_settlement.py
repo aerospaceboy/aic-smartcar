@@ -3,13 +3,13 @@
 import math
 from dataclasses import replace
 
-from metacar import GearMode
+from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
 from .geometry import RoutePath
 from .controller import VehicleState
 from .l4_axle_geometry import AxleCenterPath
-from .l4_forward_envelope import ForwardEnvelope
+from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .lower_parallel_road import BayEntranceRoad
 from .lower_junction_turn import UnsignedJunctionDrive, unsigned_profile
@@ -24,7 +24,8 @@ from .parking_parallel import ParallelPastTask
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
-from .tasks import FollowTask
+from .tasks import FollowTask, TaskOutput
+from .park23_space import AXLE_OFFSET, approach, axle_pose
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -341,6 +342,46 @@ class _OpeningEntry(ConnectedRouteEntry):
         return None
 
 
+class _ParkedLaneChangeDrive(_ElementDrive):
+    """Observe the requested receiving lane under a parking lock before asking for Drive."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.survey_start = self.clear_since = None
+        self.verified_departure = False
+
+    def step(self, msg, st, now):
+        if (self.verified_departure or self.started or self.lane_change is None
+                or (self.survey_start is None and msg.main_vehicle.gear != GearMode.PARKING)):
+            return super().step(msg, st, now)
+        raw = float(msg.scene_status.used_time)
+        dt = st.sim_t-self.last_sim
+        car = msg.main_vehicle
+        if (not 0. < dt <= .20 or raw < self.last_clock or not math.isfinite(raw)
+                or not all(map(math.isfinite,(st.x,st.y,st.yaw,st.v,st.a,car.brake,car.throttle)))
+                or car.gear != GearMode.PARKING or car.throttle > .002 or car.brake < .02 or abs(st.v) >= .06
+                or (self.last_position is not None and math.dist(self.last_position,(st.x,st.y)) > .025)):
+            return TaskOutput(VehicleControl(gear=msg.main_vehicle.gear,brake=.13),
+                              failure="Parking lock or pose changed during lane observation"), None
+        if self.survey_start is None:
+            self.survey_start = st.sim_t
+        path = self.controller.path
+        local = replace(st,s=path.project(st.x,st.y)[0])
+        if (RouteEpochRecovery._park_feedback(msg,st) and self.guard.legal_footprint(local) and self.guard.can_stop(msg,local,path,0.)
+                and self.lane_change.clear(msg,local)):
+            if self.clear_since is None:
+                self.clear_since = st.sim_t
+            if st.sim_t-self.clear_since >= .40:
+                self.verified_departure = True
+                self.drive_at = now
+                return super().step(msg, st, now)
+        else:
+            self.clear_since = None
+        self._remember_motion(st,raw,now)
+        held = TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Survey the receiving lane with the parking lock engaged")
+        return held, Refusal.ROUTE_UNVERIFIED if st.sim_t-self.survey_start >= 8. else None
+
+
 class _ReceivingLaneObservation:
     def __init__(self, traffic):
         self.traffic, self.left = traffic, traffic.left
@@ -387,8 +428,67 @@ class LowerLevelSettlement(L5Settlement):
         self.entry = _OpeningEntry()
         self.evidence.update(scene=scene)
 
+    def _short_dashed_approach(self, task, msg, st):
+        if not RouteEpochRecovery._park_feedback(msg, st):
+            return None
+        _, path, lo, hi = self.entry.moved_route
+        car = msg.main_vehicle
+        if not 2. * car.length < hi - lo < 8. * car.length:
+            return None
+        route = RoutePath(_slice(path, lo, hi))
+        body = VehicleFootprint(car.length, car.width)
+        lanes = ForwardEnvelope(task.static, body)
+        target = lanes.route_pose(route, st, route.length)
+        source = lanes.lane_at(st)
+        destination = lanes.lane_at(target)
+        if source is None or destination is None or source == destination:
+            return None
+        guard = MarkedLaneChangeEnvelope(task.static, body, source, destination)
+        if guard.dividers is None or guard.audit_route(route, st) is None:
+            return None
+        lane = next(item[3] for item in guard.lanes if item[:2] == destination)
+        goal = task.elements[self.index].end_point
+        station, _, _ = lane.project(goal.x, goal.y)
+        # Match the receiving lane heading before braking at the checkpoint.
+        # The SDK checkpoint remains the goal for the controller.
+        stop = guard.route_pose(lane, st, min(lane.length, station + car.width / 2.))
+        if math.dist((stop.x, stop.y), (goal.x, goal.y)) >= _GOAL_TOL:
+            return None
+        leg = approach(axle_pose((st.x, st.y, st.yaw)), axle_pose((stop.x, stop.y, stop.yaw)))
+        if leg is None:
+            return None
+        points = [(x + AXLE_OFFSET * math.cos(yaw), y + AXLE_OFFSET * math.sin(yaw))
+                  for x, y, yaw, _ in leg.samples]
+        adjusted = AxleCenterPath(points)
+        reference = RoutePath(points)
+        nearest = reference.point_at(reference.project(goal.x, goal.y)[0])
+        if (math.dist(nearest, (goal.x, goal.y)) > .65 or guard.audit_route(adjusted, st) is not None
+                or guard.audit_route(reference, st) is not None
+                or not guard.can_stop(msg, replace(st, s=0.), reference, 0.)):
+            return None
+        self.evidence.setdefault("short_dashed_approaches", {})[self.index + 1] = {
+            "published_source": source, "published_destination": destination,
+            "parking_origin_xy": [st.x, st.y], "length_m": round(reference.length, 3),
+            "closest_checkpoint_m": round(math.dist(nearest, (goal.x, goal.y)), 3)}
+        return reference
+
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
-        result = super()._activate(task, msg, st, now, readiness, rolling=rolling)
+        parked_change = not rolling and task.elements[self.index].name == "车辆变道"
+        path = self._short_dashed_approach(task, msg, st) if parked_change else None
+        published = self.entry.moved_route
+        if path is not None:
+            self.entry.moved_route = 0, path, 0., path.length
+        try:
+            result = super()._activate(task, msg, st, now, readiness, rolling=rolling)
+        finally:
+            self.entry.moved_route = published
+        if parked_change and self.active is not None and self.refusal is None and self.active.lane_change is not None:
+            drive = self.active
+            if path is not None:
+                drive.controller.sp = replace(drive.controller.sp, v_cruise=min(2.2, drive.controller.sp.v_cruise))
+                drive.controller.ctrl.lon.v_cruise = min(2.2, drive.controller.ctrl.lon.v_cruise)
+            self.active = _ParkedLaneChangeDrive(drive.controller, drive.guard, now, st.sim_t,
+                                                float(msg.scene_status.used_time), lane_change=drive.lane_change)
         controller = self.active.controller if self.active is not None else None
         if (self.active is not None and task.elements[self.index].name in {"车辆变道","车辆切出"}
                 and self.active.lane_change is not None and not isinstance(self.active.lane_change,_ReceivingLaneObservation)):
