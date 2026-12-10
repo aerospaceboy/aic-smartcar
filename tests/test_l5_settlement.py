@@ -165,6 +165,35 @@ def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section
     assert entry._locate_route(task.sections, follow)[2] == 31.
 
 
+def test_l3_turn_uses_the_unsigned_crossing_audit_after_the_normal_profile_refuses(monkeypatch):
+    from aic import l5_settlement as settlement
+    from aic.geometry import RoutePath
+    from aic.params import SceneParams
+
+    path = RoutePath([(0., 0.), (38.99, 0.), (90., 0.)])
+    turn = Data(name="连续转弯", start_point=Data(x=0., y=0.), end_point=Data(x=90., y=0.))
+    task = Data(elements=[turn], sections=[Data(path=path)], static=object(), sp=SceneParams())
+    profile = Data(evidence={"planned_time_s": 152.37})
+    monkeypatch.setattr(settlement.L5Settlement, "prepare",
+                        lambda self, task: setattr(task, "later_road_profiles", {}))
+
+    def unlinked(*args, **kwargs):
+        raise ValueError("No mapped lane through the intersection")
+
+    def crossing(static, body, route, state, params):
+        assert route.pts == path.pts
+        return profile
+
+    monkeypatch.setattr(settlement, "build_road_profile", unlinked)
+    monkeypatch.setattr(settlement, "unsigned_profile", crossing)
+    l3 = settlement.LowerLevelSettlement("lianxu3")
+    l3.prepare(task)
+    assert task.later_road_profiles[0] is profile
+    assert l3.profile_drivers[turn.name] is settlement.UnsignedJunctionDrive
+    settlement.LowerLevelSettlement("lianxu2").prepare(task)
+    assert task.later_road_profiles[0] == "No mapped lane through the intersection"
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

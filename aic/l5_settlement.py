@@ -15,6 +15,7 @@ from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_pr
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
+from .lower_junction_turn import UnsignedJunctionDrive, unsigned_profile
 from .params import VEH_LEN, VEH_W
 from .park23_trial import SweptParking23
 from .parking_maneuver import obstacle_shapes
@@ -395,6 +396,15 @@ class LowerLevelSettlement(L5Settlement):
                     body_reference=AxleCenterPath, alignment_overlap=True, limit_short_links=False)
             except ValueError as error:
                 profiles[index] = str(error)
+            if (self.scene_key == "lianxu3" and element.name == "连续转弯"
+                    and isinstance(profiles[index], str)):
+                try:
+                    profiles[index] = unsigned_profile(task.static, VehicleFootprint(VEH_LEN, VEH_W),
+                                                       RoutePath(_slice(path, lo, hi)), state, task.sp)
+                except ValueError as error:
+                    profiles[index] += f"; {error}"
+                else:
+                    self.profile_drivers = {**self.profile_drivers, element.name: UnsignedJunctionDrive}
         self.evidence["profile_preflight"] = [
             {"element": index + 1, "name": task.elements[index].name,
              **({"refusal": p} if isinstance(p, str) else {"planned_time_s": p.evidence["planned_time_s"]})}

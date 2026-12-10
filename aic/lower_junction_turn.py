@@ -1,0 +1,119 @@
+"""A continuous-road turn across a straight, publicly connected unsigned junction."""
+
+import math
+
+from metacar import GearMode, VehicleControl
+import numpy as np
+
+from .continuous import _angle_difference, _slice
+from .geometry import RoutePath
+from .l4_forward_envelope import NON_SOLID
+from .l4_road_profile import LinkedRoadEnvelope, L4RoadProfileDrive, _repair_references
+from .l4_turn_profile import L4TurnProfile
+from .tasks import TaskOutput
+
+
+class UnsignedJunctionEnvelope(LinkedRoadEnvelope):
+    def __init__(self, static, body, path, state):
+        super().__init__(static, body, path, state, alignment_overlap=True)
+        self.crossings = []
+        roads = {r.id: r for r in static.roads}
+        widths = {(road, lane): half for road, lane, half, _, _ in self.lanes}
+        stations = np.linspace(0.,path.length, math.ceil(path.length/.25)+1)
+        poses = [self.route_pose(path,state,s) for s in stations]
+        lanes = [self.lane_at(p) for p in poses]
+        valid = np.array([lane is not None for lane in lanes])
+        begins = np.flatnonzero(~valid & np.r_[True,valid[:-1]])
+        ends = np.flatnonzero(~valid & np.r_[valid[1:],True])
+        for first,last in zip(begins,ends):
+            if first == 0 or last+1 >= len(lanes) or not 34 < stations[last]-stations[first] < 12*body.length:
+                continue
+            source, target = lanes[first-1], lanes[last+1]
+            a,b = roads[source[0]], roads[target[0]]
+            if b.id not in a.successor_ids or a.id not in b.predecessor_ids:
+                continue
+            arms = set(a.successor_ids) | set(b.predecessor_ids)
+            if (min(len(a.successor_ids), len(b.predecessor_ids)) < 3 or any(r not in roads
+                    or getattr(getattr(roads[r],"traffic_sign_type",None),"name",None) != "NO_SIGN"
+                    or roads[r].stop_line for r in arms)):
+                continue
+            entry,exit_pose = poses[first-1],poses[last+1]
+            yaw = math.atan2(exit_pose.y-entry.y,exit_pose.x-entry.x)
+            samples = poses[first-1:last+2]
+            width = min(widths[source],widths[target])
+            def within_corridor(pose):
+                angle = _angle_difference(pose.yaw,yaw)
+                offset = abs(-(pose.x-entry.x)*math.sin(yaw)+(pose.y-entry.y)*math.cos(yaw))
+                extent = .5*(body.width*abs(math.cos(angle)) + body.length*abs(math.sin(angle)))
+                return (abs(angle) < math.radians(9.) and offset <= .45 and offset+extent+.20 <= width
+                        and self._clear_lines(pose,self.line_car))
+            if not all(within_corridor(pose) for pose in samples):
+                continue
+            lo,hi = stations[first-1],stations[last+1]
+            link = RoutePath(_slice(path,lo,hi))
+            xy = np.array(link.pts)
+            bounds = xy[:,0].min(),xy[:,0].max(),xy[:,1].min(),xy[:,1].max()
+            self.connections.append((link,width,bounds,source,target))
+            self.link_coverage.append((link,width,bounds,link.length/2,source,target))
+            self.crossings.append((entry.x,entry.y,yaw,link.length,width))
+
+
+def unsigned_profile(static,body,route,state,params):
+    guard = UnsignedJunctionEnvelope(static,body,route,state)
+    if not guard.crossings:
+        raise ValueError("No straight connection across an unsigned junction")
+    adjusted = _repair_references(route,state,guard)
+    guard = UnsignedJunctionEnvelope(static,body,adjusted,state)
+    if not guard.crossings:
+        raise ValueError("Adjusted path no longer follows an unsigned junction")
+    profile = L4TurnProfile((0,adjusted,0.,adjusted.length),state,guard,params,lambda _:4.8,
+                            straight_ceiling=9.,high_speed_route=True)
+    first_bad = guard.audit_route(profile.path,state)
+    if first_bad is not None:
+        raise ValueError(f"Unsigned turn body clearance failed at {first_bad:.2f} m")
+    for x,y,_,length,_ in guard.crossings:
+        station = profile.path.project(x,y)[0]
+        # Limit approach and traversal speed before calculating the time budget.
+        distances = np.maximum(0.,station-5.-profile.station)
+        profile.speed = np.where(profile.station < station+length+body.length,
+                                 np.minimum(profile.speed,np.sqrt(3.3**2+2*1.2*distances)),profile.speed)
+    profile.evidence.update(unsigned_crossings=guard.crossings,
+                            planned_time_s=round(profile.travel_time(profile.cumulative,profile.speed),3))
+    return profile
+
+
+class UnsignedJunctionDrive(L4RoadProfileDrive):
+    clear_since = None
+
+    def step(self,msg,st,dt):
+        for x,y,yaw,length,width in self.profile.guard.crossings:
+            c,s = math.cos(yaw), math.sin(yaw)
+            dx,dy = st.x-x,st.y-y
+            along = dx*c+dy*s
+            if not (-22. < along < length+3.) or abs(-s*dx+c*dy) > width:
+                continue
+            clear = True
+            horizon = max(3.,(length-along+5.)/3.3)
+            for obj in msg.obstacles:
+                if obj.type in NON_SOLID:
+                    continue
+                if (not all(map(math.isfinite,(obj.pos_x,obj.pos_y,obj.vel_x,obj.vel_y,obj.width,obj.length)))
+                        or min(obj.width,obj.length) <= 0 or math.hypot(obj.vel_x,obj.vel_y)>42.):
+                    clear = False
+                    break
+                dx,dy = obj.pos_x-x,obj.pos_y-y
+                f,l = c*dx+s*dy,-s*dx+c*dy
+                vf,vl = c*obj.vel_x+s*obj.vel_y,-s*obj.vel_x+c*obj.vel_y
+                radius = .5*math.hypot(obj.length,obj.width)+.65
+                if (max(f,f+vf*horizon)+radius > max(-5.,along-3.) and min(f,f+vf*horizon)-radius < length+4.
+                        and min(l,l+vl*horizon)-radius <= width and max(l,l+vl*horizon)+radius >= -width):
+                    clear = False
+                    break
+            if not clear:
+                self.clear_since = None
+            elif self.clear_since is None:
+                self.clear_since = st.sim_t
+            if (self.clear_since is None or st.sim_t-self.clear_since < 1.) and along > -10.-st.v**2/3.:
+                gear = msg.main_vehicle.gear if abs(st.v)>.055 else GearMode.PARKING
+                return TaskOutput(VehicleControl(gear=gear,brake=.10),note="Yield for observed traffic at an unsigned junction")
+        return super().step(msg,st,dt)
