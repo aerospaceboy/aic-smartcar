@@ -66,7 +66,7 @@ class AxleCenterPath(_Path):
         return max(-1., min(1., (curvature + error / response_length) / STEERING_CURVATURE_GAIN))
 
 
-def smooth_axle_link(static, path, guard, state, begin, end, *, alignment_overlap=False):
+def smooth_axle_link(static, path, guard, state, begin, end):
     from .l4_road_profile import LinkedRoadEnvelope
 
     solutions = []
@@ -104,7 +104,7 @@ def smooth_axle_link(static, path, guard, state, begin, end, *, alignment_overla
     for peak, shift, lo, hi, centers, poses in sorted(solutions, key=lambda item: item[:2]):
         local = RoutePath([*_slice(path, max(0., lo - 5.), lo), *centers[1:-1],
                            *_slice(path, hi, min(path.length, hi + 5.))])
-        checked = LinkedRoadEnvelope(static, guard.body, local, state, alignment_overlap=alignment_overlap)
+        checked = LinkedRoadEnvelope(static, guard.body, local, state)
         if all(checked.legal_footprint(pose) for pose in poses):
             slow_refusals = sum(not checked.straight_sweep_clear(pose, .20) for pose in poses[::4])
             fast_refusals = sum(not checked.straight_sweep_clear(pose, .52) for pose in poses[::4])
