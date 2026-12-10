@@ -251,6 +251,40 @@ def test_parked_lane_change_arrival_separates_lateral_offset_from_distance_befor
     assert candidate._parked_lane_change_arrival(Data(static=static), msg, origin) is None
 
 
+def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_braking_range(monkeypatch):
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+
+    candidate = L5Settlement()
+    path = RoutePath([(0., 0.), (60., 0.)])
+    candidate.index = 1
+    candidate.natural_source_pose = (3.3, .03)
+    candidate.entry.moved_route = 0, path, 5., 60.
+    candidate.evidence["natural_advances"] = [{"to": 2, "sdk_pose": {"speed_mps": 4.634}}]
+    msg = Data(main_vehicle=Data(length=4.814, width=2.18))
+    task = Data(elements=[None, Data(start_point=Data(x=5., y=0.))],
+                _distance=lambda x, y, p: abs(x - p.x))
+    readiness = (None, {"road": "approach", "lane": "right"})
+    calls = []
+
+    def verify(task, msg, st, *, start_limit_m):
+        calls.append(candidate.entry.moved_route[2])
+        return readiness, ""
+
+    def activate(*args):
+        candidate.active = object()
+        return "activate"
+
+    monkeypatch.setattr(candidate.entry, "_entry_geometry", verify)
+    monkeypatch.setattr(candidate, "_activate", activate)
+    stopped = VehicleState(10.859, .073, .085, 0., 0., 0., 0., 0., 49., 7.)
+    assert candidate._receive_parked_slope(task, msg, replace(stopped, x=21.), 8.) is None
+    assert candidate._receive_parked_slope(task, msg, stopped, 8.) == "activate"
+    assert calls == [7.859]
+    assert candidate.entry.moved_route == (0, path, 5., 60.)
+    assert candidate.evidence["parked_slope_entry"]["distance_past_marker_m"] == 5.859
+
+
 def test_l5_roundabout_selects_the_mapped_axle_fit_before_the_whole_body_audit(monkeypatch):
     from aic.geometry import RoutePath
     from aic import l4_roundabout_handoff, l5_settlement

@@ -770,6 +770,13 @@ class L5Settlement(L4Settlement):
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
         unfit = getattr(task,"later_road_profiles",{}).get(self.index)
+        if (current.name == "上下坡驻车" and self.index > 0 and self.natural_since is not None
+                and self.natural_source_pose is not None and self.stop.ready(.30, 5)
+                and task.elements[self.index - 1].name == "绿灯禁行"
+                and self.index - 1 in task.elements_completed and RouteEpochRecovery._park_feedback(msg, st)):
+            action = self._receive_parked_slope(task, msg, st, now)
+            if action is not None:
+                return action
         if (self.natural_since is not None and self.natural_source_pose is not None and self.index > 0
                 and task.elements[self.index - 1].name == "车辆变道"
                 and self.index - 1 in task.elements_completed and current.name == "环形转弯"
@@ -824,6 +831,43 @@ class L5Settlement(L4Settlement):
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
         return super()._natural_entry(api, task, msg, st, now)
+
+    def _receive_parked_slope(self, task, msg, st, now):
+        section = self.entry.moved_route
+        recent = self.evidence["natural_advances"][-1]
+        car = msg.main_vehicle
+        speed = recent["sdk_pose"]["speed_mps"]
+        if (section is None or section[0] != 0 or recent["to"] != self.index + 1
+                or not all(math.isfinite(v) and v > 0. for v in (speed, car.length, car.width))):
+            return None
+        _, path, start, end = section
+        capture = min(4. * car.length, .55 * speed + speed**2 / 2.4)
+        walked = math.dist(self.natural_source_pose, (st.x, st.y))
+        distance = self.entry._distance_to_start(task, st, task.elements[self.index])
+        if not 3. < distance <= walked <= capture:
+            return None
+        pose = project_segment(path, st.x, st.y, start, min(end, start + capture))
+        if (pose is None or pose[0] - start <= 3. or abs(pose[1]) > .55
+                or abs(_angle_difference(st.yaw, pose[2])) > math.radians(8.)):
+            return None
+        # Retain the published route prefix around the stopped chassis.
+        # The shared entry verifier still checks the live SDK preview,
+        # the two lane borders, the hard lines, and the live obstacles.
+        self.entry.moved_route = 0, path, max(start, pose[0] - 3.), end
+        try:
+            readiness, _ = self.entry._entry_geometry(task, msg, st, start_limit_m=capture)
+            if readiness is None:
+                return None
+            action = self._activate(task, msg, st, now, readiness)
+            if action is not None and self.active is not None and self.refusal is None:
+                self.evidence["parked_slope_entry"] = {
+                    "distance_past_marker_m": round(pose[0] - start, 3),
+                    "braking_travel_m": round(walked, 3), "initial_speed_mps": speed,
+                    "lane": readiness[1],
+                }
+            return action
+        finally:
+            self.entry.moved_route = section
 
     def _parked_lane_change_arrival(self, task, msg, st):
         """Identify a stopped arrival on the receiving lane before its next route marker."""
