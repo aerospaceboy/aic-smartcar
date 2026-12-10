@@ -8,6 +8,48 @@ from aic.l5_settlement import L5Settlement
 from aic.tasks import TaskOutput
 
 
+def test_receive_gap_hold_checks_actual_displacement_before_waiting_or_skipping():
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+    from aic.l4_skip_policy import Refusal
+    from aic.l5_settlement import LowerLevelSettlement, _ReceivingLaneObservation
+    from aic.route_epoch_recovery import ParkedWindow
+
+    static = object()
+    element = Data(name="车辆变道", end_point=Data(x=80., y=0.))
+    task = Data(static=static, observed_index=0, elements=[element])
+    api = Data(get_scene_static_data=lambda: static)
+    msg = Data(main_vehicle=Data(gear=GearMode.DRIVE, throttle=0., brake=.13),
+               scene_status=Data(used_time=0., sub_scene_name=element.name, end_point=element.end_point))
+    origin = VehicleState(1., 0., 0., 0., .065, 0., 1., 0., 79., 10.)
+    guard = Data(legal_footprint=lambda st: True, can_stop=lambda *args: True)
+    drive = Data(controller=Data(path=RoutePath([(0., 0.), (85., 0.)])), guard=guard)
+    def setup():
+        candidate = LowerLevelSettlement("lianxu3")
+        candidate.index = 0
+        watch = _ReceivingLaneObservation(Data(left=True, clear=lambda *args: False))
+        watch.park_origin, watch.park_window, watch.park_last = origin, ParkedWindow(), (10., 0., 100.)
+        return candidate, watch
+
+    candidate, watch = setup()
+    for i in range(1, 94):
+        t = i / 30.
+        msg.scene_status.used_time = t
+        state = replace(origin, v=-.062 if i == 1 else 0., x=1.001, sim_t=10. + t)
+        if i >= 2:
+            msg.main_vehicle.gear, msg.main_vehicle.brake = GearMode.PARKING, 1.
+        out = candidate._wait_parked_gap(api, task, msg, state, 100. + t, True, drive, watch)
+        assert out.vc.throttle == 0.
+        if candidate.refusal:
+            break
+    assert candidate.refusal[0] == Refusal.STALLED and candidate.fatal is None
+    candidate, watch = setup()
+    msg.scene_status.used_time = .034
+    candidate._wait_parked_gap(api, task, msg, replace(origin, sim_t=10.034, x=.95),
+                               100.034, True, drive, watch)
+    assert candidate.fatal and candidate.refusal is None
+
+
 def test_unsigned_crossing_yields_to_observed_cross_traffic(monkeypatch):
     from metacar import ObstacleType
     from aic.lower_junction_turn import UnsignedJunctionDrive, L4RoadProfileDrive

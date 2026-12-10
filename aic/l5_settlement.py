@@ -15,7 +15,7 @@ from .lower_parallel_road import BayEntranceRoad
 from .lower_junction_turn import UnsignedJunctionDrive, unsigned_profile
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
-from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
+from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _ElementDrive, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
@@ -23,7 +23,7 @@ from .parking_maneuver import obstacle_shapes
 from .parking_parallel import ParallelPastTask
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
-from .route_epoch_recovery import RouteEpochRecovery
+from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
 from .tasks import FollowTask
 
 
@@ -347,6 +347,7 @@ class _ReceivingLaneObservation:
         self.clear_since = None
         self.obstructed = False
         self.stationary = None
+        self.park_window = None
 
     def clear(self, msg, state):
         if self.traffic.clear(msg,state):
@@ -411,6 +412,10 @@ class LowerLevelSettlement(L5Settlement):
         return result
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        drive = self.active
+        watch = drive.lane_change if drive is not None else None
+        if isinstance(watch, _ReceivingLaneObservation) and watch.park_window is not None:
+            return self._wait_parked_gap(api, task, msg, st, now, sdk_running, drive, watch)
         controller = self.active.controller if self.active is not None else None
         if (isinstance(controller, ParallelPastTask) and isinstance(controller.maneuver.marking, BayEntranceRoad)
                 and controller.maneuver.plan is None and controller.maneuver.stationary is None):
@@ -418,6 +423,15 @@ class LowerLevelSettlement(L5Settlement):
                 msg, st, controller.maneuver, controller.unrestricted_parking_approach)
         action = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         watch = self.active.lane_change if self.active is not None else None
+        if (isinstance(watch, _ReceivingLaneObservation) and watch.obstructed
+                and action.note == "Waiting for a clear receiving lane" and 0. <= st.v <= .11
+                and msg.main_vehicle.gear == GearMode.DRIVE and msg.main_vehicle.brake >= .08
+                and msg.main_vehicle.throttle <= .002 and self.active.guard.legal_footprint(st)):
+            watch.park_window = ParkedWindow()
+            watch.park_origin = st
+            watch.park_last = st.sim_t, float(msg.scene_status.used_time), now
+            self.evidence.setdefault("receiving_lane_stops", []).append({"t": st.sim_t, "xy": [st.x, st.y]})
+            return self._park(msg, st, "braking_for_receiving_lane", "Keep brake applied until Park is confirmed")
         if (not action.failure and self.fatal is None and self.refusal is None
                 and isinstance(watch,_ReceivingLaneObservation) and watch.obstructed
                 and watch.stationary is not None and st.sim_t-watch.stationary[1]>=3.0 and abs(st.v)<.04
@@ -428,6 +442,44 @@ class LowerLevelSettlement(L5Settlement):
             if self.active.guard.can_stop(msg,local,path,0.):
                 return self._refuse(msg,st,Refusal.STALLED,"Stopped after repeated unconfirmed receiving-lane gaps")
         return action
+
+    def _wait_parked_gap(self, api, task, msg, st, now, sdk_running, drive, watch):
+        origin = watch.park_origin
+        previous, clock, received = watch.park_last
+        raw = float(msg.scene_status.used_time)
+        car = msg.main_vehicle
+        valid = (sdk_running and api.get_scene_static_data() is task.static and task.observed_index == self.index
+                 and self.entry._matches(task.elements[self.index], msg.scene_status)
+                 and 0. < st.sim_t - previous <= .20 and 0. < raw - clock <= .20 and 0. < now - received <= .25
+                 and math.dist((st.x, st.y), (origin.x, origin.y)) <= .025 and -.085 <= st.v <= .12
+                 and abs(_angle_difference(st.yaw, origin.yaw)) <= math.radians(1.)
+                 and car.gear in (GearMode.DRIVE, GearMode.PARKING) and car.throttle <= .002 and car.brake >= .02)
+        path = drive.controller.path
+        state = replace(st, s=path.project(st.x, st.y)[0]) if valid else st
+        if (not valid or not drive.guard.legal_footprint(state)
+                or not drive.guard.can_stop(msg, state, path, abs(st.v))):
+            watch.park_window = None
+            self.fatal = "Receiving-lane stop lost measured pose, clearance or brake feedback"
+            self.stop = ParkedWindow()
+            return self._park(msg, st, "safety_stop", self.fatal)
+        watch.park_last = st.sim_t, raw, now
+        parked = RouteEpochRecovery._park_feedback(msg, st)
+        watch.park_window.add(now, st, parked, raw)
+        clear = watch.clear(msg, state)
+        if watch.park_window.ready(.60, 8):
+            if clear:
+                watch.park_window = None
+                self.active = _ElementDrive(drive.controller, drive.guard, now, st.sim_t, raw, lane_change=watch)
+                self.evidence["receiving_lane_stops"][-1]["cleared_at"] = st.sim_t
+            elif st.sim_t - origin.sim_t >= 3.:
+                watch.park_window = None
+                return self._refuse(msg, st, Refusal.STALLED, "Receiving lane stayed obstructed after a verified stop")
+        elif st.sim_t - origin.sim_t >= 2. and not parked:
+            watch.park_window = None
+            self.fatal = "Park feedback was not established at the receiving-lane stop"
+            self.stop = ParkedWindow()
+            return self._park(msg, st, "safety_stop", self.fatal)
+        return self._park(msg, st, "waiting_for_receiving_lane", "Hold at measured stop while checking receiving traffic")
 
     def _natural_entry(self, api, task, msg, st, now):
         current = task.elements[self.index]
