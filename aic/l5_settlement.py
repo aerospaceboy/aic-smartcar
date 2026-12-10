@@ -293,6 +293,7 @@ class _L3ReceivingLaneStop:
                     and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
                 self.park_origin = st
                 self.park_window = ParkedWindow()
+                self.receiving_window = ParkedWindow()
                 return TaskOutput(VehicleControl(gear=GearMode.PARKING), note="Confirm Park while the receiving lane is occupied"), None
             return out, refusal
 
@@ -313,12 +314,14 @@ class _L3ReceivingLaneStop:
         self.park_window.add(now, st, RouteEpochRecovery._park_feedback(msg, st), raw)
         if abs(st.v) < .06:
             control = VehicleControl(gear=GearMode.PARKING)
-        if self.park_window.ready(.60, 8):
-            if self.lane_change.clear(msg, local):
+        parked = self.park_window.ready(.60, 8)
+        self.receiving_window.add(now, st, parked and self.lane_change.clear(msg, local), raw)
+        if parked:
+            if self.receiving_window.ready(1., 20):
                 self.park_window = None
                 self.drive.started = False
                 self.drive.drive_at = now
-            elif st.sim_t - origin.sim_t >= 3.:
+            elif st.sim_t - origin.sim_t >= 5.:
                 return TaskOutput(control, note="Receiving lane stayed obstructed after a verified stop"), Refusal.STALLED
         elif st.sim_t - origin.sim_t >= 4.:
             return TaskOutput(control, failure="Park feedback was not confirmed at the receiving-lane stop"), None

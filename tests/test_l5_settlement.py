@@ -71,6 +71,47 @@ def test_l3_lane_change_requests_park_before_the_stopped_brake_echo_oscillates(m
     assert out.failure and refused is None and out.vc.brake == .13
 
 
+def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    def parent_step(self, msg, st, now):
+        self._remember_motion(st, msg.scene_status.used_time, now)
+        control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
+        note = "Waiting for a clear receiving lane" if self.started else "Await Drive feedback"
+        return TaskOutput(control, note=note), None
+
+    monkeypatch.setattr(_ElementDrive, "step", parent_step)
+    path = RoutePath([(0., 0.), (50., 0.)])
+    guard = Data(legal_footprint=lambda _: True, can_stop=lambda *_: True)
+    lane_change = Data(clear=lambda msg, st: .66 <= st.sim_t - 10. < .88 or st.sim_t >= 11.10)
+    base = _ElementDrive(Data(path=path), guard, 9.96, 9.96, 1.96, lane_change=lane_change)
+    base.started = True
+    drive = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=2.))
+    stopped = VehicleState(15., .16, 0., 0., 0., 0., 15., .16, 31., 10.)
+    assert drive.step(msg, stopped, 10.)[0].vc.gear == GearMode.PARKING
+    car.gear, car.brake = GearMode.PARKING, 1.
+
+    for sample in range(1, 65):
+        elapsed = sample / 30.
+        msg.scene_status.used_time = 2. + elapsed
+        out, refusal = drive.step(msg, replace(stopped, sim_t=10. + elapsed), 10. + elapsed)
+        assert out.vc.gear == GearMode.PARKING and not out.failure and refusal is None
+        if not base.started:
+            assert elapsed >= 2.10
+            break
+    assert not base.started
+    elapsed = (sample + 1) / 30.
+    msg.scene_status.used_time = 2. + elapsed
+    out, _ = drive.step(msg, replace(stopped, sim_t=10. + elapsed), 10. + elapsed)
+    assert out.note == "Await Drive feedback"
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive
