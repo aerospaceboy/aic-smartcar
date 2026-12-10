@@ -8,6 +8,27 @@ from aic.l5_settlement import L5Settlement
 from aic.tasks import TaskOutput
 
 
+def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
+    from types import SimpleNamespace
+    from aic import l5_settlement
+
+    calls = []
+
+    def roundabout(task, *, fit_mapped_turns=False):
+        calls.append(fit_mapped_turns)
+        return SimpleNamespace(evidence={"planned_time_s": 106.})
+
+    monkeypatch.setattr(l5_settlement, "prepare_roundabout_profile", roundabout)
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", lambda *args, **kwargs: {})
+    task = SimpleNamespace(elements=[SimpleNamespace(name="环岛驶入、驶出")])
+    for scene in ("lianxu", "lianxu2", "lianxu3"):
+        candidate = l5_settlement.LowerLevelSettlement(scene)
+        monkeypatch.setattr(candidate.entry, "bind", lambda task: None)
+        candidate.prepare(task)
+        assert task.later_road_profiles[0].evidence["planned_time_s"] == 106.
+    assert calls == [False, False, True]
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

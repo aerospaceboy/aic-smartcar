@@ -64,7 +64,7 @@ class L5Settlement(L4Settlement):
         profiles = prepare_road_profiles(task, roads=self.profiled_roads)
         for index, element in enumerate(task.elements):
             if element.name in self.profile_drivers:
-                profiles[index] = prepare_roundabout_profile(task)
+                profiles[index] = prepare_roundabout_profile(task, fit_mapped_turns=self.scene_key == "lianxu3")
             elif element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str):
                 # Some legal ramps admit a rear-axle reference directly, without a side-road alignment.
                 section = self.entry._locate_route(task.sections, element)
