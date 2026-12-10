@@ -312,6 +312,7 @@ class _L3ReceivingLaneStop:
         if self.park_window is None:
             out, refusal = self.drive.step(msg, st, now)
             if (out.note == "Waiting for a clear receiving lane" and abs(st.v) < .06
+                    and st.a <= .30
                     and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
                 self.park_origin = st
                 self.service_stop = ParkedWindow()

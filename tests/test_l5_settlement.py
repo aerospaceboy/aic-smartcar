@@ -229,6 +229,34 @@ def test_l3_braked_pose_confirms_standstill_during_alternating_speed_feedback():
     assert drive.step(msg, moved, moved.sim_t)[0].failure
 
 
+def test_l3_waits_for_drive_torque_to_subside_before_capturing_the_park_pose():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    path = RoutePath([(2244.85, -160.), (2244.85, -200.)])
+    base = _ElementDrive(Data(path=path), Data(), 570., 570., 31.)
+    candidate = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=31.457))
+    state = VehicleState(2244.85, -172.896, -1.493, 85.56, .049, 1.14, 12.896, 0., 31.38, 571.107)
+    base.step = lambda *args: (
+        TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13), note="Waiting for a clear receiving lane"), None)
+
+    out, _ = candidate.step(msg, state, state.sim_t)
+    assert out.vc.gear == GearMode.DRIVE and out.vc.brake == .13 and not out.failure
+    assert candidate.park_window is None
+    decelerating = replace(state, y=-172.913, v=.238, a=-.36, sim_t=571.207)
+    assert candidate.step(msg, decelerating, decelerating.sim_t)[0].vc.brake == .13
+    assert candidate.park_window is None
+    stopped = replace(state, y=-172.928, v=.024, a=-.36, sim_t=571.306)
+    out, _ = candidate.step(msg, stopped, stopped.sim_t)
+    assert out.vc.gear == GearMode.DRIVE and out.vc.brake == .13 and not out.failure
+    assert candidate.park_origin is stopped
+
+
 def test_l3_following_entry_includes_the_completed_ramp_tail_on_the_same_section():
     import math
     from aic.geometry import RoutePath
