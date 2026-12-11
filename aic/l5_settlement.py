@@ -1011,6 +1011,40 @@ def _l5_ramp_profile(task, route):
     return profile
 
 
+def _refine_service_road_links(static, profile, state):
+    """Check short seams around zero-speed stations on the verified axle path."""
+    stopped = profile.cumulative[profile.speed <= .05]
+    if not len(stopped):
+        return
+    path, guard = profile.path, profile.guard
+    existing = {(source, target) for _, _, _, source, target in guard.connections}
+    for station in stopped:
+        found = False
+        for offset in (0., .08, .16):
+            start = max(0., station - 4. + offset)
+            end = min(path.length, start + 8.)
+            if not start < station < end:
+                continue
+            section = RoutePath(_slice(path, start, end))
+            section.vehicle_heading_at = lambda local, base=start: path.vehicle_heading_at(base + local)
+            checked = LinkedRoadEnvelope(static, guard.body, section, state, alignment_overlap=True)
+            for link, coverage in zip(checked.connections, checked.link_coverage, strict=True):
+                connection, _, _, source, receiver = link
+                enter, leave = (path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
+                if (source, receiver) in existing or not enter - .25 <= station <= leave + .25:
+                    continue
+                existing.add((source, receiver))
+                guard.connections.append(link)
+                guard.link_coverage.append(coverage)
+                entry = {"source": source, "receiver": receiver, "start_m": round(enter, 3), "end_m": round(leave, 3)}
+                profile.evidence.setdefault("service_road_refined_link", entry)
+                profile.evidence.setdefault("service_road_refined_links", []).append(entry)
+                found = True
+                break
+            if found:
+                break
+
+
 class L5Settlement(L4Settlement):
     scene_key = "lianxu5"
     mode = "guarded-l5-settlement-research"
@@ -1100,11 +1134,32 @@ class L5Settlement(L4Settlement):
                     _, path, lo, hi = section
                     try:
                         ramp = element.name == "辅路驶入、驶出"
-                        profiles[index] = build_road_profile(
+                        state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
+                        profile = build_road_profile(
                             task.static, VehicleFootprint(VEH_LEN, VEH_W), RoutePath(_slice(path, lo, hi)),
-                            VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.), task.sp,
+                            state, task.sp,
                             body_reference=AxleCenterPath, alignment_overlap=True, straight_ceiling=14.5 if ramp else 9.,
                             gentle_ceiling=12. if ramp else 8.2, limit_short_links=False)
+                        if ramp:
+                            profile.guard.verified_axle_links = True
+                            _refine_service_road_links(task.static, profile, state)
+                            lateral_cap = max(task.sp.a_lat_max, 1.85)
+                            ramp_params = replace(task.sp, a_lat_max=lateral_cap)
+                            speeds = profile._speed_envelope(
+                                ramp_params, [4.8] * len(profile.station), state,
+                                straight_ceiling=profile.straight_ceiling, high_speed_route=True,
+                                gentle_ceiling=12., high_speed_lateral_accel=lateral_cap)
+                            planned = profile.travel_time(profile.cumulative, speeds)
+                            if planned < profile.evidence["planned_time_s"]:
+                                profile.speed = speeds
+                                profile.evidence.update(planned_time_s=round(planned, 3),
+                                                        planned_speed_ceiling_mps=round(float(max(speeds)), 3),
+                                                        comfort_lateral_cap_mps2=lateral_cap)
+                            if "service_road_refined_link" in profile.evidence:
+                                profile.evidence["linked_road_spans_m"] = [
+                                    round(link.length, 3) for link, *_ in profile.guard.connections
+                                ]
+                        profiles[index] = profile
                     except ValueError as error:
                         profiles[index] = str(error)
             if element.name in {"连续转弯", "环形转弯"} and isinstance(profiles.get(index), str):

@@ -90,6 +90,43 @@ def test_l5_crossroad_rechecks_obstacles_between_fresh_camera_frames(monkeypatch
     assert check(.46)["status"] == "coverage_unverified"
 
 
+def test_l5_service_road_resamples_a_short_gap_only_with_reciprocal_public_links():
+    from dataclasses import replace
+    import numpy as np
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_road_profile import LinkedRoadEnvelope
+    from aic.l5_settlement import _refine_service_road_links
+    from aic.parking_plan import VehicleFootprint
+
+    def road(key, start, end, preceding, following):
+        def points(y):
+            return [Data(x=start, y=y), Data(x=end, y=y)]
+
+        edge = Data(name="SIDE_LINE")
+        lane = Data(id=key, width=4., path_points=points(0.),
+                    left_border=Data(type=edge, path_points=points(2.)),
+                    right_border=Data(type=edge, path_points=points(-2.)))
+        return Data(id=key, driving_type=Data(name="MOTOR_VEHICLE_ALLOWED"), lanes=[lane],
+                    predecessor_ids=preceding, successor_ids=following, stop_line=[])
+
+    axle_path = AxleCenterPath([(0., 0.), (4.12, 0.), (10., 0.)])
+    body = VehicleFootprint(4.8, 2.18)
+    state = VehicleState(4.12, 0., 0., 0., 0., 0., 4.12, 0., 5.88, 0.)
+    first = road("entry", 0., 2., [], ["exit"])
+    second = road("exit", 6.15, 10., ["entry"], [])
+    static = Data(roads=[first, second])
+
+    for is_reciprocal in (True, False):
+        second.predecessor_ids = ["entry"] if is_reciprocal else []
+        guard = LinkedRoadEnvelope(static, body, axle_path, state, alignment_overlap=True)
+        assert not guard.legal_footprint(state)
+        profile = Data(path=axle_path, guard=guard, cumulative=np.array(axle_path.cum),
+                       speed=np.array([2., 0., 2.]), evidence={})
+        _refine_service_road_links(static, profile, state)
+        assert guard.legal_footprint(state) is is_reciprocal
+        assert not guard.legal_footprint(replace(state, y=1.))
+
+
 def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatch):
     from aic import l5_settlement
     from aic.geometry import RoutePath

@@ -29,6 +29,8 @@ PROFILED_ROADS = frozenset({"匝道行驶", "辅路驶入、驶出"})
 class LinkedRoadEnvelope(ForwardEnvelope):
     """Check the published route between explicit directed road links."""
 
+    verified_axle_links = False
+
     def __init__(self, static, body, path, state, *, alignment_overlap=False):
         super().__init__(static, body)
         self.connections = []
@@ -85,8 +87,16 @@ class LinkedRoadEnvelope(ForwardEnvelope):
                 continue
             station, offset, yaw = path.project(st.x, st.y)
             error = _angle_difference(st.yaw, yaw)
+            if not 0. < station < path.length or abs(error) > math.radians(18):
+                continue
             extent = (self.body.width * abs(math.cos(error)) + self.body.length * abs(math.sin(error))) / 2
-            if 0. < station < path.length and abs(error) <= math.radians(18) and abs(offset) + extent + LINE_MARGIN_M <= width:
+            if abs(offset) + extent + LINE_MARGIN_M <= width:
+                return source if station < split else target
+            # Adjacent samples establish both ends of the directed link.
+            # Use the actual inflated rectangle against hard lines through the bend.
+            if (self.verified_axle_links and abs(offset) <= .30
+                    and abs(offset) + self.body.width / 2. + LINE_MARGIN_M <= width
+                    and self._clear_lines(st, self.line_car)):
                 return source if station < split else target
         return None
 
