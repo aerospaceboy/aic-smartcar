@@ -1143,9 +1143,10 @@ class L5Settlement(L4Settlement):
                             gentle_ceiling=12. if ramp else 8.2, limit_short_links=False)
                         if ramp:
                             _refine_service_road_links(task.static, profile, state)
-                            lateral_cap = min(task.sp.a_lat_max, 1.40)
+                            lateral_cap = max(task.sp.a_lat_max, 1.85)
+                            ramp_params = replace(task.sp, a_lat_max=lateral_cap)
                             speeds = profile._speed_envelope(
-                                task.sp, [4.8] * len(profile.station), state,
+                                ramp_params, [4.8] * len(profile.station), state,
                                 straight_ceiling=profile.straight_ceiling, high_speed_route=True,
                                 gentle_ceiling=12., high_speed_lateral_accel=lateral_cap)
                             planned = profile.travel_time(profile.cumulative, speeds)

@@ -453,7 +453,9 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                                                                report["crossing"]["certified_prior_command"] and
                                                                report["crossing"]["phase"] == "GREEN"))
         permitted = release.cross_permitted or self.evidence["junction_crossing_authorized"]
-        guard = self.crossing_guard if permitted else self.approach_guard
+        if permitted and release.starting:
+            self._launch_committed = True
+        guard = self.crossing_guard if (permitted or getattr(self, "_launch_committed", False)) else self.approach_guard
         conflict = guard.first_stop_conflict(self._obstacle_message(msg, local), local, release.path, max(local.v, .35))
         if conflict is not None:
             self.evidence["stopping_guard"] = conflict

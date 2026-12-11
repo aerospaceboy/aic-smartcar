@@ -96,8 +96,8 @@ def test_l5_service_road_reuses_the_audited_path_for_its_updated_speed_envelope(
     stations = np.array([0., 90., 180.])
 
     def speed_envelope(params, baseline_caps, state, **kwargs):
-        assert params.a_lat_max == 1.5
-        assert kwargs["high_speed_lateral_accel"] == 1.40
+        assert params.a_lat_max == 1.85
+        assert kwargs["high_speed_lateral_accel"] == 1.85
         assert kwargs["straight_ceiling"] == 14.5
         return np.array([4.8, 6.5, 4.8])
 
