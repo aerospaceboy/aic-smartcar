@@ -168,6 +168,7 @@ class _DriveHoldSignal(SignalRelease18Task):
         super().__init__(*args, **kwargs)
         self.power = NonlinearHighSpeedController(max_pedal_g2=.085)
         self.drive_plateau = GearOnePlateau(throttle_min=.080)
+        self._stall_since = None
 
     def _drive(self, st, dt, v_target):
         driver = self.rolling_power
@@ -188,7 +189,18 @@ class _DriveHoldSignal(SignalRelease18Task):
                 return VehicleControl(gear=GearMode.DRIVE, throttle=throttle, steering=steering)
             self.launch.ready = self.ctrl.lon._launched = True
             self.ctrl.lon.sync_to(st.v)
-        return super()._drive(st, dt, v_target)
+        vc = super()._drive(st, dt, v_target)
+        if (self.launch.ready and v_target >= 1.5 and st.v < 1.35 and vc.gear == GearMode.DRIVE
+                and vc.brake == 0. and 0. < vc.throttle <= .025 and getattr(car, "brake", 0.) <= .005):
+            if self._stall_since is None:
+                if st.a <= .15:
+                    self._stall_since = st.sim_t
+            elif st.sim_t - self._stall_since >= 1.2 and st.a < 1.2:
+                base = max(vc.throttle, getattr(car, "throttle", 0.))
+                vc.throttle = max(vc.throttle, min(.078, base + .12 * min(max(dt, .01), .05)))
+        elif st.v >= 1.45 or v_target < 1.0 or vc.brake > 0.:
+            self._stall_since = None
+        return vc
 
     def _wait(self, st, dt):
         if self.body.gear != GearMode.DRIVE:
