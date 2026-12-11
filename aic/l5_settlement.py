@@ -1095,11 +1095,25 @@ class L5Settlement(L4Settlement):
                     _, path, lo, hi = section
                     try:
                         ramp = element.name == "辅路驶入、驶出"
-                        profiles[index] = build_road_profile(
+                        state = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.)
+                        profile = build_road_profile(
                             task.static, VehicleFootprint(VEH_LEN, VEH_W), RoutePath(_slice(path, lo, hi)),
-                            VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.), task.sp,
+                            state, task.sp,
                             body_reference=AxleCenterPath, alignment_overlap=True, straight_ceiling=14.5 if ramp else 9.,
                             gentle_ceiling=12. if ramp else 8.2, limit_short_links=False)
+                        if ramp:
+                            lateral_cap = min(task.sp.a_lat_max, 1.40)
+                            speeds = profile._speed_envelope(
+                                task.sp, [4.8] * len(profile.station), state,
+                                straight_ceiling=profile.straight_ceiling, high_speed_route=True,
+                                gentle_ceiling=12., high_speed_lateral_accel=lateral_cap)
+                            planned = profile.travel_time(profile.cumulative, speeds)
+                            if planned < profile.evidence["planned_time_s"]:
+                                profile.speed = speeds
+                                profile.evidence.update(planned_time_s=round(planned, 3),
+                                                        planned_speed_ceiling_mps=round(float(max(speeds)), 3),
+                                                        comfort_lateral_cap_mps2=lateral_cap)
+                        profiles[index] = profile
                     except ValueError as error:
                         profiles[index] = str(error)
             if element.name in {"连续转弯", "环形转弯"} and isinstance(profiles.get(index), str):

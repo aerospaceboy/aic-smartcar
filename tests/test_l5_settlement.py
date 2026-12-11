@@ -82,6 +82,49 @@ def test_l5_crossroad_rechecks_obstacles_between_fresh_camera_frames(monkeypatch
     assert check(.40, camera=True)["status"] == "clear"
     assert check(.42, blocked=True)["status"] == "occupied"
     assert check(.46)["status"] == "coverage_unverified"
+def test_l5_service_road_reuses_the_audited_path_for_its_updated_speed_envelope(monkeypatch):
+    import numpy as np
+    from aic import l5_settlement
+    from aic.geometry import RoutePath
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_turn_profile import L4TurnProfile
+    from aic.params import SceneParams
+
+    route = RoutePath([(0., 0.), (180., 0.)])
+    audited_path = AxleCenterPath(route.pts)
+    checked_guard = object()
+    stations = np.array([0., 90., 180.])
+
+    def speed_envelope(params, baseline_caps, state, **kwargs):
+        assert params.a_lat_max == 1.5
+        assert kwargs["high_speed_lateral_accel"] == 1.40
+        assert kwargs["straight_ceiling"] == 14.5
+        return np.array([4.8, 6.5, 4.8])
+
+    profile = Data(path=audited_path, guard=checked_guard, station=stations, cumulative=stations,
+                   straight_ceiling=14.5, speed=np.array([4.8, 6., 4.8]),
+                   evidence={"planned_time_s": 33.334}, travel_time=L4TurnProfile.travel_time,
+                   _speed_envelope=speed_envelope)
+
+    def build(static, body, reference, state, params, **kwargs):
+        assert reference.pts == route.pts
+        assert kwargs["body_reference"] is AxleCenterPath
+        assert kwargs["alignment_overlap"] is True
+        return profile
+
+    candidate = L5Settlement()
+    monkeypatch.setattr(candidate.entry, "bind", lambda _: None)
+    monkeypatch.setattr(candidate.entry, "_locate_route", lambda *_: (0, route, 0., route.length))
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", lambda *_, **__: {0: "Needs axle reference"})
+    monkeypatch.setattr(l5_settlement, "build_road_profile", build)
+    task = Data(elements=[Data(name="辅路驶入、驶出")], sections=(), static=object(), sp=SceneParams(a_lat_max=1.5))
+
+    candidate.prepare(task)
+
+    assert task.later_road_profiles[0].path is audited_path
+    assert task.later_road_profiles[0].guard is checked_guard
+    assert list(profile.speed) == [4.8, 6.5, 4.8]
+    assert profile.evidence["planned_time_s"] == 31.858
 
 
 def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatch):
