@@ -791,6 +791,18 @@ class _ElementDrive:
         if timing_pending or (.025 <= dt <= .14 and wall_gap <= .16 and st.v >= 3.0 and displacement > .25 + abs(st.v) * dt):
             hold = self._check_position_timing(msg, st, dt, wall_gap)
             if hold is not None:
+                if hold.failure == "SDK position timing did not recover" and profile:
+                    self.position_timing = None
+                    path = self.controller.path
+                    s, e, yaw = _project(path, *pose)
+                    if hasattr(path, "vehicle_heading_at"):
+                        yaw = path.vehicle_heading_at(s)
+                    local = replace(st, s=s, e=e, d_goal=math.hypot(st.x - self.controller.goal.x, st.y - self.controller.goal.y))
+                    if (abs(e) <= .45 and abs(_angle_difference(st.yaw, yaw)) <= math.radians(15)
+                            and self.guard.legal_footprint(local)):
+                        self._remember_motion(st, raw, now)
+                        return TaskOutput(VehicleControl(gear=car.gear, brake=.06), note=hold.failure), None
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=hold.failure), Refusal.ROUTE_UNVERIFIED
                 if not hold.failure:
                     self._remember_motion(st, raw, now)
                 return hold, None
