@@ -1,6 +1,6 @@
 """Candidate L5 training dispatch using public element identity and verified route handoffs."""
 
-from copy import deepcopy
+from copy import copy, deepcopy
 import math
 from dataclasses import replace
 from types import SimpleNamespace
@@ -1487,18 +1487,31 @@ class L5Settlement(L4Settlement):
         if (not -car.length / 2. <= station <= -.05 or abs(lateral) > .35
                 or abs(_angle_difference(st.yaw, heading)) > math.radians(8.)):
             return None
-        local = replace(st, s=station, e=lateral)
-        bridge = RoutePath([(st.x, st.y), profile.path.point_at(0.)])
-        if (profile.guard.audit_route(bridge, local) is not None
-                or not profile.guard.can_stop(msg, local, profile.path, .35, steering=car.steering)):
+        extended = copy(profile)
+        extended.path = AxleCenterPath([(st.x, st.y), *profile.path.pts])
+        extended.station = extended.cumulative = np.asarray(extended.path.cum)
+        extended.end = extended.path.length
+        extended.guarded = np.r_[True, profile.guarded]
+        extended.speed = np.r_[min(2.5, profile.speed[0]), profile.speed]
+        extended.geometry = PathTools(extended.path, task.sp.smooth_window)
+        local = replace(st, s=0., e=0.)
+        if (profile.guard.audit_route(extended.path, local) is not None
+                or not profile.guard.can_stop(msg, local, extended.path, .35, steering=car.steering)):
             return None
         _, path, lo, hi = self.entry.moved_route
         pose = project_segment(path, st.x, st.y, max(0., lo - car.length / 2.), min(hi, lo + 3.))
         if pose is None:
             return None
         road, lane = arrival["road_lane"]
+        extended.evidence = {**profile.evidence, "parked_entry_extension_m": round(extended.station[1], 3),
+                             "planned_length_m": round(extended.end, 3),
+                             "planned_time_s": round(extended.travel_time(extended.cumulative, extended.speed), 3)}
         self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
-        return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}))
+        task.later_road_profiles[self.index] = extended
+        try:
+            return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}))
+        finally:
+            task.later_road_profiles[self.index] = profile
 
     def _connected_parking_pose(self, task, msg, st):
         _, path, lo, hi = self.entry.moved_route

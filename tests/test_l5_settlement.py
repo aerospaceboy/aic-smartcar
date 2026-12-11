@@ -744,8 +744,11 @@ def test_parked_lane_change_arrival_separates_lateral_offset_from_distance_befor
 
 def test_l5_ring_can_arm_from_the_checked_lane_before_the_route_start(monkeypatch):
     from dataclasses import replace
+    import numpy as np
     from aic.geometry import RoutePath
     from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_turn_profile import L4TurnProfile
+    from aic.params import SceneParams
 
     candidate = L5Settlement()
     raw = RoutePath([(-10., 0.), (30., 0.)])
@@ -754,23 +757,33 @@ def test_l5_ring_can_arm_from_the_checked_lane_before_the_route_start(monkeypatc
     msg = Data(main_vehicle=Data(length=4.814, width=2.18, steering=0.))
     arrival = {"road_lane": ["53", "120"]}
     audits = []
-    guard = Data(audit_route=lambda route, _: audits.append(route),
-                 can_stop=lambda *args, **kwargs: True)
-    profile = Data(path=AxleCenterPath([(0., 0.), (6., 0.), (30., 0.)]), guard=guard)
+    def check_stop(message, state, route, speed, **kwargs):
+        assert state.s == 0. and route.point_at(state.s) == (state.x, state.y)
+        return True
+
+    guard = Data(audit_route=lambda route, _: audits.append(route), can_stop=check_stop)
+    profile = Data(path=AxleCenterPath([(0., 0.), (6., 0.), (30., 0.)]), guard=guard,
+                   guarded=np.array([False, True, True]), speed=np.array([4., 5., 6.]),
+                   evidence={}, travel_time=L4TurnProfile.travel_time)
+    task = Data(sp=SceneParams(), later_road_profiles={0: profile})
     ready = []
 
     def activate(task, message, state, now, readiness):
+        extended = task.later_road_profiles[0]
+        assert extended.path is audits[0]
+        assert list(extended.speed) == [2.5, 4., 5., 6.]
         ready.append(readiness)
         return "armed"
 
     monkeypatch.setattr(candidate, "_activate", activate)
-    assert candidate._receive_parked_ring(None, msg, origin, 1., profile, arrival) == "armed"
+    assert candidate._receive_parked_ring(task, msg, origin, 1., profile, arrival) == "armed"
+    assert task.later_road_profiles[0] is profile
     assert audits[0].pts[0] == (origin.x, origin.y)
     assert ready[0][0][0] < 10.
     assert ready[0][1] == {"road": "53", "lane": "120"}
-    assert candidate._receive_parked_ring(None, msg, replace(origin, y=.6), 1., profile, arrival) is None
+    assert candidate._receive_parked_ring(task, msg, replace(origin, y=.6), 1., profile, arrival) is None
     guard.can_stop = lambda *args, **kwargs: False
-    assert candidate._receive_parked_ring(None, msg, origin, 1., profile, arrival) is None
+    assert candidate._receive_parked_ring(task, msg, origin, 1., profile, arrival) is None
 
 
 def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_braking_range(monkeypatch):
