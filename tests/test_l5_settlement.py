@@ -90,6 +90,33 @@ def test_l5_crossroad_rechecks_obstacles_between_fresh_camera_frames(monkeypatch
     assert check(.46)["status"] == "coverage_unverified"
 
 
+def test_l5_ring_tracks_the_certified_rear_axle_through_a_tight_bend(monkeypatch):
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_road_profile import L4RoadProfileDrive
+    from aic.params import SceneParams
+    from aic.path_tools import PathTools
+
+    path = AxleCenterPath([(0., 0.), (4., 0.), (7., -1.), (9., -4.)])
+    sp = SceneParams()
+    tools = PathTools(path, sp.smooth_window)
+    monkeypatch.setattr(tools, "max_curvature_ahead", lambda _s, _d: .074)
+    axle_calls = []
+
+    def axle_steer(st, **kwargs):
+        axle_calls.append(st.s)
+        return .25
+
+    monkeypatch.setattr(path, "rear_axle_steering", axle_steer)
+    profile = Data(path=path, geometry=tools, guard=Data(connections=[]), evidence={})
+    ordinary = L4RoadProfileDrive(profile, Data(x=9., y=-4.), sp)
+    assert ordinary.gentle_tracker is None
+    profile.evidence["curved_ring_braking"] = True
+    drive = L4RoadProfileDrive(profile, Data(x=9., y=-4.), sp)
+    state = VehicleState(4., 0., 0., 0., 4.5, 0., 4., 0., 6.4, 1.)
+    assert drive._steering(state, .04) == .10
+    assert axle_calls == [4.]
+
+
 def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
     import numpy as np
 

@@ -312,9 +312,10 @@ class L4RoadProfileDrive(TurnTask):
         self.backlog = FrameBacklog()
         self.last_steering = 0.0
         self.coast_brief_backlog = False
+        axle_tracking = profile.evidence.get("rear_axle_links") or profile.evidence.get("curved_ring_braking")
         self.gentle_tracker = (AdaptivePurePursuit(k_v=1.05, ld_min=4.5, ld_max=11., k_steer=4.2,
                                                   max_steer_rate=1.5)
-                               if profile.evidence.get("rear_axle_links") else None)
+                               if axle_tracking else None)
         self.launch_pedal = 0.
         self.launch_complete = False
 
