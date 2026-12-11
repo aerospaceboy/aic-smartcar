@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 from metacar import GearMode, VehicleControl
 
@@ -10,20 +11,22 @@ from .geometry import RoutePath
 from .controller import VehicleState
 from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath
-from .l4_forward_envelope import ForwardEnvelope
+from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
 from .lower_junction_turn import UnsignedJunctionDrive, unsigned_profile
+from .overtake_task import LANE_GAP_BUFFER_M
 from .params import VEH_LEN, VEH_W
+from .park23_space import AXLE_OFFSET, approach, axle_pose
 from .park23_trial import SweptParking23
 from .parking_maneuver import obstacle_shapes
 from .parking_plan import VehicleFootprint, to_local
 from .path_tools import AdaptivePurePursuit, PathTools, project_segment
 from .route_epoch_recovery import ParkedWindow, RouteEpochRecovery
-from .tasks import FollowTask, TaskOutput
+from .tasks import FollowTask, TaskOutput, VEHICLE_TYPES
 
 
 class L5JunctionRelease(L4JunctionRelease):
@@ -300,9 +303,11 @@ class _OpeningEntry(ConnectedRouteEntry):
 class _L3ReceivingLaneStop:
     """Wait for confirmed Park before evaluating a new merge gap from rest."""
 
-    def __init__(self, drive):
+    def __init__(self, drive, *, task=None, evidence=None):
         self.drive = drive
         self.park_window = None
+        self.task = task
+        self.evidence = evidence
 
     def __getattr__(self, name):
         return getattr(self.drive, name)
@@ -359,6 +364,21 @@ class _L3ReceivingLaneStop:
         # it before the actual gear changes causes repeated brake engagement.
         control = VehicleControl(gear=GearMode.PARKING, brake=.13 if abs(st.v) >= .06 else 0.)
         parked = self.park_window.ready(.60, 8)
+        if parked and self.task is not None:
+            task, self.task = self.task, None
+            plan = _l3_change_after_stationary_vehicle(task, msg, st, self.controller.goal)
+            if plan is not None:
+                path, stationary, merge = plan
+                params = replace(self.controller.sp, v_cruise=min(2.5, self.controller.sp.v_cruise))
+                self.drive.controller = type(self.controller)(path, self.controller.goal, params)
+                self.drive.lane_change = _L3ReceivingLaneAlongPath(self.lane_change, stationary)
+                self.drive.started = False
+                self.drive.drive_at = now
+                self.drive.since_progress = st.sim_t
+                self.drive.anchor = 0.
+                self.park_window = None
+                self.evidence["l3_change_after_stationary_vehicle"] = {"obstacle": stationary, "merge_xy": merge}
+                return TaskOutput(control, note="Verified parked start for a lane change after the stationary vehicle"), None
         self.receiving_window.add(now, st, parked and self.lane_change.clear(msg, local), raw)
         if parked:
             if self.receiving_window.ready(1., 20):
@@ -387,6 +407,84 @@ class _L3FollowingDrive(FollowTask):
         return super().step(msg, st, dt)
 
 
+def _stationary_vehicle(obj):
+    shape = (obj.pos_x, obj.pos_y, obj.ori_z, obj.length, obj.width)
+    if (obj.type in VEHICLE_TYPES and obj.vel_x == obj.vel_y == 0.
+            and all(map(math.isfinite, shape)) and min(shape[3:]) > 0.):
+        return obj.id, *shape
+    return None
+
+
+class _L3ReceivingLaneAlongPath:
+    def __init__(self, receiving, stationary):
+        self.receiving = receiving
+        self.stationary = stationary
+        self.left = receiving.left
+
+    def clear(self, msg, local):
+        # The certified path passes this stationary footprint before changing lanes.
+        # The live stopping sweep still receives every SDK object.
+        nearby = [obj for obj in msg.obstacles if _stationary_vehicle(obj) != self.stationary]
+        return self.receiving.clear(SimpleNamespace(obstacles=nearby), local)
+
+
+def _l3_change_after_stationary_vehicle(task, msg, st, goal):
+    car = msg.main_vehicle
+    if not all(math.isfinite(v) and v > 0. for v in (car.length, car.width)) or not -.06 <= st.v <= 2.6:
+        return None
+    body = VehicleFootprint(car.length, car.width)
+    road = ForwardEnvelope(task.static, body)
+    source = road.lane_at(st)
+    destination = road.lane_at(replace(st, x=goal.x, y=goal.y))
+    guard = MarkedLaneChangeEnvelope(task.static, body, source, destination)
+    if guard.dividers is None:
+        return None
+    source_axis = next(item[3] for item in guard.lanes if item[:2] == source)
+    _, _, receiving_width, receiving_axis, _ = next(item for item in guard.lanes if item[:2] == destination)
+    start_s = source_axis.project(st.x, st.y)[0]
+    start_on_receiver = receiving_axis.project(st.x, st.y)[0]
+    finish_s = receiving_axis.project(goal.x, goal.y)[0]
+    if finish_s + body.length > receiving_axis.length:
+        return None
+    blocked = []
+    for obj in msg.obstacles:
+        signature = _stationary_vehicle(obj)
+        if signature is None:
+            continue
+        station, lateral, heading = receiving_axis.project(obj.pos_x, obj.pos_y)
+        angle = _angle_difference(-math.radians(obj.ori_z), heading)
+        half_length = (obj.length * abs(math.cos(angle)) + obj.width * abs(math.sin(angle))) / 2.
+        half_width = (obj.width * abs(math.cos(angle)) + obj.length * abs(math.sin(angle))) / 2.
+        if start_on_receiver < station < finish_s and abs(lateral) + half_width <= receiving_width:
+            blocked.append((obj, signature, half_length))
+    if len(blocked) != 1:
+        return None
+    obj, stationary, half_length = blocked[0]
+    merge_s = source_axis.project(obj.pos_x, obj.pos_y)[0] + half_length + body.length / 2. + LANE_GAP_BUFFER_M
+    if not start_s < merge_s < source_axis.length:
+        return None
+    merge = guard.route_pose(source_axis, st, merge_s)
+    finish = guard.route_pose(receiving_axis, st, finish_s)
+    legs = (approach(axle_pose((st.x, st.y, st.yaw)), axle_pose((merge.x, merge.y, merge.yaw))),
+            approach(axle_pose((merge.x, merge.y, merge.yaw)), axle_pose((finish.x, finish.y, finish.yaw))))
+    if any(leg is None for leg in legs):
+        return None
+    samples = [sample for leg in legs for sample in leg.samples[:-1:3]] + [legs[-1].samples[-1]]
+    points = [(x + AXLE_OFFSET * math.cos(yaw), y + AXLE_OFFSET * math.sin(yaw)) for x, y, yaw, _ in samples]
+    # Keep a verified receiver tangent through the stopping distance beyond the checkpoint.
+    path = RoutePath(points + _slice(receiving_axis, finish_s, finish_s + body.length)[1:])
+    if guard.audit_route(path, st) is not None:
+        return None
+    checkpoint = path.project(goal.x, goal.y)[0]
+    steps = math.ceil(checkpoint)
+    for i in range(steps + 1):
+        station = checkpoint * i / steps
+        pose = replace(guard.route_pose(path, st, station), s=station, e=0.)
+        if not guard.can_stop(msg, pose, path, 2.6):
+            return None
+    return path, stationary, (merge.x, merge.y)
+
+
 class LowerLevelSettlement(L5Settlement):
     """Use measured public elements for the three original shorter continuous roads."""
 
@@ -411,7 +509,7 @@ class LowerLevelSettlement(L5Settlement):
         out = super()._activate(task, msg, st, now, readiness, rolling=rolling)
         if self.scene_key == "lianxu3" and self.active is not None and self.refusal is None:
             if task.elements[self.index].name == "车辆变道":
-                self.active = _L3ReceivingLaneStop(self.active)
+                self.active = _L3ReceivingLaneStop(self.active, task=task, evidence=self.evidence)
             elif upper_response and isinstance(self.active.controller, _L3FollowingDrive):
                 self.active.controller.inherit_upper_response(st.v)
         return out

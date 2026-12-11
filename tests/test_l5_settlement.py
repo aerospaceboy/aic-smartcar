@@ -29,6 +29,42 @@ def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
     assert calls == [False, False, True]
 
 
+def test_l3_checks_a_path_past_the_stationary_car_before_changing_lanes():
+    from metacar import DrivingType, LineType, ObstacleType
+    from aic.l5_settlement import _L3ReceivingLaneAlongPath, _l3_change_after_stationary_vehicle
+
+    def points(y):
+        return [Data(x=x, y=y, z=0.) for x in range(-10, 61, 2)]
+
+    def border(y, kind):
+        return Data(type=kind, path_points=points(y))
+
+    divider = border(2., LineType.DASH_LINE)
+    source = Data(id="source", width=4., path_points=points(0.),
+                  left_lane_id="receiving", right_lane_id=None,
+                  left_border=divider, right_border=border(-2., LineType.SIDE_LINE))
+    receiver = Data(id="receiving", width=4., path_points=points(4.),
+                    left_lane_id=None, right_lane_id="source",
+                    left_border=border(6., LineType.SIDE_LINE), right_border=divider)
+    task = Data(static=Data(roads=[Data(id="road", driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
+                                       lanes=[source, receiver], stop_line=[])]))
+    obstacle = Data(id=1, type=ObstacleType.CAR, pos_x=14.5, pos_y=4.26, ori_z=0.,
+                    vel_x=0., vel_y=0., length=4.8, width=2.16)
+    msg = Data(main_vehicle=Data(length=4.814, width=2.18), obstacles=[obstacle])
+    ego = VehicleState(0., 0., 0., 0., 0., 0., 0., 0., 40., 0.)
+    goal = Data(x=40., y=4.)
+
+    path, stationary, merge = _l3_change_after_stationary_vehicle(task, msg, ego, goal)
+    assert merge[0] > obstacle.pos_x + 6.
+    assert abs(path.point_at(obstacle.pos_x)[1]) < .1
+    assert path.pts[-1][0] > goal.x and path.pts[-1][1] == goal.y
+    receiving = _L3ReceivingLaneAlongPath(Data(left=True, clear=lambda msg, _: not msg.obstacles), stationary)
+    assert receiving.clear(msg, ego)
+    obstacle.vel_x = .2
+    assert not receiving.clear(msg, ego)
+    assert _l3_change_after_stationary_vehicle(task, msg, ego, goal) is None
+
+
 def test_l3_lane_change_keeps_braking_and_rejects_displacement_before_park(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
