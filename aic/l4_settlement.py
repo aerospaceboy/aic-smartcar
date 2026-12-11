@@ -515,6 +515,7 @@ class L4Settlement:
             elif isinstance(controller, L4DynamicOvertake):
                 controller.driver.regime = "gear2"
                 controller.upper_confirmed = True
+                controller.rolling_upper_launch = type(self) is L4Settlement
             elif isinstance(controller, _ContinuousLaneChangeDrive):
                 controller.rolling_power = RouteTwoRegimeDriver()
                 retain_rolling_gear2(controller.rolling_power)

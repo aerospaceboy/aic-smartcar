@@ -528,6 +528,25 @@ def test_l4_overtake_accepts_compact_group_pass_before_road_end():
     assert ov.window_events[-1]["cause"] in {"clear_behind_group", "between_group"}
 
 
+def test_l4_passing_entry_meters_confirmed_upper_drive_after_brake_feedback_releases():
+    from aic.l4_overtake_handoff import L4DynamicOvertake
+
+    _, task, _, _ = _fixture()
+    trial = L4DynamicOvertake(RoutePath([(0., 0.), (100., 0.)]), _point(100), SceneParams(), static=task.static)
+    trial.driver.regime = "gear2"
+    trial.upper_confirmed = trial.rolling_upper_launch = True
+    state = VehicleState(1., 0., 0., 0., .244, 0., 1., 0., 99., 1.705)
+    car = Data(gear=GearMode.DRIVE, throttle=.006, brake=.065)
+
+    assert trial.pedals(state, car, .04, 8.15, 0., 0.) == (0., 0.)
+    car.brake = 0.
+    throttle, brake = trial.pedals(state, car, .04, 8.15, 0., 0.)
+    assert math.isclose(throttle, .012)
+    assert brake == 0.
+    assert trial.driver.regime == "gear2"
+    assert not trial.launch_complete
+
+
 def test_l4_pass_recovers_implausible_new_track_speed_from_three_public_positions():
     from aic.l4_overtake_handoff import L4DynamicOvertake
 

@@ -56,8 +56,20 @@ class L4DynamicOvertake(DynamicPass15):
         self.pose_timing_evidence = []
         self.driver = NonlinearHighSpeedController(pulse_smoothing=True, max_pedal_g2=.085)
         self.drive_plateau = GearOnePlateau(throttle_min=.080)
+        self.rolling_upper_launch = False
 
     def pedals(self, st, car, dt, target, steer, yaw_error):
+        if (self.rolling_upper_launch and not self.launch_complete and self.driver.regime == "gear2"
+                and car.gear == GearMode.DRIVE and target >= 3.):
+            if car.brake >= .01:
+                return 0., 0.
+            # The handoff already confirmed the upper ratio. Meter the
+            # established drive controller through the remaining brake release.
+            throttle, brake = self._upper_drive(st, target, dt, steer, False)
+            throttle = min(throttle, car.throttle + .15 * min(dt, .05))
+            self.driver.last_thr = throttle
+            self.launch_complete = st.v >= 2.55
+            return throttle, brake
         eligible = (self.driver.regime == "gear2" and car.gear == GearMode.DRIVE
                     and self.clock_age < .12 and 0. < dt <= .10 and target >= 5.55
                     and abs(steer) <= .065 and abs(yaw_error) <= math.radians(5.))
