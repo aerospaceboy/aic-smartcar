@@ -12,7 +12,8 @@ from .geometry import RoutePath
 from .controller import VehicleState
 from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath
-from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_handoff_speed import comfortable_brake
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, L4RoadProfileDrive, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
@@ -307,6 +308,7 @@ class _L3ReceivingLaneStop:
     def __init__(self, drive, *, task=None, evidence=None):
         self.drive = drive
         self.park_window = None
+        self.yielding = False
         self.task = task
         self.evidence = evidence
 
@@ -316,16 +318,36 @@ class _L3ReceivingLaneStop:
     def step(self, msg, st, now):
         car = msg.main_vehicle
         if self.park_window is None:
+            dt = st.sim_t - self.last_sim
             out, refusal = self.drive.step(msg, st, now)
-            if (out.note == "Waiting for a clear receiving lane" and abs(st.v) < .06
+            if out.failure or refusal is not None:
+                return out, refusal
+            waiting = out.note == "Waiting for a clear receiving lane"
+            self.yielding |= waiting and st.v >= .06 and car.gear == GearMode.DRIVE
+            if self.yielding and (abs(st.v) >= .06 or car.brake < .08):
+                if out.note == "Braking for a conflict in the stopping envelope":
+                    return out, refusal
+                brake = .13
+                if .06 <= st.v <= 3.2 and car.brake < .06 and car.gear == GearMode.DRIVE:
+                    path = self.controller.path
+                    local = replace(st, s=path.project(st.x, st.y)[0])
+                    if self.guard.can_stop(msg, local, path, st.v, reaction_s=REACTION_S + .20, decel=1.2):
+                        brake = max(.020, comfortable_brake(st, car, 0., dt))
+                control = VehicleControl(gear=car.gear, brake=brake)
+                return TaskOutput(control, note="Braking to a verified yield before changing lanes"), None
+            if ((waiting or self.yielding) and abs(st.v) < .06
                     and st.a <= .30
                     and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
+                self.yielding = False
                 self.park_origin = st
                 self.service_stop = ParkedWindow()
                 self.park_window = ParkedWindow()
                 self.receiving_window = ParkedWindow()
                 control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
                 return TaskOutput(control, note="Settling on the service brake before Park"), None
+            if self.yielding:
+                return TaskOutput(VehicleControl(gear=car.gear, brake=.13),
+                                  note="Waiting for verified standstill before Park"), None
             return out, refusal
 
         raw = float(msg.scene_status.used_time)

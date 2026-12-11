@@ -164,6 +164,42 @@ def test_l3_lane_change_keeps_braking_and_rejects_displacement_before_park(monke
     assert out.failure and refused is None and out.vc.brake == .13
 
 
+def test_l3_finishes_a_verified_yield_before_releasing_for_transient_receiving_clearance():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    path = RoutePath([(0., 0.), (60., 0.)])
+    guard_calls = []
+
+    def can_stop(msg, st, path, speed, **settings):
+        guard_calls.append((st.s, speed, settings["decel"]))
+        return not msg.blocked
+
+    drive = _ElementDrive(Data(path=path), Data(can_stop=can_stop), 0., 0., 0.)
+    candidate = _L3ReceivingLaneStop(drive)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=0.)
+    msg = Data(main_vehicle=car, blocked=False)
+    state = VehicleState(15., 0., 0., 0., 2.51, 0., 9., 0., 45., .033)
+    outputs = iter([
+        TaskOutput(VehicleControl(gear=GearMode.DRIVE, brake=.13), note="Waiting for a clear receiving lane"),
+        TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.15), v_target=3.2),
+        TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.15), v_target=3.2),
+    ])
+    drive.step = lambda *_: (next(outputs), None)
+
+    first, _ = candidate.step(msg, state, 1.)
+    assert 0. < first.vc.brake < .13
+    assert guard_calls == [(15., 2.51, 1.2)]
+    second, _ = candidate.step(msg, replace(state, sim_t=.066, v=2.31), 1.033)
+    assert second.vc.throttle == 0. and 0. < second.vc.brake < .13
+    msg.blocked = True
+    unsafe, _ = candidate.step(msg, replace(state, sim_t=.099, v=2.1), 1.066)
+    assert unsafe.vc.throttle == 0. and unsafe.vc.brake == .13
+
+
 def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
