@@ -701,8 +701,8 @@ class _ContinuousLaneChangeDrive(TurnTask):
         elif out.vc.brake == 0.:
             if st.v < 1.3 and out.v_target >= max(.35, st.v):
                 thr = self.rolling_power.metered_restart(st, car, out.v_target, out.vc.steering, 0., dt)
-                if self.rolling_power.gear2_confirmed and st.v < .55 and car.brake < .015 and st.a < 2.8:
-                    thr = max(thr, .048)
+                if self.rolling_power.gear2_confirmed and car.brake < .015 and st.a < 2.2:
+                    thr = max(thr, .078)
                 out.vc.throttle = thr
             else:
                 out.vc.throttle, out.vc.brake = self.rolling_power.step(
