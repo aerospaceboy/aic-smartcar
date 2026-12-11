@@ -182,6 +182,42 @@ def test_l5_ring_rechecks_park_and_drive_feedback_after_an_unsigned_yield(monkey
         assert out.vc.throttle == 0. and out.vc.brake == .06
 
 
+def test_unsigned_ring_entry_checks_the_body_on_the_overlapping_mapped_lane():
+    from dataclasses import replace
+    from metacar import DrivingType, LineType
+    from aic.geometry import RoutePath
+    from aic.lower_junction_turn import UnsignedJunctionEnvelope
+    from aic.parking_plan import VehicleFootprint
+
+    def lane(identifier, begin, end):
+        def border(y):
+            return Data(type=LineType.SIDE_LINE, path_points=[Data(x=begin, y=y), Data(x=end, y=y)])
+
+        return Data(id=identifier, width=3.59, path_points=[Data(x=begin, y=0.), Data(x=end, y=0.)],
+                    left_border=border(1.795), right_border=border(-1.795))
+
+    def road(identifier, lanes, predecessors=(), successors=()):
+        return Data(id=identifier, lanes=lanes, driving_type=DrivingType.MOTOR_VEHICLE_ALLOWED,
+                    traffic_sign_type=Data(name="NO_SIGN"), stop_line=[],
+                    predecessor_ids=predecessors, successor_ids=successors)
+
+    source = road("1", [lane("10", 0., 28.206)], successors=("2", "3", "4"))
+    target = road("2", [lane("20", 68., 100.)], predecessors=("1", "5", "6"))
+    static = Data(roads=[source, target, *[road(str(i), []) for i in range(3, 7)]])
+    route = RoutePath([(0., 0.), (100., 0.)])
+    body = VehicleFootprint(4.814, 2.18)
+    state = VehicleState(*([0.] * 10))
+    original = UnsignedJunctionEnvelope(static, body, route, state)
+    corrected = UnsignedJunctionEnvelope(static, body, route, state, mapped_entry_overlap=True)
+    assert corrected.crossings == original.crossings
+    x, y, yaw, _, _ = original.crossings[0]
+    pose = replace(state, x=x, y=y + .16, yaw=yaw - .05)
+    assert original.lane_at(pose) is None
+    assert corrected.lane_at(pose) == ("1", "10")
+    assert corrected.legal_footprint(pose)
+    assert not corrected.legal_footprint(replace(pose, y=y + 1.5))
+
+
 def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
     import numpy as np
 

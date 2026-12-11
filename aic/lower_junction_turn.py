@@ -17,7 +17,7 @@ from .tasks import TaskOutput
 
 
 class UnsignedJunctionEnvelope(LinkedRoadEnvelope):
-    def __init__(self, static, body, path, state):
+    def __init__(self, static, body, path, state, *, mapped_entry_overlap=False):
         super().__init__(static, body, path, state, alignment_overlap=True)
         self.crossings = []
         roads = {r.id: r for r in static.roads}
@@ -57,7 +57,22 @@ class UnsignedJunctionEnvelope(LinkedRoadEnvelope):
             xy = np.array(link.pts)
             bounds = xy[:,0].min(),xy[:,0].max(),xy[:,1].min(),xy[:,1].max()
             self.connections.append((link,width,bounds,source,target))
-            self.link_coverage.append((link,width,bounds,link.length/2,source,target))
+            start = first - 1
+            if mapped_entry_overlap:
+                # Keep the strict interior projection at the unsigned link.
+                # Supply a short overlap from the proved incoming lane.
+                while (start > 0 and lanes[start - 1] == source
+                       and lo - stations[start - 1] <= body.length / 2.
+                       and self._clear_lines(poses[start - 1], self.line_car)):
+                    start -= 1
+            if start == first - 1:
+                self.link_coverage.append((link,width,bounds,link.length/2,source,target))
+            else:
+                coverage = RoutePath(_slice(path, stations[start], hi))
+                xy = np.array(coverage.pts)
+                coverage_bounds = (xy[:, 0].min(), xy[:, 0].max(), xy[:, 1].min(), xy[:, 1].max())
+                split = coverage.project(*link.point_at(link.length / 2.))[0]
+                self.link_coverage.append((coverage, width, coverage_bounds, split, source, target))
             self.crossings.append((entry.x,entry.y,yaw,link.length,width))
 
 
@@ -111,11 +126,11 @@ def _use_curved_ring_braking(profile, state, params):
 
 
 def unsigned_profile(static,body,route,state,params, *, curved_ring_braking=False):
-    guard = UnsignedJunctionEnvelope(static,body,route,state)
+    guard = UnsignedJunctionEnvelope(static,body,route,state,mapped_entry_overlap=curved_ring_braking)
     if not guard.crossings:
         raise ValueError("No straight connection across an unsigned junction")
     adjusted = _repair_references(route,state,guard)
-    guard = UnsignedJunctionEnvelope(static,body,adjusted,state)
+    guard = UnsignedJunctionEnvelope(static,body,adjusted,state,mapped_entry_overlap=curved_ring_braking)
     if not guard.crossings:
         raise ValueError("Adjusted path no longer follows an unsigned junction")
     profile = L4TurnProfile((0,adjusted,0.,adjusted.length),state,guard,params,lambda _:4.8,
