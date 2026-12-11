@@ -3,6 +3,7 @@
 from copy import copy, deepcopy
 import math
 from dataclasses import replace
+from time import monotonic
 from types import SimpleNamespace
 
 import cv2
@@ -1048,6 +1049,43 @@ def _refine_service_road_links(static, profile, state):
 
 class _L5RingDrive(UnsignedJunctionDrive):
     """Apply the observed steering response on the audited L5 ring profile."""
+
+    def __init__(self, profile, goal, sp):
+        super().__init__(profile, goal, sp)
+        self.yield_clear_since = None
+        self.yield_park = ParkedWindow()
+        self.yield_drive = ParkedWindow()
+        self.yield_drive_requested = False
+
+    def _drive_after_yield(self, msg, st, dt):
+        if self.yield_clear_since != self.clear_since:
+            self.yield_clear_since = self.clear_since
+            self.yield_park = ParkedWindow()
+            self.yield_drive = ParkedWindow()
+            self.yield_drive_requested = False
+
+        car = msg.main_vehicle
+        if car.gear == GearMode.PARKING and not self.yield_drive_requested:
+            raw = float(msg.scene_status.used_time)
+            self.yield_park.add(monotonic(), st, RouteEpochRecovery._park_feedback(msg, st), raw)
+            if not self.yield_park.ready(.20, 6):
+                hold = VehicleControl(gear=GearMode.PARKING, brake=.10)
+                return TaskOutput(hold, note="Confirm Park before restarting at the unsigned junction")
+            self.yield_drive_requested = True
+            self.power.reset_restart()
+            self.launch_complete = False
+            self.launch_pedal = 0.
+
+        if self.yield_drive_requested:
+            steady = (car.gear == GearMode.DRIVE and abs(st.v) < .045 and abs(st.a) <= .30
+                      and .025 <= car.brake <= .13 and 0. <= car.throttle <= .002)
+            self.yield_drive.add(monotonic(), st, steady, float(msg.scene_status.used_time))
+            if not self.yield_drive.ready(.20, 6):
+                hold = VehicleControl(gear=GearMode.DRIVE, brake=.06)
+                return TaskOutput(hold, note="Confirm Drive on the service brake after the unsigned yield")
+            self.yield_drive_requested = False
+
+        return super()._drive_after_yield(msg, st, dt)
 
     def _steering(self, st, dt):
         # The exit bend delivered less curvature for the same steering command

@@ -140,6 +140,7 @@ class UnsignedJunctionDrive(L4RoadProfileDrive):
     clear_since = None
 
     def step(self,msg,st,dt):
+        crossing_released = False
         for x,y,yaw,length,width in self.profile.guard.crossings:
             c,s = math.cos(yaw), math.sin(yaw)
             dx,dy = st.x-x,st.y-y
@@ -167,7 +168,14 @@ class UnsignedJunctionDrive(L4RoadProfileDrive):
                 self.clear_since = None
             elif self.clear_since is None:
                 self.clear_since = st.sim_t
-            if (self.clear_since is None or st.sim_t-self.clear_since < 1.) and along > -10.-st.v**2/3.:
-                gear = msg.main_vehicle.gear if abs(st.v)>.055 else GearMode.PARKING
-                return TaskOutput(VehicleControl(gear=gear,brake=.10),note="Yield for observed traffic at an unsigned junction")
+            if along > -10.-st.v**2/3.:
+                if self.clear_since is None or st.sim_t-self.clear_since < 1.:
+                    gear = msg.main_vehicle.gear if abs(st.v)>.055 else GearMode.PARKING
+                    return TaskOutput(VehicleControl(gear=gear,brake=.10),note="Yield for observed traffic at an unsigned junction")
+                crossing_released = True
+        if crossing_released:
+            return self._drive_after_yield(msg, st, dt)
+        return super().step(msg,st,dt)
+
+    def _drive_after_yield(self, msg, st, dt):
         return super().step(msg,st,dt)

@@ -131,6 +131,46 @@ def test_l5_ring_compensates_measured_understeer_with_a_bounded_steering_rate(mo
     assert math.isclose(drive._steering(state, .02), -.25)
 
 
+def test_l5_ring_rechecks_park_and_drive_feedback_after_an_unsigned_yield(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic import l5_settlement
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_road_profile import L4RoadProfileDrive
+    from aic.params import SceneParams
+
+    profile = Data(path=AxleCenterPath([(1470., -4.5), (1520., -5.8)]),
+                   guard=Data(crossings=[(1479., -5.60, -.005, 38.74, 1.795)], connections=[]),
+                   evidence={})
+    drive = l5_settlement._L5RingDrive(profile, Data(x=1520., y=-5.8), SceneParams())
+    drive.clear_since = 427.3
+    drive.launch_complete = True
+    drive.launch_pedal = .024
+    state = VehicleState(1473.594, -4.52, -.405, 23.23, -.010, -.060, 1879.51, .01, 266.41, 428.551)
+    car = Data(gear=GearMode.PARKING, throttle=0., brake=1.)
+    msg = Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=101.348))
+
+    def normal_launch(driver, current, st, dt):
+        return TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.002 if not driver.launch_complete else .12),
+                          note="resume")
+
+    monkeypatch.setattr(L4RoadProfileDrive, "step", normal_launch)
+    commands = []
+    for i in range(15):
+        frame = replace(state, sim_t=state.sim_t + i * .04)
+        msg.scene_status.used_time = 101.348 + i * .04
+        monkeypatch.setattr(l5_settlement, "monotonic", lambda: frame.sim_t, raising=False)
+        if i >= 8:
+            car.gear, car.brake = GearMode.DRIVE, .06
+        commands.append(drive.step(msg, frame, .04))
+
+    assert commands[0].vc.gear == GearMode.PARKING and commands[0].vc.throttle == 0.
+    assert commands[7].vc.gear == GearMode.DRIVE and commands[7].vc.brake >= .06
+    assert all(command.vc.throttle == 0. for command in commands[:13])
+    assert commands[-1].note == "resume" and commands[-1].vc.throttle == .002
+    assert drive.launch_pedal == 0.
+
+
 def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
     import numpy as np
 
