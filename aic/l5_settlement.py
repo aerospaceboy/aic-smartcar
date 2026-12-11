@@ -413,7 +413,13 @@ class _L5CrossroadExitTraffic(_ContinuousExitTraffic):
         along = math.cos(yaw), math.sin(yaw)
         left = -along[1], along[0]
         reach = result["storage"] + 5.
-        fresh_image = any(sample.frame is not None for sample in self.frames)
+        sensor = getattr(msg, "sensor", None)
+        cams = {camera.id: camera for camera in getattr(sensor, "ego_rgb_cams", ())}
+        fresh_image = any(
+            sample.frame is not None and (
+                getattr(sample.frame, "shape", None) is None
+                or (sample.id in cams and sample.frame.shape == (cams[sample.id].image_height, cams[sample.id].image_width, 3)))
+            for sample in self.frames)
         if fresh_image:
             self.last_strip = None
         for track in self.tracks:

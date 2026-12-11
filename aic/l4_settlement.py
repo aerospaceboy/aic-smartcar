@@ -799,6 +799,17 @@ class _ElementDrive:
                 detail = f"Position increment {displacement:.3f} m exceeds SDK step budget, receive gap {wall_gap:.3f} s"
                 if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
                     return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
+                if .50 < wall_gap <= 1.50 and displacement <= .25 + abs(st.v) * wall_gap:
+                    path = self.controller.path
+                    s, e, yaw = _project(path, *pose)
+                    if hasattr(path, "vehicle_heading_at"):
+                        yaw = path.vehicle_heading_at(s)
+                    local = replace(st, s=s, e=e, d_goal=math.hypot(st.x - self.controller.goal.x, st.y - self.controller.goal.y))
+                    if (abs(e) <= .45 and abs(_angle_difference(st.yaw, yaw)) <= math.radians(15)
+                            and self.guard.legal_footprint(local)):
+                        self._remember_motion(st, raw, now)
+                        return TaskOutput(VehicleControl(gear=car.gear, brake=.06), note=detail), None
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
                 if .0 < wall_gap <= .16 and displacement <= .25 + abs(st.v) * max(dt, wall_gap):
                     local = replace(st, s=self.controller.path.project(st.x, st.y)[0])
                     return self._tracking_recovery(msg, local, previous_position, detail)
