@@ -47,6 +47,49 @@ def test_crossroad_exit_uses_a_visibly_clear_road_strip_when_the_only_car_is_in_
     assert probe.evaluate(*args)["status"] == "occupied"
 
 
+def test_l5_crossroad_rechecks_obstacles_between_fresh_camera_frames(monkeypatch):
+    import math
+    from dataclasses import replace
+    import numpy as np
+    from aic.l4_junction_release import _L4StoppedCameraWitness
+    from aic.l5_settlement import _L5CrossroadExitTraffic
+    from aic.signal25_exit import Track
+
+    traffic = _L5CrossroadExitTraffic()
+    optics = _L4StoppedCameraWitness()
+    optics.established = optics.arm_clear = True
+    optics.road_view = 750.
+    mast = Data(type=Data(name="STATIC"), pos_x=2990.33, pos_y=-520.22, ori_z=0., length=10.62, width=.42)
+    anchor = Data(id=7, type=Data(name="CAR"), pos_x=2997.86, pos_y=-526.42, ori_z=89.22,
+                  length=4., width=1.81, height=1.53)
+    camera = Data(id="0", image_width=640, image_height=480)
+    msg = Data(main_vehicle=Data(width=2.18, length=4.814), obstacles=[mast, anchor],
+               sensor=Data(ego_rgb_cams=[camera]))
+    st = VehicleState(2994.399, -475.986, -math.pi / 2., 90., .01, 0., 94.727, .019, 74.013, 750.)
+    monkeypatch.setattr(traffic, "_visible_vehicle", lambda *args: {"camera_id": "0"})
+    monkeypatch.setattr(traffic, "_visible_road_strip", lambda *args: {"road_strip_depth_m": 17.56})
+
+    def check(seconds, *, camera=False, blocked=False, empty=False):
+        state = replace(st, sim_t=st.sim_t + seconds)
+        actor = Data(**vars(anchor))
+        if blocked:
+            actor.pos_x = 2994.40
+        traffic.tracks = [Track(actor, actor.pos_x, actor.pos_y, state.sim_t, 0., 0., 2.)]
+        traffic.frames = [Data(id="0", frame=np.zeros((480, 640, 3), dtype=np.uint8))] if camera else []
+        if empty:
+            traffic.frames = [Data(id="0", frame=np.empty((0,), dtype=np.uint8))]
+        return traffic.evaluate(msg, state, (2994.38, -520.), -math.pi / 2., -40., 3.75, 3.6, mast, optics)
+
+    assert check(0., camera=True)["status"] == "clear"
+    assert check(.14)["optical_depth_witness"]["camera_sim_t"] == 750.
+    assert check(.20, empty=True)["status"] == "clear"
+    assert check(.32)["status"] == "clear"
+    assert check(.36)["status"] == "coverage_unverified"
+    assert check(.40, camera=True)["status"] == "clear"
+    assert check(.42, blocked=True)["status"] == "occupied"
+    assert check(.46)["status"] == "coverage_unverified"
+
+
 def test_ramp_tracks_the_rear_axle_through_verified_public_road_links(monkeypatch):
     from aic import l5_settlement
     from aic.geometry import RoutePath

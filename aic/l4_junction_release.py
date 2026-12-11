@@ -217,6 +217,7 @@ class _L4ApproachSignal(SignalWait25Task):
 
 class L4JunctionRelease(L5GuardedJunctionSurvey):
     signal_task_type = _L4ApproachSignal
+    keep_committed_crossing = False
 
     def __init__(self):
         super().__init__()
@@ -228,6 +229,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.rolling_cruise = None
         self.public_limit = DEFAULT_ROAD_LIMIT
         self.camera_frames = ()
+        self._launch_committed = False
         self.evidence["mode"] = "l4-protected-junction-release"
 
     def receive_camera(self, frames):
@@ -304,7 +306,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         release = self.release_task
         lane = release._downstream
         _, mast = signal_mount(msg, lane, *lane.path.pts[0], self.crossing_guard.heading)
-        if mast is None or not release.optics.arm_clear or local.sim_t - release.optics.last_assembly > .55:
+        if (mast is None or not release.optics.arm_clear
+                or (local.sim_t - release.optics.last_assembly > .55 and not self._launch_committed)):
             return msg
         # The calibrated camera verified the overhead clearance. The roadside
         # post still participates in the full-body stopping envelope.
@@ -438,7 +441,9 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
                                                                report["crossing"]["certified_prior_command"] and
                                                                report["crossing"]["phase"] == "GREEN"))
         permitted = release.cross_permitted or self.evidence["junction_crossing_authorized"]
-        guard = self.crossing_guard if permitted else self.approach_guard
+        if self.keep_committed_crossing and permitted and release.starting:
+            self._launch_committed = True
+        guard = self.crossing_guard if permitted or self._launch_committed else self.approach_guard
         conflict = guard.first_stop_conflict(self._obstacle_message(msg, local), local, release.path, max(local.v, .35))
         if conflict is not None:
             self.evidence["stopping_guard"] = conflict
