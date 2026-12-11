@@ -319,7 +319,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if mast is None or not release.optics.arm_clear:
             return msg
         if (local.sim_t - release.optics.last_assembly > .55
-                and not (release.cross_permitted or self.evidence.get("junction_crossing_authorized"))):
+                and not (release.cross_permitted or self.evidence.get("junction_crossing_authorized")
+                         or getattr(self, "_launch_committed", False))):
             return msg
         # The calibrated camera verified the overhead clearance. The roadside
         # post still participates in the full-body stopping envelope.
