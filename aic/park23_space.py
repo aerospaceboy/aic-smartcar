@@ -12,6 +12,10 @@ OBJECT_CLEARANCE = .18
 STEP = .055
 
 
+class ParkingPathNotFound(ValueError):
+    """The published slot is reachable in neither certified direction."""
+
+
 def axle_pose(center):
     x,y,h=center
     return x-AXLE_OFFSET*math.cos(h),y-AXLE_OFFSET*math.sin(h),h
@@ -204,7 +208,7 @@ class Space:
         return (low_r,low_o) if low_r>=ROAD_CLEARANCE and low_o>=OBJECT_CLEARANCE else None
 
 
-def plan(space,start):
+def plan(space, start, *, lead_in=approach):
     terminal=space.terminal()
     if terminal is None:
         raise ValueError("no whole-body terminal with road and obstacle margins")
@@ -233,7 +237,7 @@ def plan(space,start):
                         proof=space.certificate(entry)
                         if proof is None:
                             continue
-                        lead=approach(rear,stage)
+                        lead=lead_in(rear,stage)
                         if lead is None:
                             continue
                         lead_proof=space.certificate(lead)
@@ -241,4 +245,4 @@ def plan(space,start):
                             return [lead,entry],dict(target=list(goal),terminal_slot_m=terminal[1],terminal_road_m=terminal[2],
                                 terminal_neighbor_m=terminal[3],certificates=[lead_proof,proof],insertion_m=insertion,
                                 radius_m=radius,reference_offset_m=AXLE_OFFSET,stage=list(stage))
-    raise ValueError("no swept-safe approach and insertion in either direction")
+    raise ParkingPathNotFound("no swept-safe approach and insertion in either direction")

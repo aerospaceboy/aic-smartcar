@@ -6,13 +6,14 @@ import math
 import numpy as np
 from metacar import GearMode
 
-from .park23_space import AXLE_OFFSET, Leg, plan
+from .park23_space import AXLE_OFFSET, Leg, ParkingPathNotFound, approach, plan
 from .park23_trial import SweptParking23, physical_objects
 
 
 class _ReverseEntrySpace:
-    def __init__(self, space):
+    def __init__(self, space, *, lead_clearance=.20):
         self.space = space
+        self.lead_clearance = lead_clearance
         self.checked = 0
 
     def terminal(self):
@@ -23,12 +24,38 @@ class _ReverseEntrySpace:
         if self.checked > 96:
             raise ValueError("No wider insertion in the bounded parking search")
         proof = self.space.certificate(leg)
-        minimum = .26 if leg.gear < 0 else .20
+        minimum = .26 if leg.gear < 0 else self.lead_clearance
         return proof if proof and min(proof) >= minimum else None
 
 
 class ContinuousSweptParking(SweptParking23):
     """Retain the scene-23 path, live sweeps and hold, and brake before narrow bends."""
+
+    @staticmethod
+    def _split_lead_in(start, stage):
+        dx, dy = stage[0] - start[0], stage[1] - start[1]
+        # Correct the initial heading on the first quarter of the lead-in.
+        middle = (start[0] + .25 * dx, start[1] + .25 * dy, math.atan2(dy, dx))
+        first, second = approach(start, middle), approach(middle, stage)
+        if first is None or second is None:
+            return None
+        return Leg.sampled(1, np.vstack((first.samples[:-1], second.samples)))
+
+    def _plan(self, start):
+        try:
+            original = super()._plan(start)
+        except ParkingPathNotFound:
+            original = None
+        if original is not None and min(original[1]["certificates"][0]) >= .20:
+            return original
+        try:
+            recovered = plan(_ReverseEntrySpace(self.space, lead_clearance=.26), start, lead_in=self._split_lead_in)
+        except ValueError:
+            if original is None:
+                raise
+            return original
+        recovered[1]["split_lead_recovery"] = True
+        return recovered
 
     def prepare(self, msg, st, body, objects):
         if not super().prepare(msg, st, body, objects):

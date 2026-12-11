@@ -362,6 +362,41 @@ def test_l5_roundabout_accepts_a_verified_stop_within_the_measured_braking_captu
     assert candidate._natural_entry(None, task, msg, stopped, 8.) == "original entry"
 
 
+def test_l5_parking_recovery_certifies_a_wider_lead_from_the_measured_skew(tmp_path):
+    import math
+
+    import pytest
+
+    from aic.continuous_park23 import ContinuousSweptParking
+    from aic.park23_space import ParkingPathNotFound, Space, axle_pose, plan
+    from aic.parking_plan import Slot, VehicleFootprint
+
+    # Relative coordinates and simplified curbs from the recorded approach.
+    curbs = [
+        [(-10., -2.24), (26.96, -2.24)],
+        [(29.51, -2.41), (33.02, -2.44)],
+        [(33.05, -2.28), (41., -2.29)],
+        [(-10., 8.71), (41., 8.71)],
+    ]
+    borders = [{"kind": "SIDE_LINE", "xy": curb} for curb in curbs]
+    geometry = {"roads": [{"lanes": [{"borders": borders}]}]}
+    slot = Slot(26.301, .704, math.pi / 2., 5.5, 2.5)
+    objects = [(22.801, .104, slot.psi, 4., 1.81), (29.801, .104, slot.psi, 4., 1.81),
+               (-.699, 2.844, slot.psi, .26, .26), (-.699, 6.474, slot.psi, .26, .26)]
+    start = (0., 0., -.28974)
+    parking = ContinuousSweptParking(geometry, Data(x=slot.x, y=slot.y), tmp_path)
+    parking.space = Space(geometry, slot, start, VehicleFootprint(4.814, 2.18), objects)
+
+    with pytest.raises(ParkingPathNotFound):
+        plan(parking.space, start)
+    legs, design = parking._plan(start)
+    assert design["split_lead_recovery"]
+    assert [leg.gear for leg in legs] == [1, -1]
+    assert legs[0].samples[0, :3] == pytest.approx(axle_pose(start))
+    assert legs[0].samples[-1, :3] == pytest.approx(legs[1].samples[0, :3])
+    assert min(min(parking.space.certificate(leg)) for leg in legs) >= .26
+
+
 def test_l5_wider_reverse_parking_entry_requires_checked_braking_room(monkeypatch, tmp_path):
     import numpy as np
     from aic import continuous_park23
