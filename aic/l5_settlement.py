@@ -4,6 +4,7 @@ import math
 from dataclasses import replace
 from types import SimpleNamespace
 
+import numpy as np
 from metacar import GearMode, VehicleControl
 
 from .continuous import _GOAL_TOL, _VERTICAL_PARKING_NAMES, _angle_difference, _slice
@@ -545,6 +546,19 @@ class LowerLevelSettlement(L5Settlement):
                 continue
             profiles = task.later_road_profiles
             if index in profiles and not isinstance(profiles[index], str):
+                if self.scene_key == "lianxu3" and element.name == "匝道行驶":
+                    profile = profiles[index]
+                    # Archived stop sweeps cleared the mapped bends at 4.25
+                    # and the clipped checkpoint at 2.0.
+                    profile.straight_ceiling = 4.25
+                    distance = np.maximum(0., profile.cumulative[-1] - profile.cumulative - 6.)
+                    terminal_cap = np.sqrt(2.0**2 + 2. * .65 * distance)
+                    profile.speed = np.minimum(profile.speed, np.minimum(profile.straight_ceiling, terminal_cap))
+                    profile.evidence.update(
+                        straight_speed_ceiling_mps=profile.straight_ceiling,
+                        planned_speed_ceiling_mps=round(float(max(profile.speed)), 3),
+                        planned_time_s=round(profile.travel_time(profile.cumulative, profile.speed), 3),
+                    )
                 continue
             section = self.entry._locate_route(task.sections, element)
             if section is None:

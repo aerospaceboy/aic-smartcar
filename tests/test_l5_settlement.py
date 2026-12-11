@@ -29,6 +29,37 @@ def test_only_l3_uses_the_mapped_axle_roundabout_fit(monkeypatch):
     assert calls == [False, False, True]
 
 
+def test_only_l3_tapers_the_ramp_speed_for_the_verified_stopping_envelope(monkeypatch):
+    import numpy as np
+    from aic import l5_settlement
+    from aic.l4_turn_profile import L4TurnProfile
+
+    station = np.array([0., 450., 493., 498., 503.])
+    speeds = np.array([0.5, 9., 8.2, 5., 1.2])
+    path = object()
+
+    def prepare_profiles(*args, **kwargs):
+        return {0: Data(path=path, cumulative=station, speed=speeds.copy(), straight_ceiling=9.,
+                        evidence={"planned_time_s": 63.}, travel_time=L4TurnProfile.travel_time)}
+
+    monkeypatch.setattr(l5_settlement, "prepare_road_profiles", prepare_profiles)
+    task = Data(elements=[Data(name="匝道行驶")])
+    for scene in ("lianxu2", "lianxu3"):
+        settlement = l5_settlement.LowerLevelSettlement(scene)
+        monkeypatch.setattr(settlement.entry, "bind", lambda *args, **kwargs: None)
+        settlement.prepare(task)
+        profile = task.later_road_profiles[0]
+        assert profile.path is path
+        if scene == "lianxu3":
+            assert profile.straight_ceiling == 4.25
+            assert profile.speed[1] == 4.25
+            assert 2. < profile.speed[2] < 4.25 and profile.speed[3] == 2.
+            assert profile.speed[-1] == 1.2
+            assert settlement.evidence["profile_preflight"][0]["planned_time_s"] > 63.
+        else:
+            assert np.array_equal(profile.speed, speeds)
+
+
 def test_l3_checks_a_path_past_the_stationary_car_before_changing_lanes():
     from metacar import DrivingType, LineType, ObstacleType
     from aic.l5_settlement import _L3ReceivingLaneAlongPath, _l3_change_after_stationary_vehicle
