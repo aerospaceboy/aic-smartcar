@@ -1077,8 +1077,14 @@ class _L5RingDrive(UnsignedJunctionDrive):
             self.launch_pedal = 0.
 
         if self.yield_drive_requested:
-            steady = (car.gear == GearMode.DRIVE and abs(st.v) < .045 and abs(st.a) <= .30
-                      and .025 <= car.brake <= .13 and 0. <= car.throttle <= .002)
+            position = st.x, st.y
+            first, last = self.yield_drive.first, self.yield_drive.last
+            # At a braked standstill the velocity derivative can oscillate
+            # even when the measured position has not moved.
+            steady = (car.gear == GearMode.DRIVE and abs(st.v) < .045 and math.isfinite(st.a)
+                      and .025 <= car.brake <= .13 and 0. <= car.throttle <= .002
+                      and (first is None or math.dist(position, first[2]) <= .004)
+                      and (last is None or math.dist(position, last[2]) <= .0025))
             self.yield_drive.add(monotonic(), st, steady, float(msg.scene_status.used_time))
             if not self.yield_drive.ready(.20, 6):
                 hold = VehicleControl(gear=GearMode.DRIVE, brake=.06)

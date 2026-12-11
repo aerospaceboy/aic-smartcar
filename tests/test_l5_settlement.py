@@ -159,9 +159,10 @@ def test_l5_ring_rechecks_park_and_drive_feedback_after_an_unsigned_yield(monkey
     for i in range(15):
         frame = replace(state, sim_t=state.sim_t + i * .04)
         msg.scene_status.used_time = 101.348 + i * .04
-        monkeypatch.setattr(l5_settlement, "monotonic", lambda: frame.sim_t, raising=False)
         if i >= 8:
             car.gear, car.brake = GearMode.DRIVE, .06
+            frame = replace(frame, a=1.50 if i % 2 else -1.11)
+        monkeypatch.setattr(l5_settlement, "monotonic", lambda: frame.sim_t)
         commands.append(drive.step(msg, frame, .04))
 
     assert commands[0].vc.gear == GearMode.PARKING and commands[0].vc.throttle == 0.
@@ -169,6 +170,16 @@ def test_l5_ring_rechecks_park_and_drive_feedback_after_an_unsigned_yield(monkey
     assert all(command.vc.throttle == 0. for command in commands[:13])
     assert commands[-1].note == "resume" and commands[-1].vc.throttle == .002
     assert drive.launch_pedal == 0.
+
+    # A measurable position drift must keep the brake applied.
+    drive.yield_drive_requested = True
+    drive.yield_drive = l5_settlement.ParkedWindow()
+    for i in range(7):
+        frame = replace(state, sim_t=state.sim_t + 1. + i * .04, x=state.x + .003 * i)
+        msg.scene_status.used_time = 102.348 + i * .04
+        monkeypatch.setattr(l5_settlement, "monotonic", lambda: frame.sim_t)
+        out = drive.step(msg, frame, .04)
+        assert out.vc.throttle == 0. and out.vc.brake == .06
 
 
 def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
