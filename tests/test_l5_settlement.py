@@ -117,6 +117,20 @@ def test_l5_ring_tracks_the_certified_rear_axle_through_a_tight_bend(monkeypatch
     assert axle_calls == [4.]
 
 
+def test_l5_ring_compensates_measured_understeer_with_a_bounded_steering_rate(monkeypatch):
+    import math
+    from aic.l5_settlement import _L5RingDrive
+    from aic.lower_junction_turn import UnsignedJunctionDrive
+
+    monkeypatch.setattr(UnsignedJunctionDrive, "_steering", lambda self, state, dt: -.24)
+    drive = _L5RingDrive.__new__(_L5RingDrive)
+    drive.last_steering = -.22
+    state = VehicleState(*([0.] * 10))
+
+    assert math.isclose(drive._steering(state, .04), -.264)
+    assert math.isclose(drive._steering(state, .02), -.25)
+
+
 def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
     import numpy as np
 

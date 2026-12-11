@@ -1046,6 +1046,18 @@ def _refine_service_road_links(static, profile, state):
                 break
 
 
+class _L5RingDrive(UnsignedJunctionDrive):
+    """Apply the observed steering response on the audited L5 ring profile."""
+
+    def _steering(self, st, dt):
+        # The exit bend delivered less curvature for the same steering command
+        # than the preceding bend. Retain the measured-safe steering slew.
+        request = 1.10 * super()._steering(st, dt)
+        limit = 1.50 * dt
+        steer = self.last_steering + max(-limit, min(limit, request - self.last_steering))
+        return max(-1., min(1., steer))
+
+
 class L5Settlement(L4Settlement):
     scene_key = "lianxu5"
     mode = "guarded-l5-settlement-research"
@@ -1179,7 +1191,8 @@ class L5Settlement(L4Settlement):
                 except ValueError as error:
                     profiles[index] += f"; {error}"
                 else:
-                    self.profile_drivers = {**self.profile_drivers, element.name: UnsignedJunctionDrive}
+                    driver = _L5RingDrive if profiles[index].evidence.get("curved_ring_braking") else UnsignedJunctionDrive
+                    self.profile_drivers = {**self.profile_drivers, element.name: driver}
         task.later_road_profiles = profiles
         self.evidence["profile_preflight"] = [
             {"element": index + 1, "name": task.elements[index].name,
