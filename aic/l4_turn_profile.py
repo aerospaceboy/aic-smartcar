@@ -126,7 +126,8 @@ class L4TurnProfile:
         return result
 
     def _speed_envelope(self, params, baseline_caps, state, *, straight_ceiling=PLANNED_VELOCITY_MPS,
-                        high_speed_route=False, gentle_ceiling=8.20, high_speed_lateral_accel=1.35):
+                        high_speed_route=False, gentle_ceiling=8.20, high_speed_lateral_accel=1.35,
+                        curvature_speed_ceiling=None):
         squares = []
         curvature = np.array([max(abs(self.geometry.curvature_at(local, w))
                                   for w in (1.35, params.smooth_window, 3.6)) if guarded else math.inf
@@ -146,6 +147,8 @@ class L4TurnProfile:
             ceilings = np.where(clearance_from_bend >= 6., straight_ceiling, PLANNED_VELOCITY_MPS)
             comfort_lat = min(params.a_lat_max, COMFORT_LATERAL_MPS2)
             a_dec_plan = params.a_dec
+        if curvature_speed_ceiling is not None:
+            ceilings = np.minimum(straight_ceiling, curvature_speed_ceiling(curvature))
         comfort = ceilings**2
         for i, (baseline, local, guarded) in enumerate(zip(baseline_caps, self.cumulative, self.guarded)):
             if guarded:

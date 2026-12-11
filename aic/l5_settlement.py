@@ -22,6 +22,7 @@ from .lower_junction_turn import UnsignedJunctionDrive, centered_receiving_lane,
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, _ElementDrive, _L4EmergencyStopDrive, _NaturalRetry, _SkipTransition, rolling_control, rolling_feedback
 from .l4_skip_policy import Refusal
+from .overtake_task import _project
 from .params import VEH_LEN, VEH_W
 from .continuous_park23 import ContinuousSweptParking
 from .parking_maneuver import NON_SOLID, obstacle_shapes
@@ -1173,7 +1174,8 @@ class L5Settlement(L4Settlement):
                 if element.name == "环形转弯":
                     route = centered_receiving_lane(task.static, body, route, state)
                 try:
-                    profiles[index] = unsigned_profile(task.static, body, route, state, task.sp)
+                    profiles[index] = unsigned_profile(task.static, body, route, state, task.sp,
+                                                       curved_ring_braking=element.name == "环形转弯")
                 except ValueError as error:
                     profiles[index] += f"; {error}"
                 else:
@@ -1251,14 +1253,19 @@ class L5Settlement(L4Settlement):
                 and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)
                 and unfit is not None and not isinstance(unfit, str)):
             remaining = msg.scene_status.time_limit - msg.scene_status.used_time
-            if math.isfinite(remaining) and unfit.evidence["planned_time_s"] + 8.0 >= remaining:
+            needs_more_time = unfit.evidence["planned_time_s"] + 8.0 >= remaining
+            if math.isfinite(remaining) and (needs_more_time or unfit.evidence.get("curved_ring_braking")):
                 previous = task.elements[self.index - 1].end_point
                 if math.dist(self.natural_source_pose, (previous.x, previous.y)) <= _GOAL_TOL:
                     arrival = self._parked_lane_change_arrival(task, msg, st)
                     if arrival is not None:
-                        self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
-                        return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
-                                            "Checked speed profile cannot fit the remaining time")
+                        if needs_more_time:
+                            self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
+                            return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
+                                                "Checked speed profile cannot fit the remaining time")
+                        action = self._receive_parked_ring(task, msg, st, now, unfit, arrival)
+                        if action is not None:
+                            return action
         if (isinstance(unfit,str) and self.natural_source_pose is not None and self.entry.moved_route is not None
                 and self.natural_since is not None and self.stop.ready(.30,5)
                 and RouteEpochRecovery._park_feedback(msg,st) and self.entry._matches(current,msg.scene_status)):
@@ -1471,6 +1478,27 @@ class L5Settlement(L4Settlement):
             return None
         return {"road_lane": list(lane), "before_marker_m": round(marker_s - station, 3),
                 "lane_offset_m": round(error, 3), "parked_xy": [st.x, st.y]}
+
+    def _receive_parked_ring(self, task, msg, st, now, profile, arrival):
+        """Connect a verified parked pose immediately before the ring profile."""
+        station, lateral, _ = _project(profile.path, st.x, st.y)
+        car = msg.main_vehicle
+        heading = profile.path.vehicle_heading_at(0.)
+        if (not -car.length / 2. <= station <= -.05 or abs(lateral) > .35
+                or abs(_angle_difference(st.yaw, heading)) > math.radians(8.)):
+            return None
+        local = replace(st, s=station, e=lateral)
+        bridge = RoutePath([(st.x, st.y), profile.path.point_at(0.)])
+        if (profile.guard.audit_route(bridge, local) is not None
+                or not profile.guard.can_stop(msg, local, profile.path, .35, steering=car.steering)):
+            return None
+        _, path, lo, hi = self.entry.moved_route
+        pose = project_segment(path, st.x, st.y, max(0., lo - car.length / 2.), min(hi, lo + 3.))
+        if pose is None:
+            return None
+        road, lane = arrival["road_lane"]
+        self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
+        return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}))
 
     def _connected_parking_pose(self, task, msg, st):
         _, path, lo, hi = self.entry.moved_route

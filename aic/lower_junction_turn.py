@@ -1,5 +1,6 @@
 """A continuous-road turn across a straight, publicly connected unsigned junction."""
 
+from dataclasses import replace
 import math
 
 from metacar import GearMode, VehicleControl
@@ -7,9 +8,11 @@ import numpy as np
 
 from .continuous import _angle_difference, _slice
 from .geometry import RoutePath
+from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope, NON_SOLID
 from .l4_road_profile import LinkedRoadEnvelope, L4RoadProfileDrive, _repair_references
 from .l4_turn_profile import L4TurnProfile
+from .path_tools import PathTools
 from .tasks import TaskOutput
 
 
@@ -81,7 +84,33 @@ def centered_receiving_lane(static, body, route, state):
     return RoutePath(adjusted)
 
 
-def unsigned_profile(static,body,route,state,params):
+def _use_curved_ring_braking(profile, state, params):
+    axle = AxleCenterPath(profile.path.pts)
+    repaired = _repair_references(axle, state, profile.guard)
+    fitted = AxleCenterPath([repaired.point_at(s * repaired.length / profile.station[-1]) for s in profile.station])
+    if profile.guard.audit_route(fitted, state) is not None:
+        return
+    profile.path = fitted
+    profile.station = profile.cumulative = np.asarray(fitted.cum)
+    profile.end = fitted.length
+    profile.geometry = PathTools(fitted, params.smooth_window)
+    profile.straight_ceiling = 14.5
+    ring_params = replace(params, a_lat_max=2.3)
+
+    def curve_ceiling(curvature):
+        return np.select([curvature <= .006, curvature <= .025, curvature <= .042],
+                         [14.5, 12., 9.5], default=7.4)
+
+    profile.speed = profile._speed_envelope(
+        ring_params, [4.8] * len(profile.station), state, straight_ceiling=profile.straight_ceiling,
+        high_speed_route=True, gentle_ceiling=12., high_speed_lateral_accel=ring_params.a_lat_max,
+        curvature_speed_ceiling=curve_ceiling)
+    profile.evidence.update(curved_ring_braking=True, comfort_lateral_cap_mps2=ring_params.a_lat_max,
+                            planned_length_m=round(fitted.length, 3), straight_speed_ceiling_mps=profile.straight_ceiling,
+                            planned_speed_ceiling_mps=round(float(max(profile.speed)), 3))
+
+
+def unsigned_profile(static,body,route,state,params, *, curved_ring_braking=False):
     guard = UnsignedJunctionEnvelope(static,body,route,state)
     if not guard.crossings:
         raise ValueError("No straight connection across an unsigned junction")
@@ -94,6 +123,8 @@ def unsigned_profile(static,body,route,state,params):
     first_bad = guard.audit_route(profile.path,state)
     if first_bad is not None:
         raise ValueError(f"Unsigned turn body clearance failed at {first_bad:.2f} m")
+    if curved_ring_braking:
+        _use_curved_ring_braking(profile, state, params)
     for x,y,_,length,_ in guard.crossings:
         station = profile.path.project(x,y)[0]
         # Limit approach and traversal speed before calculating the time budget.

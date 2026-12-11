@@ -90,6 +90,38 @@ def test_l5_crossroad_rechecks_obstacles_between_fresh_camera_frames(monkeypatch
     assert check(.46)["status"] == "coverage_unverified"
 
 
+def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monkeypatch):
+    import numpy as np
+
+    from aic import lower_junction_turn
+    from aic.geometry import RoutePath
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.params import SceneParams
+
+    route = RoutePath([(0., 0.), (9., 0.), (18., .5), (27., 2.)])
+    state = VehicleState(*([0.] * 10))
+    checked = []
+    profile = Data(path=route, station=np.asarray(route.cum), evidence={},
+                   guard=Data(audit_route=lambda path, _: checked.append(path) or 9.))
+    monkeypatch.setattr(lower_junction_turn, "_repair_references", lambda path, *_: path)
+
+    def make_envelope(params, baseline, pose, **settings):
+        assert profile.path is checked[-1]
+        assert isinstance(profile.path, AxleCenterPath)
+        assert params.a_lat_max == 2.3
+        ceilings = settings["curvature_speed_ceiling"](np.array([0., .02, .03, .07]))
+        assert list(ceilings) == [14.5, 12., 9.5, 7.4]
+        return ceilings
+
+    profile._speed_envelope = make_envelope
+    lower_junction_turn._use_curved_ring_braking(profile, state, SceneParams())
+    assert profile.path is route
+    profile.guard.audit_route = lambda path, _: checked.append(path)
+    lower_junction_turn._use_curved_ring_braking(profile, state, SceneParams())
+    assert profile.evidence["curved_ring_braking"]
+    assert list(profile.speed) == [14.5, 12., 9.5, 7.4]
+
+
 def test_l5_service_road_resamples_a_short_gap_only_with_reciprocal_public_links():
     from dataclasses import replace
     import numpy as np
@@ -708,6 +740,37 @@ def test_parked_lane_change_arrival_separates_lateral_offset_from_distance_befor
     assert candidate._parked_lane_change_arrival(Data(static=static), msg, replace(origin, x=-3.)) is None
     msg.trajectory.reverse()
     assert candidate._parked_lane_change_arrival(Data(static=static), msg, origin) is None
+
+
+def test_l5_ring_can_arm_from_the_checked_lane_before_the_route_start(monkeypatch):
+    from dataclasses import replace
+    from aic.geometry import RoutePath
+    from aic.l4_axle_geometry import AxleCenterPath
+
+    candidate = L5Settlement()
+    raw = RoutePath([(-10., 0.), (30., 0.)])
+    candidate.entry.moved_route = (0, raw, 10., 40.)
+    origin = VehicleState(-1.09, .08, -.042, 2.44, 0., 0., 0., 0., 30., 1.5)
+    msg = Data(main_vehicle=Data(length=4.814, width=2.18, steering=0.))
+    arrival = {"road_lane": ["53", "120"]}
+    audits = []
+    guard = Data(audit_route=lambda route, _: audits.append(route),
+                 can_stop=lambda *args, **kwargs: True)
+    profile = Data(path=AxleCenterPath([(0., 0.), (6., 0.), (30., 0.)]), guard=guard)
+    ready = []
+
+    def activate(task, message, state, now, readiness):
+        ready.append(readiness)
+        return "armed"
+
+    monkeypatch.setattr(candidate, "_activate", activate)
+    assert candidate._receive_parked_ring(None, msg, origin, 1., profile, arrival) == "armed"
+    assert audits[0].pts[0] == (origin.x, origin.y)
+    assert ready[0][0][0] < 10.
+    assert ready[0][1] == {"road": "53", "lane": "120"}
+    assert candidate._receive_parked_ring(None, msg, replace(origin, y=.6), 1., profile, arrival) is None
+    guard.can_stop = lambda *args, **kwargs: False
+    assert candidate._receive_parked_ring(None, msg, origin, 1., profile, arrival) is None
 
 
 def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_braking_range(monkeypatch):
