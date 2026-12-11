@@ -788,7 +788,7 @@ class _ElementDrive:
         wall_gap = now - self.last_frame_wall if self.last_position is not None else 0.
         timing_pending = self.position_timing is not None
         displacement = math.dist(pose, previous_position) if previous_position is not None else 0.
-        if timing_pending or (.025 <= dt <= .14 and st.v >= 3.0 and displacement > .25 + abs(st.v) * dt):
+        if timing_pending or (.025 <= dt <= .14 and wall_gap <= .16 and st.v >= 3.0 and displacement > .25 + abs(st.v) * dt):
             hold = self._check_position_timing(msg, st, dt, wall_gap)
             if hold is not None:
                 if not hold.failure:
@@ -797,9 +797,7 @@ class _ElementDrive:
         if displacement > .25 + abs(st.v) * dt:
             if not timing_pending:
                 detail = f"Position increment {displacement:.3f} m exceeds SDK step budget, receive gap {wall_gap:.3f} s"
-                if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
-                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
-                if .50 < wall_gap <= 1.50 and displacement <= .25 + abs(st.v) * wall_gap:
+                if (profile and .16 < wall_gap <= 1.50 or .50 < wall_gap <= 1.50) and displacement <= .25 + abs(st.v) * wall_gap:
                     path = self.controller.path
                     s, e, yaw = _project(path, *pose)
                     if hasattr(path, "vehicle_heading_at"):
@@ -809,6 +807,8 @@ class _ElementDrive:
                             and self.guard.legal_footprint(local)):
                         self._remember_motion(st, raw, now)
                         return TaskOutput(VehicleControl(gear=car.gear, brake=.06), note=detail), None
+                    return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
+                if .16 < wall_gap <= .50 and displacement <= .25 + abs(st.v) * wall_gap:
                     return TaskOutput(VehicleControl(gear=car.gear, brake=.13), note=detail), Refusal.ROUTE_UNVERIFIED
                 if .0 < wall_gap <= .16 and displacement <= .25 + abs(st.v) * max(dt, wall_gap):
                     local = replace(st, s=self.controller.path.project(st.x, st.y)[0])
