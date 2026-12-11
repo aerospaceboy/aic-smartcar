@@ -14,7 +14,7 @@ from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath
 from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
 from .l4_junction_release import L4JunctionRelease
-from .l4_road_profile import PROFILED_ROADS, build_road_profile, prepare_road_profiles
+from .l4_road_profile import PROFILED_ROADS, L4RoadProfileDrive, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
 from .l4_settlement import ConnectedRouteEntry, L4Settlement, ROAD_TASKS, _NaturalRetry, rolling_control
 from .l4_skip_policy import Refusal
@@ -69,7 +69,7 @@ class L5Settlement(L4Settlement):
     def prepare(self, task):
         profiles = prepare_road_profiles(task, roads=self.profiled_roads)
         for index, element in enumerate(task.elements):
-            if element.name in self.profile_drivers:
+            if element.name == "环岛驶入、驶出":
                 profiles[index] = prepare_roundabout_profile(task, fit_mapped_turns=self.scene_key == "lianxu3")
             elif element.name == "辅路驶入、驶出" and isinstance(profiles.get(index), str):
                 # Some legal ramps admit a rear-axle reference directly, without a side-road alignment.
@@ -393,6 +393,26 @@ class _L3ReceivingLaneStop:
         return TaskOutput(control, note="Stay stopped while checking receiving traffic"), None
 
 
+class _L3RampDrive(L4RoadProfileDrive):
+    """Release the pedal when movement first confirms the ramp's drive torque."""
+
+    def __init__(self, profile, goal, sp):
+        super().__init__(profile, goal, sp)
+        self.breakaway = False
+
+    def _launch(self, msg, st, target, dt, output):
+        car = msg.main_vehicle
+        self.breakaway = (car.gear == GearMode.DRIVE and target >= .35
+                          and st.v > .012 and st.a > .30
+                          and (self.breakaway or car.throttle >= .012))
+        if not self.breakaway:
+            return super()._launch(msg, st, target, dt, output)
+        self.launch_pedal = 0.
+        output.vc.throttle = 0.
+        output.vc.brake = .024 if st.v >= .04 and st.a > 1. else 0.
+        output.note = "Meter the L3 ramp breakaway torque"
+
+
 class _L3FollowingDrive(FollowTask):
     """Keep the observed drive response across a verified rolling handoff."""
 
@@ -559,6 +579,7 @@ class LowerLevelSettlement(L5Settlement):
                         planned_speed_ceiling_mps=round(float(max(profile.speed)), 3),
                         planned_time_s=round(profile.travel_time(profile.cumulative, profile.speed), 3),
                     )
+                    self.profile_drivers = {**self.profile_drivers, element.name: _L3RampDrive}
                 continue
             section = self.entry._locate_route(task.sections, element)
             if section is None:

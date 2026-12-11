@@ -48,6 +48,7 @@ def test_only_l3_tapers_the_ramp_speed_for_the_verified_stopping_envelope(monkey
         settlement = l5_settlement.LowerLevelSettlement(scene)
         monkeypatch.setattr(settlement.entry, "bind", lambda *args, **kwargs: None)
         settlement.prepare(task)
+        settlement.prepare(task)
         profile = task.later_road_profiles[0]
         assert profile.path is path
         if scene == "lianxu3":
@@ -58,6 +59,31 @@ def test_only_l3_tapers_the_ramp_speed_for_the_verified_stopping_envelope(monkey
             assert settlement.evidence["profile_preflight"][0]["planned_time_s"] > 63.
         else:
             assert np.array_equal(profile.speed, speeds)
+
+
+def test_l3_ramp_meters_the_observed_breakaway_before_the_delayed_torque_peak():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _L3RampDrive
+    from aic.params import SceneParams
+
+    profile = Data(path=RoutePath([(1799., 3.9), (1850., 3.9)]), evidence={}, guard=Data(connections=[]))
+    drive = _L3RampDrive(profile, Data(x=1850., y=3.9), SceneParams())
+    car = Data(gear=GearMode.DRIVE, throttle=.017, brake=0.)
+    msg = Data(main_vehicle=car)
+    output = TaskOutput(VehicleControl(gear=GearMode.DRIVE, steering=.12))
+    state = VehicleState(1800.748, 3.9, 0., 0., .017, .416, 1.748, 0., 49.252, 3.176)
+    drive.launch_pedal = .0169
+    drive._launch(msg, state, 4.25, 1. / 30, output)
+    assert output.vc.throttle == output.vc.brake == 0.
+
+    car.throttle = 0.
+    drive._launch(msg, replace(state, v=.059, a=1.26), 4.25, 1. / 30, output)
+    assert output.vc.brake == .024 and output.vc.throttle == 0. and output.vc.steering == .12
+
+    drive._launch(msg, replace(state, v=0., a=0.), 4.25, 1. / 30, output)
+    assert output.vc.throttle > 0. and output.vc.brake == 0.
 
 
 def test_l3_checks_a_path_past_the_stationary_car_before_changing_lanes():
