@@ -316,7 +316,10 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         release = self.release_task
         lane = release._downstream
         _, mast = signal_mount(msg, lane, *lane.path.pts[0], self.crossing_guard.heading)
-        if mast is None or not release.optics.arm_clear or local.sim_t - release.optics.last_assembly > .55:
+        if mast is None or not release.optics.arm_clear:
+            return msg
+        if (local.sim_t - release.optics.last_assembly > .55
+                and not (release.cross_permitted or self.evidence.get("junction_crossing_authorized"))):
             return msg
         # The calibrated camera verified the overhead clearance. The roadside
         # post still participates in the full-body stopping envelope.

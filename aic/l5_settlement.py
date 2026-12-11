@@ -1013,32 +1013,37 @@ def _l5_ramp_profile(task, route):
 
 
 def _refine_service_road_links(static, profile, state):
-    """Check a short seam around a zero-speed station on the verified axle path."""
+    """Check short seams around zero-speed stations on the verified axle path."""
     stopped = profile.cumulative[profile.speed <= .05]
     if not len(stopped):
         return
     path, guard = profile.path, profile.guard
     existing = {(source, target) for _, _, _, source, target in guard.connections}
     for station in stopped:
+        found = False
         for offset in (0., .08, .16):
             start = max(0., station - 4. + offset)
             end = min(path.length, start + 8.)
             if not start < station < end:
                 continue
             section = RoutePath(_slice(path, start, end))
-            section.vehicle_heading_at = lambda local: path.vehicle_heading_at(start + local)
+            section.vehicle_heading_at = lambda local, base=start: path.vehicle_heading_at(base + local)
             checked = LinkedRoadEnvelope(static, guard.body, section, state, alignment_overlap=True)
             for link, coverage in zip(checked.connections, checked.link_coverage, strict=True):
                 connection, _, _, source, receiver = link
                 enter, leave = (path.project(*point)[0] for point in (connection.pts[0], connection.pts[-1]))
                 if (source, receiver) in existing or not enter - .25 <= station <= leave + .25:
                     continue
+                existing.add((source, receiver))
                 guard.connections.append(link)
                 guard.link_coverage.append(coverage)
-                profile.evidence["service_road_refined_link"] = {
-                    "source": source, "receiver": receiver, "start_m": round(enter, 3), "end_m": round(leave, 3),
-                }
-                return
+                entry = {"source": source, "receiver": receiver, "start_m": round(enter, 3), "end_m": round(leave, 3)}
+                profile.evidence.setdefault("service_road_refined_link", entry)
+                profile.evidence.setdefault("service_road_refined_links", []).append(entry)
+                found = True
+                break
+            if found:
+                break
 
 
 class L5Settlement(L4Settlement):

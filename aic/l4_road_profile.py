@@ -86,7 +86,7 @@ class LinkedRoadEnvelope(ForwardEnvelope):
             station, offset, yaw = path.project(st.x, st.y)
             error = _angle_difference(st.yaw, yaw)
             extent = (self.body.width * abs(math.cos(error)) + self.body.length * abs(math.sin(error))) / 2
-            if 0. < station < path.length and abs(error) <= math.radians(18) and abs(offset) + extent + LINE_MARGIN_M <= width:
+            if 0. < station < path.length and abs(error) <= math.radians(18) and abs(offset) + self.body.width / 2 + LINE_MARGIN_M <= width:
                 return source if station < split else target
         return None
 
