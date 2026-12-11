@@ -117,6 +117,54 @@ def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
     assert out.note == "Await Drive feedback"
 
 
+def test_l3_confirmed_gap_gives_the_drive_restart_a_fresh_progress_window():
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    path = RoutePath([(0., 0.), (50., 0.)])
+    cruise = TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.04), v_target=3.2)
+    controller = Data(path=path, goal=Data(x=50., y=0.), ctrl=Data(lon=Data(v_cruise=3.2)),
+                      step=lambda *_: cruise)
+    body = Data(length=4.6, width=1.8)
+    guard = Data(body=body, legal_footprint=lambda _: True, can_stop=lambda *_: True,
+                 first_stop_conflict=lambda *_: None)
+    lane_change = Data(left=True, clear=lambda msg, state: state.sim_t >= 28.)
+    base = _ElementDrive(controller, guard, 26.96, 26.96, 1.96, lane_change=lane_change)
+    base.started = True
+    base.anchor, base.since_progress = 15., 9.
+    candidate = _L3ReceivingLaneStop(base)
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.13, length=body.length, width=body.width)
+    msg = Data(main_vehicle=car, obstacles=[], scene_status=Data(used_time=2.))
+    stopped = VehicleState(15., 0., 0., 0., 0., 0., 15., 0., 35., 27.)
+
+    def sample(frame):
+        elapsed = frame / 30.
+        msg.scene_status.used_time = 2. + elapsed
+        state = replace(stopped, sim_t=27. + elapsed)
+        return candidate.step(msg, state, state.sim_t)
+
+    assert sample(0)[0].note == "Settling on the service brake before Park"
+    for frame in range(1, 9):
+        out, refusal = sample(frame)
+        assert refusal is None and not out.failure
+    assert out.vc.gear == GearMode.PARKING
+    car.gear, car.brake = GearMode.PARKING, 1.
+    for frame in range(9, 67):
+        out, refusal = sample(frame)
+        assert refusal is None and out.vc.gear == GearMode.PARKING
+        if not base.started:
+            break
+    assert not base.started
+    assert sample(frame + 1)[0].note == "Await Drive feedback"
+    car.gear, car.brake = GearMode.DRIVE, .06
+    out, refusal = sample(frame + 2)
+    assert refusal is None and not out.failure
+    assert out.vc.gear == GearMode.DRIVE and out.vc.throttle == .04
+
+
 def test_l3_keeps_the_park_request_pending_across_the_drive_echo(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl

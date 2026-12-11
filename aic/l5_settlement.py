@@ -365,6 +365,8 @@ class _L3ReceivingLaneStop:
                 self.park_window = None
                 self.drive.started = False
                 self.drive.drive_at = now
+                # A verified traffic hold must not consume the restart's progress window.
+                self.drive.since_progress = st.sim_t
             elif st.sim_t - origin.sim_t >= 5.:
                 return TaskOutput(control, note="Receiving lane stayed obstructed after a verified stop"), Refusal.STALLED
         elif st.sim_t - origin.sim_t >= 4.:
