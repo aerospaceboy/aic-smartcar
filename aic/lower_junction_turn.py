@@ -143,9 +143,18 @@ def unsigned_profile(static,body,route,state,params, *, curved_ring_braking=Fals
     for x,y,_,length,_ in guard.crossings:
         station = profile.path.project(x,y)[0]
         # Limit approach and traversal speed before calculating the time budget.
-        distances = np.maximum(0.,station-5.-profile.station)
-        profile.speed = np.where(profile.station < station+length+body.length,
-                                 np.minimum(profile.speed,np.sqrt(3.3**2+2*1.2*distances)),profile.speed)
+        distances = np.maximum(0., station - 5. - profile.station)
+        cap = np.sqrt(3.3**2 + 2. * 1.2 * distances)
+        if profile.evidence.get("curved_ring_braking"):
+            # Retain the approach speed until the full vehicle has entered
+            # and aligned in the audited straight connector. The live yield
+            # window and stopping envelope still apply throughout the crossing.
+            aligned_at = station + 1.5 * body.length
+            travel = np.maximum(0., profile.station - aligned_at)
+            traversal = np.minimum(4.8, np.sqrt(3.3**2 + 2. * 1.10 * travel))
+            cap = np.where(profile.station >= aligned_at, traversal, cap)
+        profile.speed = np.where(profile.station < station + length + body.length,
+                                 np.minimum(profile.speed, cap), profile.speed)
     profile.evidence.update(unsigned_crossings=guard.crossings,
                             planned_time_s=round(profile.travel_time(profile.cumulative,profile.speed),3))
     return profile

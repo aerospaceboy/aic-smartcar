@@ -250,6 +250,47 @@ def test_l5_ring_budgets_curved_braking_only_after_an_axle_footprint_audit(monke
     assert list(profile.speed) == [14.5, 12., 9.5, 7.4]
 
 
+
+def test_l5_ring_raises_crossing_speed_only_after_the_checked_straight_entry(monkeypatch):
+    import numpy as np
+
+    from aic import lower_junction_turn as turn
+    from aic.geometry import RoutePath
+    from aic.parking_plan import VehicleFootprint
+
+    route = RoutePath([(0., 0.), (100., 0.)])
+    state = VehicleState(*([0.] * 10))
+    body = VehicleFootprint(4.814, 2.18)
+    stations = np.arange(101.)
+    guard = Data(crossings=[(25., 0., 0., 38.744, 1.795)], audit_route=lambda *_: None)
+
+    def make_profile(*_args, **_kwargs):
+        speed = np.full_like(stations, 8.)
+        speed[45] = 3.9
+        return Data(path=route, station=stations, cumulative=stations, speed=speed, evidence={},
+                    travel_time=turn_profile.travel_time)
+
+    def audit_ring(profile, *_):
+        profile.evidence["curved_ring_braking"] = True
+
+    turn_profile = turn.L4TurnProfile
+    monkeypatch.setattr(turn, "UnsignedJunctionEnvelope", lambda *_args, **_kwargs: guard)
+    monkeypatch.setattr(turn, "_repair_references", lambda path, *_: path)
+    monkeypatch.setattr(turn, "L4TurnProfile", make_profile)
+    regular = turn.unsigned_profile(None, body, route, state, None)
+    monkeypatch.setattr(turn, "_use_curved_ring_braking", lambda *_: None)
+    unaudited = turn.unsigned_profile(None, body, route, state, None, curved_ring_braking=True)
+    assert np.array_equal(unaudited.speed, regular.speed)
+    monkeypatch.setattr(turn, "_use_curved_ring_braking", audit_ring)
+    ring = turn.unsigned_profile(None, body, route, state, None, curved_ring_braking=True)
+    assert np.array_equal(ring.speed[:33], regular.speed[:33])
+    assert 3.3 < ring.speed[33] < 4.8
+    assert ring.speed[44] == 4.8
+    assert ring.speed[45] == 3.9
+    assert np.array_equal(ring.speed[69:], regular.speed[69:])
+    assert regular.evidence["planned_time_s"] - ring.evidence["planned_time_s"] > 2.7
+
+
 def test_l5_service_road_resamples_a_short_gap_only_with_reciprocal_public_links():
     from dataclasses import replace
     import numpy as np
