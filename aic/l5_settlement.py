@@ -290,7 +290,7 @@ class _SlopeReceiveDrive(_ElementDrive):
         pair = self.position_timing
         paired = pair is not None and "preceding_receive_gap_s" in pair.prior
         last = self.last_motion
-        allow = (pair is None and .18 < self.preceding_receive_gap <= .95 and 0. < wall_gap <= .045
+        allow = (pair is None and .075 <= self.preceding_receive_gap <= .95 and 0. < wall_gap <= .045
                  and .025 <= dt <= .05 and msg.main_vehicle.gear == GearMode.DRIVE)
         if allow:
             path = self.controller.path

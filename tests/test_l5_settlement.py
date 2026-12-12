@@ -1533,6 +1533,41 @@ def test_l5_parked_service_entry_spans_public_ramp_successor():
     assert entry._entry_lane(task, state, body) is None
 
 
+
+def test_l5_slope_pairs_a_short_receive_backlog_only_with_a_checked_stopping_corridor():
+    from dataclasses import replace
+
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import _SlopeReceiveDrive
+
+    path = RoutePath([(2184., -5.937), (2387.22, -5.937)])
+    footprint = Data(length=4.814, width=2.18)
+    car = Data(gear=GearMode.DRIVE, steering=0., brake=0., throttle=0.,
+               length=footprint.length, width=footprint.width)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=28.110), obstacles=[])
+    first = VehicleState(2186.348, -5.937, 0., 0., 4.845, .120, 0., 0., 200., 723.083)
+    previous = replace(first, x=2186.510, v=4.850, sim_t=723.117)
+    late = replace(previous, x=2186.927, v=4.858, sim_t=723.150)
+    paired = replace(late, x=2187.131, v=4.861, sim_t=723.236)
+    verified = []
+    guard = Data(body=footprint, legal_footprint=lambda pose: verified.append(pose.x) or True,
+                 first_stop_conflict=lambda *_: None, can_stop=lambda *_: True)
+    drive = _SlopeReceiveDrive(Data(path=path), guard, 0., 0., 0.)
+    drive._remember_motion(first, 28.044, 723.167)
+    drive._remember_motion(previous, 28.077, 723.263)
+    guard.can_stop = lambda *_: False
+    assert drive._check_position_timing(msg, late, .033, .031) is None
+    assert drive.position_timing is None
+    guard.can_stop = lambda *_: True
+    out, refusal = drive.step(msg, late, 723.294)
+    assert not out.failure and refusal is None and out.vc.throttle == 0. and out.vc.brake == .13
+    assert len(verified) >= 3
+    evidence = drive.position_timing.prior
+    assert evidence["preceding_receive_gap_s"] == .096
+    assert drive._check_position_timing(msg, paired, .086, .031) is None
+    assert drive.position_timing is None and evidence["recovered_t"] == 723.236
+
+
 def test_slope_endpoint_brakes_through_zero_but_fails_on_actual_drift(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
