@@ -541,3 +541,55 @@ L4 第 3 项之后的全流程实机验证、首个 L4 官方结算分、14/15 �
 - 122527 证实真实升挡，之后遥测积压。4e5d4cb 优化第 2 项扫掠计算，253 个逐帧对照输出一致。中位 3.201→1.377 毫秒，P95 12.775→4.785 毫秒。305 项测试、12 项离线门禁通过后实跑。
 
 - 123553 的两处错拍在真实帧回放中均可恢复。120d43d 将累计位移连续性核验接入环岛和跟车，真正失去定位时使用停车后核验的回退流程。第 1 项改为按入弯余量选择提前升挡目标并平顺起步。306 项测试通过。
+
+## Agent 2 工作记录
+
+日期为 2026-12-12。本条按本次交接指定编号追加。此前记录按原时间和编号保留。
+
+### 接手时的状态
+
+基础 `15865c0` 已在统一首轮 27/27 取得 4070。连续道路以 L1 630、L2 430、L3 930、L4 1380、L5 1438.22 为起点，共 4808.22。上一阶段提供 L5 `d53167a` 与 L3 `b1cc060`，均需独立实测。主仓存档、运行器与训练算法分属不同 Git 提交。
+
+### 本轮完成内容
+
+- 固定 `ceab65f` 运行器，核对 SDK 结束、源码版本和资源。L5 先后收回 #09、#12、#14 同场并通过 #05，103610 核验 1848.23，冻结 `train-l5-1848.23-103610`。L3 在实测 P 挡后重规划 #07 并减小匝道起步冲量，074923 核验 1040，冻结 `train-l3-1040-074923`。
+- L4 复验未超过 1380。L2 按一次启动探测执行，仍为 HTTP 400。L1 以 001021 的实际提交 `1bac89a` 为准。五条路机核合计 5328.23，含基础 9398.23。交接时复核五份整场回执、summary SHA256、15 张原图 SHA256 和两套 OCR 读数。基础同版 27 份回执已逐题比对。
+- 交接期间查明 125200 的真实结果，恢复 L3 高分树，核对 L5 132634 监督器已退出。用户清除长期目标后未再启动训练。保留各冻结版本、试验版本与监督器的独立 Git 引用，供参赛者审查。
+
+### 修改的文件
+
+- L3 候选的 `aic/l5_settlement.py`、`tests/test_l5_settlement.py` 包含变道驻车重规划、匝道控制与滚动净空窗口回归。
+- L5 候选的 `aic/l4_junction_release.py`、`aic/l5_settlement.py` 处理路口证据和时序。`aic/l4_road_profile.py`、`aic/l4_turn_profile.py`、`aic/lower_junction_turn.py` 覆盖辅路和环形连接。`aic/continuous_park23.py`、`aic/park23_space.py`、`aic/park23_trial.py` 调整末项可停车引导。回归位于 `tests/test_l5_settlement.py`。
+- 主分支重写 `PROJECT_HANDOFF.md`，追加本历史和 `docs/UNATTENDED_CHECKPOINT.md`。`docs/candidates/` 收录最近两个候选的源码及测试差异，均已用临时 Git 索引验证树哈希。`.gitignore` 排除新生成的本地日志、导出副本及两处旧嵌套工作树。`tools/run_turn_regression.py` 是本机既有基础转弯对照工具，本次一并归档，需传有 `tools/run_ring08.py` 的候选，例如 `4d0afe9`，仅验证了帮助入口。
+- 此前已提交的主仓改动包括 `tools/training_worktrees.py` 与五个 `run_verified_pass*.py` 的目录定位、`SCOREBOARD.csv`、`PROGRESS.md`、`EXPERIMENT_LOG.md` 和 `EXPERIMENT_LOG.jsonl`。各轮详见 [实测检查点](UNATTENDED_CHECKPOINT.md)。
+
+### 测试结果
+
+在 `aic2026` 环境执行 `python -m compileall -q aic tools tests run_scene.py`，主仓通过。`python -m pytest tests -q` 在主仓 186 项通过，L3 `aea31a4` 333 项通过，L5 `f3eb1a4` 366 项通过，L5 `963abb7` 367 项通过。复核了 `run_scene.py`、`run_l4_full.py`、`run_l5_full.py`、`run_basic_unified.py` 的 `--help`。以下命令参数保留历史调用，变量设置及互斥要求见 [项目快照](../PROJECT_HANDOFF.md)。
+
+```powershell
+& $py "$runner\tools\run_l5_full.py" --main-repo $repo --revision aea31a4 --scene lianxu3 --authorized-training
+& $py "$runner\tools\run_l5_full.py" --main-repo $repo --revision 963abb7 --scene lianxu5 --authorized-training
+```
+
+L3 125200 结算 1040.00，741.958 s，#07 自然推进，末项实测 P 挡、位置误差 0.210 m，整车硬线重叠 0。L5 132634 未收到 SDK 场景，`startup_watchdog`、退出码 1、`score=null`。L5 `f3eb1a4` 的 01/02/16 三份实际回执分别为 110、110、200。
+
+### 遇到的问题
+
+- `d53167a` 在 #14 缺少可用进位几何，`b1cc060` 的补油未解除接收道阻塞。后续独立规划方案已经解决这两个核心问题。
+- `c6c5425` 缩短了 #12 用时，#06 保护跳关导致整场仅 1640。`e649fdf` 的 D 挡再起步受阻，`3b024b2` 同版补跑又遇 #06 净空及 #11 位置时序保护，未自然结算。本组熔断。
+- `aea31a4` 将 #07 超限从 16 帧减至 2 帧，整场同分，未刷新标签。`963abb7` 只在额外制动距离充足时缓释 #05 让行后段制动，接入失败，尚无法评价效果。L4 #06 与 L5 #10 仍缺公开交通信息支持的安全回道窗口。
+
+### 未完成内容
+
+连续道路距原阶段 3 合计差 171.77，距原终极合计差 471.77。L3 距 1050 还差 10，L5 距 1850 还差 1.77。L2 服务恢复、L4 全通、L5 全通和跨轮复验仍待完成。VLA 与多车协同未纳入本轮计分。
+
+### 交给下一位 Agent 的任务
+
+1. 先离线检查 `logs/l5-settlement-research/20261212-132634-555559/execution.json` 及同目录日志，确认无活动进程和锁。取得后续训练授权再用 `963abb7` 单开验证。
+2. 有可信净空证据后从各自冻结版攻 L4 #06 和 L5 #10。另查 L3 125200 第 17758、17760 行的入场制动回授，避免重复尝试已熔断的短窗方案。
+3. L2 服务明确恢复后再试，L1 最后。单点改动、回归、实测、核分、冻结及失败回退依 [交接文档](../PROJECT_HANDOFF.md) 执行。
+
+### 本轮提交信息
+
+主仓 `aerospaceboy`，交接前 HEAD `0b911a1519a00fe2d023a3c5d00bf351778e0a45`，推送目标 `origin/aerospaceboy`（`https://github.com/aerospaceboy/aic-smartcar.git`）。L3 候选 `aea31a4cfd8cdf687e04aaacd972ee3a86008d7d`，L5 候选 `963abb7fbf1983ee550cb1a780d0bcb8a253809a`。冻结代码和 `handoff-20261212-*` 交接标签已单独推送。本次主仓提交可用 `git log -1 --format="%H %s" --fixed-strings --grep="chore: update project progress and handoff" -- docs/AGENT_HISTORY.md` 查得。

@@ -3,3 +3,9 @@
 .pytest_cache/
 /.worktrees/
 logs/_*.py
+
+# Local training evidence, exported submissions and legacy nested worktrees.
+/logs/
+/exports/
+/aic-autonomous/
+/aic-l4-full-settlement/
