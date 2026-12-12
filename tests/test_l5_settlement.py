@@ -213,6 +213,27 @@ def test_l5_ring_can_wait_on_the_service_brake_with_a_verified_stop_reserve(monk
     assert drive.clear_since is None
 
 
+def test_l5_ring_tapers_late_yield_only_with_reserve_and_live_clearance():
+    from dataclasses import replace
+    from aic.l5_settlement import _L5RingDrive
+    from aic.parking_plan import VehicleFootprint
+
+    drive = _L5RingDrive.__new__(_L5RingDrive)
+    drive.profile = Data(guard=Data(body=VehicleFootprint(4.814, 2.18)))
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.06)
+    msg = Data(main_vehicle=car)
+    state = VehicleState(1473.390, -4.435, -.407, 23.31, 1.636, -2.714, 1879.293, .054, 0., 92.395)
+    drive.clear_since = 91.793
+    assert drive._yield_brake(msg, state, -5.613, True) == .045
+    car.brake = .045
+    assert drive._yield_brake(msg, replace(state, v=1.5), -5.55, True) == .045
+    assert drive._yield_brake(msg, state, -5.613, False) == .10
+    assert drive._yield_brake(msg, state, -4., True) == .10
+    assert drive._yield_brake(msg, replace(state, a=-.4), -5.613, True) == .10
+    drive.clear_since = 92.3
+    assert drive._yield_brake(msg, state, -5.613, True) == .10
+
+
 def test_unsigned_ring_entry_checks_the_body_on_the_overlapping_mapped_lane():
     from dataclasses import replace
     from metacar import DrivingType, LineType

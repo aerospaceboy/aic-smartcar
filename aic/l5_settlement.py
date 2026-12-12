@@ -1074,13 +1074,18 @@ class _L5RingDrive(UnsignedJunctionDrive):
     def _yield_brake(self, msg, st, along, clear):
         car = msg.main_vehicle
         if (clear and car.gear == GearMode.DRIVE and st.v > .055 and st.a <= -1.5
-                and car.brake >= .055 and car.throttle <= .002):
+                and car.brake >= .045 and car.throttle <= .002):
             body = self.profile.guard.body
             # Buffer the whole vehicle before the connector even if its heading
             # changes while service braking waits for the full traffic window.
             front_reserve = .5 * math.hypot(body.length, body.width) + .35
             stop_reserve = front_reserve + .32 * st.v + st.v**2 / (2. * 1.5)
-            if -along >= stop_reserve:
+            # Ease the second brake plateau only after measured deceleration
+            # and a further half metre of reserve during the full yield wait.
+            if (self.clear_since is not None and st.sim_t - self.clear_since >= .50
+                    and -along >= stop_reserve + .50 and car.brake <= .065):
+                return .045
+            if -along >= stop_reserve and car.brake >= .055:
                 return .06
         return super()._yield_brake(msg, st, along, clear)
 
