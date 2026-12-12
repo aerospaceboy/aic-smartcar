@@ -1307,11 +1307,16 @@ class L5Settlement(L4Settlement):
                 and task.elements[self.index - 1].name == "车辆变道"
                 and self.index - 1 in task.elements_completed and current.name == "环形转弯"
                 and self.entry.moved_route is not None and self.entry._matches(current, msg.scene_status)
-                and self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)
                 and unfit is not None and not isinstance(unfit, str)):
             remaining = msg.scene_status.time_limit - msg.scene_status.used_time
             needs_more_time = unfit.evidence["planned_time_s"] + 8.0 >= remaining
-            if math.isfinite(remaining) and (needs_more_time or unfit.evidence.get("curved_ring_braking")):
+            elapsed = now - self.natural_since
+            rolling = (unfit.evidence.get("curved_ring_braking") is True and 0. <= elapsed <= ROLLING_WINDOW_S
+                       and not needs_more_time and .35 <= st.v <= 3.0 and rolling_feedback(msg, st)
+                       and math.dist(self.natural_source_pose, (st.x, st.y)) <= .25 + (.20 + elapsed) * st.v)
+            parked = self.stop.ready(.30, 5) and RouteEpochRecovery._park_feedback(msg, st)
+            if ((rolling or parked) and math.isfinite(remaining)
+                    and (needs_more_time or unfit.evidence.get("curved_ring_braking"))):
                 previous = task.elements[self.index - 1].end_point
                 if math.dist(self.natural_source_pose, (previous.x, previous.y)) <= _GOAL_TOL:
                     arrival = self._parked_lane_change_arrival(task, msg, st)
@@ -1320,7 +1325,7 @@ class L5Settlement(L4Settlement):
                             self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
                             return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
                                                 "Checked speed profile cannot fit the remaining time")
-                        action = self._receive_parked_ring(task, msg, st, now, unfit, arrival)
+                        action = self._receive_ring_on_checked_lane(task, msg, st, now, unfit, arrival, rolling=rolling)
                         if action is not None:
                             return action
         if (isinstance(unfit,str) and self.natural_source_pose is not None and self.entry.moved_route is not None
@@ -1536,8 +1541,8 @@ class L5Settlement(L4Settlement):
         return {"road_lane": list(lane), "before_marker_m": round(marker_s - station, 3),
                 "lane_offset_m": round(error, 3), "parked_xy": [st.x, st.y]}
 
-    def _receive_parked_ring(self, task, msg, st, now, profile, arrival):
-        """Connect a verified parked pose immediately before the ring profile."""
+    def _receive_ring_on_checked_lane(self, task, msg, st, now, profile, arrival, *, rolling=False):
+        """Connect a verified pose immediately before the ring profile."""
         station, lateral, _ = _project(profile.path, st.x, st.y)
         car = msg.main_vehicle
         heading = profile.path.vehicle_heading_at(0.)
@@ -1552,21 +1557,34 @@ class L5Settlement(L4Settlement):
         extended.speed = np.r_[min(2.5, profile.speed[0]), profile.speed]
         extended.geometry = PathTools(extended.path, task.sp.smooth_window)
         local = replace(st, s=0., e=0.)
-        if (profile.guard.audit_route(extended.path, local) is not None
-                or not profile.guard.can_stop(msg, local, extended.path, .35, steering=car.steering)):
+        checked = extended.path
+        if rolling:
+            # The published tail is unchanged. Sweep the new prefix and its
+            # overlap before entering with the measured rolling speed.
+            overlap = min(profile.path.length, 2. * car.length)
+            seam = extended.station[1] + overlap
+            if abs(_angle_difference(extended.path.vehicle_heading_at(seam),
+                                     profile.path.vehicle_heading_at(overlap))) > math.radians(.5):
+                return None
+            checked = AxleCenterPath(_slice(extended.path, 0., seam))
+        speed = max(.35, st.v) if rolling else .35
+        if (profile.guard.audit_route(checked, local) is not None
+                or not profile.guard.can_stop(msg, local, extended.path, speed, steering=car.steering)):
             return None
         _, path, lo, hi = self.entry.moved_route
         pose = project_segment(path, st.x, st.y, max(0., lo - car.length / 2.), min(hi, lo + 3.))
         if pose is None:
             return None
         road, lane = arrival["road_lane"]
-        extended.evidence = {**profile.evidence, "parked_entry_extension_m": round(extended.station[1], 3),
+        entry_span = "rolling_entry_extension_m" if rolling else "parked_entry_extension_m"
+        extended.evidence = {**profile.evidence, entry_span: round(extended.station[1], 3),
                              "planned_length_m": round(extended.end, 3),
                              "planned_time_s": round(extended.travel_time(extended.cumulative, extended.speed), 3)}
-        self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
+        evidence = "rolling_lane_change_arrivals" if rolling else "parked_lane_change_arrivals"
+        self.evidence.setdefault(evidence, {})[self.index + 1] = arrival
         task.later_road_profiles[self.index] = extended
         try:
-            return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}))
+            return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}), rolling=rolling)
         finally:
             task.later_road_profiles[self.index] = profile
 
