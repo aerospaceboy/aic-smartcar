@@ -489,6 +489,57 @@ def test_l3_ramp_handoff_can_apply_the_requested_brake_above_the_deadband(monkey
     assert settlement.step(None, task, msg, st, None, now=st.sim_t, sdk_running=True).vc.brake == .0067
 
 
+
+def test_l3_junction_exit_does_not_request_the_shift_pulse_before_ramp(monkeypatch):
+    from aic.geometry import RoutePath
+    from aic.l4_junction_release import _DriveHoldSignal
+    from aic.l5_settlement import L5JunctionRelease, LowerLevelSettlement
+    from aic.params import SceneParams
+
+    path = RoutePath([(1760., 3.9), (1800., 3.9)])
+    static = Data(roads=[], route=[Data(x=1800., y=3.9)])
+    target = Data(name="十字路口通行")
+    ramp = Data(name="匝道行驶")
+    task = Data(elements=[target, ramp])
+    status = Data(used_time=131.505, time_limit=200.)
+    car = Data(gear=GearMode.DRIVE, brake=0., throttle=.085, length=4.50)
+    msg = Data(scene_status=status, main_vehicle=car, obstacles=[])
+    state = VehicleState(1770.472, 3.895, 0., 359.90, 3.827, .770, 0., 0., 0., 131.505)
+
+    def activate(settlement, *_args, **_kwargs):
+        junction = L5JunctionRelease()
+        signal = _DriveHoldSignal(path, static.route[-1], SceneParams(), static=static)
+        signal._site = (3., 1)
+        signal.rear_clearance = {"phase": "GREEN"}
+        signal.cross_permitted = signal.launch.ready = signal.starting = True
+        signal.power.regime, signal.power.upshift_cmd = "upshift", .762
+        junction.signal = junction.release_task = signal
+        junction.crossing_guard = Data(mouth_s=7., first_stop_conflict=lambda *_: None)
+        junction.target_index = 0
+        junction.drive_ack_at = 1.
+        junction.last_state = Data(sim_t=131.471)
+        junction._matches = lambda *_: True
+        junction._obstacle_message = lambda message, _st: message
+        settlement.junction = junction
+        return TaskOutput(Data(gear=GearMode.DRIVE))
+
+    monkeypatch.setattr(L5Settlement, "_activate", activate)
+
+    def drive(scene, next_element):
+        task.elements[1] = next_element
+        settlement = LowerLevelSettlement(scene)
+        settlement._activate(task, msg, state, 0., None)
+        junction = settlement.junction
+        junction._receiving_control = lambda release, local, dt, speed: release._drive(local, dt, speed)
+        return junction.step(None, task, msg, state, None, now=0., sdk_running=True)
+
+    l3_ramp = drive("lianxu3", ramp)
+    assert l3_ramp.vc.throttle <= .034
+    assert l3_ramp.v_target <= 5.2
+    assert drive("lianxu3", Data(name="车辆直行")).vc.throttle > .77
+    assert drive("lianxu2", ramp).vc.throttle > .77
+
+
 def test_l5_dispatch_uses_public_names_and_original_scene_for_relocation():
     candidate = L5Settlement()
     assert candidate.profile_drivers["环岛驶入、驶出"] is L4RoundaboutDrive

@@ -226,6 +226,7 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         self.approach_power = None
         self.approach_geometry = self.approach_pp = self._envelope_cache = None
         self.rolling_cruise = None
+        self.receiving_cruise_cap = math.inf
         self.public_limit = DEFAULT_ROAD_LIMIT
         self.camera_frames = ()
         self.evidence["mode"] = "l4-protected-junction-release"
@@ -409,7 +410,8 @@ class L4JunctionRelease(L5GuardedJunctionSurvey):
         if posted is not None:
             release.limit = min(release.limit, posted * release.sp.speed_ratio)
         if release.rear_clearance is not None and local.s - car.length / 2 >= self.crossing_guard.mouth_s:
-            receiving_cruise = min(self.rolling_cruise or 5.3, self.public_limit * release.sp.speed_ratio)
+            receiving_cruise = min(self.rolling_cruise or 5.3, self.public_limit * release.sp.speed_ratio,
+                                   self.receiving_cruise_cap)
             release.ctrl.lon.v_cruise = receiving_cruise
             target = min(receiving_cruise, release.ctrl.taper_speed(local.d_goal))
             release.body, release.frame_age = car, max(0., dt)

@@ -528,6 +528,10 @@ class LowerLevelSettlement(L5Settlement):
     def _activate(self, task, msg, st, now, readiness, *, rolling=False):
         upper_response = rolling and self.natural_source_gear2
         out = super()._activate(task, msg, st, now, readiness, rolling=rolling)
+        if (self.scene_key == "lianxu3" and self.junction is not None and self.index + 1 < len(task.elements)
+                and task.elements[self.index + 1].name == "匝道行驶"):
+            # Beyond the junction mouth, avoid a shift pulse just before slowing for the ramp.
+            self.junction.receiving_cruise_cap = 5.2
         if self.scene_key == "lianxu3" and self.active is not None and self.refusal is None:
             if task.elements[self.index].name == "车辆变道":
                 self.active = _L3ReceivingLaneStop(self.active, task=task, evidence=self.evidence)
