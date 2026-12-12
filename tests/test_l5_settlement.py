@@ -1347,6 +1347,41 @@ def test_straight_handoff_finishes_the_existing_park_feedback_window(monkeypatch
     assert candidate.evidence["straight_park_feedback_extension"]["sdk_span_s"] >= .30
 
 
+
+def test_l5_slope_receiving_pace_reserves_measured_telemetry_backlog(monkeypatch):
+    from metacar import VehicleControl
+    from aic.l4_junction_release import L4JunctionRelease
+    from aic.l5_settlement import L5JunctionRelease
+
+    state = VehicleState(2078.994, -5.820, .009, 359.50, 4.476, .39, 3075.429, .25, 34.006, 672.722)
+    car = Data(gear=GearMode.DRIVE, brake=0., throttle=.035, length=4.814)
+    release = Data(clock_floor=.06, body=car)
+    monkeypatch.setattr(L5JunctionRelease, "_receiving_steering", lambda *_: 0.)
+    monkeypatch.setattr(L4JunctionRelease, "_receiving_control",
+                        lambda _self, _release, st, _dt, target: VehicleControl(
+                            gear=GearMode.DRIVE, throttle=.035 if target > st.v else 0.,
+                            brake=.03 if target < st.v else 0.))
+
+    def advance(controller, *_args, **_kwargs):
+        command = controller._receiving_control(release, state, .033, 5.3)
+        return TaskOutput(command, v_target=5.3)
+
+    monkeypatch.setattr(L4JunctionRelease, "step", advance)
+
+    def run(now, slope=True):
+        controller = L5JunctionRelease()
+        controller.slope_successor = slope
+        controller.handoff_pace = float("inf")
+        controller.receiving_restart_pedal = 0.
+        return controller.step(None, None, None, state, None, now=now, sdk_running=True)
+
+    late = run(675.531)
+    assert 3.10 < late.v_target < 3.20
+    assert late.vc.throttle == 0. and late.vc.brake == .03
+    assert run(672.840).v_target > 5.
+    assert run(675.531, slope=False).v_target > 5.
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl

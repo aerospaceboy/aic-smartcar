@@ -514,6 +514,7 @@ class _L5CrossroadExitTraffic(_ContinuousExitTraffic):
 class L5JunctionRelease(L4JunctionRelease):
     slope_successor = False
     verify_crossroad_strip = False
+    receiving_wall_time = None
 
     def _bind(self, task, msg, st):
         reason = super()._bind(task, msg, st)
@@ -574,7 +575,14 @@ class L5JunctionRelease(L4JunctionRelease):
         # The last acceleration can continue for several seconds after the
         # first zero-pedal command. Reserve that travel before the checkpoint
         # so the next published element can receive a slow, stoppable car.
-        lag_travel = 3.2 * max(1.5, local.v)
+        lag_seconds = 3.2
+        if self.slope_successor and self.receiving_wall_time is not None and release.clock_floor is not None:
+            age = self.receiving_wall_time - local.sim_t - release.clock_floor
+            if math.isfinite(age):
+                # Reserve time for the observed backlog as well as the
+                # existing command-to-brake response near the slope entry.
+                lag_seconds += min(lag_seconds, max(0., age - .20))
+        lag_travel = lag_seconds * max(1.5, local.v)
         speed = math.sqrt(1.05**2 + 1.4 * max(0., local.d_goal - lag_travel - 2.))
         self.handoff_pace = min(self.handoff_pace, speed)
         self.receiving_target = min(target, self.handoff_pace)
@@ -611,6 +619,7 @@ class L5JunctionRelease(L4JunctionRelease):
         return control
 
     def step(self, api, task, msg, st, normal, *, now, sdk_running):
+        self.receiving_wall_time = now
         self.receiving_target = None
         out = super().step(api, task, msg, st, normal, now=now, sdk_running=sdk_running)
         if self.receiving_target is not None and out.v_target > 0.:
