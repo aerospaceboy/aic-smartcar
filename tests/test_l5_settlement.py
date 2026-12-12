@@ -182,6 +182,37 @@ def test_l5_ring_rechecks_park_and_drive_feedback_after_an_unsigned_yield(monkey
         assert out.vc.throttle == 0. and out.vc.brake == .06
 
 
+
+def test_l5_ring_can_wait_on_the_service_brake_with_a_verified_stop_reserve(monkeypatch):
+    from dataclasses import replace
+
+    from metacar import VehicleControl
+    from aic.l5_settlement import _L5RingDrive
+    from aic.parking_plan import VehicleFootprint
+
+    drive = _L5RingDrive.__new__(_L5RingDrive)
+    drive.profile = Data(guard=Data(crossings=[(1479., -5.60, -.005, 38.74, 1.795)],
+                                   body=VehicleFootprint(4.814, 2.18)))
+    drive.clear_since = 92.2
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.10)
+    msg = Data(main_vehicle=car, obstacles=[])
+    state = VehicleState(1473.103, -4.303, -.405, 23.23, 2.361, -4.114, 0., 0., 0., 92.621)
+    monkeypatch.setattr(_L5RingDrive, "_drive_after_yield",
+                        lambda *_: TaskOutput(VehicleControl(gear=GearMode.DRIVE, throttle=.01)))
+
+    rolling_yield = drive.step(msg, state, .04)
+    assert rolling_yield.vc.throttle == 0. and rolling_yield.vc.brake == .06
+    assert rolling_yield.vc.gear == GearMode.DRIVE
+    assert drive.step(msg, replace(state, v=3.75), .04).vc.brake == .10
+    assert drive.step(msg, replace(state, a=-.5), .04).vc.brake == .10
+    assert drive.step(msg, replace(state, sim_t=93.19), .04).vc.throttle == 0.
+    assert drive.step(msg, replace(state, sim_t=93.21), .04).vc.throttle == .01
+
+    msg.obstacles = [Data(type=None, pos_x=1490., pos_y=-5.6, vel_x=0., vel_y=0., width=1.8, length=4.)]
+    assert drive.step(msg, replace(state, sim_t=93.22), .04).vc.brake == .10
+    assert drive.clear_since is None
+
+
 def test_unsigned_ring_entry_checks_the_body_on_the_overlapping_mapped_lane():
     from dataclasses import replace
     from metacar import DrivingType, LineType

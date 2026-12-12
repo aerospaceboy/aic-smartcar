@@ -1057,6 +1057,19 @@ class _L5RingDrive(UnsignedJunctionDrive):
         self.yield_drive = ParkedWindow()
         self.yield_drive_requested = False
 
+    def _yield_brake(self, msg, st, along, clear):
+        car = msg.main_vehicle
+        if (clear and car.gear == GearMode.DRIVE and st.v > .055 and st.a <= -1.5
+                and car.brake >= .055 and car.throttle <= .002):
+            body = self.profile.guard.body
+            # Buffer the whole vehicle before the connector even if its heading
+            # changes while service braking waits for the full traffic window.
+            front_reserve = .5 * math.hypot(body.length, body.width) + .35
+            stop_reserve = front_reserve + .32 * st.v + st.v**2 / (2. * 1.5)
+            if -along >= stop_reserve:
+                return .06
+        return super()._yield_brake(msg, st, along, clear)
+
     def _drive_after_yield(self, msg, st, dt):
         if self.yield_clear_since != self.clear_since:
             self.yield_clear_since = self.clear_since
