@@ -515,6 +515,7 @@ class L5JunctionRelease(L4JunctionRelease):
     slope_successor = False
     verify_crossroad_strip = False
     receiving_wall_time = None
+    receiving_lag_paced = False
 
     def _bind(self, task, msg, st):
         reason = super()._bind(task, msg, st)
@@ -528,6 +529,7 @@ class L5JunctionRelease(L4JunctionRelease):
             self.receiving_yaw_sample = None
             self.receiving_yaw_rate = 0.
             self.handoff_pace = math.inf
+            self.receiving_lag_paced = False
             self.receiving_restart_pedal = 0.
         return reason
 
@@ -576,6 +578,7 @@ class L5JunctionRelease(L4JunctionRelease):
         # first zero-pedal command. Reserve that travel before the checkpoint
         # so the next published element can receive a slow, stoppable car.
         lag_seconds = 3.2
+        age = math.inf
         if self.slope_successor and self.receiving_wall_time is not None and release.clock_floor is not None:
             age = self.receiving_wall_time - local.sim_t - release.clock_floor
             if math.isfinite(age):
@@ -584,6 +587,8 @@ class L5JunctionRelease(L4JunctionRelease):
                 lag_seconds += min(lag_seconds, max(0., age - .20))
         lag_travel = lag_seconds * max(1.5, local.v)
         speed = math.sqrt(1.05**2 + 1.4 * max(0., local.d_goal - lag_travel - 2.))
+        if lag_seconds > 3.2 and speed < min(target, self.handoff_pace):
+            self.receiving_lag_paced = True
         self.handoff_pace = min(self.handoff_pace, speed)
         self.receiving_target = min(target, self.handoff_pace)
         if self.receiving_target < target:
@@ -592,8 +597,9 @@ class L5JunctionRelease(L4JunctionRelease):
         control = super()._receiving_control(release, local, dt, target)
         car = release.body
         restart_speed = min(.55, .60 * target) if self.receiving_restart_pedal > 0. else .14
+        backlog_restart = self.receiving_lag_paced and 0. <= age <= .16
         if (self.slope_successor and .025 <= dt <= .075 and -.02 <= local.v < restart_speed and target >= .35
-                and 1.4 < local.d_goal <= 2. * car.length
+                and local.d_goal > 1.4 and (local.d_goal <= 2. * car.length or backlog_restart)
                 and car.gear == control.gear == GearMode.DRIVE
                 and 0. <= car.brake < .015 and control.brake == 0. and control.throttle > 0.
                 and math.isfinite(local.a)):

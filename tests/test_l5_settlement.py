@@ -1382,6 +1382,38 @@ def test_l5_slope_receiving_pace_reserves_measured_telemetry_backlog(monkeypatch
     assert run(675.531, slope=False).v_target > 5.
 
 
+
+def test_l5_meters_restart_after_a_backlog_stop_once_receiving_telemetry_is_fresh(monkeypatch):
+    from dataclasses import replace
+
+    from metacar import VehicleControl
+    from aic.l5_settlement import L5JunctionRelease
+
+    controller = L5JunctionRelease()
+    controller.slope_successor = True
+    controller.handoff_pace = float("inf")
+    controller.receiving_restart_pedal = 0.
+    car = Data(gear=GearMode.DRIVE, length=4.814, brake=0.)
+    release = Data(clock_floor=.06, body=car,
+                   _drive=lambda *_: VehicleControl(gear=GearMode.DRIVE, throttle=.0206))
+    monkeypatch.setattr(controller, "_receiving_steering", lambda *_: 0.)
+    delayed = VehicleState(2085.912, -5.833, .006, 359.67, 4.368, -.72, 3082.347, .237, 27.089, 684.624)
+    controller.receiving_wall_time = 686.857
+    controller._receiving_control(release, delayed, .033, 5.3)
+
+    stopped = VehicleState(2091.302, -5.855, -.0066, .38, 0., -.028, 3087.737, .215, 21.698, 698.133)
+    for i in range(45):
+        frame = replace(stopped, sim_t=stopped.sim_t + i / 30.)
+        controller.receiving_wall_time = frame.sim_t + .09
+        out = controller._receiving_control(release, frame, 1. / 30., 5.3)
+        assert .0206 <= out.throttle <= .034
+    assert out.throttle == .034
+    assert controller.evidence["slope_receiving_restart"]["goal_distance_m"] == 21.698
+
+    controller.receiving_wall_time = frame.sim_t + .5
+    assert controller._receiving_control(release, frame, .033, 5.3).throttle == .0206
+
+
 def test_protected_crossing_meters_a_stalled_crawl_only_on_the_slope_receiving_lane(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
