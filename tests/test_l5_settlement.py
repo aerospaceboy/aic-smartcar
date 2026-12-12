@@ -1022,18 +1022,23 @@ def test_l5_ring_can_arm_from_the_checked_lane_before_the_route_start(monkeypatc
         return "armed"
 
     monkeypatch.setattr(candidate, "_activate", activate)
-    assert candidate._receive_ring_on_checked_lane(task, msg, origin, 1., profile, arrival) == "armed"
+    assert candidate._receive_profile_on_checked_lane(task, msg, origin, 1., profile, arrival,
+                                                      rolling=False, arrival_key="parked_lane_change_arrivals") == "armed"
     assert task.later_road_profiles[0] is profile
     assert audits[0].pts[0] == (origin.x, origin.y)
     assert ready[0][0][0] < 10.
     assert ready[0][1] == {"road": "53", "lane": "120"}
-    assert candidate._receive_ring_on_checked_lane(task, msg, replace(origin, y=.6), 1., profile, arrival) is None
+    assert candidate._receive_profile_on_checked_lane(task, msg, replace(origin, y=.6), 1., profile, arrival,
+                                                      rolling=False, arrival_key="parked_lane_change_arrivals") is None
     moving = replace(origin, v=2.399)
-    assert candidate._receive_ring_on_checked_lane(task, msg, moving, 1., profile, arrival, rolling=True) == "armed"
+    assert candidate._receive_profile_on_checked_lane(task, msg, moving, 1., profile, arrival,
+                                                      rolling=True, arrival_key="rolling_lane_change_arrivals") == "armed"
     assert task.later_road_profiles[0] is profile
     guard.can_stop = lambda *args, **kwargs: False
-    assert candidate._receive_ring_on_checked_lane(task, msg, origin, 1., profile, arrival) is None
-    assert candidate._receive_ring_on_checked_lane(task, msg, moving, 1., profile, arrival, rolling=True) is None
+    assert candidate._receive_profile_on_checked_lane(task, msg, origin, 1., profile, arrival,
+                                                      rolling=False, arrival_key="parked_lane_change_arrivals") is None
+    assert candidate._receive_profile_on_checked_lane(task, msg, moving, 1., profile, arrival,
+                                                      rolling=True, arrival_key="rolling_lane_change_arrivals") is None
 
 
 def test_slope_handoff_reuses_the_published_preview_only_inside_the_observed_braking_range(monkeypatch):
@@ -1492,6 +1497,61 @@ def test_l5_first_public_route_sample_precedes_the_restart_marker():
     other = OpeningRouteEntry()
     other.bind(Data(elements=[displaced], sections=[section]))
     assert other.extended is None
+
+
+
+def test_l5_service_road_rolls_from_a_confirmed_ramp_ratio_only_with_a_checked_prefix(monkeypatch):
+    from dataclasses import replace
+
+    import numpy as np
+
+    from aic.geometry import RoutePath
+    from aic.l4_axle_geometry import AxleCenterPath
+    from aic.l4_turn_profile import L4TurnProfile
+    from aic.params import SceneParams
+
+    approach = Data(id="86", predecessor_ids=[], successor_ids=["82"])
+    receiving = Data(id="82", predecessor_ids=["86"], successor_ids=[])
+    ramp = Data(name="匝道行驶", end_point=Data(x=-.95, y=0.))
+    service = Data(name="辅路驶入、驶出", end_point=Data(x=40., y=0.))
+    route = RoutePath([(-5., 0.), (40., 0.)])
+    path = AxleCenterPath([(i * .25, 0.) for i in range(161)])
+    guard = Data(lane_at=lambda pose: ("86", "191") if pose.x < 0. else ("82", "183"),
+                 route_pose=lambda path, st, station: replace(st, x=path.point_at(station)[0]),
+                 legal_footprint=lambda _: True, audit_route=lambda *_: None, can_stop=lambda *_a, **_kw: True)
+    profile = Data(guard=guard, path=path, station=np.array(path.cum), end=path.length,
+                   guarded=np.full(len(path.pts), True), speed=np.full(len(path.pts), 3.0),
+                   travel_time=L4TurnProfile.travel_time, evidence={"planned_time_s": 20.})
+    task = Data(elements=[ramp, service], elements_completed={0}, later_road_profiles={1: profile},
+                static=Data(roads=[approach, receiving]), sp=SceneParams())
+    status = Data(used_time=.067, time_limit=200.)
+    car = Data(gear=GearMode.DRIVE, brake=.026, throttle=0., steering=0., length=4.814)
+    msg = Data(scene_status=status, main_vehicle=car, obstacles=[])
+    st = VehicleState(-1.71, -.08, -.08, 4.73, 2.287, -1.243, 0., 0., 42., 1.067)
+
+    def check(state, *, ratio):
+        candidate = L5Settlement()
+        candidate.index, candidate.natural_since = 1, 1.
+        candidate.natural_source_pose, candidate.natural_source_gear2 = (-1.86, -.09), ratio
+        candidate.entry.moved_route = 0, route, 5., route.length
+        candidate.entry._matches = lambda *_: True
+
+        def activate(task, msg, st, now, readiness, *, rolling):
+            assert rolling and candidate.natural_source_gear2
+            assert task.later_road_profiles[1].path.pts[0] == (st.x, st.y)
+            assert readiness[1]["lane"] == "191"
+            return "rolling"
+
+        candidate._activate = activate
+        return candidate._natural_entry(None, task, msg, state, 1.067)
+
+    monkeypatch.setattr(L4Settlement, "_natural_entry", lambda *_: "parked")
+    assert check(st, ratio=True) == "rolling"
+    assert task.later_road_profiles[1] is profile
+    assert check(st, ratio=False) == "parked"
+    assert check(replace(st, y=.70), ratio=True) == "parked"
+    guard.can_stop = lambda *_a, **_kw: False
+    assert check(st, ratio=True) == "parked"
 
 
 def test_l5_parked_service_entry_spans_public_ramp_successor():

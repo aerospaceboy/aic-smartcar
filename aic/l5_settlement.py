@@ -1352,7 +1352,9 @@ class L5Settlement(L4Settlement):
                             self.evidence.setdefault("parked_lane_change_arrivals", {})[self.index + 1] = arrival
                             return self._refuse(msg, st, Refusal.EXCEEDS_TIME,
                                                 "Checked speed profile cannot fit the remaining time")
-                        action = self._receive_ring_on_checked_lane(task, msg, st, now, unfit, arrival, rolling=rolling)
+                        key = "rolling_lane_change_arrivals" if rolling else "parked_lane_change_arrivals"
+                        action = self._receive_profile_on_checked_lane(task, msg, st, now, unfit, arrival,
+                                                                      rolling=rolling, arrival_key=key)
                         if action is not None:
                             return action
         if (isinstance(unfit,str) and self.natural_source_pose is not None and self.entry.moved_route is not None
@@ -1393,6 +1395,11 @@ class L5Settlement(L4Settlement):
                     self.evidence["transitions"].append(self.pending.evidence)
                     api.retry_level()
                     return self._park(msg, st, "waiting_for_retry_evidence", "Previous checkpoint retained after parking handoff")
+        if (current.name == "辅路驶入、驶出" and unfit is not None and not isinstance(unfit, str)
+                and self.entry.moved_route is not None):
+            action = self._receive_rolling_service_road(task, msg, st, now, unfit)
+            if action is not None:
+                return action
         if current.name == "车辆直行":
             self._finish_straight_park_window(task, msg, st, now)
         budget = getattr(self, "natural_budget", None)
@@ -1568,8 +1575,35 @@ class L5Settlement(L4Settlement):
         return {"road_lane": list(lane), "before_marker_m": round(marker_s - station, 3),
                 "lane_offset_m": round(error, 3), "parked_xy": [st.x, st.y]}
 
-    def _receive_ring_on_checked_lane(self, task, msg, st, now, profile, arrival, *, rolling=False):
-        """Connect a verified pose immediately before the ring profile."""
+    def _receive_rolling_service_road(self, task, msg, st, now, profile):
+        if (self.natural_since is None or self.natural_source_pose is None or not self.natural_source_gear2
+                or self.index == 0 or self.index - 1 not in task.elements_completed
+                or task.elements[self.index - 1].name != "匝道行驶"
+                or not hasattr(profile.path, "vehicle_heading_at")
+                or not self.entry._matches(task.elements[self.index], msg.scene_status)):
+            return None
+        elapsed = now - self.natural_since
+        previous = task.elements[self.index - 1].end_point
+        if (not 0. <= elapsed <= ROLLING_WINDOW_S or not .45 <= st.v <= 3.0 or not rolling_feedback(msg, st)
+                or math.dist(self.natural_source_pose, (previous.x, previous.y)) > _GOAL_TOL
+                or math.dist(self.natural_source_pose, (st.x, st.y)) > .25 + (.20 + elapsed) * st.v):
+            return None
+        guard = profile.guard
+        source = guard.lane_at(st)
+        target = guard.lane_at(guard.route_pose(profile.path, st, 2.))
+        if source is None or target is None or not guard.legal_footprint(st):
+            return None
+        if source != target:
+            roads = {road.id: road for road in task.static.roads}
+            if (source[0] == target[0] or target[0] not in roads[source[0]].successor_ids
+                    or source[0] not in roads[target[0]].predecessor_ids):
+                return None
+        arrival = {"road_lane": source, "receiving_road_lane": target}
+        return self._receive_profile_on_checked_lane(task, msg, st, now, profile, arrival, rolling=True,
+                                                     arrival_key="rolling_service_road_arrivals")
+
+    def _receive_profile_on_checked_lane(self, task, msg, st, now, profile, arrival, *, rolling, arrival_key):
+        """Connect a verified pose immediately before an audited axle profile."""
         station, lateral, _ = _project(profile.path, st.x, st.y)
         car = msg.main_vehicle
         heading = profile.path.vehicle_heading_at(0.)
@@ -1607,8 +1641,7 @@ class L5Settlement(L4Settlement):
         extended.evidence = {**profile.evidence, entry_span: round(extended.station[1], 3),
                              "planned_length_m": round(extended.end, 3),
                              "planned_time_s": round(extended.travel_time(extended.cumulative, extended.speed), 3)}
-        evidence = "rolling_lane_change_arrivals" if rolling else "parked_lane_change_arrivals"
-        self.evidence.setdefault(evidence, {})[self.index + 1] = arrival
+        self.evidence.setdefault(arrival_key, {})[self.index + 1] = arrival
         task.later_road_profiles[self.index] = extended
         try:
             return self._activate(task, msg, st, now, (pose, {"road": road, "lane": lane}), rolling=rolling)
