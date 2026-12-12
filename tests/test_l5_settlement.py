@@ -853,6 +853,45 @@ def test_l5_pose_clock_pairs_bounded_forward_motion_and_preserves_the_braking_ve
             assert driver.position_timing is None
 
 
+
+def test_l5_service_road_reconciles_two_late_receive_intervals_before_resuming():
+    from dataclasses import replace
+    from math import pi
+
+    from aic.geometry import RoutePath
+    from aic.l5_settlement import L5Settlement, _L5TimedDrive
+
+    path = RoutePath([(2315., -1498.14), (2270., -1498.14)])
+    footprint = Data(length=4.814, width=2.18)
+    car = Data(gear=GearMode.DRIVE, steering=0., brake=0., throttle=0.,
+               length=footprint.length, width=footprint.width)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=60.514), obstacles=[])
+    start = VehicleState(2309.058, -1498.14, pi, 180., 14.447, .06, 0., 0., 515., 1238.541)
+    previous = replace(start, x=2308.576, v=14.451, sim_t=1238.575)
+    late = replace(previous, x=2307.276, v=14.480, sim_t=1238.608)
+    second = replace(late, x=2306.524, v=14.499, sim_t=1238.698)
+    third = replace(second, x=2306.042, v=14.487, sim_t=1238.750)
+    sweeps = []
+    guard = Data(body=footprint, legal_footprint=lambda state: sweeps.append(state.x) or True,
+                 first_stop_conflict=lambda *args: None)
+    driver = _L5TimedDrive(Data(path=path), guard, 0., 0., 0.)
+    driver.pair_two_receive_gaps = True
+    driver._remember_motion(start, 60.448, 1238.606)
+    driver._remember_motion(previous, 60.481, 1238.690)
+    assert driver._check_position_timing(msg, replace(late, x=2306.), .033, .063) is None
+    hold, refusal = driver.step(msg, late, 1238.753)
+    assert not hold.failure and refusal is None and hold.vc.throttle == 0.
+    assert len(sweeps) >= 10 and driver.position_timing is not None
+    msg.scene_status.used_time = 60.604
+    hold, refusal = driver.step(msg, second, 1238.784)
+    assert not hold.failure and refusal is None and hold.vc.throttle == 0.
+    assert driver.position_timing is not None
+    assert driver._check_position_timing(msg, third, .052, .034) is None
+    assert driver.position_timing is None
+    assert L5Settlement.element_drivers["辅路驶入、驶出"].pair_two_receive_gaps
+    assert not L5Settlement.element_drivers["环形转弯"].pair_two_receive_gaps
+
+
 def test_l5_clock_pair_waits_for_a_second_correction_inside_a_bounded_window():
     from dataclasses import replace
     from aic.l4_handoff_speed import MotionClockPair

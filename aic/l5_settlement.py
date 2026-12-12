@@ -51,15 +51,19 @@ class _L5ClockPair(MotionClockPair):
 class _L5TimedDrive(_ElementDrive):
     """Pair a delayed public position with the next SDK timestamp."""
 
+    pair_two_receive_gaps = False
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.preceding_receive_gap = 0.
+        self.preceding_sdk_gap = 0.
         self.unverified_timing_stop = None
         self.timing_parked = ParkedWindow()
 
     def _remember_motion(self, st, raw, now):
         if self.last_motion is not None:
             self.preceding_receive_gap = now - self.last_frame_wall
+            self.preceding_sdk_gap = st.sim_t - self.last_sim
         super()._remember_motion(st, raw, now)
 
     def _check_position_timing(self, msg, st, dt, wall_gap=0.):
@@ -77,7 +81,13 @@ class _L5TimedDrive(_ElementDrive):
             # Use the just-observed backlog to bound the provisional sample.
             # The parent still checks direction, the full swept body and the
             # braking forecast before it creates a timestamp pair.
-            allowance = min(self.preceding_receive_gap, dt + .075)
+            backlog = self.preceding_receive_gap
+            if self.pair_two_receive_gaps and .025 <= self.preceding_sdk_gap <= .06:
+                # Use two measured receive intervals, excluding the SDK step
+                # already covered by the preceding pose. The existing
+                # maximum allowance and subsequent clock check still apply.
+                backlog += max(0., wall_gap - self.preceding_sdk_gap)
+            allowance = min(backlog, dt + .075)
         hold = super()._check_position_timing(msg, st, dt, wall_gap, timing_allowance=allowance)
         if pending is None and self.position_timing is not None:
             self.position_timing = _L5ClockPair(self.position_timing, received_at)
@@ -118,6 +128,10 @@ class _L5TimedDrive(_ElementDrive):
                 return TaskOutput(brake, note=timing_failure), Refusal.ROUTE_UNVERIFIED
             return TaskOutput(brake, failure=timing_failure), None
         return TaskOutput(brake, note=timing_failure), None
+
+
+class _ServiceRoadTimedDrive(_L5TimedDrive):
+    pair_two_receive_gaps = True
 
 
 class _L5SlopeStopDrive(_L4EmergencyStopDrive):
@@ -1127,7 +1141,7 @@ class L5Settlement(L4Settlement):
     element_drivers = dict.fromkeys(profiled_roads | {"环岛驶入、驶出", "复杂路况超车", "车辆切出"}
                                     | junction_names, _L5TimedDrive)
     element_drivers.update({"上下坡驻车": _SlopeReceiveDrive, "车辆变道": _ParkedLaneChangeDrive,
-                            "匝道行驶": _RampDriveEngagement})
+                            "匝道行驶": _RampDriveEngagement, "辅路驶入、驶出": _ServiceRoadTimedDrive})
 
     def __init__(self):
         super().__init__(0)
