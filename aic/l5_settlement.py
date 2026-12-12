@@ -12,7 +12,8 @@ from .geometry import RoutePath
 from .controller import VehicleState
 from .high_speed_cruise import RegimeAdaptiveLongitudinal
 from .l4_axle_geometry import AxleCenterPath
-from .l4_forward_envelope import ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_forward_envelope import REACTION_S, ForwardEnvelope, MarkedLaneChangeEnvelope
+from .l4_handoff_speed import comfortable_brake
 from .l4_junction_release import L4JunctionRelease
 from .l4_road_profile import PROFILED_ROADS, L4RoadProfileDrive, build_road_profile, prepare_road_profiles
 from .l4_roundabout_handoff import L4RoundaboutDrive, prepare_roundabout_profile
@@ -302,11 +303,13 @@ class _OpeningEntry(ConnectedRouteEntry):
 
 
 class _L3ReceivingLaneStop:
-    """Wait for confirmed Park before evaluating a new merge gap from rest."""
+    """Require a sustained receiving gap during a yield and verify Park from rest."""
 
     def __init__(self, drive, *, task=None, evidence=None):
         self.drive = drive
         self.park_window = None
+        self.yielding = False
+        self.clear_since = None
         self.task = task
         self.evidence = evidence
 
@@ -316,16 +319,29 @@ class _L3ReceivingLaneStop:
     def step(self, msg, st, now):
         car = msg.main_vehicle
         if self.park_window is None:
+            raw = float(msg.scene_status.used_time)
+            dt = st.sim_t - self.last_sim
+            fresh = (self.last_position is not None and 0. < dt <= .20 and 0. < raw - self.last_clock <= .20
+                     and 0. < now - self.last_frame_wall <= .25)
             out, refusal = self.drive.step(msg, st, now)
-            if (out.note == "Waiting for a clear receiving lane" and abs(st.v) < .06
+            if out.failure or out.done or refusal is not None:
+                self.clear_since = None
+                return out, refusal
+            waiting = out.note == "Waiting for a clear receiving lane"
+            self.yielding |= waiting and st.v >= .06 and car.gear == GearMode.DRIVE
+            if ((waiting or self.yielding) and abs(st.v) < .06
                     and st.a <= .30
                     and car.gear == GearMode.DRIVE and car.brake >= .08 and car.throttle <= .002):
+                self.yielding = False
+                self.clear_since = None
                 self.park_origin = st
                 self.service_stop = ParkedWindow()
                 self.park_window = ParkedWindow()
                 self.receiving_window = ParkedWindow()
                 control = VehicleControl(gear=GearMode.DRIVE, brake=.13)
                 return TaskOutput(control, note="Settling on the service brake before Park"), None
+            if self.yielding:
+                return self._rolling_yield(msg, st, now, raw, dt, fresh, waiting, out), None
             return out, refusal
 
         raw = float(msg.scene_status.used_time)
@@ -391,6 +407,33 @@ class _L3ReceivingLaneStop:
         elif st.sim_t - origin.sim_t >= 4.:
             return TaskOutput(control, failure="Park feedback was not confirmed at the receiving-lane stop"), None
         return TaskOutput(control, note="Stay stopped while checking receiving traffic"), None
+
+    def _rolling_yield(self, msg, st, now, raw, dt, fresh, waiting, out):
+        car = msg.main_vehicle
+        clear = (fresh and not waiting and out.v_target > 0. and st.v >= .06
+                 and car.gear == out.vc.gear == GearMode.DRIVE)
+        if clear:
+            if self.clear_since is None:
+                self.clear_since = now, st.sim_t, raw
+            wall, sim, used = self.clear_since
+            if min(now - wall, st.sim_t - sim, raw - used) >= 1.:
+                self.yielding = False
+                self.clear_since = None
+                return out
+        else:
+            self.clear_since = None
+            if not waiting and (out.v_target <= 0. or out.vc.gear != GearMode.DRIVE):
+                return out
+
+        brake = .13
+        if fresh and .06 <= st.v <= 3.2 and car.brake < .06 and car.gear == GearMode.DRIVE:
+            path = self.controller.path
+            local = replace(st, s=path.project(st.x, st.y)[0])
+            if self.guard.can_stop(msg, local, path, st.v, reaction_s=REACTION_S + .20, decel=1.2):
+                brake = max(.020, comfortable_brake(st, car, 0., dt))
+        control = VehicleControl(gear=car.gear, brake=brake, left_blinker_on=out.vc.left_blinker_on,
+                                 right_blinker_on=out.vc.right_blinker_on)
+        return TaskOutput(control, note="Yield until the receiving gap is sustained")
 
 
 class _L3RampDrive(L4RoadProfileDrive):

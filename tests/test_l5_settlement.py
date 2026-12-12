@@ -164,6 +164,50 @@ def test_l3_lane_change_keeps_braking_and_rejects_displacement_before_park(monke
     assert out.failure and refused is None and out.vc.brake == .13
 
 
+def test_l3_rolling_yield_waits_for_continuous_receiving_clearance(monkeypatch):
+    from dataclasses import replace
+    from metacar import VehicleControl
+    from aic.geometry import RoutePath
+    from aic.l4_settlement import _ElementDrive
+    from aic.l5_settlement import _L3ReceivingLaneStop
+
+    def step(self, msg, st, now):
+        self._remember_motion(st, msg.scene_status.used_time, now)
+        control = VehicleControl(gear=GearMode.DRIVE, left_blinker_on=True)
+        if msg.status == "clear":
+            control.throttle = .07
+            return TaskOutput(control, v_target=2.5), None
+        control.brake = .13
+        note = ("Waiting for a clear receiving lane" if msg.status == "occupied"
+                else "Braking for a conflict in the stopping envelope")
+        return TaskOutput(control, note=note), None
+
+    monkeypatch.setattr(_ElementDrive, "step", step)
+    path = RoutePath([(0., 0.), (50., 0.)])
+    guard = Data(can_stop=lambda *args, **kwargs: True)
+    candidate = _L3ReceivingLaneStop(_ElementDrive(Data(path=path), guard, 0., 0., 0.))
+    car = Data(gear=GearMode.DRIVE, throttle=0., brake=.02)
+    msg = Data(main_vehicle=car, scene_status=Data(used_time=0.), status="occupied")
+    initial = VehicleState(15., 0., 0., 0., 1.432, -0.5, 15., 0., 35., 0.)
+    candidate.drive._remember_motion(initial, 0., 0.)
+
+    def sample(index, status):
+        elapsed = index / 30.
+        msg.scene_status.used_time = elapsed
+        msg.status = status
+        out, refusal = candidate.step(msg, replace(initial, sim_t=elapsed), elapsed)
+        assert not out.failure and refusal is None and out.vc.left_blinker_on
+        return out.vc
+
+    assert 0. < sample(1, "occupied").brake < .13
+    for index in range(2, 25):
+        assert sample(index, "clear").throttle == 0.
+    assert sample(25, "conflict").brake == .13
+    for index in range(26, 56):
+        assert sample(index, "clear").throttle == 0.
+    assert sample(56, "clear").throttle == .07
+
+
 def test_l3_keeps_park_when_a_receiving_lane_opening_is_transient(monkeypatch):
     from dataclasses import replace
     from metacar import VehicleControl
